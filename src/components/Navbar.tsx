@@ -16,13 +16,17 @@ const links = [
 // NavLink tells us whether its page is the one being shown (isActive),
 // so the current page's link can look different
 function desktopLinkClass({ isActive }: { isActive: boolean }) {
-  return isActive ? 'font-medium text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+  const base = 'inline-flex min-h-11 items-center rounded-lg px-3 transition'
+  return isActive
+    ? `${base} bg-slate-200/60 font-medium text-slate-900 dark:bg-slate-800 dark:text-white`
+    : `${base} text-slate-500 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white`
 }
 
 function mobileLinkClass({ isActive }: { isActive: boolean }) {
+  const base = 'block rounded-lg px-3 py-2.5 transition'
   return isActive
-    ? 'block rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 font-medium text-slate-900 dark:text-white'
-    : 'block rounded-lg px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900'
+    ? `${base} bg-slate-200/60 font-medium text-slate-900 dark:bg-slate-800 dark:text-white`
+    : `${base} text-slate-600 hover:bg-slate-200/50 dark:text-slate-300 dark:hover:bg-slate-800/60`
 }
 
 function MenuIcon() {
@@ -77,16 +81,23 @@ export default function Navbar() {
     setMenuOpen(false)
   }
 
+  // sticky keeps the bar at the top while you scroll. The background is
+  // three-quarters see-through and backdrop-blur blurs the page behind it,
+  // which gives the "frosted glass" look.
   return (
-    <header className="border-b border-slate-200 dark:border-slate-800">
-      <nav className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-4">
-        <Link to="/" onClick={closeMenu} className="text-lg font-semibold text-slate-900 dark:text-white">
+    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-slate-50/75 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/75">
+      <nav className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className="font-display text-lg font-semibold tracking-tight text-slate-900 dark:text-white"
+        >
           {profile.name}
         </Link>
 
-        <div className="flex items-center gap-1 sm:gap-6">
+        <div className="flex items-center gap-2">
           {/* hidden + sm:flex: hidden on phones, a row of links from 640px wide */}
-          <ul className="hidden gap-6 text-sm sm:flex">
+          <ul className="hidden items-center gap-1 text-sm sm:flex">
             {links.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} className={desktopLinkClass}>
@@ -113,7 +124,10 @@ export default function Navbar() {
       </nav>
 
       {menuOpen && (
-        <ul id="mobile-menu" className="space-y-1 border-t border-slate-200 dark:border-slate-800 px-4 py-3 sm:hidden">
+        <ul
+          id="mobile-menu"
+          className="space-y-1 border-t border-slate-200/70 px-4 py-3 sm:hidden dark:border-slate-800/70"
+        >
           {links.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} onClick={closeMenu} className={mobileLinkClass}>

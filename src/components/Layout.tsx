@@ -7,10 +7,16 @@ import ScrollToTop from './ScrollToTop'
 // and the current page in between.
 export default function Layout() {
   return (
-    <div className="flex min-h-screen flex-col bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300">
+    <div className="relative flex min-h-screen flex-col bg-slate-50 text-slate-700 dark:bg-slate-950 dark:text-slate-300">
+      {/* Decoration: a dot pattern behind the top of every page, fading out downwards */}
+      <div
+        aria-hidden="true"
+        className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[28rem] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      />
       <ScrollToTop />
       <Navbar />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-12">
+      {/* relative lifts the page above the dot pattern */}
+      <main className="relative mx-auto w-full max-w-5xl flex-1 px-6 py-12">
         {/* The page that matches the current URL appears here */}
         <Outlet />
       </main>

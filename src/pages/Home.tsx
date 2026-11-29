@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/buttonStyles'
+import { tile } from '../components/layoutStyles'
 import ProfilePhoto from '../components/ProfilePhoto'
 import ProjectCard from '../components/ProjectCard'
 import SectionHeading from '../components/SectionHeading'
@@ -59,7 +60,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="rounded-xl bg-slate-50 dark:bg-slate-900 p-6">
+      <section className={`${tile} p-6`}>
         <SectionHeading>{t('home.currentlyBuilding')}</SectionHeading>
         <p className="mt-2 text-slate-700 dark:text-slate-300">{profile.currentlyBuilding}</p>
       </section>

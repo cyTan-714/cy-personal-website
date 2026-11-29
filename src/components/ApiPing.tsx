@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { primaryButton } from './buttonStyles'
+import { tile } from './layoutStyles'
 
 // Set at build time: from .env.development locally,
 // and from the Cloudflare build variable in production
@@ -50,7 +51,7 @@ export default function ApiPing() {
   const isLoading = ping.status === 'loading'
 
   return (
-    <div className="max-w-2xl rounded-xl bg-slate-50 dark:bg-slate-900 p-6">
+    <div className={`max-w-2xl ${tile} p-6`}>
       <p className="leading-relaxed">{t('projects.pingIntro')}</p>
       <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('projects.pingNote')}</p>
 

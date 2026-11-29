@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { primaryButton, secondaryButton } from '../components/buttonStyles'
-import { labelRow } from '../components/layoutStyles'
+import { labelRow, tile } from '../components/layoutStyles'
 import { useContent } from '../content'
 import { usePageMeta } from '../hooks/usePageMeta'
 
@@ -15,7 +15,7 @@ type ContactRow = {
 type CopyStatus = 'idle' | 'copied' | 'failed'
 
 const linkClass =
-  'font-medium text-slate-900 dark:text-white underline decoration-slate-300 dark:decoration-slate-600 underline-offset-4 transition hover:decoration-slate-900 dark:hover:decoration-white'
+  'font-medium text-slate-900 dark:text-white underline decoration-accent-300 dark:decoration-accent-700 underline-offset-4 transition hover:decoration-accent-600 dark:hover:decoration-accent-400'
 
 // Shorter, easier-to-read links, a bit like PHP's parse_url():
 // "https://www.linkedin.com/in/cy-tan" becomes "linkedin.com/in/cy-tan"
@@ -91,7 +91,7 @@ export default function Contact() {
 
       {/* target and rel are only set on external links. React leaves out
           any attribute whose value is undefined. */}
-      <dl className="max-w-2xl divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800">
+      <dl className={`max-w-2xl divide-y divide-slate-200 dark:divide-slate-800 ${tile}`}>
         {rows.map((row) => (
           <div key={row.label} className={`${labelRow} items-baseline px-5 py-4`}>
             <dt className="text-sm font-medium text-slate-900 dark:text-white">{row.label}</dt>

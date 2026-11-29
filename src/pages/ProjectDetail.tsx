@@ -99,7 +99,7 @@ export default function ProjectDetail() {
                     so GitHub's traffic stats can see that visitors came from this site. */}
                 <a href={link.url} target="_blank" rel="noopener" className={secondaryButton}>
                   {link.label}
-                  <span aria-hidden="true" className="ml-1.5">↗</span>
+                  <span aria-hidden="true">↗</span>
                 </a>
               </li>
             ))}

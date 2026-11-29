@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import type { Project } from '../content/types'
 import ProjectBadges from './ProjectBadges'
 import TagList from './TagList'
+import { tile } from './layoutStyles'
 
 type Props = {
   project: Project
@@ -14,7 +15,7 @@ export default function ProjectCard({ project }: Props) {
   return (
     <Link
       to={`/projects/${project.slug}`}
-      className="group block rounded-xl border border-slate-200 dark:border-slate-800 p-5 transition hover:border-slate-400 dark:hover:border-slate-600 hover:shadow-sm"
+      className={`${tile} group block p-6 transition hover:border-slate-300 dark:hover:border-slate-700`}
     >
       <ProjectBadges project={project} />
 

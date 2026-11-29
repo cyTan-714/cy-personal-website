@@ -14,7 +14,7 @@ export default function NotFound() {
           into <head> for us, and removes this one when you leave the page. */}
       <meta name="robots" content="noindex" />
       {/* Decoration only: the heading below says the same thing for screen readers */}
-      <p aria-hidden="true" className="text-7xl font-bold tracking-tight text-slate-300 dark:text-slate-700">
+      <p aria-hidden="true" className="font-display text-7xl font-bold tracking-tight text-slate-300 dark:text-slate-700">
         404
       </p>
       <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t('notFound.title')}</h1>
