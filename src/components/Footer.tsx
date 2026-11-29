@@ -5,10 +5,33 @@ export default function Footer() {
   const { t } = useTranslation()
   const { profile } = useContent()
 
+  const links = [
+    { label: t('contact.github'), href: profile.github, external: true },
+    { label: t('contact.linkedin'), href: profile.linkedin, external: true },
+    { label: t('contact.email'), href: `mailto:${profile.email}`, external: false },
+  ]
+
   return (
     <footer className="border-t border-slate-200">
-      <div className="mx-auto max-w-4xl px-6 py-6 text-sm text-slate-500">
-        © {new Date().getFullYear()} {profile.name} · {t('footer.builtWith')}
+      {/* Stacked on phones; from 640px wide, copyright on the left and links on the right */}
+      <div className="mx-auto flex max-w-4xl flex-col gap-3 px-6 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          © {new Date().getFullYear()} {profile.name} · {t('footer.builtWith')}
+        </p>
+        <ul className="flex gap-5">
+          {links.map((link) => (
+            <li key={link.label}>
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener' : undefined}
+                className="transition hover:text-slate-900"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   )

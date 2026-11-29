@@ -54,7 +54,11 @@
     "email": "Email",
     "linkedin": "LinkedIn",
     "github": "GitHub",
-    "location": "Location"
+    "location": "Location",
+    "emailMe": "Email me",
+    "copyEmail": "Copy email",
+    "copied": "Copied!",
+    "copyFailed": "Couldn't copy. Please copy the address below."
   },
   "footer": {
     "builtWith": "Built with React and .NET"
@@ -62,7 +66,7 @@
   "notFound": {
     "title": "Page not found",
     "message": "This page doesn't exist.",
-    "backHome": "Go back home"
-  },
-  "comingSoon": "Coming in Part {{part}}."
+    "backHome": "Go back home",
+    "viewProjects": "View my projects"
+  }
 }
