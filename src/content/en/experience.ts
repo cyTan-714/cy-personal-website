@@ -6,7 +6,11 @@ export const experience: Job[] = [
     company: 'DCAP Digital Sdn Bhd',
     industry: 'Fintech',
     period: 'Mar 2024 – Oct 2026',
-    progression: 'Junior (Mar 2024) → Mid-Level (Jun 2025) → Senior (Apr 2026)',
+    progression: [
+      { title: 'Junior', date: 'Mar 2024' },
+      { title: 'Mid-Level', date: 'Jun 2025' },
+      { title: 'Senior', date: 'Apr 2026' },
+    ],
     highlights: [
       'Developed and maintained a production hire-purchase platform supporting end-to-end loan processes for dealers and financiers.',
       'Built the internal Repossession Platform from scratch as the sole developer, including database architecture, business logic and workflows covering pre-repossession, RO issuance, repossession, redemption, auction and trade-in.',

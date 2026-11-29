@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import SectionHeading from '../components/SectionHeading'
+import SkillGroups from '../components/SkillGroups'
 import TagList from '../components/TagList'
 import { useContent } from '../content'
 
@@ -26,18 +27,9 @@ export default function About() {
 
       <section>
         <SectionHeading>{t('about.skillsProduction')}</SectionHeading>
-        {/* A description list: each group name (dt) next to its skills (dd).
-            On phones they stack; from 640px wide the name gets its own column. */}
-        <dl className="mt-4 space-y-4">
-          {profile.skills.production.map((group) => (
-            <div key={group.label} className="grid gap-2 sm:grid-cols-[9rem_1fr] sm:gap-6">
-              <dt className="text-sm font-medium text-slate-900">{group.label}</dt>
-              <dd>
-                <TagList items={group.items} />
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div className="mt-4">
+          <SkillGroups groups={profile.skills.production} />
+        </div>
       </section>
 
       <section>

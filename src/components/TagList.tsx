@@ -15,8 +15,10 @@ export default function TagList({ items, max, variant = 'default' }: Props) {
   const visible = max === undefined ? items : items.slice(0, max)
   const hiddenCount = items.length - visible.length
 
+  // items-start keeps every tag at its own height, even when the list sits
+  // somewhere that stretches it taller, like a grid cell next to a two-line label
   return (
-    <ul className="flex flex-wrap gap-1.5">
+    <ul className="flex flex-wrap items-start gap-1.5">
       {visible.map((item) => (
         <li key={item} className={`rounded-md px-2 py-0.5 text-xs ring-1 ${variantClasses[variant]}`}>
           {item}

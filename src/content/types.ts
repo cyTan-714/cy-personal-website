@@ -66,12 +66,18 @@ export type Project = {
   showApiPing?: boolean // shows the "Ping the API" demo on this project's page
 }
 
+// One step in a job's career progression, e.g. { title: 'Mid-Level', date: 'Jun 2025' }
+export type CareerStep = {
+  title: string
+  date: string
+}
+
 export type Job = {
   title: string
   company: string
   industry?: string
   period: string
-  progression?: string
+  progression?: CareerStep[] // titles held in this job, oldest first
   highlights: string[]
 }
 

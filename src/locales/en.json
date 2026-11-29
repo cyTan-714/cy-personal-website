@@ -44,7 +44,10 @@
     "download": "Download PDF",
     "experience": "Experience",
     "education": "Education",
-    "languages": "Languages"
+    "languages": "Languages",
+    "skills": "Skills",
+    "buildingWith": "Currently building with",
+    "progression": "Career progression"
   },
   "contact": {
     "title": "Let's talk",
