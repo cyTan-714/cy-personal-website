@@ -3,15 +3,17 @@ import SectionHeading from '../components/SectionHeading'
 import SkillGroups from '../components/SkillGroups'
 import TagList from '../components/TagList'
 import { useContent } from '../content'
+import { usePageMeta } from '../hooks/usePageMeta'
 
 export default function About() {
   const { t } = useTranslation()
   const { profile } = useContent()
+  usePageMeta({ title: t('nav.about') })
 
   return (
     <div className="space-y-12">
       <section>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">{t('about.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t('about.title')}</h1>
         {/* One <p> for each paragraph in profile.about */}
         <div className="mt-6 max-w-2xl space-y-4 leading-relaxed">
           {profile.about.map((paragraph) => (

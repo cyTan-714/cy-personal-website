@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { primaryButton, secondaryButton } from '../components/buttonStyles'
 import { labelRow } from '../components/layoutStyles'
 import { useContent } from '../content'
+import { usePageMeta } from '../hooks/usePageMeta'
 
 type ContactRow = {
   label: string
@@ -14,7 +15,7 @@ type ContactRow = {
 type CopyStatus = 'idle' | 'copied' | 'failed'
 
 const linkClass =
-  'font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 transition hover:decoration-slate-900'
+  'font-medium text-slate-900 dark:text-white underline decoration-slate-300 dark:decoration-slate-600 underline-offset-4 transition hover:decoration-slate-900 dark:hover:decoration-white'
 
 // Shorter, easier-to-read links, a bit like PHP's parse_url():
 // "https://www.linkedin.com/in/cy-tan" becomes "linkedin.com/in/cy-tan"
@@ -26,6 +27,7 @@ function displayUrl(url: string) {
 export default function Contact() {
   const { t } = useTranslation()
   const { profile } = useContent()
+  usePageMeta({ title: t('nav.contact') })
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
 
   async function copyEmail() {
@@ -69,7 +71,7 @@ export default function Contact() {
   return (
     <div className="space-y-10">
       <section>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">{t('contact.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t('contact.title')}</h1>
         <p className="mt-4 max-w-2xl leading-relaxed">{profile.contactIntro}</p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -81,18 +83,18 @@ export default function Contact() {
           </button>
           {/* aria-live: screen readers announce the message when it appears */}
           <p aria-live="polite" className="text-sm font-medium">
-            {copyStatus === 'copied' && <span className="text-emerald-700">{t('contact.copied')}</span>}
-            {copyStatus === 'failed' && <span className="text-red-700">{t('contact.copyFailed')}</span>}
+            {copyStatus === 'copied' && <span className="text-emerald-700 dark:text-emerald-400">{t('contact.copied')}</span>}
+            {copyStatus === 'failed' && <span className="text-red-700 dark:text-red-400">{t('contact.copyFailed')}</span>}
           </p>
         </div>
       </section>
 
       {/* target and rel are only set on external links. React leaves out
           any attribute whose value is undefined. */}
-      <dl className="max-w-2xl divide-y divide-slate-200 rounded-xl border border-slate-200">
+      <dl className="max-w-2xl divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800">
         {rows.map((row) => (
           <div key={row.label} className={`${labelRow} items-baseline px-5 py-4`}>
-            <dt className="text-sm font-medium text-slate-900">{row.label}</dt>
+            <dt className="text-sm font-medium text-slate-900 dark:text-white">{row.label}</dt>
             <dd className="min-w-0 break-words">
               {row.href ? (
                 <a

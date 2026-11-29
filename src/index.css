@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+/* dark: classes apply when <html> has the "dark" class.
+   The theme button and the script in index.html add or remove it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tells the browser which colours to use for scrollbars and form controls */
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}

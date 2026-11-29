@@ -3,7 +3,13 @@
     "about": "About",
     "projects": "Projects",
     "resume": "Resume",
-    "contact": "Contact"
+    "contact": "Contact",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
   },
   "home": {
     "viewWork": "View my work",

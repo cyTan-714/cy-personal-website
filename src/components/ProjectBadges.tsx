@@ -12,11 +12,11 @@ export default function ProjectBadges({ project }: Props) {
 
   return (
     <div className="flex flex-wrap gap-2 text-xs font-medium">
-      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">
+      <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-slate-600 dark:text-slate-400">
         {project.kind === 'work' ? t('projects.work') : t('projects.personal')}
       </span>
       {project.inProgress && (
-        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">
+        <span className="rounded-full bg-amber-100 dark:bg-amber-950 px-2 py-0.5 text-amber-800 dark:text-amber-300">
           {t('projects.inProgress')}
         </span>
       )}

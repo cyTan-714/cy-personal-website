@@ -7,8 +7,8 @@ type Props = {
 // Full class names written out, so Tailwind can find them in the code.
 // (Building names from pieces, like `bg-${color}-50`, would not work.)
 const variantClasses = {
-  default: 'bg-slate-50 text-slate-600 ring-slate-200',
-  highlight: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  default: 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400 ring-slate-200 dark:ring-slate-700',
+  highlight: 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 ring-emerald-200 dark:ring-emerald-800',
 }
 
 export default function TagList({ items, max, variant = 'default' }: Props) {
@@ -24,7 +24,7 @@ export default function TagList({ items, max, variant = 'default' }: Props) {
           {item}
         </li>
       ))}
-      {hiddenCount > 0 && <li className="px-1 py-0.5 text-xs text-slate-500">+{hiddenCount}</li>}
+      {hiddenCount > 0 && <li className="px-1 py-0.5 text-xs text-slate-500 dark:text-slate-400">+{hiddenCount}</li>}
     </ul>
   )
 }

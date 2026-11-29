@@ -2,9 +2,48 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>cy-personal-website</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Title and description for the first load. usePageMeta updates them on every
+         page. Keep them in sync with profile.meta in src/content/en/profile.ts -->
+    <title>Tan Chee Yang · Software Engineer (PHP/Laravel &amp; .NET)</title>
+    <meta
+      name="description"
+      content="Software engineer in Kuala Lumpur with 3 years of PHP/Laravel experience, now building with .NET. Available immediately."
+    />
+
+    <!-- Link previews on LinkedIn, WhatsApp, Slack and so on. Those apps don't run
+         JavaScript, so these tags have to be written here in the HTML. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tan Chee Yang" />
+    <meta property="og:url" content="https://tancheeyang.com/" />
+    <meta property="og:title" content="Tan Chee Yang · Software Engineer (PHP/Laravel &amp; .NET)" />
+    <meta
+      property="og:description"
+      content="Software engineer in Kuala Lumpur with 3 years of PHP/Laravel experience, now building with .NET. Available immediately."
+    />
+    <meta property="og:image" content="https://tancheeyang.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tan Chee Yang, Software Engineer, PHP/Laravel and .NET" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Runs before the page is drawn, so dark-mode visitors never see a white flash.
+         It uses the saved choice, or the device setting if nothing is saved yet. -->
+    <script>
+      try {
+        const saved = localStorage.getItem('theme')
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {
+        // Storage blocked: stay on the light theme
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -7,6 +7,7 @@ import SectionHeading from '../components/SectionHeading'
 import TagList from '../components/TagList'
 import { secondaryButton } from '../components/buttonStyles'
 import { useContent } from '../content'
+import { usePageMeta } from '../hooks/usePageMeta'
 import NotFound from './NotFound'
 
 type DetailSectionProps = {
@@ -34,6 +35,13 @@ export default function ProjectDetail() {
   const { slug } = useParams()
   const project = projects.find((item) => item.slug === slug)
 
+  // Hooks must run on every render in the same order, so this goes before
+  // the early return below, never after it
+  usePageMeta({
+    title: project ? project.title : t('notFound.title'),
+    description: project?.summary,
+  })
+
   // No project with that slug (a typo or an old link): show the 404 page instead
   if (!project) {
     return <NotFound />
@@ -42,13 +50,13 @@ export default function ProjectDetail() {
   return (
     <article className="space-y-10">
       <div>
-        <Link to="/projects" className="text-sm text-slate-500 hover:text-slate-900">
+        <Link to="/projects" className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
           <span aria-hidden="true">←</span> {t('projects.back')}
         </Link>
         <header className="mt-8">
           <ProjectBadges project={project} />
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{project.title}</h1>
-          {project.context && <p className="mt-1 text-slate-500">{project.context}</p>}
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{project.title}</h1>
+          {project.context && <p className="mt-1 text-slate-500 dark:text-slate-400">{project.context}</p>}
         </header>
       </div>
 
@@ -64,7 +72,7 @@ export default function ProjectDetail() {
 
       {project.highlights && (
         <DetailSection title={project.highlights.heading}>
-          <ul className="max-w-2xl list-disc space-y-2 pl-5 leading-relaxed marker:text-slate-400">
+          <ul className="max-w-2xl list-disc space-y-2 pl-5 leading-relaxed marker:text-slate-400 dark:marker:text-slate-600">
             {project.highlights.items.map((item) => (
               <li key={item}>{item}</li>
             ))}

@@ -12,9 +12,9 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="border-t border-slate-200">
+    <footer className="border-t border-slate-200 dark:border-slate-800">
       {/* Stacked on phones; from 640px wide, copyright on the left and links on the right */}
-      <div className="mx-auto flex max-w-4xl flex-col gap-3 px-6 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-4xl flex-col gap-3 px-6 py-6 text-sm text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {new Date().getFullYear()} {profile.name} · {t('footer.builtWith')}
         </p>
@@ -25,7 +25,7 @@ export default function Footer() {
                 href={link.href}
                 target={link.external ? '_blank' : undefined}
                 rel={link.external ? 'noopener' : undefined}
-                className="transition hover:text-slate-900"
+                className="transition hover:text-slate-900 dark:hover:text-white"
               >
                 {link.label}
               </a>

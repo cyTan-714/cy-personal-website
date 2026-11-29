@@ -19,7 +19,7 @@ export default function ProfilePhoto({ name, initials, photo }: Props) {
   return (
     <div
       aria-hidden="true"
-      className="flex size-32 shrink-0 items-center justify-center rounded-full bg-slate-100 text-3xl font-semibold text-slate-400 sm:size-40"
+      className="flex size-32 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-3xl font-semibold text-slate-400 dark:text-slate-500 sm:size-40"
     >
       {initials}
     </div>

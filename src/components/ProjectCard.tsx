@@ -14,14 +14,14 @@ export default function ProjectCard({ project }: Props) {
   return (
     <Link
       to={`/projects/${project.slug}`}
-      className="group block rounded-xl border border-slate-200 p-5 transition hover:border-slate-400 hover:shadow-sm"
+      className="group block rounded-xl border border-slate-200 dark:border-slate-800 p-5 transition hover:border-slate-400 dark:hover:border-slate-600 hover:shadow-sm"
     >
       <ProjectBadges project={project} />
 
-      <h3 className="mt-3 text-lg font-semibold text-slate-900 group-hover:underline">
+      <h3 className="mt-3 text-lg font-semibold text-slate-900 dark:text-white group-hover:underline">
         {project.title}
       </h3>
-      {project.context && <p className="text-sm text-slate-500">{project.context}</p>}
+      {project.context && <p className="text-sm text-slate-500 dark:text-slate-400">{project.context}</p>}
       <p className="mt-2 text-sm leading-relaxed">{project.summary}</p>
 
       <div className="mt-4">

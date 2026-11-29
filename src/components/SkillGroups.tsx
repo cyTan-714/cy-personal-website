@@ -14,7 +14,7 @@ export default function SkillGroups({ groups }: Props) {
     <dl className="space-y-4">
       {groups.map((group) => (
         <div key={group.label} className={labelRow}>
-          <dt className="text-sm font-medium text-slate-900">{group.label}</dt>
+          <dt className="text-sm font-medium text-slate-900 dark:text-white">{group.label}</dt>
           <dd>
             <TagList items={group.items} />
           </dd>

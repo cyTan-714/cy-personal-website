@@ -7,7 +7,7 @@ import ScrollToTop from './ScrollToTop'
 // and the current page in between.
 export default function Layout() {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-slate-700">
+    <div className="flex min-h-screen flex-col bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300">
       <ScrollToTop />
       <Navbar />
       <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-12">
