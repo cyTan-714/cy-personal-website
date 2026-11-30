@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import PageHeader from '../components/PageHeader'
 import { primaryButton, secondaryButton } from '../components/buttonStyles'
-import { labelRow } from '../components/layoutStyles'
+import { labelRow, tile } from '../components/layoutStyles'
 import { useContent } from '../content'
+import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 type ContactRow = {
@@ -12,10 +13,8 @@ type ContactRow = {
   external?: boolean // opens in a new tab
 }
 
-type CopyStatus = 'idle' | 'copied' | 'failed'
-
 const linkClass =
-  'font-medium text-slate-900 dark:text-white underline decoration-slate-300 dark:decoration-slate-600 underline-offset-4 transition hover:decoration-slate-900 dark:hover:decoration-white'
+  'font-medium text-slate-900 dark:text-white underline decoration-accent-300 dark:decoration-accent-700 underline-offset-4 transition hover:decoration-accent-600 dark:hover:decoration-accent-400'
 
 // Shorter, easier-to-read links, a bit like PHP's parse_url():
 // "https://www.linkedin.com/in/cy-tan" becomes "linkedin.com/in/cy-tan"
@@ -28,26 +27,9 @@ export default function Contact() {
   const { t } = useTranslation()
   const { profile } = useContent()
   usePageMeta({ title: t('nav.contact') })
-  const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
-
-  async function copyEmail() {
-    try {
-      // The browser's clipboard. It only works on https:// pages and localhost.
-      await navigator.clipboard.writeText(profile.email)
-      setCopyStatus('copied')
-    } catch {
-      setCopyStatus('failed')
-    }
-  }
-
-  // Two seconds after "Copied!" appears, hide it again. The function we return
-  // is the cleanup: React runs it if copyStatus changes again or the visitor
-  // leaves the page first, so an old timer never fires late.
-  useEffect(() => {
-    if (copyStatus !== 'copied') return
-    const timer = setTimeout(() => setCopyStatus('idle'), 2000)
-    return () => clearTimeout(timer)
-  }, [copyStatus])
+  // The copy logic lives in a hook, shared with the Contact tile on the homepage.
+  // `status: copyStatus` renames `status` to `copyStatus` for this page.
+  const { status: copyStatus, copy } = useCopyToClipboard()
 
   // Prepared here, then looped over below, like building an array in a
   // Laravel controller and using @foreach in the Blade view
@@ -69,16 +51,13 @@ export default function Contact() {
   ]
 
   return (
-    <div className="space-y-10">
-      <section>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t('contact.title')}</h1>
-        <p className="mt-4 max-w-2xl leading-relaxed">{profile.contactIntro}</p>
-
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+    <div className="space-y-8">
+      <PageHeader title={t('contact.title')} intro={profile.contactIntro}>
+        <div className="flex flex-wrap items-center gap-3">
           <a href={`mailto:${profile.email}`} className={primaryButton}>
             {t('contact.emailMe')}
           </a>
-          <button type="button" onClick={copyEmail} className={secondaryButton}>
+          <button type="button" onClick={() => copy(profile.email)} className={secondaryButton}>
             {t('contact.copyEmail')}
           </button>
           {/* aria-live: screen readers announce the message when it appears */}
@@ -87,11 +66,11 @@ export default function Contact() {
             {copyStatus === 'failed' && <span className="text-red-700 dark:text-red-400">{t('contact.copyFailed')}</span>}
           </p>
         </div>
-      </section>
+      </PageHeader>
 
       {/* target and rel are only set on external links. React leaves out
           any attribute whose value is undefined. */}
-      <dl className="max-w-2xl divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800">
+      <dl className={`max-w-2xl divide-y divide-slate-200 dark:divide-slate-800 ${tile}`}>
         {rows.map((row) => (
           <div key={row.label} className={`${labelRow} items-baseline px-5 py-4`}>
             <dt className="text-sm font-medium text-slate-900 dark:text-white">{row.label}</dt>

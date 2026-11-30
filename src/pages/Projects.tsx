@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import PageHeader from '../components/PageHeader'
 import ProjectCard from '../components/ProjectCard'
 import SectionHeading from '../components/SectionHeading'
 import { useContent } from '../content'
@@ -25,10 +26,7 @@ export default function Projects() {
 
   return (
     <div className="space-y-12">
-      <section>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t('projects.title')}</h1>
-        <p className="mt-4 max-w-2xl leading-relaxed">{t('projects.intro')}</p>
-      </section>
+      <PageHeader title={t('projects.title')} intro={t('projects.intro')} />
 
       {groups.map((group) => (
         <section key={group.kind}>

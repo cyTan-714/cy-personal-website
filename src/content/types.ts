@@ -15,11 +15,17 @@ export type Profile = {
   name: string
   initials: string // shown in the photo circle until a photo is added
   photo?: string // a file in /public, e.g. '/photo.jpg'
-  headline: string
+  // Shown under the name: "Software Engineer · PHP/Laravel & .NET".
+  // Two parts, so the homepage can colour the second part.
+  headline: {
+    title: string
+    focus: string
+  }
   intro: string
   location: string
+  city: string // the short version, for the homepage's "Based in" tile
+  workPreference: string // e.g. "Onsite or hybrid in KL or PJ"
   availability: string
-  currentlyBuilding: string
   email: string
   github: string
   linkedin: string
@@ -28,6 +34,11 @@ export type Profile = {
   skills: {
     production: SkillGroup[]
     building: string[]
+    // A short pick from the two lists above, for the homepage's Stack tile
+    shortlist: {
+      production: string[]
+      building: string[]
+    }
   }
   outsideWork: string
   contactIntro: string
@@ -46,6 +57,13 @@ export type Profile = {
   }
 }
 
+// An abstract picture for the top of a project card. Work projects never show
+// screenshots of client systems, so each picture is drawn from a few words instead.
+export type Cover =
+  | { kind: 'flow'; steps: string[] } // stages joined by arrows, the last one highlighted
+  | { kind: 'browser'; url: string; frontend: string; backend: string } // a browser window: frontend to backend
+  | { kind: 'tags'; items: string[] } // a few labels
+
 export type Project = {
   slug: string // used in the URL: /projects/<slug>
   title: string
@@ -53,6 +71,7 @@ export type Project = {
   context?: string // e.g. company and industry
   inProgress?: boolean
   featured?: boolean // shown on the homepage
+  cover?: Cover // the picture at the top of the card
   summary: string // one line for project cards
   overview: string
   role?: string
@@ -78,6 +97,7 @@ export type Job = {
   industry?: string
   period: string
   progression?: CareerStep[] // titles held in this job, oldest first
+  progressionSummary?: string // one line about the progression, shown on the homepage
   highlights: string[]
 }
 

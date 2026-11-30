@@ -7,6 +7,7 @@ export const projects: Project[] = [
     kind: 'work',
     context: 'DCAP Digital · Fintech',
     featured: true,
+    cover: { kind: 'flow', steps: ['Pre-repossession', 'RO issuance', 'Repossession', 'Auction'] },
     summary:
       'An internal platform that runs the full vehicle repossession process, from pre-repossession to auction or trade-in.',
     overview:
@@ -35,6 +36,7 @@ export const projects: Project[] = [
     title: 'e-Invoice Module',
     kind: 'work',
     context: 'DCAP Digital · Fintech',
+    cover: { kind: 'flow', steps: ['Interest & revenue', 'Categorised', 'Reports'] },
     summary: 'A module that categorises interest and other revenue and generates reports.',
     overview: 'A module that categorises interest and other revenue and generates reports.',
     role: 'Sole developer, from scratch, including the complete database design.',
@@ -46,6 +48,12 @@ export const projects: Project[] = [
     title: 'This website',
     kind: 'personal',
     featured: true,
+    cover: {
+      kind: 'browser',
+      url: 'tancheeyang.com',
+      frontend: 'React · Cloudflare',
+      backend: 'ASP.NET Core · Render',
+    },
     summary: 'My personal site, built to learn modern .NET by shipping something real.',
     overview: 'My personal site, built to learn modern .NET by shipping something real.',
     highlights: {
@@ -80,6 +88,7 @@ export const projects: Project[] = [
     title: 'Exercise tracker',
     kind: 'personal',
     inProgress: true,
+    cover: { kind: 'tags', items: ['Running', 'Hiking', 'Gym', 'Bouldering'] },
     summary: 'A tracker for my running, hiking, gym and bouldering.',
     overview:
       "A tracker for my running, hiking, gym and bouldering, built because I'll actually use it every day.",

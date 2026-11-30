@@ -4,11 +4,88 @@
    The theme button and the script in index.html add or remove it. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tells the browser which colours to use for scrollbars and form controls */
-html {
-  color-scheme: light;
+/* Design tokens: values Tailwind turns into utility classes */
+@theme {
+  /* Body text in Inter, headings in Space Grotesk (installed from npm, see main.tsx) */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* One accent colour for the whole site, used as bg-accent-50, text-accent-700 and so on.
+     These are Tailwind's emerald values. To try another accent, swap them for another
+     colour's values from node_modules/tailwindcss/theme.css. */
+  --color-accent-50: oklch(97.9% 0.021 166.113);
+  --color-accent-100: oklch(95% 0.052 163.051);
+  --color-accent-200: oklch(90.5% 0.093 164.15);
+  --color-accent-300: oklch(84.5% 0.143 164.978);
+  --color-accent-400: oklch(76.5% 0.177 163.223);
+  --color-accent-500: oklch(69.6% 0.17 162.48);
+  --color-accent-600: oklch(59.6% 0.145 163.225);
+  --color-accent-700: oklch(50.8% 0.118 165.612);
+  --color-accent-800: oklch(43.2% 0.095 166.913);
+  --color-accent-900: oklch(37.8% 0.077 168.94);
+  --color-accent-950: oklch(26.2% 0.051 172.552);
 }
 
-html.dark {
-  color-scheme: dark;
+/* A dotted background pattern: add the dot-grid class to any element.
+   The dots are 18px apart unless the element sets --dot-size, e.g. [--dot-size:9px].
+   var(--dot-size, 18px) means "use --dot-size if it's set, otherwise 18px". */
+@utility dot-grid {
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1.4px);
+  background-size: var(--dot-size, 18px) var(--dot-size, 18px);
+}
+
+/* Scroll effect: anything with the reveal class fades in and slides up as it
+   scrolls into view. animation-timeline: view() runs the animation by the
+   element's position on screen instead of by time. It only applies when the
+   browser supports it (@supports) and the visitor hasn't asked for less motion
+   (prefers-reduced-motion). Otherwise the element simply shows as normal.
+   It moves the element with transform, so it never clashes with hover effects
+   that use translate (like the project cards lifting). */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      /* From when the element starts entering the screen until 60% of it is in */
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@layer base {
+  /* color-scheme tells the browser which colours to use for scrollbars and form controls */
+  html {
+    color-scheme: light;
+    --dot-color: rgb(15 23 42 / 0.08);
+    --focus-color: var(--color-accent-600);
+    /* The navbar is sticky: leave room for it when the browser scrolls to a link you Tab to */
+    scroll-padding-top: 5rem;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --dot-color: rgb(248 250 252 / 0.07);
+    --focus-color: var(--color-accent-400);
+  }
+
+  /* Headings use the display font. Small labels (SectionHeading) switch back with font-sans. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  /* Keyboard focus: the same accent outline on every link and button on the site.
+     :focus-visible matches when someone moves around with the Tab key, not when they click. */
+  :focus-visible {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 2px;
+  }
 }
