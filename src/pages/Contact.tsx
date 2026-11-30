@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import PageHeader from '../components/PageHeader'
 import { primaryButton, secondaryButton } from '../components/buttonStyles'
 import { labelRow, tile } from '../components/layoutStyles'
 import { useContent } from '../content'
@@ -50,12 +51,9 @@ export default function Contact() {
   ]
 
   return (
-    <div className="space-y-10">
-      <section>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t('contact.title')}</h1>
-        <p className="mt-4 max-w-2xl leading-relaxed">{profile.contactIntro}</p>
-
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+    <div className="space-y-8">
+      <PageHeader title={t('contact.title')} intro={profile.contactIntro}>
+        <div className="flex flex-wrap items-center gap-3">
           <a href={`mailto:${profile.email}`} className={primaryButton}>
             {t('contact.emailMe')}
           </a>
@@ -68,7 +66,7 @@ export default function Contact() {
             {copyStatus === 'failed' && <span className="text-red-700 dark:text-red-400">{t('contact.copyFailed')}</span>}
           </p>
         </div>
-      </section>
+      </PageHeader>
 
       {/* target and rel are only set on external links. React leaves out
           any attribute whose value is undefined. */}

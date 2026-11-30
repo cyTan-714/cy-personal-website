@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import SectionHeading from '../components/SectionHeading'
+import PageHeader from '../components/PageHeader'
 import SkillGroups from '../components/SkillGroups'
 import TagList from '../components/TagList'
+import TileSection from '../components/TileSection'
+import { tile } from '../components/layoutStyles'
 import { useContent } from '../content'
 import { usePageMeta } from '../hooks/usePageMeta'
 
@@ -11,40 +13,38 @@ export default function About() {
   usePageMeta({ title: t('nav.about') })
 
   return (
-    <div className="space-y-12">
-      <section>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t('about.title')}</h1>
+    <div className="space-y-8">
+      <PageHeader title={t('about.title')} />
+
+      {/* Large screens (lg), 3 columns:
+            | about me: 2 columns, 2 rows     | looking for   |
+            |                                 | outside work  |
+            | skills: 2 columns               | building with |
+          Medium screens (md): 2 columns. Phones: 1 column. */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {/* One <p> for each paragraph in profile.about */}
-        <div className="mt-6 max-w-2xl space-y-4 leading-relaxed">
+        <section className={`${tile} space-y-4 p-6 text-lg leading-relaxed sm:p-8 md:col-span-2 lg:row-span-2`}>
           {profile.about.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
-        </div>
-      </section>
+        </section>
 
-      <section>
-        <SectionHeading>{t('about.lookingFor')}</SectionHeading>
-        <p className="mt-3 max-w-2xl leading-relaxed">{profile.lookingFor}</p>
-      </section>
+        <TileSection title={t('about.lookingFor')}>
+          <p className="leading-relaxed">{profile.lookingFor}</p>
+        </TileSection>
 
-      <section>
-        <SectionHeading>{t('about.skillsProduction')}</SectionHeading>
-        <div className="mt-4">
+        <TileSection title={t('about.outsideWork')}>
+          <p className="leading-relaxed">{profile.outsideWork}</p>
+        </TileSection>
+
+        <TileSection title={t('about.skillsProduction')} className="md:col-span-2">
           <SkillGroups groups={profile.skills.production} />
-        </div>
-      </section>
+        </TileSection>
 
-      <section>
-        <SectionHeading>{t('about.skillsBuilding')}</SectionHeading>
-        <div className="mt-4">
+        <TileSection title={t('about.skillsBuilding')} className="md:col-span-2 lg:col-span-1">
           <TagList items={profile.skills.building} variant="highlight" />
-        </div>
-      </section>
-
-      <section>
-        <SectionHeading>{t('about.outsideWork')}</SectionHeading>
-        <p className="mt-3 max-w-2xl leading-relaxed">{profile.outsideWork}</p>
-      </section>
+        </TileSection>
+      </div>
     </div>
   )
 }

@@ -1,30 +1,16 @@
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import ApiPing from '../components/ApiPing'
+import PageHeader from '../components/PageHeader'
 import ProjectBadges from '../components/ProjectBadges'
-import SectionHeading from '../components/SectionHeading'
+import ProjectCover from '../components/ProjectCover'
 import TagList from '../components/TagList'
+import TileSection from '../components/TileSection'
 import { secondaryButton } from '../components/buttonStyles'
+import { tile } from '../components/layoutStyles'
 import { useContent } from '../content'
 import { usePageMeta } from '../hooks/usePageMeta'
 import NotFound from './NotFound'
-
-type DetailSectionProps = {
-  title: string
-  children: ReactNode
-}
-
-// One titled block on the project page. Only this page uses it,
-// so it lives in this file instead of in components/.
-function DetailSection({ title, children }: DetailSectionProps) {
-  return (
-    <section>
-      <SectionHeading>{title}</SectionHeading>
-      <div className="mt-3">{children}</div>
-    </section>
-  )
-}
 
 export default function ProjectDetail() {
   const { t } = useTranslation()
@@ -48,69 +34,82 @@ export default function ProjectDetail() {
   }
 
   return (
-    <article className="space-y-10">
-      <div>
-        <Link to="/projects" className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-          <span aria-hidden="true">←</span> {t('projects.back')}
-        </Link>
-        <header className="mt-8">
-          <ProjectBadges project={project} />
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{project.title}</h1>
-          {project.context && <p className="mt-1 text-slate-500 dark:text-slate-400">{project.context}</p>}
-        </header>
+    <article className="space-y-8">
+      <Link
+        to="/projects"
+        className="inline-block text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+      >
+        <span aria-hidden="true">←</span> {t('projects.back')}
+      </Link>
+
+      <PageHeader eyebrow={<ProjectBadges project={project} />} title={project.title} intro={project.context} />
+
+      {/* The same picture as on the project's card, as a wide banner */}
+      {project.cover && (
+        <div className={`${tile} overflow-hidden`}>
+          <ProjectCover cover={project.cover} />
+        </div>
+      )}
+
+      {/* Large screens: the story on the left (2 columns), quick facts on the right (1 column).
+          items-start lets each column keep its own height instead of stretching. */}
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
+          <TileSection title={t('projects.overview')}>
+            <p className="leading-relaxed">{project.overview}</p>
+          </TileSection>
+
+          {project.highlights && (
+            <TileSection title={project.highlights.heading}>
+              <ul className="list-disc space-y-2 pl-5 leading-relaxed marker:text-slate-400 dark:marker:text-slate-600">
+                {project.highlights.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </TileSection>
+          )}
+
+          {project.learned && (
+            <TileSection title={t('projects.learned')}>
+              <p className="leading-relaxed">{project.learned}</p>
+            </TileSection>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          {project.role && (
+            <TileSection title={t('projects.role')}>
+              <p className="leading-relaxed">{project.role}</p>
+            </TileSection>
+          )}
+
+          <TileSection title={t('projects.tech')}>
+            <TagList items={project.tech} />
+          </TileSection>
+
+          {project.links && (
+            <TileSection title={t('projects.links')}>
+              <ul className="flex flex-wrap gap-2">
+                {project.links.map((link) => (
+                  <li key={link.url}>
+                    {/* Other sites open in a new tab. rel="noopener" without "noreferrer",
+                        so GitHub's traffic stats can see that visitors came from this site. */}
+                    <a href={link.url} target="_blank" rel="noopener" className={secondaryButton}>
+                      {link.label}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </TileSection>
+          )}
+        </div>
       </div>
 
-      <DetailSection title={t('projects.overview')}>
-        <p className="max-w-2xl leading-relaxed">{project.overview}</p>
-      </DetailSection>
-
-      {project.role && (
-        <DetailSection title={t('projects.role')}>
-          <p className="max-w-2xl leading-relaxed">{project.role}</p>
-        </DetailSection>
-      )}
-
-      {project.highlights && (
-        <DetailSection title={project.highlights.heading}>
-          <ul className="max-w-2xl list-disc space-y-2 pl-5 leading-relaxed marker:text-slate-400 dark:marker:text-slate-600">
-            {project.highlights.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </DetailSection>
-      )}
-
-      <DetailSection title={t('projects.tech')}>
-        <TagList items={project.tech} />
-      </DetailSection>
-
-      {project.learned && (
-        <DetailSection title={t('projects.learned')}>
-          <p className="max-w-2xl leading-relaxed">{project.learned}</p>
-        </DetailSection>
-      )}
-
-      {project.links && (
-        <DetailSection title={t('projects.links')}>
-          <ul className="flex flex-wrap gap-3">
-            {project.links.map((link) => (
-              <li key={link.url}>
-                {/* Other sites open in a new tab. rel="noopener" without "noreferrer",
-                    so GitHub's traffic stats can see that visitors came from this site. */}
-                <a href={link.url} target="_blank" rel="noopener" className={secondaryButton}>
-                  {link.label}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </DetailSection>
-      )}
-
       {project.showApiPing && (
-        <DetailSection title={t('projects.tryApi')}>
+        <TileSection title={t('projects.tryApi')}>
           <ApiPing />
-        </DetailSection>
+        </TileSection>
       )}
     </article>
   )

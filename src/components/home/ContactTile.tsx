@@ -29,10 +29,11 @@ export default function ContactTile({ className = '' }: Props) {
 
   // [--focus-color:…] changes the keyboard outline colour for everything inside
   // this tile (the :focus-visible rule in index.css reads --focus-color),
-  // so the outline stays easy to see on the flipped background
+  // so the outline stays easy to see on the flipped background.
+  // reveal: fades in on scroll like the other tiles (this one doesn't use the tile class).
   return (
     <section
-      className={`flex flex-col gap-2.5 rounded-2xl bg-slate-900 p-6 text-white [--focus-color:var(--color-accent-400)] dark:bg-slate-50 dark:text-slate-900 dark:[--focus-color:var(--color-accent-700)] ${className}`}
+      className={`reveal flex flex-col gap-2.5 rounded-2xl bg-slate-900 p-6 text-white [--focus-color:var(--color-accent-400)] dark:bg-slate-50 dark:text-slate-900 dark:[--focus-color:var(--color-accent-700)] ${className}`}
     >
       <SectionHeading variant="inverted">{t('nav.contact')}</SectionHeading>
       <p className="font-display text-3xl font-semibold">{t('contact.title')}</p>

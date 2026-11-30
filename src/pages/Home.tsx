@@ -35,7 +35,9 @@ export default function Home() {
         <IntroTile className="md:col-span-2 lg:col-span-4 lg:row-span-2" />
         <ApiTile className="lg:col-span-2" />
         <LocationTile className="lg:col-span-2" />
-        {building && <ProjectCard project={building} label={t('home.currentlyBuilding')} className="lg:col-span-3" />}
+        {building && (
+          <ProjectCard project={building} label={t('home.currentlyBuilding')} showCover={false} className="lg:col-span-3" />
+        )}
         {promotedJob && <CareerTile job={promotedJob} className="lg:col-span-3" />}
         <StackTile className="lg:col-span-4" />
         <ContactTile className="lg:col-span-2" />

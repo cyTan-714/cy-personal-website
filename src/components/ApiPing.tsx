@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useApiPing } from '../hooks/useApiPing'
 import { primaryButton } from './buttonStyles'
-import { tile } from './layoutStyles'
 
-// The "Try the API" demo on this website's project page. The fetching itself
-// lives in the useApiPing hook, which the homepage's Live API tile uses too.
+// The "Try the API" demo on this website's project page (the page puts it in a tile).
+// The fetching itself lives in the useApiPing hook, which the homepage's Live API tile uses too.
 export default function ApiPing() {
   const { t } = useTranslation()
   const { ping, sendPing } = useApiPing()
@@ -12,7 +11,7 @@ export default function ApiPing() {
   const isLoading = ping.status === 'loading'
 
   return (
-    <div className={`max-w-2xl ${tile} p-6`}>
+    <div className="max-w-2xl">
       <p className="leading-relaxed">{t('projects.pingIntro')}</p>
       <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('projects.pingNote')}</p>
 

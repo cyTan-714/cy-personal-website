@@ -34,6 +34,31 @@
   background-size: var(--dot-size, 18px) var(--dot-size, 18px);
 }
 
+/* Scroll effect: anything with the reveal class fades in and slides up as it
+   scrolls into view. animation-timeline: view() runs the animation by the
+   element's position on screen instead of by time. It only applies when the
+   browser supports it (@supports) and the visitor hasn't asked for less motion
+   (prefers-reduced-motion). Otherwise the element simply shows as normal.
+   It moves the element with transform, so it never clashes with hover effects
+   that use translate (like the project cards lifting). */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      /* From when the element starts entering the screen until 60% of it is in */
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
 @layer base {
   /* color-scheme tells the browser which colours to use for scrollbars and form controls */
   html {

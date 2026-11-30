@@ -57,6 +57,13 @@ export type Profile = {
   }
 }
 
+// An abstract picture for the top of a project card. Work projects never show
+// screenshots of client systems, so each picture is drawn from a few words instead.
+export type Cover =
+  | { kind: 'flow'; steps: string[] } // stages joined by arrows, the last one highlighted
+  | { kind: 'browser'; url: string; frontend: string; backend: string } // a browser window: frontend to backend
+  | { kind: 'tags'; items: string[] } // a few labels
+
 export type Project = {
   slug: string // used in the URL: /projects/<slug>
   title: string
@@ -64,6 +71,7 @@ export type Project = {
   context?: string // e.g. company and industry
   inProgress?: boolean
   featured?: boolean // shown on the homepage
+  cover?: Cover // the picture at the top of the card
   summary: string // one line for project cards
   overview: string
   role?: string
