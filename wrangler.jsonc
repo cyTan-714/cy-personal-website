@@ -4,5 +4,9 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Settings for branch previews: Cloudflare builds a preview of every branch
+  // that isn't main. It's empty because this site has no variables or bindings,
+  // and the assets settings above apply to previews too.
+  "previews": {}
 }
