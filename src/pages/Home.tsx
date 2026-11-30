@@ -1,68 +1,58 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { primaryButton, secondaryButton } from '../components/buttonStyles'
-import { tile } from '../components/layoutStyles'
-import ProfilePhoto from '../components/ProfilePhoto'
 import ProjectCard from '../components/ProjectCard'
-import SectionHeading from '../components/SectionHeading'
+import ApiTile from '../components/home/ApiTile'
+import CareerTile from '../components/home/CareerTile'
+import ContactTile from '../components/home/ContactTile'
+import IntroTile from '../components/home/IntroTile'
+import LocationTile from '../components/home/LocationTile'
+import StackTile from '../components/home/StackTile'
 import { useContent } from '../content'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 export default function Home() {
   const { t } = useTranslation()
-  const { profile, projects } = useContent()
+  const { projects, experience } = useContent()
   // No title on the homepage: it uses the full site title from profile.meta
   usePageMeta()
+
   const featured = projects.filter((project) => project.featured)
+  // The first unfinished project, and the first job with promotions.
+  // find() gives undefined when nothing matches, and then that tile is left out.
+  const building = projects.find((project) => project.inProgress)
+  const promotedJob = experience.find((job) => job.progression)
 
   return (
     <div className="space-y-16">
-      {/* Intro: on phones the photo sits on top, on wider screens it moves right */}
-      <section className="flex flex-col-reverse items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
-        <div className="max-w-xl">
-          <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">{profile.name}</h1>
-          <p className="mt-2 text-lg font-medium text-slate-600 dark:text-slate-400">{profile.headline}</p>
-          <p className="mt-6 leading-relaxed">{profile.intro}</p>
-
-          <p className="mt-4 flex flex-wrap items-center gap-x-2 text-sm text-slate-500 dark:text-slate-400">
-            <span>{profile.location}</span>
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
-              <span className="size-2 rounded-full bg-emerald-500" />
-              {profile.availability}
-            </span>
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            {/* <Link> for pages inside the site */}
-            <Link to="/projects" className={primaryButton}>
-              {t('home.viewWork')}
-            </Link>
-            {/* A plain <a> for a file in /public; it opens in a new tab */}
-            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className={secondaryButton}>
-              {t('home.downloadResume')}
-            </a>
-            <Link to="/contact" className={secondaryButton}>
-              {t('home.contactMe')}
-            </Link>
-          </div>
-        </div>
-
-        <ProfilePhoto name={profile.name} initials={profile.initials} photo={profile.photo} />
-      </section>
+      {/* The tiles (a "bento grid"). Each tile gets its place in the grid through className.
+          Large screens (lg), 6 columns:
+            | intro: 4 columns, 2 rows          | live API: 2 |
+            |                                   | based in: 2 |
+            | currently building: 3 | career: 3              |
+            | stack: 4                          | contact: 2  |
+          Medium screens (md): 2 columns. Phones: 1 column, in the order below. */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
+        <IntroTile className="md:col-span-2 lg:col-span-4 lg:row-span-2" />
+        <ApiTile className="lg:col-span-2" />
+        <LocationTile className="lg:col-span-2" />
+        {building && <ProjectCard project={building} label={t('home.currentlyBuilding')} className="lg:col-span-3" />}
+        {promotedJob && <CareerTile job={promotedJob} className="lg:col-span-3" />}
+        <StackTile className="lg:col-span-4" />
+        <ContactTile className="lg:col-span-2" />
+      </div>
 
       <section>
-        <SectionHeading>{t('home.featured')}</SectionHeading>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">{t('home.featured')}</h2>
+          <Link to="/projects" className="text-sm font-medium text-accent-700 hover:underline dark:text-accent-300">
+            {t('home.allProjects')} <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {featured.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}
         </div>
-      </section>
-
-      <section className={`${tile} p-6`}>
-        <SectionHeading>{t('home.currentlyBuilding')}</SectionHeading>
-        <p className="mt-2 text-slate-700 dark:text-slate-300">{profile.currentlyBuilding}</p>
       </section>
     </div>
   )

@@ -26,10 +26,12 @@
   --color-accent-950: oklch(26.2% 0.051 172.552);
 }
 
-/* A dotted background pattern: add the dot-grid class to any element */
+/* A dotted background pattern: add the dot-grid class to any element.
+   The dots are 18px apart unless the element sets --dot-size, e.g. [--dot-size:9px].
+   var(--dot-size, 18px) means "use --dot-size if it's set, otherwise 18px". */
 @utility dot-grid {
   background-image: radial-gradient(var(--dot-color) 1px, transparent 1.4px);
-  background-size: 18px 18px;
+  background-size: var(--dot-size, 18px) var(--dot-size, 18px);
 }
 
 @layer base {

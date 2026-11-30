@@ -15,11 +15,17 @@ export type Profile = {
   name: string
   initials: string // shown in the photo circle until a photo is added
   photo?: string // a file in /public, e.g. '/photo.jpg'
-  headline: string
+  // Shown under the name: "Software Engineer · PHP/Laravel & .NET".
+  // Two parts, so the homepage can colour the second part.
+  headline: {
+    title: string
+    focus: string
+  }
   intro: string
   location: string
+  city: string // the short version, for the homepage's "Based in" tile
+  workPreference: string // e.g. "Onsite or hybrid in KL or PJ"
   availability: string
-  currentlyBuilding: string
   email: string
   github: string
   linkedin: string
@@ -28,6 +34,11 @@ export type Profile = {
   skills: {
     production: SkillGroup[]
     building: string[]
+    // A short pick from the two lists above, for the homepage's Stack tile
+    shortlist: {
+      production: string[]
+      building: string[]
+    }
   }
   outsideWork: string
   contactIntro: string
@@ -78,6 +89,7 @@ export type Job = {
   industry?: string
   period: string
   progression?: CareerStep[] // titles held in this job, oldest first
+  progressionSummary?: string // one line about the progression, shown on the homepage
   highlights: string[]
 }
 

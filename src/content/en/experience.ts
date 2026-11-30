@@ -11,6 +11,7 @@ export const experience: Job[] = [
       { title: 'Mid-Level', date: 'Jun 2025' },
       { title: 'Senior', date: 'Apr 2026' },
     ],
+    progressionSummary: 'Junior to Senior at DCAP Digital in just over two years',
     highlights: [
       'Developed and maintained a production hire-purchase platform supporting end-to-end loan processes for dealers and financiers.',
       'Built the internal Repossession Platform from scratch as the sole developer, including database architecture, business logic and workflows covering pre-repossession, RO issuance, repossession, redemption, auction and trade-in.',

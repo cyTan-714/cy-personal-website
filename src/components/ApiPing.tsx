@@ -1,52 +1,13 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useApiPing } from '../hooks/useApiPing'
 import { primaryButton } from './buttonStyles'
 import { tile } from './layoutStyles'
 
-// Set at build time: from .env.development locally,
-// and from the Cloudflare build variable in production
-const API_URL = import.meta.env.VITE_API_URL
-
-// The JSON that GET /api/hello sends back (see Program.cs in the API repo)
-type HelloResponse = {
-  message: string
-  serverTime: string
-}
-
-// Every state the demo can be in. Each state carries only the data it needs:
-// `data` exists only after a reply, `reason` only after a failure.
-type PingState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; data: HelloResponse; seconds: string }
-  | { status: 'error'; reason: string }
-
+// The "Try the API" demo on this website's project page. The fetching itself
+// lives in the useApiPing hook, which the homepage's Live API tile uses too.
 export default function ApiPing() {
   const { t } = useTranslation()
-  const [ping, setPing] = useState<PingState>({ status: 'idle' })
-
-  // Runs on click, not when the page opens, so the free server is only
-  // woken up when a visitor actually asks for it
-  async function sendPing() {
-    setPing({ status: 'loading' })
-    const startedAt = performance.now() // a stopwatch, in milliseconds
-
-    try {
-      const response = await fetch(`${API_URL}/api/hello`, {
-        headers: { Accept: 'application/json' }, // ask for JSON back
-      })
-      // fetch only throws when there's no reply at all, so check the status code too
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`)
-      }
-      const data: HelloResponse = await response.json()
-      const seconds = ((performance.now() - startedAt) / 1000).toFixed(1)
-      setPing({ status: 'success', data, seconds })
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error)
-      setPing({ status: 'error', reason })
-    }
-  }
+  const { ping, sendPing } = useApiPing()
 
   const isLoading = ping.status === 'loading'
 

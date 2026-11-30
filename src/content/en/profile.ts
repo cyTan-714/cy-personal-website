@@ -4,12 +4,16 @@ export const profile: Profile = {
   name: 'Tan Chee Yang',
   initials: 'CY',
   photo: '/images/my_photo_1.jpg',
-  headline: 'Software Engineer · PHP/Laravel & .NET',
+  headline: {
+    title: 'Software Engineer',
+    focus: 'PHP/Laravel & .NET',
+  },
   intro:
     "I build backend systems, REST APIs and production web applications. For three years I've delivered Laravel systems in fintech and enterprise, from database design to production support. Now I'm building with .NET too.",
   location: 'Kuala Lumpur, Malaysia',
+  city: 'Kuala Lumpur',
+  workPreference: 'Onsite or hybrid in KL or PJ',
   availability: 'Available immediately',
-  currentlyBuilding: 'An exercise tracker with ASP.NET Core, React and PostgreSQL.',
   email: 'tancheeyang12@gmail.com',
   github: 'https://github.com/cyTan-714',
   linkedin: 'https://www.linkedin.com/in/cy-tan-39380236a',
@@ -45,6 +49,10 @@ export const profile: Profile = {
       'Render',
       'GitHub',
     ],
+    shortlist: {
+      production: ['PHP', 'Laravel', 'MySQL', 'PostgreSQL', 'REST APIs', 'AWS', 'Pusher'],
+      building: ['C#', 'ASP.NET Core', 'React', 'TypeScript', 'Docker'],
+    },
   },
   outsideWork:
     "When I'm not coding, I'm usually running, hiking, at the gym or bouldering. That's why I'm building my own exercise tracker.",

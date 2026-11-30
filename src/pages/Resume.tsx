@@ -79,7 +79,7 @@ export default function Resume() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t('resume.title')}</h1>
           <p className="mt-2 text-slate-600 dark:text-slate-400">
-            {profile.name} · {profile.headline}
+            {profile.name} · {profile.headline.title} · {profile.headline.focus}
           </p>
         </div>
         {/* download: the browser saves the file under this name instead of opening it */}

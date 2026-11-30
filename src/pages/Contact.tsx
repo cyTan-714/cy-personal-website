@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { primaryButton, secondaryButton } from '../components/buttonStyles'
 import { labelRow, tile } from '../components/layoutStyles'
 import { useContent } from '../content'
+import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 type ContactRow = {
@@ -11,8 +11,6 @@ type ContactRow = {
   href?: string // makes the value a link
   external?: boolean // opens in a new tab
 }
-
-type CopyStatus = 'idle' | 'copied' | 'failed'
 
 const linkClass =
   'font-medium text-slate-900 dark:text-white underline decoration-accent-300 dark:decoration-accent-700 underline-offset-4 transition hover:decoration-accent-600 dark:hover:decoration-accent-400'
@@ -28,26 +26,9 @@ export default function Contact() {
   const { t } = useTranslation()
   const { profile } = useContent()
   usePageMeta({ title: t('nav.contact') })
-  const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
-
-  async function copyEmail() {
-    try {
-      // The browser's clipboard. It only works on https:// pages and localhost.
-      await navigator.clipboard.writeText(profile.email)
-      setCopyStatus('copied')
-    } catch {
-      setCopyStatus('failed')
-    }
-  }
-
-  // Two seconds after "Copied!" appears, hide it again. The function we return
-  // is the cleanup: React runs it if copyStatus changes again or the visitor
-  // leaves the page first, so an old timer never fires late.
-  useEffect(() => {
-    if (copyStatus !== 'copied') return
-    const timer = setTimeout(() => setCopyStatus('idle'), 2000)
-    return () => clearTimeout(timer)
-  }, [copyStatus])
+  // The copy logic lives in a hook, shared with the Contact tile on the homepage.
+  // `status: copyStatus` renames `status` to `copyStatus` for this page.
+  const { status: copyStatus, copy } = useCopyToClipboard()
 
   // Prepared here, then looped over below, like building an array in a
   // Laravel controller and using @foreach in the Blade view
@@ -78,7 +59,7 @@ export default function Contact() {
           <a href={`mailto:${profile.email}`} className={primaryButton}>
             {t('contact.emailMe')}
           </a>
-          <button type="button" onClick={copyEmail} className={secondaryButton}>
+          <button type="button" onClick={() => copy(profile.email)} className={secondaryButton}>
             {t('contact.copyEmail')}
           </button>
           {/* aria-live: screen readers announce the message when it appears */}
