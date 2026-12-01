@@ -4,10 +4,12 @@ import { useState } from 'react'
 // and from the Cloudflare build variable in production
 const API_URL = import.meta.env.VITE_API_URL
 
-// The JSON that GET /api/hello sends back (see Program.cs in the API repo)
-export type HelloResponse = {
+// The JSON that POST /api/pings sends back (see Program.cs in the API repo).
+// pingCount is how many pings the API has saved in its database so far.
+export type PingResponse = {
   message: string
   serverTime: string
+  pingCount: number
 }
 
 // Every state a ping can be in. Each state carries only the data it needs:
@@ -15,7 +17,7 @@ export type HelloResponse = {
 export type PingState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'success'; data: HelloResponse; code: number; seconds: string }
+  | { status: 'success'; data: PingResponse; code: number; seconds: string }
   | { status: 'error'; reason: string }
 
 // Just the state names: 'idle' | 'loading' | 'success' | 'error'
@@ -34,14 +36,16 @@ export function useApiPing() {
     const startedAt = performance.now() // a stopwatch, in milliseconds
 
     try {
-      const response = await fetch(`${API_URL}/api/hello`, {
+      // POST rather than GET, because the API saves each ping in its database
+      const response = await fetch(`${API_URL}/api/pings`, {
+        method: 'POST',
         headers: { Accept: 'application/json' }, // ask for JSON back
       })
       // fetch only throws when there's no reply at all, so check the status code too
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`)
       }
-      const data: HelloResponse = await response.json()
+      const data: PingResponse = await response.json()
       const seconds = ((performance.now() - startedAt) / 1000).toFixed(1)
       setPing({ status: 'success', data, code: response.status, seconds })
     } catch (error) {

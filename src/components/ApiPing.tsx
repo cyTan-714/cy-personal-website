@@ -29,7 +29,7 @@ export default function ApiPing() {
         {ping.status === 'success' && (
           <div className="mt-4">
             <p className="font-medium text-emerald-700 dark:text-emerald-400">
-              {t('projects.pingReply', { seconds: ping.seconds })}
+              {t('projects.pingReply', { seconds: ping.seconds, number: ping.data.pingCount })}
             </p>
             {/* The JSON the API sent back, pretty-printed */}
             <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-900 dark:bg-slate-950 p-4 text-xs leading-relaxed text-slate-100">

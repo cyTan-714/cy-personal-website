@@ -17,7 +17,8 @@ const statusStyles: Record<PingStatus, { dot: string; text: string }> = {
   error: { dot: 'bg-red-500', text: 'text-red-700 dark:text-red-400' },
 }
 
-// A live call to the .NET API on Render, using the same hook as the project page's demo
+// A live call to the .NET API on Render, which saves each ping in its Postgres database.
+// It uses the same hook as the project page's demo.
 export default function ApiTile({ className = '' }: Props) {
   const { t } = useTranslation()
   const { ping, sendPing } = useApiPing()
@@ -46,15 +47,15 @@ export default function ApiTile({ className = '' }: Props) {
         className="rounded-xl bg-slate-100 px-3.5 py-3 font-mono text-[13px] leading-relaxed text-slate-600 dark:bg-slate-800 dark:text-slate-300"
       >
         <p>
-          <span className="font-semibold text-accent-700 dark:text-accent-300">GET</span> /api/hello
+          <span className="font-semibold text-accent-700 dark:text-accent-300">POST</span> /api/pings
         </p>
         {ping.status === 'idle' && <p>{t('home.apiIdleLine')}</p>}
         {ping.status === 'loading' && <p>{t('projects.pinging')}</p>}
         {ping.status === 'success' && (
           <>
             <p>{t('home.apiReplyLine', { code: ping.code, seconds: ping.seconds })}</p>
-            {/* The message the API sent, in quotes like in the JSON */}
-            <p className="break-words">{JSON.stringify(ping.data.message)}</p>
+            {/* The running total, counted by the API in its database */}
+            <p>{t('home.apiCountLine', { number: ping.data.pingCount })}</p>
           </>
         )}
         {ping.status === 'error' && (
