@@ -41,17 +41,19 @@ export const profile: Profile = {
     building: [
       'C#',
       'ASP.NET Core (.NET 10)',
+      'Entity Framework Core',
       'React',
       'TypeScript',
       'Vite',
       'Docker',
       'Cloudflare Workers',
       'Render',
+      'Neon',
       'GitHub',
     ],
     shortlist: {
       production: ['PHP', 'Laravel', 'MySQL', 'PostgreSQL', 'REST APIs', 'AWS', 'Pusher'],
-      building: ['C#', 'ASP.NET Core', 'React', 'TypeScript', 'Docker'],
+      building: ['C#', 'ASP.NET Core', 'EF Core', 'React', 'TypeScript', 'Docker'],
     },
   },
   outsideWork:

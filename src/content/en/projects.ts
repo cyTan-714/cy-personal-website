@@ -61,6 +61,7 @@ export const projects: Project[] = [
       items: [
         'A React + TypeScript (Vite) frontend on Cloudflare Workers',
         'An ASP.NET Core (.NET 10) API in Docker on Render',
+        'A Postgres database on Neon, used through Entity Framework Core',
         'Every push to GitHub deploys automatically',
       ],
     },
@@ -70,12 +71,14 @@ export const projects: Project[] = [
       'Vite',
       'Tailwind CSS',
       'ASP.NET Core (.NET 10)',
+      'Entity Framework Core',
+      'PostgreSQL (Neon)',
       'Docker',
       'Cloudflare Workers',
       'Render',
     ],
     learned:
-      'Docker multi-stage builds, deploying automatically from GitHub, CORS, build-time vs runtime configuration, and free-tier trade-offs like cold starts.',
+      'Docker multi-stage builds, deploying automatically from GitHub, CORS, build-time vs runtime configuration, database migrations with EF Core, keeping secrets out of the repo, and free-tier trade-offs like cold starts.',
     links: [
       { label: 'Live site', url: 'https://tancheeyang.com' },
       { label: 'Frontend repo', url: 'https://github.com/cyTan-714/cy-personal-website' },

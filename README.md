@@ -19,6 +19,7 @@ I built this site to learn modern .NET by shipping something real. The backend l
 |---|---|
 | `src/pages/` | One component per page |
 | `src/components/` | Shared pieces: navbar, footer, cards, buttons |
+| `src/hooks/` | Shared logic, such as calling the API or copying text |
 | `src/content/` | The page content (profile, projects, experience), kept separate from the layout |
 | `src/locales/` | Short interface labels, one file per language |
 
@@ -29,7 +30,7 @@ npm install
 npm run dev
 ```
 
-The "Ping the API" button calls the URL in `.env.development` (`VITE_API_URL`). To see it work locally, run the API as well (`dotnet run` in the API repo).
+The Ping buttons call `POST /api/pings` on the API at `VITE_API_URL` (set in `.env.development`). To see them work locally, run the API as well: `dotnet run` in the API repo, with its development database set up as its README explains.
 
 ## Copyright
 

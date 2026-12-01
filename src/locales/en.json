@@ -22,6 +22,7 @@
     "apiNoReply": "No reply",
     "apiIdleLine": "No request sent yet",
     "apiReplyLine": "{{code}} OK · replied in {{seconds}} s",
+    "apiCountLine": "Ping #{{number}}, saved in the database",
     "apiErrorLine": "{{reason}}. Try again in a moment.",
     "pingApi": "Ping the .NET API",
     "pingNote": "Free server: the first ping can take about a minute.",
@@ -57,9 +58,9 @@
     "ping": "Ping the API",
     "pinging": "Waiting for a reply…",
     "tryApi": "Try the API",
-    "pingIntro": "This site's API is a separate ASP.NET Core app running in Docker on Render. The button below calls it straight from your browser.",
+    "pingIntro": "This site's API is a separate ASP.NET Core app running in Docker on Render. The button below calls it straight from your browser, and the API saves each ping in its Postgres database.",
     "pingNote": "It runs on Render's free plan, which puts it to sleep when nobody is using it, so the first ping after a quiet spell can take about a minute.",
-    "pingReply": "Replied in {{seconds}} s",
+    "pingReply": "Replied in {{seconds}} s · ping #{{number}}",
     "pingError": "Could not reach the API ({{reason}}). It may still be waking up, so try again in a moment."
   },
   "resume": {
