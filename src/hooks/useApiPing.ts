@@ -1,8 +1,5 @@
 import { useState } from 'react'
-
-// Set at build time: from .env.development locally,
-// and from the Cloudflare build variable in production
-const API_URL = import.meta.env.VITE_API_URL
+import { API_URL } from '../lib/api'
 
 // The JSON that POST /api/pings sends back (see Program.cs in the API repo).
 // pingCount is how many pings the API has saved in its database so far.

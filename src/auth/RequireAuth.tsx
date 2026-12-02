@@ -1,0 +1,33 @@
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Navigate, useLocation } from 'react-router'
+import { useAuth } from './authContext'
+
+type Props = {
+  children: ReactNode
+}
+
+// Wraps pages only you can open, a bit like Laravel's auth middleware on a route.
+// Signed in: shows the page. Signed out: sends you to the sign-in page and remembers
+// where you were going. Still checking: shows a short message.
+export default function RequireAuth({ children }: Props) {
+  const { t } = useTranslation()
+  const { auth } = useAuth()
+  const location = useLocation()
+
+  if (auth.status === 'checking') {
+    return (
+      <div aria-live="polite" className="py-24 text-center text-slate-500 dark:text-slate-400">
+        <p>{t('auth.checking')}</p>
+        <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
+      </div>
+    )
+  }
+
+  if (auth.status === 'signedOut') {
+    // replace: the sign-in page takes this page's place in the history, so Back doesn't loop
+    return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />
+  }
+
+  return children
+}

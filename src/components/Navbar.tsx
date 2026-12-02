@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
+import { useAuth } from '../auth/authContext'
 import { useContent } from '../content'
 import ThemeToggle from './ThemeToggle'
 import { iconButton } from './buttonStyles'
@@ -12,6 +13,10 @@ const links = [
   { to: '/resume', label: 'nav.resume' },
   { to: '/contact', label: 'nav.contact' },
 ] as const
+
+// Shown only while signed in. There's no public "Sign in" link:
+// the owner opens /sign-in directly.
+const dashboardLink = { to: '/dashboard', label: 'nav.dashboard' } as const
 
 // NavLink tells us whether its page is the one being shown (isActive),
 // so the current page's link can look different
@@ -64,7 +69,11 @@ function CloseIcon() {
 export default function Navbar() {
   const { t } = useTranslation()
   const { profile } = useContent()
+  const { auth } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+
+  // The Dashboard link joins the menu once you're signed in
+  const navLinks = auth.status === 'signedIn' ? [...links, dashboardLink] : links
 
   // While the phone menu is open, pressing Escape closes it. The cleanup
   // removes the key listener again as soon as the menu closes.
@@ -98,7 +107,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           {/* hidden + sm:flex: hidden on phones, a row of links from 640px wide */}
           <ul className="hidden items-center gap-1 text-sm sm:flex">
-            {links.map((link) => (
+            {navLinks.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} className={desktopLinkClass}>
                   {t(link.label)}
@@ -128,7 +137,7 @@ export default function Navbar() {
           id="mobile-menu"
           className="space-y-1 border-t border-slate-200/70 px-4 py-3 sm:hidden dark:border-slate-800/70"
         >
-          {links.map((link) => (
+          {navLinks.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} onClick={closeMenu} className={mobileLinkClass}>
                 {t(link.label)}

@@ -4,6 +4,7 @@
     "projects": "Projects",
     "resume": "Resume",
     "contact": "Contact",
+    "dashboard": "Dashboard",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
@@ -92,5 +93,39 @@
     "message": "This page doesn't exist.",
     "backHome": "Go back home",
     "viewProjects": "View my projects"
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signInIntro": "This is where I sign in to my private dashboard. You don't need an account to look around the site.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "wakeNote": "Free server: the first try can take about a minute.",
+    "checking": "Checking your sign-in…",
+    "cookieBlocked": "The password was right, but this browser didn't keep the sign-in cookie. Sign in on tancheeyang.com rather than a preview link.",
+    "signUpTitle": "Create an account",
+    "signUpIntro": "Sign-up is switched off most of the time. It opens only when I turn it on in the API's settings.",
+    "checkingSignUp": "Checking whether sign-up is open…",
+    "signUpClosed": "Sign-up is closed",
+    "signUpClosedMessage": "New accounts can't be created right now. You can still look around the rest of the site.",
+    "name": "Name",
+    "nameOptional": "Name (optional)",
+    "passwordHint": "At least 10 characters.",
+    "signUp": "Create account",
+    "signingUp": "Creating your account…",
+    "dashboardTitle": "Hi, {{name}}",
+    "dashboardIntro": "Only you can see this page. Visitor stats and the exercise tracker will appear here as they're built.",
+    "account": "Account",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "comingSoon": "Coming soon",
+    "comingStats": "Visitor stats: page views and clicks, without cookies",
+    "comingTracker": "Exercise tracker: gym sessions, bouldering and body weight"
+  },
+  "errors": {
+    "unreachable": "Couldn't reach the server. It may still be waking up, so try again in a moment.",
+    "tooManyAttempts": "Too many attempts. Wait a minute, then try again.",
+    "http": "Something went wrong (HTTP {{status}}). Try again in a moment."
   }
 }

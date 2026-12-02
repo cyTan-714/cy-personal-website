@@ -1,0 +1,103 @@
+import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Navigate, useLocation } from 'react-router'
+import { useAuth } from '../auth/authContext'
+import PageHeader from '../components/PageHeader'
+import { primaryButton } from '../components/buttonStyles'
+import { fieldLabel, formError, textInput } from '../components/formStyles'
+import { tile } from '../components/layoutStyles'
+import { usePageMeta } from '../hooks/usePageMeta'
+
+export default function SignIn() {
+  const { t } = useTranslation()
+  const { auth, signIn } = useAuth()
+  const location = useLocation()
+  usePageMeta({ title: t('auth.signInTitle') })
+
+  // Controlled inputs: React keeps each field's value in state, a bit like
+  // old() values in a Blade form
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  // Once signed in, go to the page that sent you here, or to your dashboard.
+  // This comes after all the hooks above, because hooks must run on every render.
+  const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+  if (auth.status === 'signedIn') {
+    return <Navigate to={from} replace />
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault() // stop the browser's own submit, which would reload the page
+    setError(null)
+    setSubmitting(true)
+    try {
+      // If it works, the sign-in state changes and the <Navigate> above moves you on
+      await signIn(email, password)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* React 19 moves this into the page's <head>: keeps the page out of search results */}
+      <meta name="robots" content="noindex" />
+      <PageHeader title={t('auth.signInTitle')} intro={t('auth.signInIntro')} />
+
+      <form onSubmit={handleSubmit} className={`${tile} max-w-md space-y-5 p-6`}>
+        <div>
+          <label htmlFor="email" className={fieldLabel}>
+            {t('auth.email')}
+          </label>
+          {/* autoComplete="username" tells password managers this is the account name, even as an email */}
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className={textInput}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="password" className={fieldLabel}>
+            {t('auth.password')}
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className={textInput}
+          />
+        </div>
+
+        {/* role="alert": screen readers read the error out straight away */}
+        {error && (
+          <p role="alert" className={formError}>
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className={`${primaryButton} w-full justify-center disabled:cursor-wait disabled:opacity-60`}
+        >
+          {submitting ? t('auth.signingIn') : t('auth.signIn')}
+        </button>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{t('auth.wakeNote')}</p>
+      </form>
+    </div>
+  )
+}
