@@ -7,10 +7,12 @@ import { fieldHint, fieldLabel, formError, textInput } from '../components/formS
 import { plainTile } from '../components/layoutStyles'
 import ExerciseCard from '../components/tracker/ExerciseCard'
 import ExercisePicker from '../components/tracker/ExercisePicker'
+import PastDayPicker from '../components/tracker/PastDayPicker'
 import { usePageMeta } from '../hooks/usePageMeta'
 import {
   MAX_EXERCISES,
   clearPending,
+  daysAgo,
   fillFromDraft,
   fromExercise,
   loadPending,
@@ -134,10 +136,12 @@ export default function LogPast() {
     navigate('/dashboard/log')
   }
 
-  // "Thu, Dec 3 · 7:30 AM · 52 min", or "… · length not recorded"
-  function whenLine(startedAt: string, endedAt: string | null) {
+  // "Today · 7:30 AM · 52 min", "Thu, Dec 3 · 7:30 AM · …", or "… · length not recorded"
+  function whenLine(startedAt: string, endedAt: string | null, date: string | undefined) {
+    const day =
+      date === today() ? t('tracker.log.today') : date === daysAgo(1) ? t('tracker.log.yesterday') : formatDay(startedAt)
     const length = endedAt ? formatMinutes(minutesBetween(startedAt, endedAt)) : t('tracker.log.noLength')
-    return `${formatDay(startedAt)} · ${formatTime(startedAt)} · ${length}`
+    return `${day} · ${formatTime(startedAt)} · ${length}`
   }
 
   return (
@@ -157,22 +161,8 @@ export default function LogPast() {
       {askingTimes ? (
         <form onSubmit={(event) => submitTimes(event, session)} noValidate className={`${plainTile} max-w-2xl space-y-5 p-5 sm:p-6`}>
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('tracker.log.whenTitle')}</h2>
-          <div className="grid gap-5 sm:grid-cols-3">
-            <div>
-              <label htmlFor="past-date" className={fieldLabel}>
-                {t('tracker.log.day')}
-              </label>
-              <input
-                id="past-date"
-                type="date"
-                required
-                min="2020-01-01"
-                max={today()}
-                value={times.date}
-                onChange={(event) => setTimes({ ...times, date: event.target.value })}
-                className={textInput}
-              />
-            </div>
+          <PastDayPicker value={times.date} onChange={(date) => setTimes({ ...times, date })} />
+          <div className="grid max-w-md grid-cols-2 gap-4">
             <div>
               <label htmlFor="past-time" className={fieldLabel}>
                 {t('tracker.log.started')}
@@ -247,7 +237,7 @@ export default function LogPast() {
           <div className={`${plainTile} flex max-w-2xl flex-wrap items-center justify-between gap-3 py-3 pr-3 pl-5`}>
             <p className="text-sm">
               <span className="sr-only">{t('tracker.log.whenTitle')} </span>
-              <span className="font-medium text-slate-900 dark:text-white">{whenLine(session.startedAt, session.endedAt)}</span>
+              <span className="font-medium text-slate-900 dark:text-white">{whenLine(session.startedAt, session.endedAt, session.past?.date)}</span>
             </p>
             <button type="button" onClick={() => setEditingTimes(true)} className={secondaryButton}>
               {t('tracker.log.changeTimes')}

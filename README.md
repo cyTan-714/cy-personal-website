@@ -55,7 +55,7 @@ Private pages under `/dashboard`, so they need sign-in and aren't counted in the
 
 - `/dashboard/log`: the start of every session. **Start now** logs a workout as you go; **Add a past session** saves one you've already done. A session that isn't saved yet shows here first, to continue or discard.
 - `/dashboard/log/live`: a session as you train. A clock, last time's sets filled in to tick off, `+2.5 kg` and `+1 rep` buttons, a rest countdown on screen after each set (no sound), a notes field per exercise, and a **PR** badge when a set beats your best. Only ticked sets are saved.
-- `/dashboard/log/past`: a session you're adding afterwards. Pick the day and start time (the length is optional), and the sets are filled in from the last session before that day. Every set you fill in is saved.
+- `/dashboard/log/past`: a session you're adding afterwards. Tap the day (Today, Yesterday or one of the last few days, or **Earlier…** for an older one), then the start time (the length is optional), and the sets are filled in from the last session before that day. Every set you fill in is saved.
 - `/dashboard/log/finish`: the wrap-up. Totals, who can see the session, a note, then **Save session**, which shows your new personal records once it's saved.
 
 The session you're logging is kept in the browser's `localStorage` until the API has saved it, so closing the page or losing signal doesn't lose it, and there's one at a time. If the free server is asleep, saving keeps trying every few seconds for about two minutes. Each session carries an id made on the phone (`clientId`), so sending it twice saves it once.

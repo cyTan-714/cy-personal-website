@@ -164,10 +164,31 @@ export function startLive(draft: SessionDraft): PendingSession {
   }
 }
 
-// Today in your own time zone, like "2026-12-03"
+// A day in your own time zone, like "2026-12-03"
+function localDate(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+// Today, and the day a number of days back (1 is yesterday), in your own time zone
 export function today() {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  return localDate(new Date())
+}
+
+export function daysAgo(days: number) {
+  const date = new Date()
+  date.setDate(date.getDate() - days) // goes back across months and years on its own
+  return localDate(date)
+}
+
+// The last few days for the day buttons, newest first: each one's date, short weekday
+// ("Wed") and day of the month (2)
+export function recentDays(count: number) {
+  const weekday = new Intl.DateTimeFormat(i18n.language, { weekday: 'short' })
+  return Array.from({ length: count }, (_, back) => {
+    const date = new Date()
+    date.setDate(date.getDate() - back)
+    return { date: localDate(date), weekday: weekday.format(date), day: date.getDate() }
+  })
 }
 
 // A session you're adding afterwards. It asks when it was first, then fills in the sets.
