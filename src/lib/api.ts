@@ -4,20 +4,32 @@ import i18n from '../i18n'
 // and https://api.tancheeyang.com on the live site (from the Cloudflare build variable)
 export const API_URL = import.meta.env.VITE_API_URL
 
-// An error from the API: the HTTP status (401, 403, 429…) and a message to show.
-// The status is 0 when no reply came back at all.
+// The JSON the API sends with an error ("problem details"). ASP.NET Core writes
+// { "detail": "Wrong email or password." }, or for invalid input
+// { "errors": { "name": ["Give the workout a name of up to 60 characters."] } }.
+// Some errors add fields of their own, like exerciseId when an exercise's name is taken.
+export type Problem = {
+  detail?: string
+  errors?: Record<string, string[]>
+  [field: string]: unknown
+}
+
+// An error from the API: the HTTP status (401, 403, 429…), a message to show, and the
+// problem details when there were any. The status is 0 when no reply came back at all.
 export class ApiError extends Error {
   status: number
+  problem: Problem | null
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, problem: Problem | null = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.problem = problem
   }
 }
 
 type ApiOptions = {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown // sent as JSON
 }
 
@@ -44,34 +56,37 @@ export async function apiFetch<T>(path: string, { method = 'GET', body }: ApiOpt
   }
 
   if (!response.ok) {
-    throw new ApiError(response.status, await readErrorMessage(response))
+    const problem = await readProblem(response)
+    throw new ApiError(response.status, errorMessage(response.status, problem), problem)
   }
 
-  // 204 No Content (sign-in, sign-out) has no body to read
+  // 204 No Content (signing in or out, deleting, reordering) has no body to read
   if (response.status === 204) {
     return undefined as T
   }
   return (await response.json()) as T
 }
 
-// ASP.NET Core describes errors as "problem details" JSON, for example
-// { "detail": "Wrong email or password." }, or for invalid input
-// { "errors": { "PasswordTooShort": ["Passwords must be at least 10 characters."] } }.
-// This picks out a message people can read.
-async function readErrorMessage(response: Response): Promise<string> {
+// The problem details in an error reply, or null when there's no JSON in it.
+// The rate limiter's 429, for one, has an empty body.
+async function readProblem(response: Response): Promise<Problem | null> {
   try {
-    const problem = await response.json()
-    if (problem.errors) {
-      return Object.values(problem.errors).flat().join(' ')
-    }
-    if (problem.detail) {
-      return problem.detail
-    }
+    return (await response.json()) as Problem
   } catch {
-    // No JSON in the reply. The rate limiter's 429, for one, has an empty body.
+    return null
   }
-  if (response.status === 429) {
+}
+
+// Picks out a message people can read
+function errorMessage(status: number, problem: Problem | null): string {
+  if (problem?.errors) {
+    return Object.values(problem.errors).flat().join(' ')
+  }
+  if (problem?.detail) {
+    return problem.detail
+  }
+  if (status === 429) {
     return i18n.t('errors.tooManyAttempts')
   }
-  return i18n.t('errors.http', { status: response.status })
+  return i18n.t('errors.http', { status })
 }

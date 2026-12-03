@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import TileSection from '../components/TileSection'
+import { choiceButton, choiceChosen, choiceIdle } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import DailyChart from '../components/stats/DailyChart'
@@ -15,11 +16,6 @@ import { CLICK_EVENTS } from '../lib/track'
 // The date ranges you can pick, in days
 const RANGES = [7, 30, 90] as const
 type Range = (typeof RANGES)[number]
-
-const rangeButton = 'inline-flex min-h-11 items-center rounded-xl border px-4 text-sm font-medium transition'
-const rangeIdle =
-  'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800'
-const rangeChosen = 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
 
 type StatTileProps = {
   label: string
@@ -90,12 +86,7 @@ export default function Stats() {
   return (
     <div className="space-y-8">
       <meta name="robots" content="noindex" />
-      <Link
-        to="/dashboard"
-        className="inline-block text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-      >
-        <span aria-hidden="true">←</span> {t('nav.dashboard')}
-      </Link>
+      <BackLink to="/dashboard">{t('nav.dashboard')}</BackLink>
       <PageHeader title={t('stats.title')} intro={t('stats.intro')} />
 
       {/* The range buttons sit in one row above everything they change */}
@@ -106,7 +97,7 @@ export default function Stats() {
             type="button"
             aria-pressed={option === range}
             onClick={() => chooseRange(option)}
-            className={`${rangeButton} ${option === range ? rangeChosen : rangeIdle}`}
+            className={`${choiceButton} ${option === range ? choiceChosen : choiceIdle}`}
           >
             {t('stats.lastDays', { count: option })}
           </button>

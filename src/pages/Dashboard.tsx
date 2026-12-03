@@ -78,8 +78,16 @@ export default function Dashboard() {
           </Link>
         </TileSection>
 
-        <TileSection title={t('auth.comingSoon')} className="md:col-span-2">
-          <p className="leading-relaxed">{t('auth.comingTracker')}</p>
+        <TileSection title={t('tracker.title')} className="md:col-span-2">
+          <p className="leading-relaxed">{t('tracker.dashboardSummary')}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link to="/dashboard/workouts" className={primaryButton}>
+              {t('tracker.openWorkouts')}
+            </Link>
+            <Link to="/dashboard/settings" className={secondaryButton}>
+              {t('tracker.openSettings')}
+            </Link>
+          </div>
         </TileSection>
       </div>
     </div>
