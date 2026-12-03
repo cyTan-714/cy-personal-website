@@ -20,10 +20,11 @@ I built this site to learn modern .NET by shipping something real. The backend l
 | Folder | What's in it |
 |---|---|
 | `src/pages/` | One component per page |
-| `src/components/` | Shared pieces: navbar, footer, cards, buttons |
+| `src/components/` | Shared pieces: navbar, footer, cards, buttons, the pop-up `Dialog` |
+| `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons |
 | `src/hooks/` | Shared logic, such as calling the API or copying text |
 | `src/auth/` | Who is signed in, shared with every page, and the guard for private pages |
-| `src/lib/` | The small HTTP client that calls the API, and visit tracking (`track.ts`) |
+| `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), and the tracker's API calls and types (`tracker.ts`) |
 | `src/content/` | The page content (profile, projects, experience), kept separate from the layout |
 | `src/locales/` | Short interface labels, one file per language |
 
@@ -38,11 +39,21 @@ The Ping buttons call `POST /api/pings` on the API at `VITE_API_URL` (set in `.e
 
 ## Signing in
 
-`/sign-in` and the private `/dashboard` aren't in the menu; the Dashboard link appears once I'm signed in, and the dashboard links to the visitor stats at `/dashboard/stats`. The API sets an HttpOnly login cookie, and the site sends it back on each call with `credentials: 'include'`.
+`/sign-in` and the private `/dashboard` aren't in the menu; the Dashboard link appears once I'm signed in, and the dashboard links to the visitor stats at `/dashboard/stats` and to the exercise tracker (below). The API sets an HttpOnly login cookie, and the site sends it back on each call with `credentials: 'include'`.
 
 - Sign-up at `/sign-up` stays closed unless the API's `Auth:AllowRegistration` setting is `true`, as it is in the API's development settings.
 - The cookie only works when the site and the API are on the same site: `localhost`, or `tancheeyang.com` with `api.tancheeyang.com`. Preview links on `workers.dev` can't sign in.
 - To try it locally, run the API (`dotnet run`) and this site (`npm run dev`), then create an account at http://localhost:5173/sign-up.
+
+## Exercise tracker
+
+Private pages under `/dashboard`, so they need sign-in and aren't counted in the visitor stats. They use the API's tracker endpoints.
+
+- `/dashboard/workouts`: your workouts in your order, with arrows to move them. Every account starts with its own Push, Pull and Leg day.
+- `/dashboard/workouts/new` and `/dashboard/workouts/:id`: a workout's name and exercises. **Add exercises** opens a picker with search and muscle-group filters, where you can also add an exercise of your own. Tapping an exercise's name opens its details: your own exercises can change their name, group and equipment, and any exercise can have its own weight step.
+- `/dashboard/settings`: the rest timer, who sees new sessions by default, and the weight steps by equipment. Changes are saved as you make them.
+
+Logging sessions, live or added afterwards, comes next.
 
 ## Copyright
 

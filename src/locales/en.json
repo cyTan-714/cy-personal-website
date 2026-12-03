@@ -116,14 +116,12 @@
     "signUp": "Create account",
     "signingUp": "Creating your account…",
     "dashboardTitle": "Hi, {{name}}",
-    "dashboardIntro": "Only you can see this page. The exercise tracker is coming next.",
+    "dashboardIntro": "Only you can see this page.",
     "account": "Account",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
-    "comingSoon": "Coming soon",
     "statsSummary": "Visits, top pages, where visitors came from and what they clicked.",
-    "openStats": "Open visitor stats",
-    "comingTracker": "Exercise tracker: gym sessions, bouldering and body weight"
+    "openStats": "Open visitor stats"
   },
   "stats": {
     "title": "Visitor stats",
@@ -165,5 +163,144 @@
     "unreachable": "Couldn't reach the server. It may still be waking up, so try again in a moment.",
     "tooManyAttempts": "Too many attempts. Wait a minute, then try again.",
     "http": "Something went wrong (HTTP {{status}}). Try again in a moment."
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "tracker": {
+    "title": "Exercise tracker",
+    "dashboardSummary": "Your workouts and the tracker's settings. Logging sessions comes next.",
+    "openWorkouts": "Your workouts",
+    "openSettings": "Tracker settings",
+    "stepValue": "+{{value}} kg",
+    "muscles": {
+      "chest": "Chest",
+      "back": "Back",
+      "legs": "Legs",
+      "shoulders": "Shoulders",
+      "biceps": "Biceps",
+      "triceps": "Triceps",
+      "forearms": "Forearms",
+      "core": "Core"
+    },
+    "equipment": {
+      "barbell": "Barbell",
+      "dumbbell": "Dumbbell",
+      "machine": "Machine",
+      "cable": "Cable",
+      "bodyweight": "Bodyweight",
+      "other": "Other"
+    },
+    "visibility": {
+      "private": "Private",
+      "summary": "Summary",
+      "public": "Public"
+    },
+    "visibilityHint": {
+      "private": "Only you can see them.",
+      "summary": "Your public page shows the date, time and totals.",
+      "public": "Your public page shows every set and problem."
+    },
+    "step": {
+      "smaller": "{{name}}: smaller step",
+      "bigger": "{{name}}: bigger step"
+    },
+    "workouts": {
+      "title": "Your workouts",
+      "intro": "The workouts you start your gym sessions from. Edit, reorder or delete them any time.",
+      "new": "New workout",
+      "loading": "Loading your workouts…",
+      "empty": "No workouts yet. Create one to get started.",
+      "starter": "Starter",
+      "yours": "Yours",
+      "exerciseCount_one": "{{count}} exercise",
+      "exerciseCount_other": "{{count}} exercises",
+      "lastDone": "last done {{date}}",
+      "notDoneYet": "not done yet",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down"
+    },
+    "edit": {
+      "newTitle": "New workout",
+      "editTitle": "Edit workout",
+      "back": "Your workouts",
+      "loading": "Loading the workout…",
+      "notFound": "There's no such workout among yours.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Chest + Biceps day",
+      "exercises": "Exercises",
+      "noExercises": "No exercises yet. Add at least one to save the workout.",
+      "addExercises": "Add exercises",
+      "details": "{{name}}: details and weight step",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "remove": "Remove {{name}}",
+      "save": "Save workout",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "delete": "Delete this workout",
+      "deleteConfirm": "Delete {{name}}? Sessions you logged from it stay in your history.",
+      "deleteYes": "Delete it",
+      "deleteNo": "Keep it",
+      "deleting": "Deleting…"
+    },
+    "picker": {
+      "title": "Add exercises",
+      "search": "Search exercises",
+      "searchPlaceholder": "Search, or type a new exercise",
+      "filter": "Filter by muscle group",
+      "all": "All",
+      "yours": "Yours",
+      "list": "Exercises",
+      "alreadyIn": "Already in this workout",
+      "noMatch": "Nothing in the list matches.",
+      "addOwn": "Add “{{name}}” as your own exercise",
+      "found": "{{name}} is already in the list.",
+      "add_one": "Add {{count}} exercise",
+      "add_other": "Add {{count}} exercises",
+      "pickSome": "Pick exercises to add"
+    },
+    "exercise": {
+      "newTitle": "New exercise",
+      "name": "Name",
+      "muscle": "Muscle group",
+      "noMuscle": "None",
+      "equipment": "Equipment",
+      "equipmentHint": "It sets the default weight step. A dumbbell weight counts twice in your volume, one in each hand.",
+      "builtIn": "From the built-in list, so its name and group stay as they are.",
+      "step": "Weight step",
+      "stepHint": "What the + kg button adds during a session.",
+      "defaultStep": "The default for its equipment: +{{value}} kg",
+      "defaultStepFromSettings": "The default for its equipment, from your settings",
+      "setOwn": "Give it its own step",
+      "useDefault": "Use the default",
+      "save": "Save",
+      "create": "Add exercise",
+      "saving": "Saving…",
+      "cancel": "Cancel"
+    },
+    "settings": {
+      "title": "Tracker settings",
+      "intro": "Changes are saved as you make them.",
+      "loading": "Loading your settings…",
+      "duringSession": "During a session",
+      "restTimer": "Rest timer",
+      "restTimerHint": "A countdown on screen after each set. No sound or alarm.",
+      "restLength": "Length",
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "sharing": "Sharing",
+      "defaultVisibility": "Default for new sessions",
+      "weightSteps": "Weight steps",
+      "weightStepsHint": "What the + kg button adds to the next set.",
+      "machineAndCable": "Machine and cable",
+      "barbellExamples": "Bench, squat, rows. Bodyweight and other exercises use it too.",
+      "dumbbellExamples": "For one dumbbell",
+      "machineExamples": "Pulldowns, leg press",
+      "ownStepNote": "Any exercise can have its own step: tap its name when you edit a workout.",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "notSaved": "Not saved. {{message}}"
+    }
   }
 }

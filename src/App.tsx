@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router'
+import { Outlet, Route, Routes } from 'react-router'
 import AuthProvider from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
 import Layout from './components/Layout'
@@ -11,8 +11,11 @@ import ProjectDetail from './pages/ProjectDetail'
 import Projects from './pages/Projects'
 import Resume from './pages/Resume'
 import SignIn from './pages/SignIn'
+import Settings from './pages/Settings'
 import SignUp from './pages/SignUp'
 import Stats from './pages/Stats'
+import WorkoutEdit from './pages/WorkoutEdit'
+import Workouts from './pages/Workouts'
 
 export default function App() {
   // AuthProvider shares the sign-in state with every page and the navbar
@@ -32,24 +35,24 @@ export default function App() {
           <Route path="contact" element={<Contact />} />
           <Route path="sign-in" element={<SignIn />} />
           <Route path="sign-up" element={<SignUp />} />
-          {/* RequireAuth works like Laravel's auth middleware: signed-out
-              visitors are sent to /sign-in */}
+          {/* RequireAuth works like Laravel's auth middleware: signed-out visitors are
+              sent to /sign-in. Wrapped around an <Outlet />, it covers every page inside,
+              like Route::middleware('auth')->group(...) */}
           <Route
-            path="dashboard"
             element={
               <RequireAuth>
-                <Dashboard />
+                <Outlet />
               </RequireAuth>
             }
-          />
-          <Route
-            path="dashboard/stats"
-            element={
-              <RequireAuth>
-                <Stats />
-              </RequireAuth>
-            }
-          />
+          >
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="dashboard/stats" element={<Stats />} />
+            {/* The exercise tracker. "new" is matched before :id, so it isn't read as an id */}
+            <Route path="dashboard/workouts" element={<Workouts />} />
+            <Route path="dashboard/workouts/new" element={<WorkoutEdit />} />
+            <Route path="dashboard/workouts/:id" element={<WorkoutEdit />} />
+            <Route path="dashboard/settings" element={<Settings />} />
+          </Route>
           {/* "*" matches any URL not listed above */}
           <Route path="*" element={<NotFound />} />
         </Route>
