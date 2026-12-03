@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { API_URL } from '../lib/api'
+import { track } from '../lib/track'
 
 // The JSON that POST /api/pings sends back (see Program.cs in the API repo).
 // pingCount is how many pings the API has saved in its database so far.
@@ -30,6 +31,7 @@ export function useApiPing() {
   // woken up when a visitor actually asks for it
   async function sendPing() {
     setPing({ status: 'loading' })
+    track('api_ping') // counted on the stats page
     const startedAt = performance.now() // a stopwatch, in milliseconds
 
     try {

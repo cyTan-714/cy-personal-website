@@ -13,6 +13,7 @@ I built this site to learn modern .NET by shipping something real. The backend l
 - i18next for interface text (English for now, ready for more languages without a rewrite)
 - Hosted on Cloudflare Workers, deployed automatically on every push to `main`
 - Cloudflare Web Analytics for visitor stats (no cookies)
+- My own visitor stats as well: page views and a few clicks sent to the API with `navigator.sendBeacon`, shown on a private `/dashboard/stats` page (no cookies)
 
 ## Project layout
 
@@ -22,7 +23,7 @@ I built this site to learn modern .NET by shipping something real. The backend l
 | `src/components/` | Shared pieces: navbar, footer, cards, buttons |
 | `src/hooks/` | Shared logic, such as calling the API or copying text |
 | `src/auth/` | Who is signed in, shared with every page, and the guard for private pages |
-| `src/lib/` | The small HTTP client that calls the API |
+| `src/lib/` | The small HTTP client that calls the API, and visit tracking (`track.ts`) |
 | `src/content/` | The page content (profile, projects, experience), kept separate from the layout |
 | `src/locales/` | Short interface labels, one file per language |
 
@@ -37,7 +38,7 @@ The Ping buttons call `POST /api/pings` on the API at `VITE_API_URL` (set in `.e
 
 ## Signing in
 
-`/sign-in` and the private `/dashboard` aren't in the menu; the Dashboard link appears once I'm signed in. The API sets an HttpOnly login cookie, and the site sends it back on each call with `credentials: 'include'`.
+`/sign-in` and the private `/dashboard` aren't in the menu; the Dashboard link appears once I'm signed in, and the dashboard links to the visitor stats at `/dashboard/stats`. The API sets an HttpOnly login cookie, and the site sends it back on each call with `credentials: 'include'`.
 
 - Sign-up at `/sign-up` stays closed unless the API's `Auth:AllowRegistration` setting is `true`, as it is in the API's development settings.
 - The cookie only works when the site and the API are on the same site: `localhost`, or `tancheeyang.com` with `api.tancheeyang.com`. Preview links on `workers.dev` can't sign in.

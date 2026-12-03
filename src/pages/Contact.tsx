@@ -5,6 +5,7 @@ import { labelRow, tile } from '../components/layoutStyles'
 import { useContent } from '../content'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { track } from '../lib/track'
 
 type ContactRow = {
   label: string
@@ -57,7 +58,14 @@ export default function Contact() {
           <a href={`mailto:${profile.email}`} className={primaryButton}>
             {t('contact.emailMe')}
           </a>
-          <button type="button" onClick={() => copy(profile.email)} className={secondaryButton}>
+          <button
+            type="button"
+            onClick={() => {
+              track('email_copy')
+              void copy(profile.email)
+            }}
+            className={secondaryButton}
+          >
             {t('contact.copyEmail')}
           </button>
           {/* aria-live: screen readers announce the message when it appears */}

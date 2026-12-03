@@ -86,7 +86,8 @@
     "copyFailed": "Couldn't copy. Please copy the address below."
   },
   "footer": {
-    "builtWith": "Built with React and .NET"
+    "builtWith": "Built with React and .NET",
+    "privacy": "Visits are counted anonymously, with no cookies."
   },
   "notFound": {
     "title": "Page not found",
@@ -115,13 +116,50 @@
     "signUp": "Create account",
     "signingUp": "Creating your account…",
     "dashboardTitle": "Hi, {{name}}",
-    "dashboardIntro": "Only you can see this page. Visitor stats and the exercise tracker will appear here as they're built.",
+    "dashboardIntro": "Only you can see this page. The exercise tracker is coming next.",
     "account": "Account",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
     "comingSoon": "Coming soon",
-    "comingStats": "Visitor stats: page views and clicks, without cookies",
+    "statsSummary": "Visits, top pages, where visitors came from and what they clicked.",
+    "openStats": "Open visitor stats",
     "comingTracker": "Exercise tracker: gym sessions, bouldering and body weight"
+  },
+  "stats": {
+    "title": "Visitor stats",
+    "intro": "Counted anonymously: no cookies and no IP addresses. Bots and your own visits are left out, and days follow Malaysian time.",
+    "range": "Date range",
+    "lastDays_one": "{{count}} day",
+    "lastDays_other": "{{count}} days",
+    "loading": "Loading the stats…",
+    "visits": "Visits",
+    "pageViews": "Page views",
+    "pagesPerVisit": "Pages per visit",
+    "resumeDownloads": "Resume downloads",
+    "visitsPerDay": "Visits per day",
+    "chartHint": "Point at or tap a day to see its numbers.",
+    "chartLabel": "Visits per day from {{from}} to {{to}}, {{total}} in total. Use the left and right arrow keys to go through the days.",
+    "visitCount_one": "{{count}} visit",
+    "visitCount_other": "{{count}} visits",
+    "pageViewCount_one": "{{count}} page view",
+    "pageViewCount_other": "{{count}} page views",
+    "noVisits": "No visits on these days yet.",
+    "showTable": "Show as a table",
+    "date": "Date",
+    "topPages": "Top pages",
+    "homepage": "/ (homepage)",
+    "noPages": "No page views on these days yet.",
+    "referrers": "Where visits came from",
+    "noReferrers": "None yet. Visits that were typed in, came from a bookmark, or came from an app that hides where it came from aren't listed.",
+    "clicks": "Clicks",
+    "events": {
+      "resume_download": "Resume downloads",
+      "email_click": "Email links",
+      "email_copy": "Email address copied",
+      "github_click": "GitHub links",
+      "linkedin_click": "LinkedIn links",
+      "api_ping": "API pings"
+    }
   },
   "errors": {
     "unreachable": "Couldn't reach the server. It may still be waking up, so try again in a moment.",

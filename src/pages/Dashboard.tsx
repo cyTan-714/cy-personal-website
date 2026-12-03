@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import PageHeader from '../components/PageHeader'
 import TileSection from '../components/TileSection'
-import { secondaryButton } from '../components/buttonStyles'
+import { primaryButton, secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
 
@@ -70,11 +71,15 @@ export default function Dashboard() {
           )}
         </TileSection>
 
-        <TileSection title={t('auth.comingSoon')}>
-          <ul className="list-disc space-y-1.5 pl-5 leading-relaxed marker:text-slate-400 dark:marker:text-slate-600">
-            <li>{t('auth.comingStats')}</li>
-            <li>{t('auth.comingTracker')}</li>
-          </ul>
+        <TileSection title={t('stats.title')}>
+          <p className="leading-relaxed">{t('auth.statsSummary')}</p>
+          <Link to="/dashboard/stats" className={`mt-5 ${primaryButton}`}>
+            {t('auth.openStats')}
+          </Link>
+        </TileSection>
+
+        <TileSection title={t('auth.comingSoon')} className="md:col-span-2">
+          <p className="leading-relaxed">{t('auth.comingTracker')}</p>
         </TileSection>
       </div>
     </div>
