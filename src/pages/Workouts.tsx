@@ -7,11 +7,16 @@ import { accentButton, rowIconButton, secondaryButton } from '../components/butt
 import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useStartSession } from '../hooks/useStartSession'
 import { formatDay, getWorkouts, reorderWorkouts, type WorkoutListItem } from '../lib/tracker'
 
 const badge = 'rounded-full border px-2 py-0.5 text-xs font-semibold'
 const ownBadge = `${badge} border-accent-700/40 text-accent-700 dark:border-accent-400/40 dark:text-accent-400`
 const starterBadge = `${badge} border-slate-300 text-slate-500 dark:border-slate-700 dark:text-slate-400`
+
+// A smaller accent button that fits beside a workout's name
+const startButton =
+  'inline-flex min-h-11 shrink-0 items-center rounded-xl border border-accent-700/40 px-3.5 text-sm font-semibold text-accent-700 transition hover:bg-accent-50 disabled:cursor-wait disabled:opacity-60 dark:border-accent-400/40 dark:text-accent-400 dark:hover:bg-accent-400/10'
 
 // Your workouts, in your order. Each one opens its edit page, and the arrows move it.
 export default function Workouts() {
@@ -20,6 +25,7 @@ export default function Workouts() {
   const [workouts, setWorkouts] = useState<WorkoutListItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reordering, setReordering] = useState(false)
+  const { start, startingId, error: startError } = useStartSession()
 
   useEffect(() => {
     let cancelled = false
@@ -74,9 +80,9 @@ export default function Workouts() {
         </div>
       </PageHeader>
 
-      {error && (
+      {(error || startError) && (
         <p role="alert" className={formError}>
-          {error}
+          {startError ?? error}
         </p>
       )}
 
@@ -111,6 +117,15 @@ export default function Workouts() {
                 </span>
                 <span className="mt-1 block truncate text-sm">{workout.exerciseNames.join(', ')}</span>
               </Link>
+              <button
+                type="button"
+                aria-label={t('tracker.workouts.startLabel', { name: workout.name })}
+                disabled={startingId !== null}
+                onClick={() => start('live', workout)}
+                className={startButton}
+              >
+                {startingId === workout.id ? t('tracker.workouts.starting') : t('tracker.workouts.start')}
+              </button>
               <div className="flex shrink-0 flex-col">
                 <button
                   type="button"

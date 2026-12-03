@@ -9,6 +9,7 @@ import ExerciseDialog from './ExerciseDialog'
 type Props = {
   exercises: Exercise[] // the built-in list and your own
   alreadyIn: number[] // ids already in the workout: shown, but they can't be picked twice
+  alreadyInLabel?: string // what those rows say; "Already in this workout" when left out
   onAdd: (exerciseIds: number[]) => void
   onCreated: (exercise: Exercise) => void // a new exercise of your own, for the parent's list
   onClose: () => void
@@ -18,7 +19,7 @@ type Filter = 'all' | 'yours' | Muscle
 
 // Picks exercises to add to a workout: search, filter by muscle group, tick some, add them.
 // When what you type isn't in the list, you can add it as your own exercise.
-export default function ExercisePicker({ exercises, alreadyIn, onAdd, onCreated, onClose }: Props) {
+export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, onAdd, onCreated, onClose }: Props) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
@@ -145,7 +146,7 @@ export default function ExercisePicker({ exercises, alreadyIn, onAdd, onCreated,
                 <span className={`min-w-0 flex-1 ${added ? 'opacity-60' : ''}`}>
                   <span className="block font-medium text-slate-900 dark:text-white">{exercise.name}</span>
                   <span className="block text-xs text-slate-500 dark:text-slate-400">
-                    {added ? t('tracker.picker.alreadyIn') : describeExercise(t, exercise)}
+                    {added ? (alreadyInLabel ?? t('tracker.picker.alreadyIn')) : describeExercise(t, exercise)}
                   </span>
                 </span>
                 <span

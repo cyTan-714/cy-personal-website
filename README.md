@@ -21,10 +21,10 @@ I built this site to learn modern .NET by shipping something real. The backend l
 |---|---|
 | `src/pages/` | One component per page |
 | `src/components/` | Shared pieces: navbar, footer, cards, buttons, the pop-up `Dialog` |
-| `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons |
+| `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons, the workout chooser and the exercise card you log sets in |
 | `src/hooks/` | Shared logic, such as calling the API or copying text |
 | `src/auth/` | Who is signed in, shared with every page, and the guard for private pages |
-| `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), and the tracker's API calls and types (`tracker.ts`) |
+| `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), and the session you're logging, kept on the device until it's saved (`pendingSession.ts`) |
 | `src/content/` | The page content (profile, projects, experience), kept separate from the layout |
 | `src/locales/` | Short interface labels, one file per language |
 
@@ -53,7 +53,14 @@ Private pages under `/dashboard`, so they need sign-in and aren't counted in the
 - `/dashboard/workouts/new` and `/dashboard/workouts/:id`: a workout's name and exercises. **Add exercises** opens a picker with search and muscle-group filters, where you can also add an exercise of your own. Tapping an exercise's name opens its details: your own exercises can change their name, group and equipment, and any exercise can have its own weight step.
 - `/dashboard/settings`: the rest timer, who sees new sessions by default, and the weight steps by equipment. Changes are saved as you make them.
 
-Logging sessions, live or added afterwards, comes next.
+- `/dashboard/log`: the start of every session. **Start now** logs a workout as you go; **Add a past session** saves one you've already done. A session that isn't saved yet shows here first, to continue or discard.
+- `/dashboard/log/live`: a session as you train. A clock, last time's sets filled in to tick off, `+2.5 kg` and `+1 rep` buttons, a rest countdown on screen after each set (no sound), a notes field per exercise, and a **PR** badge when a set beats your best. Only ticked sets are saved.
+- `/dashboard/log/past`: a session you're adding afterwards. Tap the day (Today, Yesterday or one of the last few days, or **Earlier…** for an older one), then the start time (the length is optional), and the sets are filled in from the last session before that day. Every set you fill in is saved.
+- `/dashboard/log/finish`: the wrap-up. Totals, who can see the session, a note, then **Save session**, which shows your new personal records once it's saved.
+
+The session you're logging is kept in the browser's `localStorage` until the API has saved it, so closing the page or losing signal doesn't lose it, and there's one at a time. If the free server is asleep, saving keeps trying every few seconds for about two minutes. Each session carries an id made on the phone (`clientId`), so sending it twice saves it once.
+
+Records are worked out the same way as the API: a set that's heavier than your earlier best, or as heavy for more reps. The first time you do an exercise isn't a record. Dumbbell weights are per dumbbell and count twice in the totals.
 
 ## Copyright
 
