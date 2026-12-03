@@ -6,6 +6,10 @@ import About from './pages/About'
 import Contact from './pages/Contact'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
+import LogFinish from './pages/LogFinish'
+import LogLive from './pages/LogLive'
+import LogPast from './pages/LogPast'
+import LogStart from './pages/LogStart'
 import NotFound from './pages/NotFound'
 import ProjectDetail from './pages/ProjectDetail'
 import Projects from './pages/Projects'
@@ -52,6 +56,11 @@ export default function App() {
             <Route path="dashboard/workouts/new" element={<WorkoutEdit />} />
             <Route path="dashboard/workouts/:id" element={<WorkoutEdit />} />
             <Route path="dashboard/settings" element={<Settings />} />
+            {/* Logging a session: the start screen, live or added afterwards, then the wrap-up */}
+            <Route path="dashboard/log" element={<LogStart />} />
+            <Route path="dashboard/log/live" element={<LogLive />} />
+            <Route path="dashboard/log/past" element={<LogPast />} />
+            <Route path="dashboard/log/finish" element={<LogFinish />} />
           </Route>
           {/* "*" matches any URL not listed above */}
           <Route path="*" element={<NotFound />} />

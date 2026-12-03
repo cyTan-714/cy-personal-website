@@ -77,6 +77,13 @@ async function readProblem(response: Response): Promise<Problem | null> {
   }
 }
 
+// True when no reply came back (status 0) or the host answered for the API (502, 503, 504).
+// On the free plan that usually means the server is asleep and still waking up, so trying
+// again in a few seconds is the right move.
+export function isWakingUp(error: unknown) {
+  return error instanceof ApiError && [0, 502, 503, 504].includes(error.status)
+}
+
 // Picks out a message people can read
 function errorMessage(status: number, problem: Problem | null): string {
   if (problem?.errors) {

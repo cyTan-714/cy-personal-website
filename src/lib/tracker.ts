@@ -142,3 +142,137 @@ export function describeExercise(t: TFunction, exercise: { muscle: Muscle | null
   const equipment = t(`tracker.equipment.${exercise.equipment}`)
   return exercise.muscle ? `${t(`tracker.muscles.${exercise.muscle}`)} · ${equipment}` : equipment
 }
+
+// ----- Sessions -----
+
+export type SetValues = {
+  weightKg: number
+  reps: number
+}
+
+// Your best set of an exercise before this session, and when its session started
+export type BestSet = {
+  weightKg: number
+  reps: number
+  doneAt: string
+}
+
+// One exercise in a new session's starting point: last time's sets (empty the first
+// time), your best set so far, and what the + kg button adds
+export type DraftExercise = {
+  exerciseId: number
+  name: string
+  muscle: Muscle | null
+  equipment: Equipment
+  weightStep: number
+  lastTime: SetValues[]
+  lastDoneAt: string | null
+  best: BestSet | null
+}
+
+// A new session's starting point. restSeconds is null when the rest timer is off.
+export type SessionDraft = {
+  workoutId: number
+  title: string
+  visibility: Visibility
+  restSeconds: number | null
+  exercises: DraftExercise[]
+}
+
+// What the site sends to save a session, logged live or added afterwards.
+// endedAt is null when the length isn't known.
+export type SaveSession = {
+  clientId: string
+  workoutId: number | null
+  title: string
+  startedAt: string
+  endedAt: string | null
+  visibility: Visibility
+  note: string | null
+  exercises: {
+    exerciseId: number
+    note: string | null
+    sets: (SetValues & { done: boolean })[]
+  }[]
+}
+
+// An exercise where the session beat your best from earlier sessions
+export type SessionRecord = {
+  exerciseId: number
+  name: string
+  weightKg: number
+  reps: number
+  previousWeightKg: number
+  previousReps: number
+}
+
+// The parts of a saved session this site uses (the API sends more)
+export type SavedSession = {
+  id: number
+  title: string
+  startedAt: string
+  endedAt: string | null
+  visibility: Visibility
+  setsDone: number
+  volumeKg: number
+  records: SessionRecord[]
+}
+
+// For a session added afterwards, `before` is its start time, so "last time" means the
+// last session before it
+export const getDraft = (workoutId: number, before?: string) =>
+  apiFetch<SessionDraft>(`/api/workouts/${workoutId}/draft${before ? `?before=${encodeURIComponent(before)}` : ''}`)
+
+// Sending the same clientId twice is safe: the API answers with the session it saved the first time
+export const saveSession = (session: SaveSession) =>
+  apiFetch<SavedSession>('/api/sessions', { method: 'POST', body: session })
+
+// The same rule as the API's GymHistory.IsRecord: heavier than your earlier best, or as heavy
+// for more reps. The first time you do an exercise doesn't count, as there's nothing to beat.
+export function isRecord(weightKg: number, reps: number, earlierBest: BestSet | null) {
+  return (
+    earlierBest !== null &&
+    (weightKg > earlierBest.weightKg || (weightKg === earlierBest.weightKg && reps > earlierBest.reps))
+  )
+}
+
+// Weight × reps, with a dumbbell weight counted twice, one in each hand (like the API)
+export function setVolume(weightKg: number, reps: number, equipment: Equipment) {
+  return weightKg * reps * (equipment === 'dumbbell' ? 2 : 1)
+}
+
+// 4743 becomes "4.7 t" and 862.5 becomes "863 kg"
+export function formatVolume(kg: number) {
+  if (kg >= 1000) {
+    const tonnes = (kg / 1000).toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    return i18n.t('tracker.volumeTonnes', { value: tonnes })
+  }
+  return i18n.t('tracker.volumeKg', { value: Math.round(kg).toLocaleString(i18n.language) })
+}
+
+// 52 becomes "52 min" and 110 becomes "1 h 50 min"
+export function formatMinutes(totalMinutes: number) {
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  if (hours === 0) return i18n.t('tracker.duration.minutes', { minutes })
+  if (minutes === 0) return i18n.t('tracker.duration.hours', { hours })
+  return i18n.t('tracker.duration.hoursMinutes', { hours, minutes })
+}
+
+// Whole minutes from one time to another, like a session's length
+export function minutesBetween(startIso: string, endIso: string) {
+  return Math.max(0, Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60_000))
+}
+
+// A running clock: 2292 seconds becomes "38:12" and 3940 becomes "1:05:40"
+export function formatClock(totalSeconds: number) {
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = String(totalSeconds % 60).padStart(2, '0')
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`
+}
+
+// A time from the API (UTC) as a time of day in your own time zone, like "6:40 PM"
+export function formatTime(isoDateTime: string) {
+  return new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' }).format(new Date(isoDateTime))
+}

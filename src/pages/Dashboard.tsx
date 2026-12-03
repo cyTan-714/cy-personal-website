@@ -4,9 +4,10 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import PageHeader from '../components/PageHeader'
 import TileSection from '../components/TileSection'
-import { primaryButton, secondaryButton } from '../components/buttonStyles'
+import { accentButton, primaryButton, secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { loadPending, resumePath } from '../lib/pendingSession'
 
 // The private page. RequireAuth (in App.tsx) only lets a signed-in user in.
 export default function Dashboard() {
@@ -14,6 +15,8 @@ export default function Dashboard() {
   const { auth, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // A session still in progress on this device (not saved yet), to carry on with
+  const [pending] = useState(() => loadPending())
   usePageMeta({ title: t('nav.dashboard') })
 
   // RequireAuth already checked this, but TypeScript can't know that, so check
@@ -79,9 +82,14 @@ export default function Dashboard() {
         </TileSection>
 
         <TileSection title={t('tracker.title')} className="md:col-span-2">
-          <p className="leading-relaxed">{t('tracker.dashboardSummary')}</p>
+          <p className="leading-relaxed">
+            {pending ? t('tracker.continueSummary', { title: pending.title }) : t('tracker.dashboardSummary')}
+          </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/dashboard/workouts" className={primaryButton}>
+            <Link to={pending ? resumePath(pending) : '/dashboard/log'} className={accentButton}>
+              {pending ? t('tracker.continueSession') : t('tracker.logSession')}
+            </Link>
+            <Link to="/dashboard/workouts" className={secondaryButton}>
               {t('tracker.openWorkouts')}
             </Link>
             <Link to="/dashboard/settings" className={secondaryButton}>
