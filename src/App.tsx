@@ -12,6 +12,7 @@ import Projects from './pages/Projects'
 import Resume from './pages/Resume'
 import SignIn from './pages/SignIn'
 import SignUp from './pages/SignUp'
+import Stats from './pages/Stats'
 
 export default function App() {
   // AuthProvider shares the sign-in state with every page and the navbar
@@ -38,6 +39,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <Dashboard />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="dashboard/stats"
+            element={
+              <RequireAuth>
+                <Stats />
               </RequireAuth>
             }
           />

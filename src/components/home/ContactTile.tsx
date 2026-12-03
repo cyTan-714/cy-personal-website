@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useContent } from '../../content'
 import { useCopyToClipboard, type CopyStatus } from '../../hooks/useCopyToClipboard'
+import { track } from '../../lib/track'
 import SectionHeading from '../SectionHeading'
 
 type Props = {
@@ -44,7 +45,14 @@ export default function ContactTile({ className = '' }: Props) {
         <a href={`mailto:${profile.email}`} className={emailButton}>
           {t('contact.emailMe')}
         </a>
-        <button type="button" onClick={() => copy(profile.email)} className={copyButton}>
+        <button
+          type="button"
+          onClick={() => {
+            track('email_copy')
+            void copy(profile.email) // void: start copying, without waiting for it here
+          }}
+          className={copyButton}
+        >
           {copyLabels[status]}
         </button>
       </div>

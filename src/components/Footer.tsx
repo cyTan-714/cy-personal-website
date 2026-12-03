@@ -15,9 +15,12 @@ export default function Footer() {
     <footer className="relative border-t border-slate-200 dark:border-slate-800">
       {/* Stacked on phones; from 640px wide, copyright on the left and links on the right */}
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-6 py-6 text-sm text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {new Date().getFullYear()} {profile.name} · {t('footer.builtWith')}
-        </p>
+        <div className="space-y-1">
+          <p>
+            © {new Date().getFullYear()} {profile.name} · {t('footer.builtWith')}
+          </p>
+          <p className="text-xs">{t('footer.privacy')}</p>
+        </div>
         <ul className="flex gap-5">
           {links.map((link) => (
             <li key={link.label}>
