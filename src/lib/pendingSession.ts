@@ -7,16 +7,22 @@ import {
   type DraftExercise,
   type Equipment,
   type Exercise,
+  type GradeInfo,
+  type GradeSystem,
+  type GradeSystemInfo,
+  type HoldColour,
   type Muscle,
+  type PlaceListItem,
   type SaveSession,
   type SessionDraft,
+  type SessionType,
   type SetValues,
   type Visibility,
 } from './tracker'
 
 // The session you're logging, kept on this device (in localStorage) until the server has
 // saved it. Closing the page, losing signal or the server being asleep can't lose it.
-// There's one at a time: save or discard it before starting another.
+// There's one at a time, gym or bouldering: save or discard it before starting another.
 
 const STORAGE_KEY = 'cy-tracker-session'
 
@@ -47,6 +53,29 @@ export type PendingExercise = {
   sets: PendingSet[]
 }
 
+// Where a bouldering session is, as it was when the session started. myStars is your rating
+// of the place then, so the end of the session can offer to rate it.
+export type PendingPlace = {
+  id: number
+  slug: string
+  name: string
+  branch: string | null
+  area: string
+  gradeSystem: GradeSystem
+  myStars: number | null
+}
+
+// A boulder problem you logged: its grade in the session's grade system, how many goes it
+// took and whether you sent it. A send on the first go is a flash.
+export type PendingClimb = {
+  id: string // only for the screen, to tell problems apart when you change or remove one
+  grade: string
+  attempts: number
+  sent: boolean
+  holdColour: HoldColour | null
+  note: string
+}
+
 // For a session added afterwards: the day, start time and length, as typed
 export type PastTimes = {
   date: string // like "2026-12-03"
@@ -56,6 +85,7 @@ export type PastTimes = {
 
 export type PendingSession = {
   mode: 'live' | 'past'
+  type: SessionType
   clientId: string // the id that stops the server saving the session twice
   workoutId: number | null
   title: string
@@ -69,15 +99,24 @@ export type PendingSession = {
   exercises: PendingExercise[]
   openIndex: number // the exercise that's open on screen
   reviewing: boolean // on the wrap-up screen, not saved yet
+  // Bouldering only (null or empty for the gym): the place, the grade system the problems are
+  // graded in, every system's grades (kept here, so logging works without the server) and
+  // the problems, in the order you logged them
+  place: PendingPlace | null
+  gradeSystem: GradeSystem | null
+  grading: GradeSystemInfo[]
+  climbs: PendingClimb[]
 }
 
 export function loadPending(): PendingSession | null {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (!saved) return null
-    const session = JSON.parse(saved) as PendingSession
+    const session = JSON.parse(saved) as Partial<PendingSession>
     // Something that doesn't look like a session is ignored rather than breaking the page
-    return typeof session.clientId === 'string' && Array.isArray(session.exercises) ? session : null
+    if (typeof session.clientId !== 'string' || !Array.isArray(session.exercises)) return null
+    // A gym session kept from before bouldering existed has none of the bouldering fields
+    return { type: 'gym', place: null, gradeSystem: null, grading: [], climbs: [], ...session } as PendingSession
   } catch {
     return null // storage switched off, or something unreadable in it
   }
@@ -99,10 +138,15 @@ export function clearPending() {
   }
 }
 
-// Where a session in progress carries on
-export function resumePath(session: PendingSession) {
-  if (session.reviewing) return '/dashboard/log/finish'
+// The page where a session is logged
+export function sessionPath(session: PendingSession) {
+  if (session.type === 'bouldering') return '/dashboard/log/bouldering'
   return session.mode === 'live' ? '/dashboard/log/live' : '/dashboard/log/past'
+}
+
+// Where a session in progress carries on: the wrap-up screen once you've finished logging it
+export function resumePath(session: PendingSession) {
+  return session.reviewing ? '/dashboard/log/finish' : sessionPath(session)
 }
 
 const emptySet = (): PendingSet => ({ weight: '', reps: '', done: false })
@@ -144,10 +188,14 @@ export function fromExercise(exercise: Exercise): PendingExercise {
   }
 }
 
+// The fields a gym session leaves empty
+const noBouldering = { place: null, gradeSystem: null, grading: [], climbs: [] } satisfies Partial<PendingSession>
+
 // A live session, starting now. crypto.randomUUID() makes the clientId.
 export function startLive(draft: SessionDraft): PendingSession {
   return {
     mode: 'live',
+    type: 'gym',
     clientId: crypto.randomUUID(),
     workoutId: draft.workoutId,
     title: draft.title,
@@ -161,6 +209,7 @@ export function startLive(draft: SessionDraft): PendingSession {
     exercises: draft.exercises.map(fromDraft),
     openIndex: 0,
     reviewing: false,
+    ...noBouldering,
   }
 }
 
@@ -195,6 +244,7 @@ export function recentDays(count: number) {
 export function startPast(workout: { id: number; name: string }): PendingSession {
   return {
     mode: 'past',
+    type: 'gym',
     clientId: crypto.randomUUID(),
     workoutId: workout.id,
     title: workout.name,
@@ -208,6 +258,73 @@ export function startPast(workout: { id: number; name: string }): PendingSession
     exercises: [],
     openIndex: 0,
     reviewing: false,
+    ...noBouldering,
+  }
+}
+
+// A bouldering session at a place, live (starting now) or added afterwards (it asks when it was
+// first). Its problems are graded in the place's own system.
+export function boulderingSession(
+  mode: PendingSession['mode'],
+  place: PlaceListItem,
+  grading: GradeSystemInfo[],
+  visibility: Visibility,
+): PendingSession {
+  return {
+    mode,
+    type: 'bouldering',
+    clientId: crypto.randomUUID(),
+    workoutId: null,
+    title: i18n.t('tracker.bouldering.title'),
+    startedAt: mode === 'live' ? new Date().toISOString() : null,
+    endedAt: null,
+    past: mode === 'past' ? { date: today(), time: '', minutes: '' } : null,
+    visibility,
+    restSeconds: null,
+    restEndsAt: null,
+    note: '',
+    exercises: [],
+    openIndex: 0,
+    reviewing: false,
+    place: toPendingPlace(place),
+    gradeSystem: place.gradeSystem,
+    grading,
+    climbs: [],
+  }
+}
+
+export function toPendingPlace(place: PlaceListItem): PendingPlace {
+  return {
+    id: place.id,
+    slug: place.slug,
+    name: place.name,
+    branch: place.branch,
+    area: place.area,
+    gradeSystem: place.gradeSystem,
+    myStars: place.myStars,
+  }
+}
+
+// The grades of the session's grade system, easiest first
+export function gradesOf(session: PendingSession): GradeInfo[] {
+  return session.grading.find((info) => info.system === session.gradeSystem)?.grades ?? []
+}
+
+// A bouldering session's totals so far: problems, sends, flashes, and the hardest grade sent
+// (the first one logged, if two tie), or null before the first send
+export function boulderTotals(session: PendingSession) {
+  const order = gradesOf(session).map((info) => info.grade)
+  let hardest: string | null = null
+  for (const climb of session.climbs) {
+    if (climb.sent && (hardest === null || order.indexOf(climb.grade) > order.indexOf(hardest))) {
+      hardest = climb.grade
+    }
+  }
+  return {
+    problems: session.climbs.length,
+    sends: session.climbs.filter((climb) => climb.sent).length,
+    flashes: session.climbs.filter((climb) => climb.sent && climb.attempts === 1).length,
+    hardest,
   }
 }
 
@@ -340,6 +457,12 @@ export function findProblems(session: PendingSession, now: number): string[] {
     problems.push(i18n.t('tracker.log.problems.future'))
   }
 
+  if (session.type === 'bouldering') {
+    if (session.place === null) problems.push(i18n.t('tracker.log.problems.noPlace'))
+    if (session.climbs.length === 0) problems.push(i18n.t('tracker.log.problems.logOne'))
+    return problems
+  }
+
   const counted = session.exercises.flatMap((exercise) => exercise.sets.filter((set) => counts(session.mode, set)))
   if (counted.length === 0) {
     problems.push(i18n.t(session.mode === 'live' ? 'tracker.log.problems.tickOne' : 'tracker.log.problems.fillOne'))
@@ -349,18 +472,31 @@ export function findProblems(session: PendingSession, now: number): string[] {
   return problems
 }
 
-// The session as the API wants it: only the sets that count, as numbers, and only
-// exercises that still have one
+// The session as the API wants it. For the gym, only the sets that count, as numbers, and only
+// exercises that still have one. For bouldering, the place and every problem.
 export function toSaveRequest(session: PendingSession): SaveSession {
+  const bouldering = session.type === 'bouldering'
   return {
     clientId: session.clientId,
-    workoutId: session.workoutId,
+    type: session.type,
+    workoutId: bouldering ? null : session.workoutId,
     title: session.title,
     startedAt: session.startedAt ?? '',
     endedAt: session.endedAt,
     visibility: session.visibility,
     note: session.note.trim() || null,
-    exercises: session.exercises
+    placeId: bouldering ? (session.place?.id ?? null) : null,
+    gradeSystem: bouldering ? session.gradeSystem : null,
+    climbs: !bouldering
+      ? []
+      : session.climbs.map((climb) => ({
+          grade: climb.grade,
+          attempts: climb.attempts,
+          sent: climb.sent,
+          holdColour: climb.holdColour,
+          note: climb.note.trim() || null,
+        })),
+    exercises: (bouldering ? [] : session.exercises)
       .map((exercise) => ({
         exerciseId: exercise.exerciseId,
         note: exercise.note.trim() || null,

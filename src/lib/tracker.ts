@@ -180,9 +180,11 @@ export type SessionDraft = {
 }
 
 // What the site sends to save a session, logged live or added afterwards.
-// endedAt is null when the length isn't known.
+// endedAt is null when the length isn't known. A gym session has exercises (and no place or
+// climbs); a bouldering session has a place, its grade system and climbs (and no exercises).
 export type SaveSession = {
   clientId: string
+  type: SessionType
   workoutId: number | null
   title: string
   startedAt: string
@@ -193,6 +195,15 @@ export type SaveSession = {
     exerciseId: number
     note: string | null
     sets: (SetValues & { done: boolean })[]
+  }[]
+  placeId: number | null
+  gradeSystem: GradeSystem | null
+  climbs: {
+    grade: string
+    attempts: number
+    sent: boolean
+    holdColour: HoldColour | null
+    note: string | null
   }[]
 }
 
@@ -206,9 +217,11 @@ export type SessionRecord = {
   previousReps: number
 }
 
-// The parts of a saved session this site uses (the API sends more)
+// The parts of a saved session this site uses (the API sends more). For bouldering,
+// climbRecord is set when the hardest send beat everything you'd sent before ("First 7 dots").
 export type SavedSession = {
   id: number
+  type: SessionType
   title: string
   startedAt: string
   endedAt: string | null
@@ -216,6 +229,12 @@ export type SavedSession = {
   setsDone: number
   volumeKg: number
   records: SessionRecord[]
+  place: { id: number; slug: string; name: string; branch: string | null } | null
+  gradeSystem: GradeSystem | null
+  sends: number
+  flashes: number
+  hardestSend: string | null
+  climbRecord: { grade: string; previousBest: string } | null
 }
 
 // For a session added afterwards, `before` is its start time, so "last time" means the
@@ -275,4 +294,130 @@ export function formatClock(totalSeconds: number) {
 // A time from the API (UTC) as a time of day in your own time zone, like "6:40 PM"
 export function formatTime(isoDateTime: string) {
   return new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' }).format(new Date(isoDateTime))
+}
+
+// ----- Bouldering -----
+
+export const SESSION_TYPES = ['gym', 'bouldering'] as const
+export type SessionType = (typeof SESSION_TYPES)[number]
+
+// How a place grades its problems: BUMP's dots, the V-scale or the Font scale
+export const GRADE_SYSTEMS = ['bumpDots', 'v', 'font'] as const
+export type GradeSystem = (typeof GRADE_SYSTEMS)[number]
+
+// The colours a problem's holds can be. Picking one is optional when you log a problem.
+export const HOLD_COLOURS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'black', 'white'] as const
+export type HoldColour = (typeof HOLD_COLOURS)[number]
+
+// One grade. For BUMP's dots, approxV and approxFont are Gear Loop's rough estimates (BUMP
+// publishes no official conversion); for the other systems they're null.
+export type GradeInfo = {
+  grade: string
+  approxV: string | null
+  approxFont: string | null
+}
+
+// A grade system with its grades, easiest first, and where its estimates come from, if it has any
+export type GradeSystemInfo = {
+  system: GradeSystem
+  grades: GradeInfo[]
+  estimatesSource: string | null
+  estimatesUrl: string | null
+}
+
+// A bouldering place in a list. reviewCount and averageStars cover everyone's reviews.
+// lastVisitAt and myStars are yours: null when you haven't climbed there or rated it yet.
+// isMine: you added the place, so you can change it.
+export type PlaceListItem = {
+  id: number
+  slug: string
+  name: string
+  branch: string | null
+  area: string
+  gradeSystem: GradeSystem
+  website: string | null
+  mapUrl: string | null
+  isBuiltIn: boolean
+  isMine: boolean
+  reviewCount: number
+  averageStars: number | null
+  lastVisitAt: string | null
+  myStars: number | null
+}
+
+// A review as anyone can see it. authorName is the writer's display name (never their email).
+export type Review = {
+  id: number
+  authorName: string | null
+  stars: number
+  text: string | null
+  createdAt: string
+  updatedAt: string
+  isMine: boolean
+}
+
+// One place with everyone's reviews, newest first, and its other branches
+export type PlaceDetail = Omit<PlaceListItem, 'lastVisitAt' | 'myStars'> & {
+  reviews: Review[]
+  otherBranches: { id: number; slug: string; branch: string | null; area: string }[]
+}
+
+// What you send to add a place, or to change one you added
+export type SavePlace = {
+  name: string
+  branch: string | null
+  area: string
+  gradeSystem: GradeSystem
+  website: string | null
+  mapUrl: string | null
+}
+
+export const getGrading = () => apiFetch<GradeSystemInfo[]>('/api/grading')
+
+export const getPlaces = () => apiFetch<PlaceListItem[]>('/api/places')
+
+export const getPlace = (slug: string) => apiFetch<PlaceDetail>(`/api/places/${encodeURIComponent(slug)}`)
+
+// Adding a place that's already there (same name and branch) answers 409, with its id as placeId
+export const createPlace = (place: SavePlace) => apiFetch<PlaceDetail>('/api/places', { method: 'POST', body: place })
+
+export const updatePlace = (id: number, place: SavePlace) =>
+  apiFetch<PlaceDetail>(`/api/places/${id}`, { method: 'PUT', body: place })
+
+// One review per person and place, so this adds yours or changes it
+export const saveReview = (placeId: number, review: { stars: number; text: string | null }) =>
+  apiFetch<Review>(`/api/places/${placeId}/review`, { method: 'PUT', body: review })
+
+export const deleteReview = (placeId: number) => apiFetch<void>(`/api/places/${placeId}/review`, { method: 'DELETE' })
+
+// A place that was just added or changed, in the shape of a list item. You haven't climbed
+// there or rated it yet.
+export function toListItem(place: PlaceDetail, mine: Pick<PlaceListItem, 'lastVisitAt' | 'myStars'> = { lastVisitAt: null, myStars: null }): PlaceListItem {
+  return {
+    id: place.id,
+    slug: place.slug,
+    name: place.name,
+    branch: place.branch,
+    area: place.area,
+    gradeSystem: place.gradeSystem,
+    website: place.website,
+    mapUrl: place.mapUrl,
+    isBuiltIn: place.isBuiltIn,
+    isMine: place.isMine,
+    reviewCount: place.reviewCount,
+    averageStars: place.averageStars,
+    ...mine,
+  }
+}
+
+// "BUMP Bouldering · Jaya One", or just the name for a place without branches
+export function placeName(place: { name: string; branch: string | null }) {
+  return place.branch ? `${place.name} · ${place.branch}` : place.name
+}
+
+// A grade the way people say it: "6 dots", "1 dot" and "Alien" for BUMP; "V4" or "6A+" as they are
+export function gradeLabel(t: TFunction, system: GradeSystem, grade: string) {
+  if (system !== 'bumpDots') return grade
+  if (grade === 'Alien') return t('tracker.bouldering.alien')
+  return t('tracker.bouldering.dots', { count: Number(grade) })
 }

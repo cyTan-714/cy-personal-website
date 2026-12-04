@@ -88,4 +88,26 @@
     outline: 2px solid var(--focus-color);
     outline-offset: 2px;
   }
+
+  /* Date and time fields on iPhones and iPads. Safari there draws them its own way: they keep
+     their own minimum width (so in a narrow column they spill over the next field), sit taller
+     than the other fields, and centre their text. These rules make them size and line up like
+     every other text field; tapping one still opens the phone's own picker.
+     @supports (-webkit-touch-callout: none) is only true in Safari on iOS, so computers and
+     Android phones keep their usual date and time fields. */
+  @supports (-webkit-touch-callout: none) {
+    input[type='date'],
+    input[type='time'] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+      /* The height of the other fields (py-2.5 + one line of text + the border), even while empty */
+      min-height: 2.875rem;
+    }
+
+    input[type='date']::-webkit-date-and-time-value,
+    input[type='time']::-webkit-date-and-time-value {
+      text-align: left;
+    }
+  }
 }

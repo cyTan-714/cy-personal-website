@@ -6,11 +6,13 @@ import About from './pages/About'
 import Contact from './pages/Contact'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
+import LogBoulder from './pages/LogBoulder'
 import LogFinish from './pages/LogFinish'
 import LogLive from './pages/LogLive'
 import LogPast from './pages/LogPast'
 import LogStart from './pages/LogStart'
 import NotFound from './pages/NotFound'
+import Places from './pages/Places'
 import ProjectDetail from './pages/ProjectDetail'
 import Projects from './pages/Projects'
 import Resume from './pages/Resume'
@@ -56,11 +58,14 @@ export default function App() {
             <Route path="dashboard/workouts/new" element={<WorkoutEdit />} />
             <Route path="dashboard/workouts/:id" element={<WorkoutEdit />} />
             <Route path="dashboard/settings" element={<Settings />} />
-            {/* Logging a session: the start screen, live or added afterwards, then the wrap-up */}
+            {/* Logging a session: the start screen; the gym live or added afterwards; bouldering
+                (both ways on one page); then the wrap-up for either */}
             <Route path="dashboard/log" element={<LogStart />} />
             <Route path="dashboard/log/live" element={<LogLive />} />
             <Route path="dashboard/log/past" element={<LogPast />} />
+            <Route path="dashboard/log/bouldering" element={<LogBoulder />} />
             <Route path="dashboard/log/finish" element={<LogFinish />} />
+            <Route path="dashboard/places" element={<Places />} />
           </Route>
           {/* "*" matches any URL not listed above */}
           <Route path="*" element={<NotFound />} />
