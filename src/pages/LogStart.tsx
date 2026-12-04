@@ -7,11 +7,12 @@ import SectionHeading from '../components/SectionHeading'
 import { accentButton, secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
+import PlaceChooser from '../components/tracker/PlaceChooser'
 import WorkoutChooser from '../components/tracker/WorkoutChooser'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useStartSession } from '../hooks/useStartSession'
 import { clearPending, loadPending, resumePath } from '../lib/pendingSession'
-import { formatDay, formatTime, getWorkouts, type WorkoutListItem } from '../lib/tracker'
+import { formatDay, formatTime, getPlaces, getWorkouts, placeName, type PlaceListItem, type WorkoutListItem } from '../lib/tracker'
 
 // After this long without an answer, the server is probably asleep, so the page says so
 const SLOW_MS = 2500
@@ -23,11 +24,13 @@ export default function LogStart() {
   usePageMeta({ title: t('tracker.logSession') })
   const [pending, setPending] = useState(() => loadPending())
   const [workouts, setWorkouts] = useState<WorkoutListItem[] | null>(null)
+  const [places, setPlaces] = useState<PlaceListItem[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [slow, setSlow] = useState(false)
-  const [choosing, setChoosing] = useState<'live' | 'past' | null>(null)
+  const [choosing, setChoosing] = useState<'live' | 'past' | null>(null) // a workout, for the gym
+  const [choosingPlace, setChoosingPlace] = useState<'live' | 'past' | null>(null) // a place, for bouldering
   const [confirmDiscard, setConfirmDiscard] = useState(false)
-  const { start, startingId, error: startError } = useStartSession()
+  const { start, startBouldering, startingId, startingPlaceId, error: startError } = useStartSession()
 
   useEffect(() => {
     let cancelled = false
@@ -40,6 +43,14 @@ export default function LogStart() {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : String(err))
       })
       .finally(() => clearTimeout(timer))
+    // The places come separately, so the gym can start even if they're slow
+    getPlaces()
+      .then((list) => {
+        if (!cancelled) setPlaces(list)
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : String(err))
+      })
     return () => {
       cancelled = true
       clearTimeout(timer)
@@ -53,6 +64,10 @@ export default function LogStart() {
     .slice(0, 3)
   const lastGym = recent[0]
   const canStart = workouts !== null && workouts.length > 0
+  // The place you climbed at most recently, if any
+  const lastPlace = (places ?? [])
+    .filter((place) => place.lastVisitAt !== null)
+    .sort((a, b) => (b.lastVisitAt ?? '').localeCompare(a.lastVisitAt ?? ''))[0]
 
   function discard() {
     clearPending()
@@ -174,20 +189,41 @@ export default function LogStart() {
             )}
           </section>
 
-          <section aria-labelledby="boulder-title" className={`${tile} flex items-center gap-4 p-5`}>
-            <span
-              aria-hidden="true"
-              className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
-              </svg>
-            </span>
-            <div className="min-w-0">
-              <h2 id="boulder-title" className="text-2xl font-semibold text-slate-500 dark:text-slate-400">
-                {t('tracker.log.bouldering')}
-              </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.log.boulderingSoon')}</p>
+          <section aria-labelledby="boulder-title" className={`${tile} p-5`}>
+            <div className="flex items-center gap-4">
+              <span
+                aria-hidden="true"
+                className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <h2 id="boulder-title" className="text-2xl font-semibold text-slate-900 dark:text-white">
+                  {t('tracker.log.bouldering')}
+                </h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  {!places
+                    ? t('tracker.places.loading')
+                    : lastPlace?.lastVisitAt
+                      ? t('tracker.log.boulderLastTime', { name: placeName(lastPlace), date: formatDay(lastPlace.lastVisitAt) })
+                      : t('tracker.log.boulderFirst')}
+                </p>
+              </div>
+            </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <button type="button" disabled={!places} onClick={() => setChoosingPlace('live')} className={accentButton}>
+                {t('tracker.log.startNow')}
+              </button>
+              <button
+                type="button"
+                disabled={!places}
+                onClick={() => setChoosingPlace('past')}
+                className={`${secondaryButton} justify-center disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {t('tracker.log.addPast')}
+              </button>
             </div>
           </section>
 
@@ -232,6 +268,17 @@ export default function LogStart() {
             </section>
           )}
         </div>
+      )}
+
+      {choosingPlace && places && (
+        <PlaceChooser
+          title={choosingPlace === 'live' ? t('tracker.bouldering.chooseLive') : t('tracker.bouldering.choosePast')}
+          initialPlaces={places}
+          startingPlaceId={startingPlaceId}
+          error={startError}
+          onPick={(place) => startBouldering(choosingPlace, place)}
+          onClose={() => setChoosingPlace(null)}
+        />
       )}
 
       {choosing && workouts && (

@@ -92,6 +92,9 @@ export default function Dashboard() {
             <Link to="/dashboard/workouts" className={secondaryButton}>
               {t('tracker.openWorkouts')}
             </Link>
+            <Link to="/dashboard/places" className={secondaryButton}>
+              {t('tracker.openPlaces')}
+            </Link>
             <Link to="/dashboard/settings" className={secondaryButton}>
               {t('tracker.openSettings')}
             </Link>

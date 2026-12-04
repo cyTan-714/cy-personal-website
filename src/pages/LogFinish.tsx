@@ -4,16 +4,20 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { accentButton, secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
+import ReviewDialog from '../components/tracker/ReviewDialog'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { ApiError, isWakingUp } from '../lib/api'
 import {
+  boulderTotals,
   describeSets,
   findProblems,
   loadPending,
   clearPending,
   savePending,
+  sessionPath,
   sessionTotals,
   toSaveRequest,
+  type PendingClimb,
   type PendingSession,
 } from '../lib/pendingSession'
 import {
@@ -22,7 +26,9 @@ import {
   formatKg,
   formatMinutes,
   formatVolume,
+  gradeLabel,
   minutesBetween,
+  placeName,
   saveSession,
   type SavedSession,
   type SessionRecord,
@@ -45,8 +51,9 @@ const statLabel = 'text-xs font-medium text-slate-500 dark:text-slate-400'
 const statValue = 'mt-1 font-display text-2xl font-semibold text-slate-900 tabular-nums dark:text-white'
 const statMuted = 'mt-1 pt-2 text-base font-medium text-slate-500 dark:text-slate-400'
 
-// The wrap-up screen: who can see the session, a note, then saving it. Saving keeps trying
-// while the free server wakes up, and the session stays on this device until it's saved.
+// The wrap-up screen, for the gym and bouldering: the totals, who can see the session, a note, then
+// saving it. Saving keeps trying while the free server wakes up, and the session stays on this
+// device until it's saved.
 export default function LogFinish() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -57,6 +64,9 @@ export default function LogFinish() {
   const [tries, setTries] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState<SavedSession | null>(null)
+  // After a bouldering session: rating the place, if you haven't yet
+  const [rating, setRating] = useState(false)
+  const [rated, setRated] = useState<number | null>(null)
   // Whether this page is still open, so the retries stop when you leave it
   const open = useRef(false)
 
@@ -80,20 +90,39 @@ export default function LogFinish() {
   }
 
   if (saved) {
+    const bouldering = saved.type === 'bouldering'
+    const savedSystem = saved.gradeSystem ?? 'bumpDots'
+    // The place, if you haven't rated it yet: after a session there is a good time to
+    const ratePlace = bouldering && session?.place && session.place.myStars === null ? session.place : null
+    let savedTitle = t('tracker.log.savedTitle')
+    if (bouldering && saved.climbRecord) {
+      savedTitle = t('tracker.bouldering.firstGrade', { grade: gradeLabel(t, savedSystem, saved.climbRecord.grade) })
+    } else if (saved.records.length > 0) {
+      savedTitle = t('tracker.log.recordsTitle', { count: saved.records.length })
+    }
+
     return (
       <div className="space-y-8">
         <meta name="robots" content="noindex" />
         <header role="status" className="max-w-2xl">
           <p className={eyebrow}>{t('tracker.log.savedEyebrow')}</p>
-          <h1 className={pageTitle}>
-            {saved.records.length > 0
-              ? t('tracker.log.recordsTitle', { count: saved.records.length })
-              : t('tracker.log.savedTitle')}
-          </h1>
+          <h1 className={pageTitle}>{savedTitle}</h1>
           <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">
             {t('tracker.log.savedIntro', { title: saved.title, day: formatDay(saved.startedAt) })}
           </p>
         </header>
+
+        {bouldering && saved.climbRecord && (
+          <div className="max-w-2xl rounded-2xl border border-amber-500/40 bg-amber-50 p-5 dark:border-amber-400/30 dark:bg-amber-400/10">
+            <p className="font-medium text-slate-900 dark:text-white">{t('tracker.bouldering.newHardest')}</p>
+            <p className="mt-1 font-display text-3xl font-semibold text-slate-900 dark:text-white">
+              {gradeLabel(t, savedSystem, saved.climbRecord.grade)}
+            </p>
+            <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">
+              {t('tracker.bouldering.previousBest', { grade: gradeLabel(t, savedSystem, saved.climbRecord.previousBest) })}
+            </p>
+          </div>
+        )}
 
         {saved.records.length > 0 && (
           <ul className="max-w-2xl space-y-3">
@@ -112,25 +141,57 @@ export default function LogFinish() {
           </ul>
         )}
 
-        <dl className="grid max-w-2xl grid-cols-3 gap-3">
-          <div className={statBox}>
-            <dt className={statLabel}>{t('tracker.log.statSets')}</dt>
-            <dd className={statValue}>{saved.setsDone}</dd>
-          </div>
-          <div className={statBox}>
-            <dt className={statLabel}>{t('tracker.log.statLifted')}</dt>
-            <dd className={statValue}>{formatVolume(saved.volumeKg)}</dd>
-          </div>
-          <div className={statBox}>
-            <dt className={statLabel}>{t('tracker.log.statLength')}</dt>
-            <dd className={saved.endedAt ? statValue : statMuted}>
-              {lengthText(saved.startedAt, saved.endedAt)}
-            </dd>
-          </div>
-        </dl>
+        {bouldering ? (
+          <dl className="grid max-w-2xl grid-cols-3 gap-3">
+            <div className={statBox}>
+              <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
+              <dd className={statValue}>{saved.sends}</dd>
+            </div>
+            <div className={statBox}>
+              <dt className={statLabel}>{t('tracker.bouldering.hardest')}</dt>
+              <dd className={statValue}>{saved.hardestSend ? gradeLabel(t, savedSystem, saved.hardestSend) : '–'}</dd>
+            </div>
+            <div className={statBox}>
+              <dt className={statLabel}>{t('tracker.bouldering.flashes')}</dt>
+              <dd className={statValue}>{saved.flashes}</dd>
+            </div>
+          </dl>
+        ) : (
+          <dl className="grid max-w-2xl grid-cols-3 gap-3">
+            <div className={statBox}>
+              <dt className={statLabel}>{t('tracker.log.statSets')}</dt>
+              <dd className={statValue}>{saved.setsDone}</dd>
+            </div>
+            <div className={statBox}>
+              <dt className={statLabel}>{t('tracker.log.statLifted')}</dt>
+              <dd className={statValue}>{formatVolume(saved.volumeKg)}</dd>
+            </div>
+            <div className={statBox}>
+              <dt className={statLabel}>{t('tracker.log.statLength')}</dt>
+              <dd className={saved.endedAt ? statValue : statMuted}>
+                {lengthText(saved.startedAt, saved.endedAt)}
+              </dd>
+            </div>
+          </dl>
+        )}
         <p className="max-w-2xl text-sm">
           {t('tracker.log.savedAs', { visibility: t(`tracker.visibility.${saved.visibility}`) })}
         </p>
+
+        {ratePlace &&
+          (rated === null ? (
+            <div className={`${plainTile} max-w-2xl p-5`}>
+              <p className="font-medium text-slate-900 dark:text-white">
+                {t('tracker.bouldering.rateAsk', { name: placeName(ratePlace) })}
+              </p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('tracker.bouldering.rateHint')}</p>
+              <button type="button" onClick={() => setRating(true)} className={`${secondaryButton} mt-3`}>
+                {t('tracker.places.rate')}
+              </button>
+            </div>
+          ) : (
+            <p className="max-w-2xl text-sm">{t('tracker.bouldering.rated', { name: placeName(ratePlace), stars: rated })}</p>
+          ))}
 
         <div className="flex flex-wrap gap-3">
           <Link to="/dashboard" className={accentButton}>
@@ -140,6 +201,17 @@ export default function LogFinish() {
             {t('tracker.log.logAnother')}
           </Link>
         </div>
+
+        {rating && ratePlace && (
+          <ReviewDialog
+            place={ratePlace}
+            onSaved={(stars) => {
+              setRating(false)
+              setRated(stars)
+            }}
+            onClose={() => setRating(false)}
+          />
+        )}
       </div>
     )
   }
@@ -148,15 +220,16 @@ export default function LogFinish() {
   if (!session) {
     return <Navigate to="/dashboard/log" replace />
   }
-  if (session.mode === 'live' && !session.reviewing) {
-    return <Navigate to="/dashboard/log/live" replace />
-  }
-  if (session.startedAt === null) {
-    return <Navigate to="/dashboard/log/past" replace />
+  if ((session.mode === 'live' && !session.reviewing) || session.startedAt === null) {
+    return <Navigate to={sessionPath(session)} replace />
   }
   const startedAt = session.startedAt
+  const bouldering = session.type === 'bouldering'
+  const system = session.gradeSystem ?? 'bumpDots'
   const totals = sessionTotals(session)
-  const problems = findProblems(session, now)
+  const boulder = boulderTotals(session)
+  // What still needs fixing before it can be saved
+  const issues = findProblems(session, now)
   const busy = phase === 'saving' || phase === 'waking'
 
   function update(next: PendingSession) {
@@ -167,7 +240,7 @@ export default function LogFinish() {
   function backToSession(current: PendingSession) {
     // Back to logging: for a live session the clock carries on, so the end time goes
     savePending({ ...current, reviewing: false, endedAt: current.mode === 'live' ? null : current.endedAt })
-    navigate(current.mode === 'live' ? '/dashboard/log/live' : '/dashboard/log/past')
+    navigate(sessionPath(current))
   }
 
   // Sends the session, and while the server is waking up, sends it again every few seconds.
@@ -206,16 +279,38 @@ export default function LogFinish() {
     setPhase('stuck')
   }
 
+  // "7 dots flash", "7 dots in 6 attempts" or "7 dots not yet"
+  function climbLine(climb: PendingClimb) {
+    const grade = gradeLabel(t, system, climb.grade)
+    if (climb.sent && climb.attempts === 1) return t('tracker.bouldering.climbFlash', { grade })
+    return climb.sent
+      ? t('tracker.bouldering.climbSent', { grade, count: climb.attempts })
+      : t('tracker.bouldering.climbNotYet', { grade })
+  }
+
   // What your public page would show for each choice
   const day = formatDay(startedAt)
-  const headline = [session.title, day, ...(session.endedAt ? [lengthText(startedAt, session.endedAt)] : [])].join(' · ')
-  const totalsLine = `${t('tracker.log.setCount', { count: totals.sets })} · ${t('tracker.log.lifted', { volume: formatVolume(totals.volumeKg) })}`
-  const described = session.exercises
-    .map((exercise) => ({ name: exercise.name, sets: describeSets(session.mode, exercise) }))
-    .filter((exercise) => exercise.sets !== null)
+  const titlePart =
+    bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : session.title
+  const headline = [titlePart, day, ...(session.endedAt ? [lengthText(startedAt, session.endedAt)] : [])].join(' · ')
+  const totalsLine = bouldering
+    ? [
+        t('tracker.bouldering.sendCount', { count: boulder.sends }),
+        ...(boulder.hardest ? [t('tracker.bouldering.hardestIs', { grade: gradeLabel(t, system, boulder.hardest) })] : []),
+        t('tracker.bouldering.flashCount', { count: boulder.flashes }),
+      ].join(' · ')
+    : `${t('tracker.log.setCount', { count: totals.sets })} · ${t('tracker.log.lifted', { volume: formatVolume(totals.volumeKg) })}`
+  // Public shows every exercise or problem; the preview lists the first few
+  const details = bouldering
+    ? session.climbs.map(climbLine)
+    : session.exercises
+        .map((exercise) => ({ name: exercise.name, sets: describeSets(session.mode, exercise) }))
+        .filter((exercise) => exercise.sets !== null)
+        .map((exercise) => `${exercise.name} ${exercise.sets}`)
+  const shown = bouldering ? 3 : 2
   const setsLine = [
-    ...described.slice(0, 2).map((exercise) => `${exercise.name} ${exercise.sets}`),
-    ...(described.length > 2 ? [t('tracker.log.andMore', { count: described.length - 2 })] : []),
+    ...details.slice(0, shown),
+    ...(details.length > shown ? [t('tracker.log.andMore', { count: details.length - shown })] : []),
   ].join(' · ')
 
   if (phase === 'waking' || phase === 'stuck') {
@@ -264,20 +359,37 @@ export default function LogFinish() {
         </p>
       </header>
 
-      <dl className="grid max-w-2xl grid-cols-3 gap-3">
-        <div className={statBox}>
-          <dt className={statLabel}>{t('tracker.log.statSets')}</dt>
-          <dd className={statValue}>{totals.sets}</dd>
-        </div>
-        <div className={statBox}>
-          <dt className={statLabel}>{t('tracker.log.statLifted')}</dt>
-          <dd className={statValue}>{formatVolume(totals.volumeKg)}</dd>
-        </div>
-        <div className={statBox}>
-          <dt className={statLabel}>{t('tracker.log.statRecords')}</dt>
-          <dd className={statValue}>{totals.records}</dd>
-        </div>
-      </dl>
+      {bouldering ? (
+        <dl className="grid max-w-2xl grid-cols-3 gap-3">
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
+            <dd className={statValue}>{boulder.sends}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.bouldering.hardest')}</dt>
+            <dd className={statValue}>{boulder.hardest ? gradeLabel(t, system, boulder.hardest) : '–'}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.bouldering.flashes')}</dt>
+            <dd className={statValue}>{boulder.flashes}</dd>
+          </div>
+        </dl>
+      ) : (
+        <dl className="grid max-w-2xl grid-cols-3 gap-3">
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.log.statSets')}</dt>
+            <dd className={statValue}>{totals.sets}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.log.statLifted')}</dt>
+            <dd className={statValue}>{formatVolume(totals.volumeKg)}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.log.statRecords')}</dt>
+            <dd className={statValue}>{totals.records}</dd>
+          </div>
+        </dl>
+      )}
 
       <fieldset className="max-w-2xl" disabled={busy}>
         <legend className="text-lg font-semibold text-slate-900 dark:text-white">{t('tracker.log.whoSees')}</legend>
@@ -335,12 +447,12 @@ export default function LogFinish() {
         />
       </div>
 
-      {problems.length > 0 && (
+      {issues.length > 0 && (
         <div className="max-w-2xl rounded-xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">
           <p className="font-semibold">{t('tracker.log.problems.title')}</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">
-            {problems.map((problem) => (
-              <li key={problem}>{problem}</li>
+            {issues.map((issue) => (
+              <li key={issue}>{issue}</li>
             ))}
           </ul>
         </div>
@@ -354,7 +466,7 @@ export default function LogFinish() {
       <div className="flex max-w-2xl flex-wrap items-center gap-3">
         <button
           type="button"
-          disabled={problems.length > 0 || busy}
+          disabled={issues.length > 0 || busy}
           onClick={() => save(session)}
           className={accentButton}
         >

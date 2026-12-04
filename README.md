@@ -21,7 +21,7 @@ I built this site to learn modern .NET by shipping something real. The backend l
 |---|---|
 | `src/pages/` | One component per page |
 | `src/components/` | Shared pieces: navbar, footer, cards, buttons, the pop-up `Dialog` |
-| `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons, the workout chooser and the exercise card you log sets in |
+| `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons, the workout chooser and the exercise card you log sets in; for bouldering, the place chooser and list, the add-a-place and review forms, and the log-a-problem dialog |
 | `src/hooks/` | Shared logic, such as calling the API or copying text |
 | `src/auth/` | Who is signed in, shared with every page, and the guard for private pages |
 | `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), and the session you're logging, kept on the device until it's saved (`pendingSession.ts`) |
@@ -53,10 +53,12 @@ Private pages under `/dashboard`, so they need sign-in and aren't counted in the
 - `/dashboard/workouts/new` and `/dashboard/workouts/:id`: a workout's name and exercises. **Add exercises** opens a picker with search and muscle-group filters, where you can also add an exercise of your own. Tapping an exercise's name opens its details: your own exercises can change their name, group and equipment, and any exercise can have its own weight step.
 - `/dashboard/settings`: the rest timer, who sees new sessions by default, and the weight steps by equipment. Changes are saved as you make them.
 
-- `/dashboard/log`: the start of every session. **Start now** logs a workout as you go; **Add a past session** saves one you've already done. A session that isn't saved yet shows here first, to continue or discard.
+- `/dashboard/log`: the start of every session, gym or bouldering. **Start now** logs a session as you go; **Add a past session** saves one you've already done. A session that isn't saved yet shows here first, to continue or discard.
 - `/dashboard/log/live`: a session as you train. A clock, last time's sets filled in to tick off, `+2.5 kg` and `+1 rep` buttons, a rest countdown on screen after each set (no sound), a notes field per exercise, and a **PR** badge when a set beats your best. Only ticked sets are saved.
 - `/dashboard/log/past`: a session you're adding afterwards. Tap the day (Today, Yesterday or one of the last few days, or **Earlier…** for an older one), then the start time (the length is optional), and the sets are filled in from the last session before that day. Every set you fill in is saved.
-- `/dashboard/log/finish`: the wrap-up. Totals, who can see the session, a note, then **Save session**, which shows your new personal records once it's saved.
+- `/dashboard/log/bouldering`: a bouldering session, live or added afterwards. Pick the place first; each problem goes in through **Log a problem**: its grade (in the place's grade system, with Gear Loop's rough V estimates for BUMP's dots), attempts, sent or not yet, hold colour and a note. Sends, the hardest send and flashes add up as you go, and tapping a problem changes or removes it.
+- `/dashboard/log/finish`: the wrap-up. Totals, who can see the session, a note, then **Save session**, which shows your new personal records once it's saved. For bouldering, that's a first send of a new hardest grade ("First 7 dots!"), and a place you haven't rated yet asks for a rating.
+- `/dashboard/places`: the bouldering places. Rate one (1 to 5 stars and a few words, one review per place), add one that's missing, or change one you added. BUMP Bouldering's three branches are built in. Places are public.
 
 The session you're logging is kept in the browser's `localStorage` until the API has saved it, so closing the page or losing signal doesn't lose it, and there's one at a time. If the free server is asleep, saving keeps trying every few seconds for about two minutes. Each session carries an id made on the phone (`clientId`), so sending it twice saves it once.
 

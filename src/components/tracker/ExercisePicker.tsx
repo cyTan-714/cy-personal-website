@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { MUSCLES, describeExercise, type Exercise, type Muscle } from '../../lib/tracker'
 import Dialog from '../Dialog'
 import { accentButton, choiceButton, choiceChosen, choiceIdle } from '../buttonStyles'
-import { textInput } from '../formStyles'
+import { fieldInput } from '../formStyles'
 import ExerciseDialog from './ExerciseDialog'
 
 type Props = {
@@ -98,7 +98,7 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
             setNote(null)
           }}
           placeholder={t('tracker.picker.searchPlaceholder')}
-          className={`${textInput} mt-0`}
+          className={fieldInput}
         />
         {/* On phones the filters scroll sideways; on wider screens they wrap */}
         <div
