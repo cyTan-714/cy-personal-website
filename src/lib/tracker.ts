@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import i18n from '../i18n'
 import { apiFetch } from './api'
+import { parseDay } from './stats'
 
 // The exercise tracker's API calls and the shapes of their data. Each type matches a
 // record in the API's Endpoints folder; the API sends its fixed choices as lowercase words.
@@ -62,6 +63,7 @@ export type SaveWorkout = {
   exerciseIds: number[]
 }
 
+// weeklyTarget: how many sessions a week you're aiming for, gym and bouldering together
 export type TrackerSettings = {
   restTimerOn: boolean
   restSeconds: number
@@ -69,6 +71,7 @@ export type TrackerSettings = {
   barbellStep: number
   dumbbellStep: number
   machineStep: number
+  weeklyTarget: number
 }
 
 export const getExercises = () => apiFetch<Exercise[]>('/api/exercises')
@@ -135,6 +138,41 @@ export function formatDay(isoDateTime: string) {
   return new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }).format(
     new Date(isoDateTime),
   )
+}
+
+// A day from the API without a time, like "2026-12-03", as a short day like "Thu, Dec 3".
+// It's read as that day where you are, so it never moves to the day before.
+export function formatDate(day: string, options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }) {
+  return new Intl.DateTimeFormat(i18n.language, options).format(parseDay(day))
+}
+
+// A Date as a day in your own time zone, like "2026-12-03"
+export function localDay(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+// The day `count` days after a day: "2026-12-03" plus 3 is "2026-12-06". A negative count goes back.
+export function addDays(day: string, count: number) {
+  const date = parseDay(day)
+  date.setDate(date.getDate() + count) // carries across months and years on its own
+  return localDay(date)
+}
+
+// Whole days from one day to another: "2026-12-01" to "2026-12-03" is 2
+export function daysBetween(from: string, to: string) {
+  return Math.round((parseDay(to).getTime() - parseDay(from).getTime()) / 86_400_000)
+}
+
+// "Today", "Yesterday", or a short day like "Sat, Nov 28", for a time from the API (UTC) or
+// a day without a time ("2026-12-03")
+export function dayLabel(value: string) {
+  const isDay = /^\d{4}-\d{2}-\d{2}$/.test(value)
+  const day = isDay ? value : localDay(new Date(value))
+  const now = new Date()
+  if (day === localDay(now)) return i18n.t('tracker.log.today')
+  now.setDate(now.getDate() - 1)
+  if (day === localDay(now)) return i18n.t('tracker.log.yesterday')
+  return isDay ? formatDate(value) : formatDay(value)
 }
 
 // "Biceps · Dumbbell", or just "Cable" for one of your own exercises without a group
@@ -237,6 +275,59 @@ export type SavedSession = {
   climbRecord: { grade: string; previousBest: string } | null
 }
 
+// A session in a list: its totals, without the sets or problems
+export type SessionListItem = {
+  id: number
+  type: SessionType
+  title: string
+  startedAt: string
+  endedAt: string | null
+  visibility: Visibility
+  exerciseCount: number
+  setsDone: number
+  volumeKg: number
+  place: SavedSession['place']
+  gradeSystem: GradeSystem | null
+  climbCount: number
+  sends: number
+  flashes: number
+  hardestSend: string | null
+}
+
+export type SessionComment = {
+  id: number
+  text: string
+  createdAt: string
+}
+
+// A saved session with everything in it: a gym session's exercises and sets (isRecord marks the
+// set that beat your best), or a bouldering session's problems, and its comments, oldest first
+export type SessionDetail = SavedSession & {
+  clientId: string
+  workoutId: number | null
+  note: string | null
+  exercises: {
+    exerciseId: number
+    name: string
+    equipment: Equipment
+    note: string | null
+    sets: (SetValues & { done: boolean; isRecord: boolean })[]
+  }[]
+  climbs: {
+    grade: string
+    attempts: number
+    sent: boolean
+    isFlash: boolean
+    holdColour: HoldColour | null
+    note: string | null
+  }[]
+  comments: SessionComment[]
+}
+
+// What the site sends to change a saved session: the same as saving it, without the parts
+// that can't change (the clientId, the workout and the type)
+export type EditSession = Omit<SaveSession, 'clientId' | 'type' | 'workoutId'>
+
 // For a session added afterwards, `before` is its start time, so "last time" means the
 // last session before it
 export const getDraft = (workoutId: number, before?: string) =>
@@ -245,6 +336,42 @@ export const getDraft = (workoutId: number, before?: string) =>
 // Sending the same clientId twice is safe: the API answers with the session it saved the first time
 export const saveSession = (session: SaveSession) =>
   apiFetch<SavedSession>('/api/sessions', { method: 'POST', body: session })
+
+// Your sessions, newest first, 20 at a time. For the next page, `before` is the startedAt of the
+// last one you have.
+export const getSessions = (before?: string) =>
+  apiFetch<SessionListItem[]>(`/api/sessions?limit=20${before ? `&before=${encodeURIComponent(before)}` : ''}`)
+
+export const getSession = (id: number) => apiFetch<SessionDetail>(`/api/sessions/${id}`)
+
+// The exercises and sets, or the climbs, replace the old ones
+export const updateSession = (id: number, session: EditSession) =>
+  apiFetch<SessionDetail>(`/api/sessions/${id}`, { method: 'PUT', body: session })
+
+export const setSessionVisibility = (id: number, visibility: Visibility) =>
+  apiFetch<void>(`/api/sessions/${id}/visibility`, { method: 'PUT', body: { visibility } })
+
+export const deleteSession = (id: number) => apiFetch<void>(`/api/sessions/${id}`, { method: 'DELETE' })
+
+export const addComment = (sessionId: number, text: string) =>
+  apiFetch<SessionComment>(`/api/sessions/${sessionId}/comments`, { method: 'POST', body: { text } })
+
+export const deleteComment = (sessionId: number, commentId: number) =>
+  apiFetch<void>(`/api/sessions/${sessionId}/comments/${commentId}`, { method: 'DELETE' })
+
+// A session's line in a list: "Today · 52 min · 4.7 t" for the gym, "Wed, Dec 2 · BUMP Bouldering ·
+// Jaya One · 12 sends" for bouldering
+export function sessionLine(session: SessionListItem) {
+  const parts = [dayLabel(session.startedAt)]
+  if (session.type === 'bouldering') {
+    if (session.place) parts.push(placeName(session.place))
+    parts.push(i18n.t('tracker.bouldering.sendCount', { count: session.sends }))
+  } else {
+    if (session.endedAt) parts.push(formatMinutes(minutesBetween(session.startedAt, session.endedAt)))
+    parts.push(formatVolume(session.volumeKg))
+  }
+  return parts.join(' · ')
+}
 
 // The same rule as the API's GymHistory.IsRecord: heavier than your earlier best, or as heavy
 // for more reps. The first time you do an exercise doesn't count, as there's nothing to beat.
@@ -421,3 +548,186 @@ export function gradeLabel(t: TFunction, system: GradeSystem, grade: string) {
   if (grade === 'Alien') return t('tracker.bouldering.alien')
   return t('tracker.bouldering.dots', { count: Number(grade) })
 }
+
+// ----- Body weight -----
+
+export const GOAL_DIRECTIONS = ['gain', 'lose', 'keep'] as const
+export type GoalDirection = (typeof GOAL_DIRECTIONS)[number]
+
+// What you weighed on a day ("2026-12-03"). There's one weigh-in a day at most.
+export type WeighIn = {
+  date: string
+  weightKg: number
+}
+
+// A weigh-in on the chart. averageKg is the average of your weigh-ins over the 7 days up to and
+// including it: the chart's line.
+export type WeightPoint = WeighIn & {
+  averageKg: number
+}
+
+// Your goal. startKg and startDate are the weigh-in it started from. targetDate is optional.
+export type Goal = {
+  direction: GoalDirection
+  targetKg: number
+  startKg: number
+  startDate: string
+  targetDate: string | null
+}
+
+// The body-weight page: your latest weigh-in and the one before it, your goal, and your
+// weigh-ins from `from` to `to`, oldest first
+export type WeightOverview = {
+  days: number
+  from: string
+  to: string
+  latest: WeighIn | null
+  previous: WeighIn | null
+  goal: Goal | null
+  entries: WeightPoint[]
+}
+
+// What you send to set your goal. The API never suggests a target; it checks that yours fits.
+export type SaveGoal = {
+  direction: GoalDirection
+  targetKg: number
+  targetDate: string | null
+}
+
+// The last 12 weeks, unless you ask for another number of days
+export const getWeight = () => apiFetch<WeightOverview>('/api/weight')
+
+// One weigh-in a day: saving another for the same day replaces it. Like the calls below, the
+// answer is the body-weight page again, updated.
+export const saveWeighIn = (date: string, weightKg: number) =>
+  apiFetch<WeightOverview>(`/api/weight/${date}`, { method: 'PUT', body: { weightKg } })
+
+export const deleteWeighIn = (date: string) => apiFetch<WeightOverview>(`/api/weight/${date}`, { method: 'DELETE' })
+
+export const saveGoal = (goal: SaveGoal) => apiFetch<WeightOverview>('/api/weight/goal', { method: 'PUT', body: goal })
+
+export const deleteGoal = () => apiFetch<WeightOverview>('/api/weight/goal', { method: 'DELETE' })
+
+// The range the API takes, in kg
+export const MIN_WEIGHT = 20
+export const MAX_WEIGHT = 300
+
+// A typed weight as a number, if it's 20 to 300 kg with up to 1 decimal place ("61.4" or "61,4").
+// null otherwise.
+export function readWeight(text: string) {
+  const clean = text.trim().replace(',', '.')
+  if (!/^\d{1,3}(\.\d)?$/.test(clean)) return null
+  const kg = Number(clean)
+  return kg >= MIN_WEIGHT && kg <= MAX_WEIGHT ? kg : null
+}
+
+// Body weight always shows one decimal, like a scale: 61.4 stays "61.4" and 65 becomes "65.0"
+export function formatWeight(kg: number) {
+  return kg.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
+
+// A change in weight with its sign: "+0.3", "−1.2" (with a real minus sign), or "0.0"
+export function formatWeightChange(kg: number) {
+  const rounded = Math.round(kg * 10) / 10
+  if (rounded === 0) return formatWeight(0)
+  return `${rounded > 0 ? '+' : '−'}${formatWeight(Math.abs(rounded))}`
+}
+
+// How far your latest weigh-in has come towards your goal. share: the part of the way from the
+// start to the target (0 to 1), for gain and lose. toGo: what's left in kg, 0 once it's reached.
+// offBy: for keep, how far you are from the weight to keep, above (+) or below (−).
+export function goalProgress(goal: Goal, latestKg: number) {
+  const span = goal.targetKg - goal.startKg
+  const share = span === 0 ? 1 : Math.min(1, Math.max(0, (latestKg - goal.startKg) / span))
+  const left = goal.direction === 'lose' ? latestKg - goal.targetKg : goal.targetKg - latestKg
+  return {
+    share,
+    toGo: Math.max(0, Math.round(left * 10) / 10),
+    offBy: Math.round((latestKg - goal.targetKg) * 10) / 10,
+  }
+}
+
+// ----- Dashboard -----
+
+// A grade and its grade system, such as 7 in BUMP dots
+export type GradeValue = {
+  system: GradeSystem
+  grade: string
+}
+
+// This week so far, Monday to Sunday (Malaysian days). week is its number in the year.
+// sessionsByDay has seven numbers, Monday first. liftedKg and lastWeekLiftedKg add up the gym
+// volume like a session's volumeKg; last week's is the whole week.
+export type WeekSummary = {
+  week: number
+  from: string
+  to: string
+  sessions: number
+  target: number
+  sessionsByDay: number[]
+  liftedKg: number
+  lastWeekLiftedKg: number
+  sends: number
+  hardestSend: GradeValue | null
+}
+
+// The weeks in a row that reached your weekly target. includesThisWeek: this week has reached it
+// already; until it does, it doesn't break the streak either.
+export type StreakSummary = {
+  weeks: number
+  includesThisWeek: boolean
+  best: number
+}
+
+// A day with sessions on the activity grid. minutes adds up the sessions that have a length;
+// untimed counts the ones added without one.
+export type ActivityDay = {
+  date: string
+  sessions: number
+  minutes: number
+  untimed: number
+}
+
+// Sends per grade over the last 90 days, in the grade system you sent the most in. grades runs
+// from the grade above your hardest send down to your easiest, like the pyramid reads.
+export type GradePyramid = {
+  system: GradeSystem
+  days: number
+  grades: { grade: string; sends: number }[]
+  hardestSend: GradeInfo
+  hardestFlash: string | null
+}
+
+// A personal record: a gym set that beat your best of an exercise, or the first time you sent
+// a grade. type says which, so TypeScript knows which fields are there.
+export type PersonalRecord = { sessionId: number; startedAt: string } & (
+  | {
+      type: 'gym'
+      exerciseId: number
+      name: string
+      weightKg: number
+      reps: number
+      previousWeightKg: number
+      previousReps: number
+    }
+  | {
+      type: 'bouldering'
+      gradeSystem: GradeSystem
+      grade: string
+      previousBest: string
+    }
+)
+
+// Everything the dashboard shows, from GET /api/dashboard. Days are Malaysian days.
+export type Dashboard = {
+  today: string
+  thisWeek: WeekSummary
+  streak: StreakSummary
+  bodyWeight: { latest: WeighIn | null; goal: Goal | null }
+  activity: { from: string; to: string; sessions: number; days: ActivityDay[] }
+  pyramid: GradePyramid | null
+  records: PersonalRecord[]
+  recentSessions: SessionListItem[]
+}
+
+export const getDashboard = () => apiFetch<Dashboard>('/api/dashboard')

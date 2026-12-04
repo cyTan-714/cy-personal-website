@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { formatKg, nextStepSize } from '../../lib/tracker'
+import { stepperButton } from '../buttonStyles'
 
 type Props = {
   label: string // what the step is for, like "Barbell", read out with the buttons
   value: number
   onChange: (value: number) => void
 }
-
-const stepButton =
-  'inline-flex size-11 items-center justify-center rounded-xl bg-slate-100 text-slate-900 transition hover:bg-slate-200 disabled:pointer-events-none disabled:opacity-30 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700'
 
 // A weight step with − and + buttons either side, going through the sizes in STEP_SIZES
 export default function StepStepper({ label, value, onChange }: Props) {
@@ -23,7 +21,7 @@ export default function StepStepper({ label, value, onChange }: Props) {
         aria-label={t('tracker.step.smaller', { name: label })}
         disabled={smaller === null}
         onClick={() => smaller !== null && onChange(smaller)}
-        className={stepButton}
+        className={stepperButton}
       >
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           <path d="M5 12h14" />
@@ -37,7 +35,7 @@ export default function StepStepper({ label, value, onChange }: Props) {
         aria-label={t('tracker.step.bigger', { name: label })}
         disabled={bigger === null}
         onClick={() => bigger !== null && onChange(bigger)}
-        className={stepButton}
+        className={stepperButton}
       >
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           <path d="M5 12h14" />

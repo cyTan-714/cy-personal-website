@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
 import BackLink from '../components/BackLink'
 import { accentButton, secondaryButton } from '../components/buttonStyles'
-import { plainTile } from '../components/layoutStyles'
 import PastWhen from '../components/tracker/PastWhen'
+import PlaceButton from '../components/tracker/PlaceButton'
 import PlaceChooser from '../components/tracker/PlaceChooser'
 import ProblemDialog from '../components/tracker/ProblemDialog'
-import { holdSwatch } from '../components/tracker/holdColours'
+import ProblemList from '../components/tracker/ProblemList'
 import { usePageMeta } from '../hooks/usePageMeta'
 import {
   boulderTotals,
@@ -20,7 +20,7 @@ import {
   type PendingClimb,
   type PendingSession,
 } from '../lib/pendingSession'
-import { formatClock, formatTime, gradeLabel, placeName, type PlaceListItem } from '../lib/tracker'
+import { formatClock, formatTime, gradeLabel, type PlaceListItem } from '../lib/tracker'
 
 // Longer than this, the timer was left running: the session is saved without a length
 const MAX_LENGTH_MS = 12 * 60 * 60 * 1000
@@ -113,14 +113,6 @@ export default function LogBoulder() {
     navigate('/dashboard/log')
   }
 
-  // "Flash", "Sent in 3 attempts" or "Not yet · 4 attempts"
-  function outcome(climb: PendingClimb) {
-    if (climb.sent && climb.attempts === 1) return t('tracker.bouldering.flash')
-    return climb.sent
-      ? t('tracker.bouldering.sentIn', { count: climb.attempts })
-      : t('tracker.bouldering.notYet', { count: climb.attempts })
-  }
-
   const elapsed = live && session.startedAt ? Math.max(0, Math.floor((now - Date.parse(session.startedAt)) / 1000)) : 0
   const newestFirst = [...session.climbs].reverse()
   const editing = logging === null || logging === 'new' ? undefined : session.climbs.find((climb) => climb.id === logging)
@@ -175,31 +167,7 @@ export default function LogBoulder() {
       {showProblems && (
         <>
           {/* Where you're climbing, and the grade system the problems are logged in. Tap to change the place. */}
-          <button
-            type="button"
-            onClick={() => setChangingPlace(true)}
-            className={`${plainTile} flex w-full max-w-2xl items-center gap-3 px-4 py-3 text-left transition hover:border-slate-300 dark:hover:border-slate-700`}
-          >
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
-              </svg>
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-slate-900 dark:text-white">
-                {session.place ? placeName(session.place) : t('tracker.bouldering.noPlace')}
-              </span>
-              <span className="block text-sm text-slate-500 dark:text-slate-400">
-                {t(`tracker.grading.${system}`)} · {t('tracker.bouldering.tapToChange')}
-              </span>
-            </span>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-slate-400">
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </button>
+          <PlaceButton place={session.place} system={system} onClick={() => setChangingPlace(true)} />
 
           <dl className="grid max-w-2xl grid-cols-3 gap-2">
             <div className={statBox}>
@@ -231,59 +199,7 @@ export default function LogBoulder() {
             {newestFirst.length === 0 ? (
               <p className="mt-2 text-slate-500 dark:text-slate-400">{t('tracker.bouldering.noProblems')}</p>
             ) : (
-              <ul className={`${plainTile} mt-2 divide-y divide-slate-200 dark:divide-slate-800`}>
-                {newestFirst.map((climb) => {
-                  const flash = climb.sent && climb.attempts === 1
-                  return (
-                    <li key={climb.id}>
-                      <button
-                        type="button"
-                        onClick={() => setLogging(climb.id)}
-                        className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left"
-                      >
-                        <span className="inline-flex h-8 min-w-14 shrink-0 items-center gap-1.5 rounded-lg bg-slate-100 px-2 font-display text-sm font-semibold text-slate-900 dark:bg-slate-800 dark:text-white">
-                          <span
-                            aria-hidden="true"
-                            className={`size-2.5 shrink-0 rounded-full ${climb.holdColour ? holdSwatch[climb.holdColour] : 'border border-dashed border-slate-400'}`}
-                          />
-                          {climb.grade}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm text-slate-900 dark:text-white">{outcome(climb)}</span>
-                          {climb.note && (
-                            <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{climb.note}</span>
-                          )}
-                        </span>
-                        <span className="sr-only">
-                          {gradeLabel(t, system, climb.grade)}
-                          {climb.holdColour ? `, ${t('tracker.bouldering.holds', { colour: t(`tracker.holdColours.${climb.holdColour}`) })}` : ''}
-                          . {t('tracker.bouldering.tapToChangeProblem')}
-                        </span>
-                        <svg
-                          aria-hidden="true"
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className={`shrink-0 ${flash ? 'text-amber-500' : climb.sent ? 'text-accent-700 dark:text-accent-400' : 'text-slate-400'}`}
-                        >
-                          {flash ? (
-                            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
-                          ) : climb.sent ? (
-                            <path d="M20 6 9 17l-5-5" />
-                          ) : (
-                            <circle cx="12" cy="12" r="8" />
-                          )}
-                        </svg>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
+              <ProblemList climbs={newestFirst} system={system} onOpen={setLogging} />
             )}
           </section>
 

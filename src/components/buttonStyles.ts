@@ -24,6 +24,10 @@ export const choiceIdle =
 
 export const choiceChosen = 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
 
+// The − and + buttons beside a number you step through, like a weight step or the weekly target
+export const stepperButton =
+  'inline-flex size-11 items-center justify-center rounded-xl bg-slate-100 text-slate-900 transition hover:bg-slate-200 disabled:pointer-events-none disabled:opacity-30 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700'
+
 // Small icon buttons inside a list or a dialog: move up, move down, remove, close
 export const rowIconButton =
   'inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'

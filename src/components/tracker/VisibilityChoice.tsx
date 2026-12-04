@@ -1,0 +1,37 @@
+import { useTranslation } from 'react-i18next'
+import { VISIBILITIES, type Visibility } from '../../lib/tracker'
+
+type Props = {
+  labelledBy: string // the id of the heading that says what this picks
+  value: Visibility
+  disabled?: boolean
+  onChange: (value: Visibility) => void
+}
+
+// Private, Summary or Public side by side, with the hint for the chosen one under them
+export default function VisibilityChoice({ labelledBy, value, disabled, onChange }: Props) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <div role="group" aria-labelledby={labelledBy} className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950">
+        {VISIBILITIES.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={value === option}
+            disabled={disabled}
+            onClick={() => onChange(option)}
+            className={`min-h-11 rounded-lg text-sm font-semibold transition disabled:cursor-wait ${
+              value === option
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            {t(`tracker.visibility.${option}`)}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t(`tracker.visibilityHint.${value}`)}</p>
+    </>
+  )
+}

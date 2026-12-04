@@ -68,6 +68,9 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
     wasOpen.current = open
   }, [open])
   const record = recordSetIndex(mode, exercise)
+  // The "Last time" column only shows when there's a last time to show: not for an exercise added
+  // from the picker, or one in a saved session you're changing
+  const showLast = exercise.lastTime.length > 0
 
   function changeSet(index: number, change: Partial<PendingSet>, setDoneAt?: number) {
     const sets = exercise.sets.map((set, position) => (position === index ? { ...set, ...change } : set))
@@ -217,7 +220,7 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
       {/* Column names for sighted users; each field has its own label for screen readers */}
       <div aria-hidden="true" className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
         <span className="w-8 shrink-0 text-center">{t('tracker.log.set')}</span>
-        <span className={`${lastTimeColumn} text-center`}>{t('tracker.log.lastTime')}</span>
+        {showLast && <span className={`${lastTimeColumn} text-center`}>{t('tracker.log.lastTime')}</span>}
         <span className={`${kgColumn} text-center`}>{t('tracker.log.kg')}</span>
         <span className="w-3 shrink-0" />
         <span className={`${repsColumn} text-center`}>{t('tracker.log.reps')}</span>
@@ -241,18 +244,20 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
                   index + 1
                 )}
               </span>
-              <span className={`${lastTimeColumn} text-center text-xs text-slate-500 tabular-nums dark:text-slate-400`}>
-                {previous ? (
-                  <>
-                    <span aria-hidden="true">{`${formatKg(previous.weightKg)} × ${previous.reps}`}</span>
-                    <span className="sr-only">
-                      {t('tracker.log.lastTimeValue', { weight: formatKg(previous.weightKg), reps: previous.reps })}
-                    </span>
-                  </>
-                ) : (
-                  <span aria-hidden="true">–</span>
-                )}
-              </span>
+              {showLast && (
+                <span className={`${lastTimeColumn} text-center text-xs text-slate-500 tabular-nums dark:text-slate-400`}>
+                  {previous ? (
+                    <>
+                      <span aria-hidden="true">{`${formatKg(previous.weightKg)} × ${previous.reps}`}</span>
+                      <span className="sr-only">
+                        {t('tracker.log.lastTimeValue', { weight: formatKg(previous.weightKg), reps: previous.reps })}
+                      </span>
+                    </>
+                  ) : (
+                    <span aria-hidden="true">–</span>
+                  )}
+                </span>
+              )}
               <input
                 type="text"
                 inputMode="decimal"

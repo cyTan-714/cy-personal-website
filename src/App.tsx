@@ -16,10 +16,15 @@ import Places from './pages/Places'
 import ProjectDetail from './pages/ProjectDetail'
 import Projects from './pages/Projects'
 import Resume from './pages/Resume'
+import SessionDetail from './pages/SessionDetail'
+import SessionEdit from './pages/SessionEdit'
+import Sessions from './pages/Sessions'
 import SignIn from './pages/SignIn'
 import Settings from './pages/Settings'
 import SignUp from './pages/SignUp'
 import Stats from './pages/Stats'
+import Weight from './pages/Weight'
+import WeightGoal from './pages/WeightGoal'
 import WorkoutEdit from './pages/WorkoutEdit'
 import Workouts from './pages/Workouts'
 
@@ -66,6 +71,13 @@ export default function App() {
             <Route path="dashboard/log/bouldering" element={<LogBoulder />} />
             <Route path="dashboard/log/finish" element={<LogFinish />} />
             <Route path="dashboard/places" element={<Places />} />
+            {/* Your saved sessions: the list, one session, and changing it */}
+            <Route path="dashboard/sessions" element={<Sessions />} />
+            <Route path="dashboard/sessions/:id" element={<SessionDetail />} />
+            <Route path="dashboard/sessions/:id/edit" element={<SessionEdit />} />
+            {/* Body weight and its goal */}
+            <Route path="dashboard/weight" element={<Weight />} />
+            <Route path="dashboard/weight/goal" element={<WeightGoal />} />
           </Route>
           {/* "*" matches any URL not listed above */}
           <Route path="*" element={<NotFound />} />

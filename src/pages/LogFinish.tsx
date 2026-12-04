@@ -197,6 +197,9 @@ export default function LogFinish() {
           <Link to="/dashboard" className={accentButton}>
             {t('tracker.log.toDashboard')}
           </Link>
+          <Link to={`/dashboard/sessions/${saved.id}`} className={secondaryButton}>
+            {t('tracker.log.openSession')}
+          </Link>
           <Link to="/dashboard/log" className={secondaryButton}>
             {t('tracker.log.logAnother')}
           </Link>
