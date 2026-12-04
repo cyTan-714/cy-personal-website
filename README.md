@@ -21,7 +21,8 @@ I built this site to learn modern .NET by shipping something real. The backend l
 |---|---|
 | `src/pages/` | One component per page |
 | `src/components/` | Shared pieces: navbar, footer, cards, buttons, the pop-up `Dialog` |
-| `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons, the workout chooser and the exercise card you log sets in; for bouldering, the place chooser and list, the add-a-place and review forms, and the log-a-problem dialog |
+| `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons, the workout chooser and the exercise card you log sets in; for bouldering, the place chooser and list, the add-a-place and review forms, the log-a-problem dialog and the list of problems; a saved session's row in a list, the who-can-see-it choice, and body weight's number with − and + and its chart |
+| `src/components/dashboard/` | The dashboard's tiles: this week, the streak, body weight, the activity grid, the grade pyramid, personal records and recent sessions |
 | `src/hooks/` | Shared logic, such as calling the API or copying text |
 | `src/auth/` | Who is signed in, shared with every page, and the guard for private pages |
 | `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), and the session you're logging, kept on the device until it's saved (`pendingSession.ts`) |
@@ -51,7 +52,7 @@ Private pages under `/dashboard`, so they need sign-in and aren't counted in the
 
 - `/dashboard/workouts`: your workouts in your order, with arrows to move them. Every account starts with its own Push, Pull and Leg day.
 - `/dashboard/workouts/new` and `/dashboard/workouts/:id`: a workout's name and exercises. **Add exercises** opens a picker with search and muscle-group filters, where you can also add an exercise of your own. Tapping an exercise's name opens its details: your own exercises can change their name, group and equipment, and any exercise can have its own weight step.
-- `/dashboard/settings`: the rest timer, who sees new sessions by default, and the weight steps by equipment. Changes are saved as you make them.
+- `/dashboard/settings`: your weekly target (how many sessions a week, for the streak), the rest timer, who sees new sessions by default, and the weight steps by equipment. Changes are saved as you make them.
 
 - `/dashboard/log`: the start of every session, gym or bouldering. **Start now** logs a session as you go; **Add a past session** saves one you've already done. A session that isn't saved yet shows here first, to continue or discard.
 - `/dashboard/log/live`: a session as you train. A clock, last time's sets filled in to tick off, `+2.5 kg` and `+1 rep` buttons, a rest countdown on screen after each set (no sound), a notes field per exercise, and a **PR** badge when a set beats your best. Only ticked sets are saved.
@@ -59,6 +60,12 @@ Private pages under `/dashboard`, so they need sign-in and aren't counted in the
 - `/dashboard/log/bouldering`: a bouldering session, live or added afterwards. Pick the place first; each problem goes in through **Log a problem**: its grade (in the place's grade system, with Gear Loop's rough V estimates for BUMP's dots), attempts, sent or not yet, hold colour and a note. Sends, the hardest send and flashes add up as you go, and tapping a problem changes or removes it.
 - `/dashboard/log/finish`: the wrap-up. Totals, who can see the session, a note, then **Save session**, which shows your new personal records once it's saved. For bouldering, that's a first send of a new hardest grade ("First 7 dots!"), and a place you haven't rated yet asks for a rating.
 - `/dashboard/places`: the bouldering places. Rate one (1 to 5 stars and a few words, one review per place), add one that's missing, or change one you added. BUMP Bouldering's three branches are built in. Places are public.
+- `/dashboard`: the dashboard. This week against your weekly target (sessions, weight lifted, boulders sent, a dot per day), your streak of weeks that reached the target, body weight against your goal, a year of activity (one square a day, darker for longer sessions; a session without a length gets the lightest one), the grade pyramid of the last 90 days, your latest personal records and your recent sessions. It all comes from one call to `GET /api/dashboard`, plus the body-weight page's data for the small weight chart.
+- `/dashboard/weight`: your body weight. One weigh-in a day with − and + (or type it), any day you like; your goal and how far along it you are; the last 12 weeks as dots with a 7-day average line; and your recent weigh-ins to change or delete.
+- `/dashboard/weight/goal`: your goal. Gain, lose or keep, a target weight and, if you like, a date. Nothing is suggested: a new goal's target starts at your current weight and you move it yourself.
+- `/dashboard/sessions`: every session you've saved, newest first, by month, 20 at a time.
+- `/dashboard/sessions/:id`: one session with its totals, records, sets or problems and note. Change who can see it, add comments (how it felt the next day), edit it or delete it.
+- `/dashboard/sessions/:id/edit`: changing a saved session: its title, when it was, its sets or its place and problems, the note and who can see it. It uses the same exercise cards and problem dialog as logging, and the API works the records out again.
 
 The session you're logging is kept in the browser's `localStorage` until the API has saved it, so closing the page or losing signal doesn't lose it, and there's one at a time. If the free server is asleep, saving keeps trying every few seconds for about two minutes. Each session carries an id made on the phone (`clientId`), so sending it twice saves it once.
 

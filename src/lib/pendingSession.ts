@@ -2,9 +2,12 @@ import i18n from '../i18n'
 import {
   formatKg,
   isRecord,
+  localDay,
+  minutesBetween,
   setVolume,
   type BestSet,
   type DraftExercise,
+  type EditSession,
   type Equipment,
   type Exercise,
   type GradeInfo,
@@ -14,6 +17,7 @@ import {
   type Muscle,
   type PlaceListItem,
   type SaveSession,
+  type SessionDetail,
   type SessionDraft,
   type SessionType,
   type SetValues,
@@ -213,20 +217,15 @@ export function startLive(draft: SessionDraft): PendingSession {
   }
 }
 
-// A day in your own time zone, like "2026-12-03"
-function localDate(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-}
-
 // Today, and the day a number of days back (1 is yesterday), in your own time zone
 export function today() {
-  return localDate(new Date())
+  return localDay(new Date())
 }
 
 export function daysAgo(days: number) {
   const date = new Date()
   date.setDate(date.getDate() - days) // goes back across months and years on its own
-  return localDate(date)
+  return localDay(date)
 }
 
 // The last few days for the day buttons, newest first: each one's date, short weekday
@@ -236,7 +235,7 @@ export function recentDays(count: number) {
   return Array.from({ length: count }, (_, back) => {
     const date = new Date()
     date.setDate(date.getDate() - back)
-    return { date: localDate(date), weekday: weekday.format(date), day: date.getDate() }
+    return { date: localDay(date), weekday: weekday.format(date), day: date.getDate() }
   })
 }
 
@@ -505,5 +504,90 @@ export function toSaveRequest(session: PendingSession): SaveSession {
           .map((set) => ({ weightKg: toNumber(set.weight) || 0, reps: toNumber(set.reps), done: true })),
       }))
       .filter((exercise) => exercise.sets.length > 0),
+  }
+}
+
+// ----- Changing a saved session -----
+
+// A saved session's times the way "When was it?" shows them: the day and start time where you
+// are, and the length in minutes (empty when it has none)
+export function pastTimesOf(startedAt: string, endedAt: string | null): PastTimes {
+  const start = new Date(startedAt)
+  return {
+    date: localDay(start),
+    time: `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`,
+    minutes: endedAt ? String(minutesBetween(startedAt, endedAt)) : '',
+  }
+}
+
+// A saved session in the shape the logging screens work with, so changing it uses the same
+// exercise cards, problem dialog and checks. It lives only on the edit page, never in this
+// device's storage, so it can't get mixed up with a session you're logging.
+// `exercises` (for each exercise's group and weight step) and `grading` (the grade lists) are
+// what the edit page loads besides the session.
+export function fromSaved(saved: SessionDetail, exercises: Exercise[], grading: GradeSystemInfo[]): PendingSession {
+  return {
+    mode: 'past',
+    type: saved.type,
+    clientId: saved.clientId,
+    workoutId: saved.workoutId,
+    title: saved.title,
+    startedAt: saved.startedAt,
+    endedAt: saved.endedAt,
+    past: pastTimesOf(saved.startedAt, saved.endedAt),
+    visibility: saved.visibility,
+    restSeconds: null,
+    restEndsAt: null,
+    note: saved.note ?? '',
+    exercises: saved.exercises.map((exercise) => {
+      const known = exercises.find((item) => item.id === exercise.exerciseId)
+      return {
+        exerciseId: exercise.exerciseId,
+        name: exercise.name,
+        muscle: known?.muscle ?? null,
+        equipment: exercise.equipment,
+        weightStep: known?.weightStep ?? 2.5,
+        // The screen can't spot records here; the server works them out again when it's saved
+        hasHistory: false,
+        best: null,
+        lastTime: [],
+        lastDoneAt: null,
+        note: exercise.note ?? '',
+        sets: exercise.sets.map((set) => ({ weight: String(set.weightKg), reps: String(set.reps), done: set.done })),
+      }
+    }),
+    openIndex: -1, // every exercise starts closed, showing its sets in one line
+    reviewing: false,
+    place:
+      saved.place && saved.gradeSystem
+        ? { ...saved.place, area: '', gradeSystem: saved.gradeSystem, myStars: null }
+        : null,
+    gradeSystem: saved.gradeSystem,
+    grading,
+    climbs: saved.climbs.map((climb, index) => ({
+      id: `saved-${index}`,
+      grade: climb.grade,
+      attempts: climb.attempts,
+      sent: climb.sent,
+      holdColour: climb.holdColour,
+      note: climb.note ?? '',
+    })),
+  }
+}
+
+// The changed session the way PUT /api/sessions/{id} takes it: like saving it, without the
+// clientId, the workout and the type, which can't change
+export function toEditRequest(session: PendingSession): EditSession {
+  const request = toSaveRequest(session)
+  return {
+    title: request.title.trim(),
+    startedAt: request.startedAt,
+    endedAt: request.endedAt,
+    visibility: request.visibility,
+    note: request.note,
+    exercises: request.exercises,
+    placeId: request.placeId,
+    gradeSystem: request.gradeSystem,
+    climbs: request.climbs,
   }
 }
