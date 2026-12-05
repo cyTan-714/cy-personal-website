@@ -420,14 +420,21 @@ export default function LogFinish() {
 
         <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-4 dark:border-slate-700">
           <p className={eyebrow}>{t('tracker.log.onPublicPage')}</p>
-          {session.visibility === 'private' ? (
-            <p className="mt-2 text-sm">{t('tracker.log.previewPrivate')}</p>
+          {/* What a visitor sees: nothing for Only me and Community, the totals for a public summary,
+              and the sets or problems too for Public */}
+          {session.visibility === 'private' || session.visibility === 'community' ? (
+            <p className="mt-2 text-sm">
+              {t(session.visibility === 'private' ? 'tracker.log.previewPrivate' : 'tracker.log.previewCommunity')}
+            </p>
           ) : (
             <>
               <p className="mt-2 text-sm font-medium text-slate-900 dark:text-white">{headline}</p>
               <p className="text-sm">{totalsLine}</p>
               {session.visibility === 'public' && setsLine && <p className="mt-1 text-sm">{setsLine}</p>}
             </>
+          )}
+          {session.visibility === 'summary' && (
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.log.previewMembers')}</p>
           )}
         </div>
         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.log.changeLater')}</p>

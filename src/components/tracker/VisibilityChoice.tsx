@@ -8,12 +8,13 @@ type Props = {
   onChange: (value: Visibility) => void
 }
 
-// Private, Summary or Public side by side, with the hint for the chosen one under them
+// Only me, Community, Public summary or Public: two by two on a phone, side by side from sm up, with
+// the hint for the chosen one under them
 export default function VisibilityChoice({ labelledBy, value, disabled, onChange }: Props) {
   const { t } = useTranslation()
   return (
     <>
-      <div role="group" aria-labelledby={labelledBy} className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950">
+      <div role="group" aria-labelledby={labelledBy} className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-4 dark:bg-slate-950">
         {VISIBILITIES.map((option) => (
           <button
             key={option}

@@ -12,7 +12,10 @@ export type Muscle = (typeof MUSCLES)[number]
 export const EQUIPMENT = ['barbell', 'dumbbell', 'machine', 'cable', 'bodyweight', 'other'] as const
 export type Equipment = (typeof EQUIPMENT)[number]
 
-export const VISIBILITIES = ['private', 'summary', 'public'] as const
+// Who can see a session, from the most private to the most open: only you; signed-in members, in full;
+// everyone sees the totals while members see it in full ("Public summary"); or everyone, in full. The
+// API decides who gets what (SessionAccess.cs), so the site only offers the choice.
+export const VISIBILITIES = ['private', 'community', 'summary', 'public'] as const
 export type Visibility = (typeof VISIBILITIES)[number]
 
 // An exercise from the built-in list or one of your own. weightStep is what the + kg

@@ -100,7 +100,7 @@ export const projects: Project[] = [
       items: [
         'Gym logging with sets, reps, weights and personal records',
         'Bouldering logging with grades and attempts',
-        'Private / Summary / Public visibility for each activity',
+        'Four sharing levels for each activity: only me, community, public summary or public',
         'User accounts from day one',
         'Route maps with privacy zones, later',
       ],
