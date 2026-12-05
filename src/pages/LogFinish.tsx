@@ -5,6 +5,7 @@ import { accentButton, secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
 import ReviewDialog from '../components/tracker/ReviewDialog'
+import ShareIcon from '../components/tracker/ShareIcon'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { ApiError, isWakingUp } from '../lib/api'
 import {
@@ -196,6 +197,10 @@ export default function LogFinish() {
         <div className="flex flex-wrap gap-3">
           <Link to="/dashboard" className={accentButton}>
             {t('tracker.log.toDashboard')}
+          </Link>
+          <Link to={`/dashboard/sessions/${saved.id}/share`} className={secondaryButton}>
+            <ShareIcon />
+            {t('tracker.share.button')}
           </Link>
           <Link to={`/dashboard/sessions/${saved.id}`} className={secondaryButton}>
             {t('tracker.log.openSession')}

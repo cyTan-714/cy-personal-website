@@ -6,6 +6,7 @@ import { accentButton, rowIconButton, secondaryButton } from '../components/butt
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
 import ProblemList from '../components/tracker/ProblemList'
+import ShareIcon from '../components/tracker/ShareIcon'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { ApiError } from '../lib/api'
@@ -189,6 +190,10 @@ export default function SessionDetail() {
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           {dayLabel(session.startedAt)} · {formatTime(session.startedAt)} · {length}
         </p>
+        <Link to={`/dashboard/sessions/${session.id}/share`} className={`${secondaryButton} mt-4`}>
+          <ShareIcon />
+          {t('tracker.share.button')}
+        </Link>
       </header>
 
       {bouldering ? (
