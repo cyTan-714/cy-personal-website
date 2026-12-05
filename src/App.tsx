@@ -24,6 +24,7 @@ import SignIn from './pages/SignIn'
 import Settings from './pages/Settings'
 import SignUp from './pages/SignUp'
 import Stats from './pages/Stats'
+import Tracker from './pages/Tracker'
 import Weight from './pages/Weight'
 import WeightGoal from './pages/WeightGoal'
 import WorkoutEdit from './pages/WorkoutEdit'
@@ -45,6 +46,8 @@ export default function App() {
           <Route path="projects/:slug" element={<ProjectDetail />} />
           <Route path="resume" element={<Resume />} />
           <Route path="contact" element={<Contact />} />
+          {/* The public tracker page: anyone can open it, and the API decides what each viewer sees */}
+          <Route path="tracker" element={<Tracker />} />
           <Route path="sign-in" element={<SignIn />} />
           <Route path="sign-up" element={<SignUp />} />
           {/* RequireAuth works like Laravel's auth middleware: signed-out visitors are

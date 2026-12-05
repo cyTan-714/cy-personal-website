@@ -10,6 +10,7 @@ import { iconButton } from './buttonStyles'
 const links = [
   { to: '/about', label: 'nav.about' },
   { to: '/projects', label: 'nav.projects' },
+  { to: '/tracker', label: 'nav.tracker' },
   { to: '/resume', label: 'nav.resume' },
   { to: '/contact', label: 'nav.contact' },
 ] as const

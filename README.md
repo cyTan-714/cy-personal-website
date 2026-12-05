@@ -23,9 +23,10 @@ I built this site to learn modern .NET by shipping something real. The backend l
 | `src/components/` | Shared pieces: navbar, footer, cards, buttons, the pop-up `Dialog` |
 | `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons, the workout chooser and the exercise card you log sets in; for bouldering, the place chooser and list, the add-a-place and review forms, the log-a-problem dialog and the list of problems; a saved session's row in a list, the who-can-see-it choice, and body weight's number with − and + and its chart |
 | `src/components/dashboard/` | The dashboard's tiles: this week, the streak, body weight, the activity grid, the grade pyramid, personal records and recent sessions |
+| `src/components/publicTracker/` | The public tracker page's pieces: the headline numbers, a card for each session (its sets, or its problems as chips) and the personal records |
 | `src/hooks/` | Shared logic, such as calling the API or copying text |
 | `src/auth/` | Who is signed in, shared with every page, and the guard for private pages |
-| `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), and the session you're logging, kept on the device until it's saved (`pendingSession.ts`) |
+| `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), the public tracker page's (`publicTracker.ts`), and the session you're logging, kept on the device until it's saved (`pendingSession.ts`) |
 | `src/content/` | The page content (profile, projects, experience), kept separate from the layout |
 | `src/locales/` | Short interface labels, one file per language |
 
@@ -45,6 +46,10 @@ The Ping buttons call `POST /api/pings` on the API at `VITE_API_URL` (set in `.e
 - Sign-up at `/sign-up` stays closed unless the API's `Auth:AllowRegistration` setting is `true`, as it is in the API's development settings.
 - The cookie only works when the site and the API are on the same site: `localhost`, or `tancheeyang.com` with `api.tancheeyang.com`. Preview links on `workers.dev` can't sign in.
 - To try it locally, run the API (`dotnet run`) and this site (`npm run dev`), then create an account at http://localhost:5173/sign-up. On your computer the owner is `test@example.com` (the API's development settings), so sign in with that account to see the visitor stats.
+
+## Public tracker
+
+`/tracker`, in the menu as Tracker, is my training log for anyone to see: the sessions shared in the last 12 months, the streak, the hardest send and the best bench press; a year of activity; the latest sessions, each in full or as a summary, with older ones a page at a time; my personal records and the grade pyramid. Each viewer gets only what a session's visibility allows: visitors the public summaries and public sessions, signed-in members the community ones too, all in full. Signed in, **See it as a visitor** shows the page the way visitors see it. The API decides all of this (`/api/public/tracker`), so the page only shows what it's sent.
 
 ## Exercise tracker
 

@@ -1,0 +1,150 @@
+import { useTranslation } from 'react-i18next'
+import { describeSetValues, shownInFull, type PublicSession, type Viewer } from '../../lib/publicTracker'
+import { formatDay, formatMinutes, formatVolume, gradeLabel, minutesBetween, placeName } from '../../lib/tracker'
+import { tile } from '../layoutStyles'
+import SessionTypeIcon from '../tracker/SessionTypeIcon'
+import VisibilityPill from '../tracker/VisibilityPill'
+import ProblemChips from './ProblemChips'
+
+type Props = {
+  session: PublicSession
+  viewer: Viewer
+}
+
+const badge =
+  'inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300'
+const statLabel = 'text-xs text-slate-500 dark:text-slate-400'
+const statValue = 'font-display text-2xl font-semibold text-slate-900 dark:text-white'
+
+// A star, for a new personal record of either kind
+function StarIcon() {
+  return (
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+      <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+    </svg>
+  )
+}
+
+// One session in the feed. Shown in full, a gym session lists its exercises and sets, with a PR mark
+// where it beat the best before it, and a bouldering session its problems; otherwise it shows only its
+// totals. A public session needs no label; the others say who they're shared with.
+export default function FeedCard({ session, viewer }: Props) {
+  const { t } = useTranslation()
+  const gym = session.type === 'gym'
+  const full = shownInFull(session.visibility, viewer)
+  const system = session.gradeSystem ?? 'bumpDots'
+  const recordIds = new Set(session.records.map((record) => record.exerciseId))
+  // The place is plain text for now. It links to the place's page once that page exists.
+  const meta = [
+    formatDay(session.startedAt),
+    ...(session.endedAt ? [formatMinutes(minutesBetween(session.startedAt, session.endedAt))] : []),
+    ...(session.place ? [placeName(session.place)] : []),
+  ].join(' · ')
+  const newPr = full && gym && session.records.length > 0
+  const firstGrade = full ? session.climbRecord : null
+  const label = session.visibility !== 'public'
+
+  return (
+    <article className={`${tile} p-6`}>
+      {/* The badges sit under the title on a phone, so the date and place keep the width, and on the
+          right from sm up */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <SessionTypeIcon type={session.type} className="size-11" />
+        <div className="min-w-0">
+          <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">{session.title}</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{meta}</p>
+        </div>
+        {(newPr || firstGrade || label) && (
+          <div className="col-start-2 flex flex-wrap gap-1.5 sm:col-start-3 sm:row-start-1 sm:flex-col sm:items-end sm:self-start">
+            {newPr && (
+              <span className={badge}>
+                <StarIcon />
+                {t('publicTracker.newPr')}
+              </span>
+            )}
+            {firstGrade && (
+              <span className={badge}>
+                <StarIcon />
+                {t('publicTracker.firstGrade', { grade: gradeLabel(t, system, firstGrade.grade) })}
+              </span>
+            )}
+            {label && <VisibilityPill visibility={session.visibility} />}
+          </div>
+        )}
+      </div>
+
+      {full && gym && (
+        <>
+          <table className="mt-4 w-full text-sm tabular-nums">
+            <caption className="sr-only">{t('publicTracker.exercisesAndSets')}</caption>
+            <tbody>
+              {session.exercises.map((exercise, index) => (
+                <tr key={`${exercise.exerciseId}-${index}`} className="border-t border-slate-100 dark:border-slate-800">
+                  <th scope="row" className="py-2.5 pr-3 text-left align-top font-medium text-slate-900 dark:text-white">
+                    {exercise.name}
+                  </th>
+                  <td className="py-2.5 text-right align-top text-slate-700 dark:text-slate-300">
+                    {describeSetValues(exercise.sets)}
+                    {recordIds.has(exercise.exerciseId) && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="ml-1.5 rounded-md bg-amber-50 px-1.5 py-px text-[11px] font-semibold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300"
+                        >
+                          {t('publicTracker.pr')}
+                        </span>
+                        <span className="sr-only">, {t('publicTracker.prLong')}</span>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
+            {t('tracker.log.setCount', { count: session.setsDone })} ·{' '}
+            <strong className="font-semibold text-slate-900 dark:text-white">{formatVolume(session.volumeKg)}</strong> {t('publicTracker.lifted')}
+          </p>
+        </>
+      )}
+
+      {full && !gym && <ProblemChips climbs={session.climbs} system={system} sends={session.sends} />}
+
+      {!full && (
+        <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
+          {gym ? (
+            <>
+              <div>
+                <dt className={statLabel}>{t('publicTracker.exercises')}</dt>
+                <dd className={statValue}>{session.exerciseCount}</dd>
+              </div>
+              <div>
+                <dt className={statLabel}>{t('tracker.log.statSets')}</dt>
+                <dd className={statValue}>{session.setsDone}</dd>
+              </div>
+              <div>
+                <dt className={statLabel}>{t('tracker.log.statLifted')}</dt>
+                <dd className={statValue}>{formatVolume(session.volumeKg)}</dd>
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
+                <dd className={statValue}>{session.sends}</dd>
+              </div>
+              <div>
+                <dt className={statLabel}>{t('tracker.bouldering.hardest')}</dt>
+                <dd className={statValue}>{session.hardestSend ? gradeLabel(t, system, session.hardestSend) : '–'}</dd>
+              </div>
+              <div>
+                <dt className={statLabel}>{t('tracker.bouldering.flashes')}</dt>
+                <dd className={statValue}>{session.flashes}</dd>
+              </div>
+            </>
+          )}
+        </dl>
+      )}
+    </article>
+  )
+}

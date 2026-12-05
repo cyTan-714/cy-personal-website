@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { addDays, formatDate, formatMinutes, type ActivityDay, type Dashboard } from '../../lib/tracker'
 import DashTile from './DashTile'
@@ -6,6 +6,7 @@ import DashTile from './DashTile'
 type Props = {
   activity: Dashboard['activity']
   today: string // today in Malaysia, like "2026-12-03"
+  aside?: ReactNode // beside the title instead of the session count, as on the public tracker page
 }
 
 const WEEKS = 52
@@ -32,7 +33,7 @@ function levelOf(day: ActivityDay | undefined) {
 
 // A year of training: one square a day, 52 weeks of columns from Monday to Sunday, darker for
 // longer sessions. Point at a square to read its day above the grid.
-export default function ActivityTile({ activity, today }: Props) {
+export default function ActivityTile({ activity, today, aside }: Props) {
   const { t } = useTranslation()
   const [active, setActive] = useState<string | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -78,10 +79,12 @@ export default function ActivityTile({ activity, today }: Props) {
     <DashTile
       title={t('tracker.dashboard.activity')}
       aside={
-        <p className="text-sm">
-          <strong className="font-semibold text-slate-900 dark:text-white">{t('tracker.dashboard.sessionCount', { count: activity.sessions })}</strong>{' '}
-          {t('tracker.dashboard.inLastYear')}
-        </p>
+        aside ?? (
+          <p className="text-sm">
+            <strong className="font-semibold text-slate-900 dark:text-white">{t('tracker.dashboard.sessionCount', { count: activity.sessions })}</strong>{' '}
+            {t('tracker.dashboard.inLastYear')}
+          </p>
+        )
       }
     >
       <p aria-live="polite" className="min-h-5 text-sm">
