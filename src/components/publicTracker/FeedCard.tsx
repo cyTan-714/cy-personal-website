@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { describeSetValues, shownInFull, type PublicSession, type Viewer } from '../../lib/publicTracker'
+import { Link } from 'react-router'
+import { describeSetValues, shownInFull, type PublicSession, type SessionAuthor, type Viewer } from '../../lib/publicTracker'
 import { formatDay, formatMinutes, formatVolume, gradeLabel, minutesBetween, placeName } from '../../lib/tracker'
 import { tile } from '../layoutStyles'
 import SessionTypeIcon from '../tracker/SessionTypeIcon'
@@ -9,12 +10,16 @@ import ProblemChips from './ProblemChips'
 type Props = {
   session: PublicSession
   viewer: Viewer
+  author?: SessionAuthor // who logged it, where the sessions are from everyone (a place's page)
+  showPlace?: boolean // false on the place's own page, where it would only repeat the page's name
 }
 
 const badge =
   'inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300'
 const statLabel = 'text-xs text-slate-500 dark:text-slate-400'
 const statValue = 'font-display text-2xl font-semibold text-slate-900 dark:text-white'
+const metaLink =
+  'font-medium text-slate-700 underline decoration-slate-300 underline-offset-2 hover:text-slate-900 dark:text-slate-300 dark:decoration-slate-600 dark:hover:text-white'
 
 // A star, for a new personal record of either kind
 function StarIcon() {
@@ -25,21 +30,33 @@ function StarIcon() {
   )
 }
 
+// Who logged a session. The site owner's name links to the tracker page, which is their log; the other
+// members' names are plain for now, until members have pages of their own.
+function AuthorName({ author }: { author: SessionAuthor }) {
+  const { t } = useTranslation()
+  const name = author.name ?? t('publicTracker.aMember')
+  if (author.isOwner) {
+    return (
+      <Link to="/tracker" className={metaLink}>
+        {name}
+      </Link>
+    )
+  }
+  return <span className="font-medium text-slate-700 dark:text-slate-300">{name}</span>
+}
+
 // One session in the feed. Shown in full, a gym session lists its exercises and sets, with a PR mark
 // where it beat the best before it, and a bouldering session its problems; otherwise it shows only its
-// totals. A public session needs no label; the others say who they're shared with.
-export default function FeedCard({ session, viewer }: Props) {
+// totals. A public session needs no label; the others say who they're shared with. The place links to
+// the place's own page.
+export default function FeedCard({ session, viewer, author, showPlace = true }: Props) {
   const { t } = useTranslation()
   const gym = session.type === 'gym'
   const full = shownInFull(session.visibility, viewer)
   const system = session.gradeSystem ?? 'bumpDots'
   const recordIds = new Set(session.records.map((record) => record.exerciseId))
-  // The place is plain text for now. It links to the place's page once that page exists.
-  const meta = [
-    formatDay(session.startedAt),
-    ...(session.endedAt ? [formatMinutes(minutesBetween(session.startedAt, session.endedAt))] : []),
-    ...(session.place ? [placeName(session.place)] : []),
-  ].join(' · ')
+  const duration = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : null
+  const place = showPlace ? session.place : null
   const newPr = full && gym && session.records.length > 0
   const firstGrade = full ? session.climbRecord : null
   const label = session.visibility !== 'public'
@@ -52,7 +69,30 @@ export default function FeedCard({ session, viewer }: Props) {
         <SessionTypeIcon type={session.type} className="size-11" />
         <div className="min-w-0">
           <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">{session.title}</h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{meta}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {author && (
+              <>
+                <AuthorName author={author} />
+                {' · '}
+              </>
+            )}
+            {/* The day and the length each stay on one line, so a long line breaks between the parts */}
+            <span className="whitespace-nowrap">{formatDay(session.startedAt)}</span>
+            {duration && (
+              <>
+                {' · '}
+                <span className="whitespace-nowrap">{duration}</span>
+              </>
+            )}
+            {place && (
+              <>
+                {' · '}
+                <Link to={`/places/${place.slug}`} className={metaLink}>
+                  {placeName(place)}
+                </Link>
+              </>
+            )}
+          </p>
         </div>
         {(newPr || firstGrade || label) && (
           <div className="col-start-2 flex flex-wrap gap-1.5 sm:col-start-3 sm:row-start-1 sm:flex-col sm:items-end sm:self-start">

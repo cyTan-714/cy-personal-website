@@ -10,12 +10,10 @@ import { formError } from '../components/formStyles'
 import FeedCard from '../components/publicTracker/FeedCard'
 import RecordsTile from '../components/publicTracker/RecordsTile'
 import StatTiles from '../components/publicTracker/StatTiles'
+import ViewerNote from '../components/publicTracker/ViewerNote'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { ApiError } from '../lib/api'
 import { getOlderSessions, getPublicTracker, type PublicSession, type PublicTracker } from '../lib/publicTracker'
-
-const note = 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-slate-100 px-4 py-3 text-sm dark:bg-slate-900/60'
-const noteButton = 'inline-flex min-h-11 items-center font-medium text-accent-700 hover:underline dark:text-accent-400'
 
 // The public tracker page: the site owner's training log, for anyone to see. Each viewer gets the
 // sessions they may see (the API decides, see SessionAccess.cs): visitors the summary and public ones,
@@ -103,23 +101,7 @@ export default function Tracker() {
       />
 
       {/* Signed in, you see more than visitors do, so the page says so and lets you check their view */}
-      {asVisitor ? (
-        <div className={note}>
-          <p>{t('publicTracker.visitorNote')}</p>
-          <button type="button" onClick={() => switchView(false)} className={noteButton}>
-            {t('publicTracker.seeAsMember')}
-          </button>
-        </div>
-      ) : (
-        page?.viewer === 'member' && (
-          <div className={note}>
-            <p>{t('publicTracker.memberNote')}</p>
-            <button type="button" onClick={() => switchView(true)} className={noteButton}>
-              {t('publicTracker.seeAsVisitor')}
-            </button>
-          </div>
-        )
-      )}
+      <ViewerNote viewer={page?.viewer ?? null} asVisitor={asVisitor} onSwitch={switchView} />
 
       {!page && !missing && !error && (
         <div aria-live="polite" className="text-slate-500 dark:text-slate-400">

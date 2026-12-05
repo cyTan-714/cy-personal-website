@@ -7,6 +7,7 @@ import { fieldLabel, formError, textInput } from '../formStyles'
 
 type Props = {
   place: { id: number; slug: string; name: string; branch: string | null; area: string; myStars: number | null }
+  existing?: { stars: number; text: string | null } // your review, when the page has it already (a place's page), so it needn't load again
   onSaved: (stars: number | null) => void // your new rating, or null once you've deleted the review
   onClose: () => void
 }
@@ -26,20 +27,21 @@ const STAR_WORDS = [
 
 // Your review of a place: 1 to 5 stars and a few words. One per place, so if you've rated it
 // before, your review loads to change or delete.
-export default function ReviewDialog({ place, onSaved, onClose }: Props) {
+export default function ReviewDialog({ place, existing, onSaved, onClose }: Props) {
   const { t } = useTranslation()
   const textId = useId()
   const hasReview = place.myStars !== null
-  const [stars, setStars] = useState(place.myStars ?? 0)
-  const [text, setText] = useState('')
-  const [loading, setLoading] = useState(hasReview)
+  const [stars, setStars] = useState(existing?.stars ?? place.myStars ?? 0)
+  const [text, setText] = useState(existing?.text ?? '')
+  const [loading, setLoading] = useState(hasReview && !existing)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
-  // Your review's text isn't in the place list, so it comes from the place's own page
+  // Your review's text isn't in the place list, so it comes from the place's own page, unless you
+  // opened this from that page
   useEffect(() => {
-    if (!hasReview) return
+    if (!hasReview || existing) return
     let cancelled = false
     getPlace(place.slug)
       .then((detail) => {
@@ -59,7 +61,7 @@ export default function ReviewDialog({ place, onSaved, onClose }: Props) {
     return () => {
       cancelled = true
     }
-  }, [hasReview, place.slug])
+  }, [hasReview, existing, place.slug])
 
   async function post() {
     setError(null)

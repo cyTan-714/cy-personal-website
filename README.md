@@ -23,10 +23,11 @@ I built this site to learn modern .NET by shipping something real. The backend l
 | `src/components/` | Shared pieces: navbar, footer, cards, buttons, the pop-up `Dialog` |
 | `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons, the workout chooser and the exercise card you log sets in; for bouldering, the place chooser and list, the add-a-place and review forms, the log-a-problem dialog and the list of problems; a saved session's row in a list, the who-can-see-it choice, and body weight's number with − and + and its chart |
 | `src/components/dashboard/` | The dashboard's tiles: this week, the streak, body weight, the activity grid, the grade pyramid, personal records and recent sessions |
-| `src/components/publicTracker/` | The public tracker page's pieces: the headline numbers, a card for each session (its sets, or its problems as chips) and the personal records |
+| `src/components/publicTracker/` | The public pages' pieces: the headline numbers, a card for each session (its sets, or its problems as chips), the note that tells signed-in members what they see, and the personal records |
+| `src/components/place/` | A place's page: its four numbers, a review, the grades table and the other branches |
 | `src/hooks/` | Shared logic, such as calling the API or copying text |
 | `src/auth/` | Who is signed in, shared with every page, and the guard for private pages |
-| `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), the public tracker page's (`publicTracker.ts`), and the session you're logging, kept on the device until it's saved (`pendingSession.ts`) |
+| `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), the public pages' (`publicTracker.ts`: the tracker page and a place's sessions), and the session you're logging, kept on the device until it's saved (`pendingSession.ts`) |
 | `src/content/` | The page content (profile, projects, experience), kept separate from the layout |
 | `src/locales/` | Short interface labels, one file per language |
 
@@ -49,7 +50,11 @@ The Ping buttons call `POST /api/pings` on the API at `VITE_API_URL` (set in `.e
 
 ## Public tracker
 
-`/tracker`, in the menu as Tracker, is my training log for anyone to see: the sessions shared in the last 12 months, the streak, the hardest send and the best bench press; a year of activity; the latest sessions, each in full or as a summary, with older ones a page at a time; my personal records and the grade pyramid. Each viewer gets only what a session's visibility allows: visitors the public summaries and public sessions, signed-in members the community ones too, all in full. Signed in, **See it as a visitor** shows the page the way visitors see it. The API decides all of this (`/api/public/tracker`), so the page only shows what it's sent.
+`/tracker`, in the menu as Tracker, is my training log for anyone to see: the sessions shared in the last 12 months, the streak, the hardest send and the best bench press; a year of activity; the latest sessions, each in full or as a summary, with older ones a page at a time; my personal records and the grade pyramid. Each viewer gets only what a session's visibility allows: visitors the public summaries and public sessions, signed-in members the community ones too, all in full. Signed in, **See it as a visitor** shows the page the way visitors see it. The API decides all of this (`/api/public/tracker`), so the page only shows what it's sent. A session's place links to that place's page (below).
+
+## Place pages
+
+`/places/:slug`, such as `/places/bump-jaya-one`, is a bouldering place's public page: its website and directions, how it's graded, its rating, the sessions shared there by everyone (a page at a time) and its reviews. A place graded in BUMP's dots also gets a table of the grades with Gear Loop's rough V and Font estimates, and a place with other branches lists them. Each session says who logged it, by display name; mine link to `/tracker`. Who sees which sessions follows the same rule as the tracker page (`/api/places/{slug}/sessions`), and **See it as a visitor** works here too. Signed in, you can write a review, or change yours, on the page. Place names on `/tracker` link here, and so does **Place page** on `/dashboard/places`.
 
 ## Exercise tracker
 
@@ -64,7 +69,7 @@ Private pages under `/dashboard`, so they need sign-in and aren't counted in the
 - `/dashboard/log/past`: a session you're adding afterwards. Tap the day (Today, Yesterday or one of the last few days, or **Earlier…** for an older one), then the start time (the length is optional), and the sets are filled in from the last session before that day. Every set you fill in is saved.
 - `/dashboard/log/bouldering`: a bouldering session, live or added afterwards. Pick the place first; each problem goes in through **Log a problem**: its grade (in the place's grade system, with Gear Loop's rough V estimates for BUMP's dots), attempts, sent or not yet, hold colour and a note. Sends, the hardest send and flashes add up as you go, and tapping a problem changes or removes it.
 - `/dashboard/log/finish`: the wrap-up. Totals, who can see the session, a note, then **Save session**, which shows your new personal records once it's saved. For bouldering, that's a first send of a new hardest grade ("First 7 dots!"), and a place you haven't rated yet asks for a rating.
-- `/dashboard/places`: the bouldering places. Rate one (1 to 5 stars and a few words, one review per place), add one that's missing, or change one you added. BUMP Bouldering's three branches are built in. Places are public.
+- `/dashboard/places`: the bouldering places. Rate one (1 to 5 stars and a few words, one review per place), add one that's missing, or change one you added. BUMP Bouldering's three branches are built in. Places are public, and **Place page** opens each one's page.
 - `/dashboard`: the dashboard. This week against your weekly target (sessions, weight lifted, boulders sent, a dot per day), your streak of weeks that reached the target, body weight against your goal, a year of activity (one square a day, darker for longer sessions; a session without a length gets the lightest one), the grade pyramid of the last 90 days, your latest personal records and your recent sessions. It all comes from one call to `GET /api/dashboard`, plus the body-weight page's data for the small weight chart.
 - `/dashboard/weight`: your body weight. One weigh-in a day with − and + (or type it), any day you like; your goal and how far along it you are; the last 12 weeks as dots with a 7-day average line; and your recent weigh-ins to change or delete.
 - `/dashboard/weight/goal`: your goal. Gain, lose or keep, a target weight and, if you like, a date. Nothing is suggested: a new goal's target starts at your current weight and you move it yourself.
