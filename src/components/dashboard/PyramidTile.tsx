@@ -5,18 +5,19 @@ import DashTile from './DashTile'
 type Props = {
   pyramid: GradePyramid | null // null when there are no sends in the last 90 days
   className?: string
+  emptyText?: string // what to say when there are none; the dashboard's own text asks you to log a session
 }
 
 // Your sends per grade over the last 90 days, hardest at the top, each bar as wide as its share of
 // your busiest grade. Under it: your hardest send (with its rough V-grade for BUMP's dots) and the
 // hardest problem you flashed.
-export default function PyramidTile({ pyramid, className }: Props) {
+export default function PyramidTile({ pyramid, className, emptyText }: Props) {
   const { t } = useTranslation()
 
   if (!pyramid) {
     return (
       <DashTile title={t('tracker.dashboard.pyramid')} className={className}>
-        <p className="text-sm leading-relaxed">{t('tracker.dashboard.noPyramid')}</p>
+        <p className="text-sm leading-relaxed">{emptyText ?? t('tracker.dashboard.noPyramid')}</p>
       </DashTile>
     )
   }
