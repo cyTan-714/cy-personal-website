@@ -597,8 +597,9 @@ export type SaveGoal = {
   targetDate: string | null
 }
 
-// The last 12 weeks, unless you ask for another number of days
-export const getWeight = () => apiFetch<WeightOverview>('/api/weight')
+// The last 12 weeks, unless you ask for another number of days (7 to 730), such as enough to reach
+// back to an older session's day
+export const getWeight = (days?: number) => apiFetch<WeightOverview>(days ? `/api/weight?days=${days}` : '/api/weight')
 
 // One weigh-in a day: saving another for the same day replaces it. Like the calls below, the
 // answer is the body-weight page again, updated.

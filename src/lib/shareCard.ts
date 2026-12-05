@@ -1,0 +1,142 @@
+import type { TFunction } from 'i18next'
+import i18n from '../i18n'
+import {
+  formatDate,
+  formatKg,
+  formatMinutes,
+  formatVolume,
+  formatWeight,
+  formatWeightChange,
+  gradeLabel,
+  localDay,
+  minutesBetween,
+  placeName,
+  type Goal,
+  type SessionDetail,
+  type SessionType,
+  type WeighIn,
+} from './tracker'
+
+// What a share card says, worked out from one of your saved sessions. Every line is text already, so
+// drawing it (drawShareCard.ts) is only layout. The card becomes a 1080 x 1920 picture, the size of
+// an Instagram Story.
+export type ShareCard = {
+  type: SessionType
+  day: string // "Thu, Dec 3, 2026"
+  weight: { value: string; change: string | null; onTrack: boolean } | null // "61.4", "+1.6 kg since Sep"
+  line: string // "Push day · 52 min · 4.7 t lifted"
+  place: string | null // where a bouldering session was: "BUMP Bouldering · Jaya One"
+  badges: { text: string; record: boolean }[] // its records (two at most), or a climb's hardest send
+  more: string | null // "+1 more PR", when there were more records than badges
+  name: string | null // your display name, if your account has one
+  link: string // where people can see more of your training
+}
+
+// Who the card is by: the signed-in account
+type Author = {
+  displayName: string | null
+  isOwner: boolean
+}
+
+// The most records that get a badge of their own
+const MAX_BADGES = 2
+
+// Your weight that day, and how far it has moved since your goal started (when it started before
+// that day). onTrack: it moved the way your goal wants, so the card shows it in green.
+function describeWeight(t: TFunction, weighIn: WeighIn, goal: Goal | null): ShareCard['weight'] {
+  if (!goal || goal.startDate >= weighIn.date) {
+    return { value: formatWeight(weighIn.weightKg), change: null, onTrack: false }
+  }
+  const change = Math.round((weighIn.weightKg - goal.startKg) * 10) / 10
+  const sameYear = goal.startDate.slice(0, 4) === weighIn.date.slice(0, 4)
+  const since = formatDate(goal.startDate, sameYear ? { month: 'short' } : { month: 'short', year: 'numeric' })
+  return {
+    value: formatWeight(weighIn.weightKg),
+    change: t('tracker.share.card.since', { change: formatWeightChange(change), since }),
+    onTrack: (goal.direction === 'gain' && change > 0) || (goal.direction === 'lose' && change < 0),
+  }
+}
+
+// The card for a session. weighIn is your weigh-in on the session's day, when you want it on the
+// card; goal is your body-weight goal, if you have one. host is the site's address, like
+// tancheeyang.com. The site's owner links to their tracker page; other members get the site's
+// address until members have pages of their own.
+export function describeShareCard(
+  t: TFunction,
+  session: SessionDetail,
+  weighIn: WeighIn | null,
+  goal: Goal | null,
+  author: Author,
+  host: string,
+): ShareCard {
+  const bouldering = session.type === 'bouldering'
+  const system = session.gradeSystem ?? 'bumpDots'
+
+  // The title, the length (when it has one) and the main number: weight lifted, or sends
+  const line = [session.title]
+  if (session.endedAt) line.push(formatMinutes(minutesBetween(session.startedAt, session.endedAt)))
+  if (bouldering) line.push(t('tracker.share.card.sends', { count: session.sends }))
+  else if (session.volumeKg > 0) line.push(t('tracker.share.card.lifted', { volume: formatVolume(session.volumeKg) }))
+  else line.push(t('tracker.log.setCount', { count: session.setsDone }))
+
+  let badges: ShareCard['badges'] = []
+  let more: string | null = null
+  if (bouldering) {
+    if (session.climbRecord) {
+      badges = [{ text: t('publicTracker.firstGrade', { grade: gradeLabel(t, system, session.climbRecord.grade) }), record: true }]
+    } else if (session.hardestSend) {
+      badges = [{ text: t('tracker.share.card.hardest', { grade: gradeLabel(t, system, session.hardestSend) }), record: false }]
+    }
+  } else {
+    badges = session.records.slice(0, MAX_BADGES).map((record) => ({
+      text: t('tracker.share.card.newPr', {
+        name: record.name,
+        value: t('tracker.dashboard.setValue', { weight: formatKg(record.weightKg), reps: record.reps }),
+      }),
+      record: true,
+    }))
+    const left = session.records.length - MAX_BADGES
+    if (left > 0) more = t('tracker.share.card.morePrs', { count: left })
+  }
+
+  return {
+    type: session.type,
+    day: new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(
+      new Date(session.startedAt),
+    ),
+    weight: weighIn ? describeWeight(t, weighIn, goal) : null,
+    line: line.join(' · '),
+    place: bouldering && session.place ? placeName(session.place) : null,
+    badges,
+    more,
+    name: author.displayName?.trim() || null,
+    link: author.isOwner ? `${host}/tracker` : host,
+  }
+}
+
+// Everything on the card in one line, for screen readers (the picture itself can't be read)
+export function cardSummary(card: ShareCard) {
+  return [
+    card.line,
+    card.place,
+    card.day,
+    card.weight && [`${card.weight.value} kg`, card.weight.change].filter(Boolean).join(', '),
+    ...card.badges.map((badge) => badge.text),
+    card.more,
+    card.name,
+    card.link,
+  ]
+    .filter(Boolean)
+    .join('. ')
+}
+
+// The picture's file name: the session's title and day, like push-day-2026-12-03.png. A title with
+// no plain letters or digits in it (Chinese, say) gives session-2026-12-03.png.
+export function shareFileName(session: Pick<SessionDetail, 'title' | 'startedAt'>) {
+  const slug = session.title
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `${slug || 'session'}-${localDay(new Date(session.startedAt))}.png`
+}
