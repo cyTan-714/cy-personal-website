@@ -207,14 +207,16 @@
       "other": "Other"
     },
     "visibility": {
-      "private": "Private",
-      "summary": "Summary",
+      "private": "Only me",
+      "community": "Community",
+      "summary": "Public summary",
       "public": "Public"
     },
     "visibilityHint": {
-      "private": "Only you can see them.",
-      "summary": "Your public page shows the date, time and totals.",
-      "public": "Your public page shows every set and problem."
+      "private": "Only you can see it.",
+      "community": "Signed-in members see everything. It stays off the public site.",
+      "summary": "Everyone sees the date, time and totals. Signed-in members see everything.",
+      "public": "Everyone sees every set and problem."
     },
     "step": {
       "smaller": "{{name}}: smaller step",
@@ -441,6 +443,8 @@
       "whoSees": "Who can see it?",
       "onPublicPage": "On your public page",
       "previewPrivate": "Nothing. This session stays off your public page.",
+    "previewCommunity": "Nothing. Only signed-in members see this session, with every set and problem.",
+    "previewMembers": "Signed-in members see every set and problem too.",
       "lifted": "{{volume}} lifted",
       "andMore": "and {{count}} more",
       "changeLater": "You can change this later.",

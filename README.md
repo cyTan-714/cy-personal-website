@@ -71,6 +71,8 @@ The session you're logging is kept in the browser's `localStorage` until the API
 
 Records are worked out the same way as the API: a set that's heavier than your earlier best, or as heavy for more reps. The first time you do an exercise isn't a record. Dumbbell weights are per dumbbell and count twice in the totals.
 
+Who can see a session: **Only me**; **Community**, where signed-in members see everything and it stays off the public site; **Public summary**, where everyone sees the date, time and totals and members see everything; or **Public**, where everyone sees everything. New accounts start at Only me. The API decides who gets what (`SessionAccess.cs`), so the site only offers the choice.
+
 ## Copyright
 
 © 2026 Tan Chee Yang. All rights reserved.

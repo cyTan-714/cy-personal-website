@@ -250,7 +250,7 @@ export function startPast(workout: { id: number; name: string }): PendingSession
     startedAt: null,
     endedAt: null,
     past: { date: today(), time: '', minutes: '' },
-    visibility: 'summary', // replaced by your default when the sets are filled in
+    visibility: 'private', // replaced by your default when the sets are filled in
     restSeconds: null,
     restEndsAt: null,
     note: '',
