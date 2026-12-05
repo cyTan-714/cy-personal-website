@@ -1,9 +1,11 @@
 import { createContext, useContext } from 'react'
 
-// What GET /api/auth/me sends back
+// What GET /api/auth/me sends back. isOwner is true for the site's owner (you), the only account
+// that can open the visitor stats.
 export type User = {
   email: string
   displayName: string | null
+  isOwner: boolean
 }
 
 // Where sign-in stands. 'checking' while the site waits for the API's answer.

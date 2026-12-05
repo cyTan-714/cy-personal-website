@@ -8,6 +8,7 @@ import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import DailyChart from '../components/stats/DailyChart'
 import RankedBars from '../components/stats/RankedBars'
+import RecentVisits from '../components/stats/RecentVisits'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { apiFetch } from '../lib/api'
 import type { VisitStats } from '../lib/stats'
@@ -32,7 +33,7 @@ function StatTile({ label, value }: StatTileProps) {
   )
 }
 
-// The private visitor stats page. RequireAuth (in App.tsx) only lets a signed-in user in.
+// The private visitor stats page. RequireOwner (in App.tsx) only lets the site's owner in.
 export default function Stats() {
   const { t, i18n } = useTranslation()
   usePageMeta({ title: t('stats.title') })
@@ -151,6 +152,10 @@ export default function Stats() {
               <RankedBars rows={clicks.map((click) => ({ label: t(`stats.events.${click.name}`), value: click.count }))} />
             </TileSection>
           </div>
+
+          <TileSection title={t('stats.recentVisits')}>
+            <RecentVisits visits={stats.recentVisits} />
+          </TileSection>
         </div>
       )}
     </div>
