@@ -13,6 +13,7 @@ import LogLive from './pages/LogLive'
 import LogPast from './pages/LogPast'
 import LogStart from './pages/LogStart'
 import NotFound from './pages/NotFound'
+import PlaceDetail from './pages/PlaceDetail'
 import Places from './pages/Places'
 import ProjectDetail from './pages/ProjectDetail'
 import Projects from './pages/Projects'
@@ -48,6 +49,8 @@ export default function App() {
           <Route path="contact" element={<Contact />} />
           {/* The public tracker page: anyone can open it, and the API decides what each viewer sees */}
           <Route path="tracker" element={<Tracker />} />
+          {/* A bouldering place's public page, such as /places/bump-jaya-one, by the same rule */}
+          <Route path="places/:slug" element={<PlaceDetail />} />
           <Route path="sign-in" element={<SignIn />} />
           <Route path="sign-up" element={<SignUp />} />
           {/* RequireAuth works like Laravel's auth middleware: signed-out visitors are

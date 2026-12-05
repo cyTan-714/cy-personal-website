@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import { useContent } from '../content'
 import ThemeToggle from './ThemeToggle'
@@ -18,6 +18,15 @@ const links = [
 // Shown only while signed in. There's no public "Sign in" link:
 // the owner opens /sign-in directly.
 const dashboardLink = { to: '/dashboard', label: 'nav.dashboard' } as const
+
+// Pages that belong to a menu link without sitting under its path: a place's page is part of the
+// tracker (its breadcrumb starts with Tracker), so the Tracker link stays lit there too
+const sections: Partial<Record<string, string>> = { '/tracker': '/places/' }
+
+function inSection(to: string, pathname: string) {
+  const prefix = sections[to]
+  return prefix !== undefined && pathname.startsWith(prefix)
+}
 
 // NavLink tells us whether its page is the one being shown (isActive),
 // so the current page's link can look different
@@ -71,6 +80,7 @@ export default function Navbar() {
   const { t } = useTranslation()
   const { profile } = useContent()
   const { auth } = useAuth()
+  const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
 
   // The Dashboard link joins the menu once you're signed in
@@ -110,7 +120,10 @@ export default function Navbar() {
           <ul className="hidden items-center gap-1 text-sm sm:flex">
             {navLinks.map((link) => (
               <li key={link.to}>
-                <NavLink to={link.to} className={desktopLinkClass}>
+                <NavLink
+                  to={link.to}
+                  className={({ isActive }) => desktopLinkClass({ isActive: isActive || inSection(link.to, pathname) })}
+                >
                   {t(link.label)}
                 </NavLink>
               </li>
@@ -140,7 +153,11 @@ export default function Navbar() {
         >
           {navLinks.map((link) => (
             <li key={link.to}>
-              <NavLink to={link.to} onClick={closeMenu} className={mobileLinkClass}>
+              <NavLink
+                to={link.to}
+                onClick={closeMenu}
+                className={({ isActive }) => mobileLinkClass({ isActive: isActive || inSection(link.to, pathname) })}
+              >
                 {t(link.label)}
               </NavLink>
             </li>

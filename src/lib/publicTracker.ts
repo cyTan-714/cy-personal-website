@@ -14,8 +14,9 @@ import {
   type Visibility,
 } from './tracker'
 
-// The public tracker page's data, from GET /api/public/tracker (PublicTrackerResponse in the API's
-// PublicTrackerEndpoints.cs): the site owner's log, worked out for whoever is looking.
+// The public pages' data: the tracker page, from GET /api/public/tracker (PublicTrackerResponse in the
+// API's PublicTrackerEndpoints.cs), which is the site owner's log worked out for whoever is looking;
+// and the sessions shared at a place, from GET /api/places/{slug}/sessions.
 
 // Who the page was worked out for. A visitor gets the summary and public sessions; a member (anyone
 // signed in) the community ones too, all of them in full. See SessionAccess.cs in the API.
@@ -83,16 +84,60 @@ export type PublicTracker = {
   feed: PublicFeed
 }
 
+// The last session shown. Its start time and id are the cursor for the next page, so two sessions
+// that started at the same moment never fall between pages.
+type Cursor = Pick<PublicSession, 'startedAt' | 'id'>
+
+// The query for a page of sessions: ?before=…&beforeId=… for the ones older than `last`, and
+// asVisitor=true for what visitors see. Empty for the first page of your own view.
+function pageQuery(last: Cursor | undefined, asVisitor: boolean) {
+  const query = new URLSearchParams()
+  if (last) {
+    query.set('before', last.startedAt)
+    query.set('beforeId', String(last.id))
+  }
+  if (asVisitor) query.set('asVisitor', 'true')
+  const text = query.toString()
+  return text ? `?${text}` : ''
+}
+
 // The page. asVisitor asks for what visitors see, so a signed-in member can check what's public.
 export const getPublicTracker = (asVisitor = false) =>
   apiFetch<PublicTracker>(`/api/public/tracker${asVisitor ? '?asVisitor=true' : ''}`)
 
-// The sessions older than the last one on the page. Its start time and id are the cursor, so two
-// sessions that started at the same moment never fall between pages.
-export function getOlderSessions(last: Pick<PublicSession, 'startedAt' | 'id'>, asVisitor = false) {
-  const query = new URLSearchParams({ before: last.startedAt, beforeId: String(last.id) })
-  if (asVisitor) query.set('asVisitor', 'true')
-  return apiFetch<PublicFeed>(`/api/public/tracker/sessions?${query}`)
+// The sessions older than the last one on the page
+export function getOlderSessions(last: Cursor, asVisitor = false) {
+  return apiFetch<PublicFeed>(`/api/public/tracker/sessions${pageQuery(last, asVisitor)}`)
+}
+
+// ----- A place's page -----
+
+// Who logged a session: their display name, never their email (null if they haven't set one), and
+// whether they're the site's owner, whose log is the tracker page
+export type SessionAuthor = {
+  name: string | null
+  isOwner: boolean
+}
+
+// A session at a place, the same as in the tracker's feed, with who it's by
+export type PlaceSession = {
+  session: PublicSession
+  author: SessionAuthor
+}
+
+// The sessions at a place that the viewer may see, from everyone, newest first, a page at a time
+// (PlaceSessionsResponse in the API's PlaceSessionEndpoints.cs). count is how many there are in all,
+// by the same rule as the tracker page.
+export type PlaceSessions = {
+  viewer: Viewer
+  count: number
+  sessions: PlaceSession[]
+  hasMore: boolean
+}
+
+// The first page of a place's sessions, or with `last`, the ones older than that session
+export function getPlaceSessions(slug: string, asVisitor = false, last?: Cursor) {
+  return apiFetch<PlaceSessions>(`/api/places/${encodeURIComponent(slug)}/sessions${pageQuery(last, asVisitor)}`)
 }
 
 // Whether the viewer sees a session in full: a public one for anyone, the others for members. The same

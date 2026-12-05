@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { formatDay, placeName, type PlaceListItem } from '../../lib/tracker'
 import { rowIconButton } from '../buttonStyles'
 
@@ -9,7 +10,7 @@ type Props = {
   onChoose?: (place: PlaceListItem) => void // tapping a place picks it (in the place chooser)
   onRate: (place: PlaceListItem) => void
   onEdit?: (place: PlaceListItem) => void // places you added can be changed (on the places page)
-  showLinks?: boolean // the website and directions under each place
+  showLinks?: boolean // the place's page, website and directions under each place
 }
 
 const badge = 'rounded-full border px-2 py-0.5 text-xs font-semibold'
@@ -70,8 +71,11 @@ export default function PlaceList({ places, currentPlaceId, startingPlaceId, onC
               ) : (
                 <div className="py-1">{info}</div>
               )}
-              {showLinks && (place.website || place.mapUrl) && (
+              {showLinks && (
                 <span className="flex flex-wrap gap-x-4">
+                  <Link to={`/places/${place.slug}`} aria-label={t('tracker.places.pageOf', { name: placeName(place) })} className={smallLink}>
+                    {t('tracker.places.page')}
+                  </Link>
                   {place.website && (
                     <a href={place.website} target="_blank" rel="noopener noreferrer" className={smallLink}>
                       {t('tracker.places.website')}
