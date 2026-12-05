@@ -87,7 +87,7 @@
   },
   "footer": {
     "builtWith": "Built with React and .NET",
-    "privacy": "Visits are counted anonymously, with no cookies."
+    "privacy": "Visits are counted without cookies. IP addresses are shortened and deleted after 60 days."
   },
   "notFound": {
     "title": "Page not found",
@@ -120,12 +120,12 @@
     "account": "Account",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
-    "statsSummary": "Visits, top pages, where visitors came from and what they clicked.",
+    "statsSummary": "Visits, top pages, where visitors came from, what they clicked and the latest visits.",
     "openStats": "Open visitor stats"
   },
   "stats": {
     "title": "Visitor stats",
-    "intro": "Counted anonymously: no cookies and no IP addresses. Bots and your own visits are left out, and days follow Malaysian time.",
+    "intro": "No cookies, and IP addresses are shortened (the last part becomes 0) and deleted after 60 days. Bots and your own visits are left out, and days follow Malaysian time.",
     "range": "Date range",
     "lastDays_one": "{{count}} day",
     "lastDays_other": "{{count}} days",
@@ -150,6 +150,10 @@
     "referrers": "Where visits came from",
     "noReferrers": "None yet. Visits that were typed in, came from a bookmark, or came from an app that hides where it came from aren't listed.",
     "clicks": "Clicks",
+    "recentVisits": "Recent visits",
+    "fromSite": "from {{site}}",
+    "ipAddress": "IP address",
+    "ipDeleted": "IP deleted",
     "events": {
       "resume_download": "Resume downloads",
       "email_click": "Email links",

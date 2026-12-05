@@ -1,6 +1,7 @@
 import { Outlet, Route, Routes } from 'react-router'
 import AuthProvider from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
+import RequireOwner from './auth/RequireOwner'
 import Layout from './components/Layout'
 import About from './pages/About'
 import Contact from './pages/Contact'
@@ -57,7 +58,16 @@ export default function App() {
             }
           >
             <Route path="dashboard" element={<Dashboard />} />
-            <Route path="dashboard/stats" element={<Stats />} />
+            {/* The visitor stats are the site owner's alone: RequireOwner sends anyone else to
+                their dashboard, like a gate on top of the auth middleware */}
+            <Route
+              path="dashboard/stats"
+              element={
+                <RequireOwner>
+                  <Stats />
+                </RequireOwner>
+              }
+            />
             {/* The exercise tracker. "new" is matched before :id, so it isn't read as an id */}
             <Route path="dashboard/workouts" element={<Workouts />} />
             <Route path="dashboard/workouts/new" element={<WorkoutEdit />} />

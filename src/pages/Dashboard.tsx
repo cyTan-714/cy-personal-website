@@ -13,8 +13,8 @@ import { formatDate, getDashboard, getWeight, type Dashboard as DashboardData, t
 const shortcut = 'inline-flex min-h-11 items-center text-accent-700 hover:underline dark:text-accent-400'
 
 // The private page: your week, streak, body weight, a year of activity, the grade pyramid, records
-// and recent sessions, then visitor stats and your account. RequireAuth (in App.tsx) only lets a
-// signed-in user in.
+// and recent sessions, then the visitor stats (for the site's owner only) and your account.
+// RequireAuth (in App.tsx) only lets a signed-in user in.
 export default function Dashboard() {
   const { t } = useTranslation()
   const { auth, signOut } = useAuth()
@@ -161,14 +161,17 @@ export default function Dashboard() {
       {data && <DashboardTiles dashboard={data.dashboard} weight={data.weight} />}
 
       <div className="flex flex-wrap gap-4">
-        <DashTile title={t('stats.title')} className="flex-[1_1_260px]">
-          <p className="text-sm leading-relaxed">{t('auth.statsSummary')}</p>
-          <div className="mt-auto pt-4">
-            <Link to="/dashboard/stats" className={primaryButton}>
-              {t('auth.openStats')}
-            </Link>
-          </div>
-        </DashTile>
+        {/* Only the owner sees the visitor stats; the API answers 403 to anyone else */}
+        {user.isOwner && (
+          <DashTile title={t('stats.title')} className="flex-[1_1_260px]">
+            <p className="text-sm leading-relaxed">{t('auth.statsSummary')}</p>
+            <div className="mt-auto pt-4">
+              <Link to="/dashboard/stats" className={primaryButton}>
+                {t('auth.openStats')}
+              </Link>
+            </div>
+          </DashTile>
+        )}
         <section className="flex min-w-0 flex-[1.4_1_320px] flex-col gap-2 rounded-2xl bg-slate-100 p-6 dark:bg-slate-900/60">
           <h2 className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
             {t('tracker.dashboard.comingTitle')}

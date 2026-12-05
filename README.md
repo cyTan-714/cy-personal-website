@@ -13,7 +13,7 @@ I built this site to learn modern .NET by shipping something real. The backend l
 - i18next for interface text (English for now, ready for more languages without a rewrite)
 - Hosted on Cloudflare Workers, deployed automatically on every push to `main`
 - Cloudflare Web Analytics for visitor stats (no cookies)
-- My own visitor stats as well: page views and a few clicks sent to the API with `navigator.sendBeacon`, shown on a private `/dashboard/stats` page (no cookies)
+- My own visitor stats as well: page views and a few clicks sent to the API with `navigator.sendBeacon`, shown on a private `/dashboard/stats` page that only the owner account can open. No cookies; each visit keeps a shortened IP address (the last part becomes 0), deleted after 60 days
 
 ## Project layout
 
@@ -40,11 +40,11 @@ The Ping buttons call `POST /api/pings` on the API at `VITE_API_URL` (set in `.e
 
 ## Signing in
 
-`/sign-in` and the private `/dashboard` aren't in the menu; the Dashboard link appears once I'm signed in, and the dashboard links to the visitor stats at `/dashboard/stats` and to the exercise tracker (below). The API sets an HttpOnly login cookie, and the site sends it back on each call with `credentials: 'include'`.
+`/sign-in` and the private `/dashboard` aren't in the menu; the Dashboard link appears once I'm signed in, and the dashboard links to the exercise tracker (below) and, for the owner account only, to the visitor stats at `/dashboard/stats`. The owner is the account in the API's `Site:OwnerEmail` setting; anyone else who opens `/dashboard/stats` is sent back to the dashboard, and the API answers 403. The API sets an HttpOnly login cookie, and the site sends it back on each call with `credentials: 'include'`.
 
 - Sign-up at `/sign-up` stays closed unless the API's `Auth:AllowRegistration` setting is `true`, as it is in the API's development settings.
 - The cookie only works when the site and the API are on the same site: `localhost`, or `tancheeyang.com` with `api.tancheeyang.com`. Preview links on `workers.dev` can't sign in.
-- To try it locally, run the API (`dotnet run`) and this site (`npm run dev`), then create an account at http://localhost:5173/sign-up.
+- To try it locally, run the API (`dotnet run`) and this site (`npm run dev`), then create an account at http://localhost:5173/sign-up. On your computer the owner is `test@example.com` (the API's development settings), so sign in with that account to see the visitor stats.
 
 ## Exercise tracker
 
