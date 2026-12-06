@@ -8,8 +8,11 @@ import { accentButton, rowIconButton, secondaryButton } from '../components/butt
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import ExerciseDialog from '../components/tracker/ExerciseDialog'
+import DragGrip from '../components/tracker/DragGrip'
 import ExercisePicker from '../components/tracker/ExercisePicker'
+import { useDragReorder } from '../hooks/useDragReorder'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { moveItem } from '../lib/dragOrder'
 import { ApiError } from '../lib/api'
 import {
   createWorkout,
@@ -80,16 +83,13 @@ function WorkoutForm({ workoutId }: FormProps) {
     }
   }, [workoutId, t])
 
+  const { listRef, drag, gripProps, itemProps } = useDragReorder(move)
   const exerciseById = new Map((exercises ?? []).map((exercise) => [exercise.id, exercise]))
   const canSave = name.trim() !== '' && exerciseIds.length > 0 && busy === null
 
-  function move(index: number, direction: -1 | 1) {
-    setExerciseIds((current) => {
-      const next = [...current]
-      const [moved] = next.splice(index, 1)
-      next.splice(index + direction, 0, moved)
-      return next
-    })
+  // Moves an exercise to another place, by dragging its grip or with the arrows. It's saved with the form.
+  function move(from: number, to: number) {
+    setExerciseIds((current) => moveItem(current, from, to))
   }
 
   function remove(index: number) {
@@ -193,15 +193,27 @@ function WorkoutForm({ workoutId }: FormProps) {
             {exerciseIds.length === 0 ? (
               <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{t('tracker.edit.noExercises')}</p>
             ) : (
-              <ol className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+              <ol ref={listRef} className={`mt-3 divide-y divide-slate-200 dark:divide-slate-800 ${drag ? 'select-none' : ''}`}>
                 {exerciseIds.map((exerciseId, index) => {
                   const exercise = exerciseById.get(exerciseId)
                   if (!exercise) return null
                   return (
-                    <li key={exerciseId} className="flex items-center gap-1 py-1.5">
+                    <li
+                      key={exerciseId}
+                      {...itemProps(index)}
+                      className={`flex items-center gap-1 py-1.5 ${
+                        drag?.from === index
+                          ? 'relative z-10 rounded-xl bg-white shadow-lg ring-2 ring-accent-600/40 dark:bg-slate-900 dark:ring-accent-400/40'
+                          : drag
+                            ? 'transition-[translate] duration-150'
+                            : ''
+                      }`}
+                    >
+                      <DragGrip {...gripProps(index)} />
+                      {/* The number is only for the eye; on a phone the grip marks the row and the name needs the room */}
                       <span
                         aria-hidden="true"
-                        className="mr-1 flex size-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                        className="mr-1 flex size-7 max-sm:hidden shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                       >
                         {index + 1}
                       </span>
@@ -221,7 +233,7 @@ function WorkoutForm({ workoutId }: FormProps) {
                         type="button"
                         aria-label={t('tracker.edit.moveUp', { name: exercise.name })}
                         disabled={index === 0}
-                        onClick={() => move(index, -1)}
+                        onClick={() => move(index, index - 1)}
                         className={rowIconButton}
                       >
                         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -233,7 +245,7 @@ function WorkoutForm({ workoutId }: FormProps) {
                         type="button"
                         aria-label={t('tracker.edit.moveDown', { name: exercise.name })}
                         disabled={index === exerciseIds.length - 1}
-                        onClick={() => move(index, 1)}
+                        onClick={() => move(index, index + 1)}
                         className={rowIconButton}
                       >
                         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
