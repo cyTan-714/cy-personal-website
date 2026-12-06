@@ -21,13 +21,13 @@ I built this site to learn modern .NET by shipping something real. The backend l
 |---|---|
 | `src/pages/` | One component per page |
 | `src/components/` | Shared pieces: navbar, footer, cards, buttons, the pop-up `Dialog` |
-| `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons, the workout chooser and the exercise card you log sets in; for bouldering, the place chooser and list, the add-a-place and review forms, the log-a-problem dialog and the list of problems; a saved session's row in a list, the who-can-see-it choice, and body weight's number with − and + and its chart |
+| `src/components/tracker/` | The exercise tracker's pieces: the exercise picker, an exercise's details, the weight step buttons, the workout chooser the exercise card for a session added afterwards, and the live screen's parts (the top bar, the exercise you're on, the − and + for a set's weight and reps, the list of the other exercises and the rest countdown); for bouldering, the place chooser and list, the add-a-place and review forms, the log-a-problem dialog and the list of problems; a saved session's row in a list, the who-can-see-it choice, and body weight's number with − and + and its chart |
 | `src/components/dashboard/` | The dashboard's tiles: this week, the streak, body weight, the activity grid, the grade pyramid, personal records and recent sessions |
 | `src/components/publicTracker/` | The public pages' pieces: the headline numbers, a card for each session (its sets, or its problems as chips), the note that tells signed-in members what they see, and the personal records |
 | `src/components/place/` | A place's page: its four numbers, a review, the grades table and the other branches |
 | `src/hooks/` | Shared logic, such as calling the API or copying text |
 | `src/auth/` | Who is signed in, shared with every page, and the guard for private pages |
-| `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), the public pages' (`publicTracker.ts`: the tracker page and a place's sessions), the session you're logging, kept on the device until it's saved (`pendingSession.ts`), and the share card: what it says (`shareCard.ts`) and drawing it (`drawShareCard.ts`) |
+| `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), the public pages' (`publicTracker.ts`: the tracker page and a place's sessions), the session you're logging, kept on the device until it's saved (`pendingSession.ts`), the live screen's helpers (`liveLog.ts`: stepping a set, what comes next, the one-line summaries), and the share card: what it says (`shareCard.ts`) and drawing it (`drawShareCard.ts`) |
 | `src/content/` | The page content (profile, projects, experience), kept separate from the layout |
 | `src/locales/` | Short interface labels, one file per language |
 
@@ -69,7 +69,7 @@ Five tabs move between them: **Home** (`/dashboard`), **History** (`/dashboard/s
 - `/dashboard/settings`: your weekly target (how many sessions a week, for the streak), the rest timer, who sees new sessions by default, and the weight steps by equipment. Changes are saved as you make them.
 
 - The start sheet (the Log tab), and `/dashboard/log` for a link or bookmark: **Now** or **Done earlier**, then tap what you did. Your workouts come first, with the one you did longest ago marked **Up next** (one you haven't done yet counts as longest ago; ties go by your order), then the places you've climbed at most recently. **Another workout** and **Another place** open the full lists, where you can also add a place. **Log today's weight instead** goes to the body-weight page. On `/dashboard/log`, a session that isn't saved yet shows first, to continue or discard.
-- `/dashboard/log/live`: a session as you train. A clock, last time's sets filled in to tick off, `+2.5 kg` and `+1 rep` buttons, a rest countdown on screen after each set (no sound), a notes field per exercise, and a **PR** badge when a set beats your best. Only ticked sets are saved.
+- `/dashboard/log/live`: a gym session as you train, one set at a time. A bar at the top with the clock and **Finish**; its back arrow goes to Home and the session keeps running (the resume bar brings you back). Under it, which exercise you're on, the sets done so far and a segment per exercise that fills as you go. The exercise you're on shows its done sets, then the next set with − and + for its weight (by the exercise's weight step) and reps (tap the number to type one), filled in from last time, and a big **Done**. It warns you when the set will be a **PR**, and a done set says when it beat last time ("+1 rep on last time"). Tap a done set to change it in the same − and +; it stays done (**Untick** if it didn't happen). **Remove this set**, **+ Add a set**, **Add a note** and **Remove exercise** sit under it. When every set is done, **Next** goes to the next exercise with sets left. The other exercises are listed below to jump between, with **+ Add an exercise**. After each set a rest countdown floats at the bottom (no sound) with −15s, +15s and **Skip**; when it's over it says **Go again** and which exercise is next. Only ticked sets are saved.
 - `/dashboard/log/past`: a session you're adding afterwards. Tap the day (Today, Yesterday or one of the last few days, or **Earlier…** for an older one), then the start time (the length is optional), and the sets are filled in from the last session before that day. Every set you fill in is saved.
 - `/dashboard/log/bouldering`: a bouldering session, live or added afterwards. Pick the place first; each problem goes in through **Log a problem**: its grade (in the place's grade system, with Gear Loop's rough V estimates for BUMP's dots), attempts, sent or not yet, hold colour and a note. Sends, the hardest send and flashes add up as you go, and tapping a problem changes or removes it.
 - `/dashboard/log/finish`: the wrap-up. Totals, who can see the session, a note, then **Save session**, which shows your new personal records once it's saved. For bouldering, that's a first send of a new hardest grade ("First 7 dots!"), and a place you haven't rated yet asks for a rating. **Share to Stories** makes a share card of it (below).
@@ -87,6 +87,25 @@ The session you're logging is kept in the browser's `localStorage` until the API
 Records are worked out the same way as the API: a set that's heavier than your earlier best, or as heavy for more reps. The first time you do an exercise isn't a record. Dumbbell weights are per dumbbell and count twice in the totals.
 
 Who can see a session: **Only me**; **Community**, where signed-in members see everything and it stays off the public site; **Public summary**, where everyone sees the date, time and totals and members see everything; or **Public**, where everyone sees everything. New accounts start at Only me. The API decides who gets what (`SessionAccess.cs`), so the site only offers the choice.
+
+## Roadmap
+
+Where the site is heading. Part numbers are the commits on the way; versions are the big steps.
+
+**v2, finishing now: the tracker revamp**
+- Done: tabs, the resume bar and focus mode (Part 31); the start sheet, Up next and History's filters (Part 32); gym logging one set at a time (Part 33).
+- Part 34: bouldering, adding a session afterwards, the wrap-up and a saved screen with your streak.
+- Part 35: drag to reorder workouts and a workout's exercises, and a scrolling weight ruler for body weight.
+- A **PR** badge on History's rows. That needs an API part first: records are worked out on the fly, not stored.
+- What new members see: mockups first, then the screens.
+
+**v3: runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones. The dashboard already shows it as "Coming in v3".
+
+**v4: to be decided.**
+
+**v5: accounts.** Sign-up that waits for approval, with a "How do you know me?" box; password reset; emails.
+
+**v6: community.** A feed of members' sessions, and profiles at `/u/handle`.
 
 ## Copyright
 

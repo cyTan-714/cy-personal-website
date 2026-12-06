@@ -99,6 +99,9 @@ export type PendingSession = {
   visibility: Visibility
   restSeconds: number | null // null when the rest timer is off
   restEndsAt: number | null // live: when the current rest ends, in milliseconds
+  // live: how long the current rest is in all, in seconds, for the bar that fills as it runs down.
+  // +15s makes it longer; null when you're not resting.
+  restLength: number | null
   note: string
   exercises: PendingExercise[]
   openIndex: number // the exercise that's open on screen
@@ -133,8 +136,9 @@ export function parsePending(saved: string | null): PendingSession | null {
     const session = JSON.parse(saved) as Partial<PendingSession>
     // Something that doesn't look like a session is ignored rather than breaking the page
     if (typeof session.clientId !== 'string' || !Array.isArray(session.exercises)) return null
-    // A gym session kept from before bouldering existed has none of the bouldering fields
-    return { type: 'gym', place: null, gradeSystem: null, grading: [], climbs: [], ...session } as PendingSession
+    // A gym session kept from before bouldering existed has none of the bouldering fields, and one
+    // from before Part 33 has no restLength (the rest bar then goes by your rest timer setting)
+    return { type: 'gym', place: null, gradeSystem: null, grading: [], climbs: [], restLength: null, ...session } as PendingSession
   } catch {
     return null // something unreadable in storage
   }
@@ -247,6 +251,7 @@ export function startLive(draft: SessionDraft): PendingSession {
     visibility: draft.visibility,
     restSeconds: draft.restSeconds,
     restEndsAt: null,
+    restLength: null,
     note: '',
     exercises: draft.exercises.map(fromDraft),
     openIndex: 0,
@@ -291,6 +296,7 @@ export function startPast(workout: { id: number; name: string }): PendingSession
     visibility: 'private', // replaced by your default when the sets are filled in
     restSeconds: null,
     restEndsAt: null,
+    restLength: null,
     note: '',
     exercises: [],
     openIndex: 0,
@@ -319,6 +325,7 @@ export function boulderingSession(
     visibility,
     restSeconds: null,
     restEndsAt: null,
+    restLength: null,
     note: '',
     exercises: [],
     openIndex: 0,
@@ -428,7 +435,7 @@ export function isValidReps(text: string) {
   return /^\d{1,3}$/.test(reps) && Number(reps) >= 1 && Number(reps) <= 500
 }
 
-const isValidSet = (set: PendingSet) => isValidWeight(set.weight) && isValidReps(set.reps)
+export const isValidSet = (set: PendingSet) => isValidWeight(set.weight) && isValidReps(set.reps)
 
 // The sets that count and are filled in properly
 const goodSets = (mode: PendingSession['mode'], exercise: PendingExercise) =>
@@ -576,6 +583,7 @@ export function fromSaved(saved: SessionDetail, exercises: Exercise[], grading: 
     visibility: saved.visibility,
     restSeconds: null,
     restEndsAt: null,
+    restLength: null,
     note: saved.note ?? '',
     exercises: saved.exercises.map((exercise) => {
       const known = exercises.find((item) => item.id === exercise.exerciseId)
