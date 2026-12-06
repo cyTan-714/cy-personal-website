@@ -1020,7 +1020,9 @@
       "emptyGym": "No gym sessions yet.",
       "emptyBouldering": "No bouldering sessions yet.",
       "monthCount_one": "{{count}} session",
-      "monthCount_other": "{{count}} sessions"
+      "monthCount_other": "{{count}} sessions",
+      "records_one": "{{count}} new personal record",
+      "records_other": "{{count}} new personal records"
     },
     "session": {
       "title": "Session",

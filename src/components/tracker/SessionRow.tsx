@@ -1,15 +1,21 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { sessionMeta, sessionNumber, type SessionListItem } from '../../lib/tracker'
 import SessionTypeIcon from './SessionTypeIcon'
+import { recordBadge } from './trackerStyles'
 
 type Props = {
   session: SessionListItem
 }
 
 // One saved session in a list, linking to its page: a dumbbell for the gym or a mountain for
-// bouldering, the title with the day, length or place and who can see it under it, and the session's
-// number on the right (weight lifted, or sends)
+// bouldering, the title with the day, length or place and who can see it under it, a PR badge when it
+// set a personal record, and the session's number on the right (weight lifted, or sends).
+// History and Home's recent sessions share it.
 export default function SessionRow({ session }: Props) {
+  const { t } = useTranslation()
+  const records = session.recordCount ?? 0
+
   return (
     <Link to={`/dashboard/sessions/${session.id}`} className="group flex min-h-15 items-center gap-3 py-2.5">
       <SessionTypeIcon type={session.type} className="size-9" />
@@ -29,6 +35,13 @@ export default function SessionRow({ session }: Props) {
           ))}
         </span>
       </span>
+      {/* Just "PR" to the eye, however many; screen readers hear how many */}
+      {records > 0 && (
+        <span className={recordBadge}>
+          <span aria-hidden="true">{t('tracker.log.recordShort')}</span>
+          <span className="sr-only">{t('tracker.sessions.records', { count: records })}</span>
+        </span>
+      )}
       <span className="shrink-0 font-display font-semibold whitespace-nowrap text-slate-900 dark:text-white">{sessionNumber(session)}</span>
     </Link>
   )
