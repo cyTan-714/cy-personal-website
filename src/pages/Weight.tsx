@@ -221,7 +221,16 @@ export default function Weight() {
                 }}
               />
             </div>
-            <button type="button" onClick={save} disabled={status === 'saving'} className={`${accentButton} mt-4 w-full`}>
+            {/* Before your first weigh-in there's no number to start from, so say how to give one */}
+            {!latest && value.trim() === '' && (
+              <p className="mt-1 text-center text-sm text-slate-500 dark:text-slate-400">{t('tracker.weight.firstHint')}</p>
+            )}
+            <button
+              type="button"
+              onClick={save}
+              disabled={status === 'saving' || value.trim() === ''}
+              className={`${accentButton} mt-4 w-full`}
+            >
               {status === 'saving'
                 ? t('tracker.weight.saving')
                 : status === 'saved'
@@ -291,73 +300,81 @@ export default function Weight() {
               </div>
             ))}
 
+          {/* A goal starts from your latest weigh-in, so there's nothing to set before the first */}
+          {!latest && <p className="text-sm">{t('tracker.weight.goalAfterFirst')}</p>}
+
           <section className={`${plainTile} p-5`}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <SectionHeading>{t('tracker.weight.chartTitle')}</SectionHeading>
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <span aria-hidden="true" className="h-0.5 w-3.5 rounded-full bg-accent-600 dark:bg-accent-400" />
-                {t('tracker.weight.average')}
-              </span>
+              {overview.entries.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <span aria-hidden="true" className="h-0.5 w-3.5 rounded-full bg-accent-600 dark:bg-accent-400" />
+                  {t('tracker.weight.average')}
+                </span>
+              )}
             </div>
             <WeightChart entries={overview.entries} from={overview.from} to={overview.to} />
           </section>
 
-          <section aria-labelledby="recent-weigh-ins">
-            <h2 id="recent-weigh-ins" className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
-              {t('tracker.weight.recent')}
-            </h2>
-            {recent.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.weight.noEntries')}</p>
-            ) : (
-              <ul className={`${plainTile} mt-2 divide-y divide-slate-200 dark:divide-slate-800`}>
-                {recent.map((entry) => (
-                  <li key={entry.date} className="px-4">
-                    {confirmDelete === entry.date ? (
-                      <div className="py-3">
-                        <p className="text-sm text-slate-900 dark:text-white">
-                          {t('tracker.weight.deleteConfirm', { day: dayLabel(entry.date) })}
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          <button type="button" disabled={deleting} onClick={() => remove(entry.date)} className={secondaryButton}>
-                            {t('tracker.weight.deleteYes')}
+          {/* Nothing to list before your first weigh-in: the chart above already says so */}
+          {latest && (
+            <section aria-labelledby="recent-weigh-ins">
+              <h2 id="recent-weigh-ins" className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
+                {t('tracker.weight.recent')}
+              </h2>
+              {recent.length === 0 ? (
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.weight.noEntries')}</p>
+              ) : (
+                <ul className={`${plainTile} mt-2 divide-y divide-slate-200 dark:divide-slate-800`}>
+                  {recent.map((entry) => (
+                    <li key={entry.date} className="px-4">
+                      {confirmDelete === entry.date ? (
+                        <div className="py-3">
+                          <p className="text-sm text-slate-900 dark:text-white">
+                            {t('tracker.weight.deleteConfirm', { day: dayLabel(entry.date) })}
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button type="button" disabled={deleting} onClick={() => remove(entry.date)} className={secondaryButton}>
+                              {t('tracker.weight.deleteYes')}
+                            </button>
+                            <button type="button" autoFocus onClick={() => setConfirmDelete(null)} className={secondaryButton}>
+                              {t('tracker.weight.deleteNo')}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => editWeighIn(entry)}
+                            className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 text-left"
+                          >
+                            <span className="text-sm">{dayLabel(entry.date)}</span>
+                            <span className="font-display font-semibold text-slate-900 tabular-nums dark:text-white">
+                              {t('tracker.weight.pointValue', { weight: formatWeight(entry.weightKg) })}
+                            </span>
+                            <span className="sr-only">{t('tracker.weight.editHint')}</span>
                           </button>
-                          <button type="button" autoFocus onClick={() => setConfirmDelete(null)} className={secondaryButton}>
-                            {t('tracker.weight.deleteNo')}
+                          <button
+                            type="button"
+                            aria-label={t('tracker.weight.delete', { day: dayLabel(entry.date) })}
+                            onClick={() => setConfirmDelete(entry.date)}
+                            className={`${rowIconButton} -mr-2`}
+                          >
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M3 6h18" />
+                              <path d="M8 6V4h8v2" />
+                              <path d="M19 6l-1 14H6L5 6" />
+                            </svg>
                           </button>
                         </div>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => editWeighIn(entry)}
-                          className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 text-left"
-                        >
-                          <span className="text-sm">{dayLabel(entry.date)}</span>
-                          <span className="font-display font-semibold text-slate-900 tabular-nums dark:text-white">
-                            {t('tracker.weight.pointValue', { weight: formatWeight(entry.weightKg) })}
-                          </span>
-                          <span className="sr-only">{t('tracker.weight.editHint')}</span>
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={t('tracker.weight.delete', { day: dayLabel(entry.date) })}
-                          onClick={() => setConfirmDelete(entry.date)}
-                          className={`${rowIconButton} -mr-2`}
-                        >
-                          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M3 6h18" />
-                            <path d="M8 6V4h8v2" />
-                            <path d="M19 6l-1 14H6L5 6" />
-                          </svg>
-                        </button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
       )}
     </div>

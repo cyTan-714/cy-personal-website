@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/authContext'
 import DashboardTiles from '../components/dashboard/DashboardTiles'
+import NoWorkoutsCard from '../components/dashboard/NoWorkoutsCard'
 import UpNextCard from '../components/dashboard/UpNextCard'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
@@ -19,7 +20,7 @@ import {
 import { upNextWorkout } from '../lib/upNext'
 import { weekLine } from '../lib/weekLine'
 
-// The Home tab: the workout that's up next, then your week, streak, body weight, a year of activity,
+// The Home tab: the workout that's up next (or a way to make one), then your week, streak, body weight, a year of activity,
 // the grade pyramid, records and recent sessions. Your account, the visitor stats and the other
 // tracker pages are under More; the Log tab starts anything else.
 // RequireAuth (in App.tsx) only lets a signed-in user in.
@@ -105,6 +106,7 @@ export default function Dashboard() {
       </header>
 
       {upNext && <UpNextCard workout={upNext} />}
+      {!pending && workouts?.length === 0 && <NoWorkoutsCard />}
 
       {!data && !loadError && (
         <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
