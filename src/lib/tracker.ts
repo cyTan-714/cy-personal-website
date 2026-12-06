@@ -295,6 +295,9 @@ export type SessionListItem = {
   sends: number
   flashes: number
   hardestSend: string | null
+  // How many personal records the session set (the API works it out the same way as the session's
+  // own page). Optional, because an API from before it was added leaves it out: then no badge shows.
+  recordCount?: number
 }
 
 export type SessionComment = {
