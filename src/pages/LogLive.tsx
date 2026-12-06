@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
-import { accentButton, secondaryButton } from '../components/buttonStyles'
+import { accentButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import ExerciseList from '../components/tracker/ExerciseList'
 import ExercisePicker from '../components/tracker/ExercisePicker'
 import LiveExercise from '../components/tracker/LiveExercise'
 import LogHeader from '../components/tracker/LogHeader'
 import RestBar from '../components/tracker/RestBar'
+import SessionEnd from '../components/tracker/SessionEnd'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { allSetsDone, nextExerciseIndex, setProgress } from '../lib/liveLog'
 import {
@@ -38,7 +39,6 @@ export default function LogLive() {
   const [exercises, setExercises] = useState<Exercise[] | null>(null) // for the picker, loaded when it opens
   const [picking, setPicking] = useState(false)
   const [pickError, setPickError] = useState<string | null>(null)
-  const [confirmDiscard, setConfirmDiscard] = useState(false)
   const [jumped, setJumped] = useState(false) // you've moved to another exercise since the page opened
 
   // The clock and the rest countdown move on once a second
@@ -235,28 +235,7 @@ export default function LogLive() {
           </p>
         )}
 
-        <div className="mt-6 border-t border-slate-200 pt-3 dark:border-slate-800">
-          <p className="text-xs text-slate-500 dark:text-slate-400">{t('tracker.log.keptOnDevice')}</p>
-          {confirmDiscard ? (
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              <span className="text-sm text-slate-900 dark:text-white">{t('tracker.log.discardConfirm')}</span>
-              <button type="button" onClick={discard} className={secondaryButton}>
-                {t('tracker.log.discardYes')}
-              </button>
-              <button type="button" autoFocus onClick={() => setConfirmDiscard(false)} className={secondaryButton}>
-                {t('tracker.log.discardNo')}
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmDiscard(true)}
-              className="-ml-2 inline-flex min-h-11 items-center px-2 text-sm font-medium text-red-700 hover:underline dark:text-red-400"
-            >
-              {t('tracker.log.discard')}
-            </button>
-          )}
-        </div>
+        <SessionEnd onDiscard={discard} />
       </div>
 
       {restEndsAt !== null && (

@@ -17,6 +17,7 @@ import {
   type WorkoutListItem,
 } from '../lib/tracker'
 import { upNextWorkout } from '../lib/upNext'
+import { weekLine } from '../lib/weekLine'
 
 // The Home tab: the workout that's up next, then your week, streak, body weight, a year of activity,
 // the grade pyramid, records and recent sessions. Your account, the visitor stats and the other
@@ -81,19 +82,6 @@ export default function Dashboard() {
   const dashboard = data?.dashboard ?? null
   const upNext = !pending && workouts ? upNextWorkout(workouts) : null
 
-  // "3 sessions this week. 1 more by Sunday and your streak reaches 7 weeks."
-  function weekLine(numbers: DashboardData) {
-    const { thisWeek, streak } = numbers
-    const sessions = t('tracker.dashboard.sessionsThisWeek', { count: thisWeek.sessions })
-    if (streak.includesThisWeek) return `${sessions} ${t('tracker.dashboard.targetReached', { count: streak.weeks })}`
-    const remaining = thisWeek.target - thisWeek.sessions
-    const next =
-      streak.weeks > 0
-        ? t('tracker.dashboard.toGo', { remaining, count: streak.weeks + 1 })
-        : t('tracker.dashboard.toStart', { remaining })
-    return `${sessions} ${next}`
-  }
-
   return (
     <div className="space-y-8">
       <meta name="robots" content="noindex" />
@@ -111,7 +99,7 @@ export default function Dashboard() {
             {t('auth.dashboardTitle', { name: user.displayName ?? user.email })}
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
-            {dashboard ? weekLine(dashboard) : t('auth.dashboardIntro')}
+            {dashboard ? weekLine(t, dashboard, 'home') : t('auth.dashboardIntro')}
           </p>
         </div>
       </header>

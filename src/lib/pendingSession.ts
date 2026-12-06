@@ -78,6 +78,9 @@ export type PendingClimb = {
   sent: boolean
   holdColour: HoldColour | null
   note: string
+  // When you logged it during a live session, for the time beside it in the list. Only kept on
+  // this device (the API doesn't take it), and left out for sessions added afterwards.
+  loggedAt?: string
 }
 
 // For a session added afterwards: the day, start time and length, as typed
@@ -410,6 +413,13 @@ export function readPastTimes(
   return { ok: true, startedAt: start.toISOString(), endedAt: new Date(end).toISOString() }
 }
 
+// A session added afterwards with its times changed in the When card. The times are kept as you typed
+// them; the start and end only move while they make sense, and the wrap-up checks them again.
+export function withPastTimes(session: PendingSession, times: PastTimes, now: number): PendingSession {
+  const result = readPastTimes(times, now)
+  return result.ok ? { ...session, past: times, startedAt: result.startedAt, endedAt: result.endedAt } : { ...session, past: times }
+}
+
 // "57,5" and "57.5" both become 57.5. Empty becomes 0, which is how bodyweight sets are saved.
 export function toNumber(text: string) {
   return Number(text.trim().replace(',', '.'))
@@ -499,6 +509,12 @@ export function findProblems(session: PendingSession, now: number): string[] {
     problems.push(i18n.t('tracker.log.problems.noTime'))
   } else if (Date.parse(session.startedAt) > now + 5 * 60_000) {
     problems.push(i18n.t('tracker.log.problems.future'))
+  }
+  // A session added afterwards keeps its day, start time and length as you typed them, and the When
+  // card changes them as you type, so they're checked again here
+  if (session.mode === 'past' && session.past && session.startedAt !== null) {
+    const times = readPastTimes(session.past, now)
+    if (!times.ok && !problems.includes(times.problem)) problems.push(times.problem)
   }
 
   if (session.type === 'bouldering') {

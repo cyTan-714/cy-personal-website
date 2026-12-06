@@ -8,6 +8,7 @@ import { fieldLabel, formError, textInput } from '../formStyles'
 type Props = {
   place: { id: number; slug: string; name: string; branch: string | null; area: string; myStars: number | null }
   existing?: { stars: number; text: string | null } // your review, when the page has it already (a place's page), so it needn't load again
+  startStars?: number // a new review's stars to start on: the star you tapped to open it
   onSaved: (stars: number | null) => void // your new rating, or null once you've deleted the review
   onClose: () => void
 }
@@ -27,11 +28,11 @@ const STAR_WORDS = [
 
 // Your review of a place: 1 to 5 stars and a few words. One per place, so if you've rated it
 // before, your review loads to change or delete.
-export default function ReviewDialog({ place, existing, onSaved, onClose }: Props) {
+export default function ReviewDialog({ place, existing, startStars, onSaved, onClose }: Props) {
   const { t } = useTranslation()
   const textId = useId()
   const hasReview = place.myStars !== null
-  const [stars, setStars] = useState(existing?.stars ?? place.myStars ?? 0)
+  const [stars, setStars] = useState(existing?.stars ?? place.myStars ?? startStars ?? 0)
   const [text, setText] = useState(existing?.text ?? '')
   const [loading, setLoading] = useState(hasReview && !existing)
   const [error, setError] = useState<string | null>(null)

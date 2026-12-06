@@ -11,11 +11,17 @@ const RECENT_DAYS = 5
 type Props = {
   value: string // the chosen day, like "2026-12-03", or empty while none is chosen
   onChange: (date: string) => void
+  // buttons: rows of buttons under a "Day" label (the weight page). pills: one row of round buttons
+  // that scrolls sideways, labelled for screen readers only (the When card on the logging screens).
+  look?: 'buttons' | 'pills'
 }
+
+// A pill: the round look of a day button in the When card
+const pill = 'inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition'
 
 // Picks the day of a session you're adding afterwards. Most are from the last few days, so
 // those are one tap: Today, Yesterday, Wed 2… Earlier… opens the browser's date field.
-export default function PastDayPicker({ value, onChange }: Props) {
+export default function PastDayPicker({ value, onChange, look = 'buttons' }: Props) {
   const { t } = useTranslation()
   const recent = recentDays(RECENT_DAYS)
   // Starts on Earlier… when the chosen day is older than the buttons (coming back to change it)
@@ -49,10 +55,17 @@ export default function PastDayPicker({ value, onChange }: Props) {
     return t('tracker.log.dayButton', { weekday, day })
   }
 
+  const pills = look === 'pills'
+  const buttonClass = (chosen: boolean) =>
+    pills ? `${pill} ${chosen ? choiceChosen : choiceIdle}` : `${choiceButton} ${chosen ? choiceChosen : choiceIdle}`
+
+  // min-w-0: a fieldset is as wide as its content by default, so without it the scrolling row of
+  // pills would stretch the card and the page past the screen instead of scrolling
   return (
-    <fieldset>
-      <legend className={fieldLabel}>{t('tracker.log.day')}</legend>
-      <div className="mt-1.5 flex flex-wrap gap-2">
+    <fieldset className="min-w-0">
+      <legend className={pills ? 'sr-only' : fieldLabel}>{t('tracker.log.day')}</legend>
+      {/* Pills: the negative margins let the row scroll to the card's edges */}
+      <div className={pills ? '-mx-3.5 flex gap-1.5 overflow-x-auto px-3.5 pb-0.5' : 'mt-1.5 flex flex-wrap gap-2'}>
         {recent.map((day, index) => {
           const chosen = !earlier && value === day.date
           return (
@@ -61,7 +74,7 @@ export default function PastDayPicker({ value, onChange }: Props) {
               type="button"
               aria-pressed={chosen}
               onClick={() => pickRecent(day.date)}
-              className={`${choiceButton} ${chosen ? choiceChosen : choiceIdle}`}
+              className={buttonClass(chosen)}
             >
               {label(index, day.weekday, day.day)}
             </button>
@@ -71,7 +84,7 @@ export default function PastDayPicker({ value, onChange }: Props) {
           type="button"
           aria-pressed={earlier}
           onClick={pickEarlier}
-          className={`${choiceButton} ${earlier ? choiceChosen : choiceIdle}`}
+          className={buttonClass(earlier)}
         >
           {t('tracker.log.earlier')}
         </button>
