@@ -1,21 +1,21 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { exerciseSummary } from '../../lib/liveLog'
 import {
   MAX_SETS,
   counts,
-  describeSets,
   isValidReps,
   isValidWeight,
   recordSetIndex,
-  toNumber,
   type PendingExercise,
   type PendingSession,
   type PendingSet,
 } from '../../lib/pendingSession'
-import { describeExercise, formatDay, formatKg, type SetValues } from '../../lib/tracker'
+import { describeExercise, formatDay, formatKg } from '../../lib/tracker'
 import { rowIconButton, secondaryButton } from '../buttonStyles'
 import { textInput } from '../formStyles'
 import { plainTile } from '../layoutStyles'
+import { bestPill, firstPill, recordBadge } from './trackerStyles'
 
 type Props = {
   exercise: PendingExercise
@@ -24,8 +24,7 @@ type Props = {
   mode: PendingSession['mode']
   open: boolean
   onOpen: () => void
-  // setDoneAt is when a set was just ticked off (in milliseconds), so the rest countdown can start
-  onChange: (exercise: PendingExercise, setDoneAt?: number) => void
+  onChange: (exercise: PendingExercise) => void
   onRemove: () => void
   onNext?: () => void // opens the next exercise; left out on the last one
 }
@@ -36,12 +35,6 @@ type Props = {
 const numberInput =
   'h-11 min-w-0 rounded-xl border-0 bg-slate-100 px-1 text-center font-display text-base font-semibold text-slate-900 tabular-nums placeholder:text-slate-400 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:aria-[invalid=true]:ring-red-400'
 
-const pill = 'rounded-full border px-2.5 py-0.5 text-xs font-semibold'
-const bestPill = `${pill} border-amber-500/50 bg-amber-50 text-amber-800 dark:border-amber-400/40 dark:bg-amber-400/10 dark:text-amber-300`
-const firstPill = `${pill} border-slate-300 text-slate-500 dark:border-slate-700 dark:text-slate-400`
-
-const recordBadge = 'inline-flex h-6 items-center rounded-md bg-amber-400 px-1.5 text-[11px] font-bold text-slate-950'
-
 // The "Last time" column needs room: from 380px wide (most phones) it shows, below that it hides
 const lastTimeColumn = 'hidden w-14 shrink-0 min-[380px]:block'
 
@@ -51,15 +44,15 @@ const lastTimeColumn = 'hidden w-14 shrink-0 min-[380px]:block'
 const kgColumn = 'flex-1 sm:w-36 sm:flex-none'
 const repsColumn = 'w-14 shrink-0 sm:w-36'
 
-// One exercise in a session. Open, it shows its sets to fill in (and to tick off, live);
-// closed, a one-line summary. Live sessions and sessions added afterwards share it.
+// One exercise in a session added afterwards, or in a saved one you're changing. Open, it shows its
+// sets to fill in; closed, a one-line summary. (A live session logs one set at a time instead: see
+// LiveExercise.)
 export default function ExerciseCard({ exercise, number, total, mode, open, onOpen, onChange, onRemove, onNext }: Props) {
   const { t } = useTranslation()
   const headingId = useId()
   const [confirmRemove, setConfirmRemove] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const wasOpen = useRef(open)
-  const live = mode === 'live'
 
   // When the card opens (you tapped it, or Next exercise), the button you pressed goes away,
   // so the keyboard focus moves to the card's name, which also scrolls it into view
@@ -72,9 +65,9 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
   // from the picker, or one in a saved session you're changing
   const showLast = exercise.lastTime.length > 0
 
-  function changeSet(index: number, change: Partial<PendingSet>, setDoneAt?: number) {
+  function changeSet(index: number, change: Partial<PendingSet>) {
     const sets = exercise.sets.map((set, position) => (position === index ? { ...set, ...change } : set))
-    onChange({ ...exercise, sets }, setDoneAt)
+    onChange({ ...exercise, sets })
   }
 
   // A new set, the same as the last one
@@ -85,41 +78,6 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
 
   function removeLastSet() {
     onChange({ ...exercise, sets: exercise.sets.slice(0, -1) })
-  }
-
-  // +2.5 kg and +1 rep change the next set that isn't ticked off yet, or the last set
-  function bump(kg: number, reps: number) {
-    if (exercise.sets.length === 0) return
-    const nextUndone = exercise.sets.findIndex((set) => !set.done)
-    const index = nextUndone === -1 ? exercise.sets.length - 1 : nextUndone
-    const set = exercise.sets[index]
-    const weight = toNumber(set.weight)
-    const setReps = toNumber(set.reps)
-    changeSet(index, {
-      weight: kg ? String(Math.round(((Number.isFinite(weight) ? weight : 0) + kg) * 100) / 100) : set.weight,
-      reps: reps ? String((Number.isFinite(setReps) ? setReps : 0) + reps) : set.reps,
-    })
-  }
-
-  // The closed card's line: "3 sets · last 22 kg × 10" before you start, "2 of 3 sets done"
-  // after, and "3 sets · 57.5 kg × 5, 5, 5" for a session added afterwards
-  function summary() {
-    const count = exercise.sets.length
-    if (live) {
-      const done = exercise.sets.filter((set) => set.done).length
-      if (done > 0) return t('tracker.log.setsDone', { done, count })
-      const top = exercise.lastTime.reduce<SetValues | null>(
-        (heaviest, set) => (heaviest === null || set.weightKg > heaviest.weightKg ? set : heaviest),
-        null,
-      )
-      return top
-        ? t('tracker.log.setsLast', { count, last: `${formatKg(top.weightKg)} kg × ${top.reps}` })
-        : t('tracker.log.setCount', { count })
-    }
-    const sets = describeSets(mode, exercise)
-    if (sets === null) return t('tracker.log.noSets')
-    const filled = exercise.sets.filter((set) => counts(mode, set)).length
-    return `${t('tracker.log.setCount', { count: filled })} · ${sets}`
   }
 
   const numberBadge = (
@@ -142,7 +100,7 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
         {numberBadge}
         <span className="min-w-0 flex-1">
           <span className="block font-medium text-slate-900 dark:text-white">{exercise.name}</span>
-          <span className="block truncate text-sm text-slate-500 dark:text-slate-400">{summary()}</span>
+          <span className="block truncate text-sm text-slate-500 dark:text-slate-400">{exerciseSummary(t, mode, exercise)}</span>
         </span>
         {record !== -1 && (
           <span className={recordBadge}>
@@ -224,7 +182,6 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
         <span className={`${kgColumn} text-center`}>{t('tracker.log.kg')}</span>
         <span className="w-3 shrink-0" />
         <span className={`${repsColumn} text-center`}>{t('tracker.log.reps')}</span>
-        {live && <span className="w-11 shrink-0 text-center">{t('tracker.log.done')}</span>}
       </div>
 
       <ol className="mt-1.5 space-y-2">
@@ -283,39 +240,12 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
                 onChange={(event) => changeSet(index, { reps: event.target.value })}
                 className={`${numberInput} ${repsColumn}`}
               />
-              {live && (
-                <button
-                  type="button"
-                  aria-pressed={set.done}
-                  aria-label={t('tracker.log.setDone', { number: index + 1 })}
-                  onClick={() => changeSet(index, { done: !set.done }, set.done ? undefined : Date.now())}
-                  className={`flex size-11 shrink-0 items-center justify-center rounded-full transition ${
-                    set.done
-                      ? 'bg-accent-700 text-white dark:bg-accent-400 dark:text-slate-950'
-                      : 'border-2 border-slate-300 text-slate-400 hover:border-slate-400 dark:border-slate-600'
-                  }`}
-                >
-                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                </button>
-              )}
             </li>
           )
         })}
       </ol>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        {live && (
-          <>
-            <button type="button" onClick={() => bump(exercise.weightStep, 0)} className={secondaryButton}>
-              {t('tracker.log.addKg', { value: formatKg(exercise.weightStep) })}
-            </button>
-            <button type="button" onClick={() => bump(0, 1)} className={secondaryButton}>
-              {t('tracker.log.addRep')}
-            </button>
-          </>
-        )}
         {exercise.sets.length < MAX_SETS && (
           <button type="button" onClick={addSet} className={secondaryButton}>
             {t('tracker.log.addSet')}
@@ -331,9 +261,7 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
           </button>
         )}
       </div>
-      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-        {live ? t('tracker.log.liveHint', { value: formatKg(exercise.weightStep) }) : t('tracker.log.pastHint')}
-      </p>
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('tracker.log.pastHint')}</p>
 
       <div className="mt-4">
         <label htmlFor={`${headingId}-note`} className="text-sm font-medium text-slate-900 dark:text-white">

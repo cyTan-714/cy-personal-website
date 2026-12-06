@@ -1,14 +1,21 @@
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
+import { isTrackerPath } from '../lib/trackerRoutes'
 import Footer from './Footer'
 import Navbar from './Navbar'
 import ScrollToTop from './ScrollToTop'
 import VisitTracker from './VisitTracker'
 
 // The frame shared by every page: menu on top, footer at the bottom,
-// and the current page in between.
+// and the current page in between. On phones the private tracker pages have tabs at the bottom
+// instead (see TrackerLayout), so the footer steps aside there and the page starts higher.
 export default function Layout() {
+  const { pathname } = useLocation()
+  const tracker = isTrackerPath(pathname)
+
+  // The env() paddings keep the page clear of a phone's notch when it's turned sideways
+  // (index.html's viewport-fit=cover lets the page use the whole screen)
   return (
-    <div className="relative flex min-h-screen flex-col bg-slate-50 text-slate-700 dark:bg-slate-950 dark:text-slate-300">
+    <div className="relative flex min-h-screen flex-col bg-slate-50 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-700 dark:bg-slate-950 dark:text-slate-300">
       {/* Decoration: a dot pattern behind the top of every page, fading out downwards */}
       <div
         aria-hidden="true"
@@ -18,11 +25,11 @@ export default function Layout() {
       <VisitTracker />
       <Navbar />
       {/* relative lifts the page above the dot pattern */}
-      <main className="relative mx-auto w-full max-w-5xl flex-1 px-6 py-12">
+      <main className={`relative mx-auto w-full max-w-5xl flex-1 px-6 py-12 ${tracker ? 'max-sm:px-4 max-sm:pt-6' : ''}`}>
         {/* The page that matches the current URL appears here */}
         <Outlet />
       </main>
-      <Footer />
+      <Footer hideOnPhones={tracker} />
     </div>
   )
 }

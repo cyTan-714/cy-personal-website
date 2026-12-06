@@ -1,43 +1,56 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
-import BackLink from '../components/BackLink'
-import { accentButton, secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
-import ExerciseCard from '../components/tracker/ExerciseCard'
+import ExerciseList from '../components/tracker/ExerciseList'
 import ExercisePicker from '../components/tracker/ExercisePicker'
-import PastWhen from '../components/tracker/PastWhen'
+import LogFooter from '../components/tracker/LogFooter'
+import LogHeader from '../components/tracker/LogHeader'
+import PastExercise from '../components/tracker/PastExercise'
+import SessionEnd from '../components/tracker/SessionEnd'
+import WhenCard from '../components/tracker/WhenCard'
+import { bigAccentButton } from '../components/tracker/trackerStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
 import {
   MAX_EXERCISES,
   clearPending,
+  counts,
   fillFromDraft,
   fromExercise,
   loadPending,
   savePending,
+  withPastTimes,
   type PastTimes,
   type PendingExercise,
   type PendingSession,
 } from '../lib/pendingSession'
-import { getDraft, getExercises, type Exercise } from '../lib/tracker'
+import { formatDay, getDraft, getExercises, type Exercise } from '../lib/tracker'
 
-// Adding a session you've already done: when it was first, then its sets, filled in from the
-// sessions before that day. The length is optional; without it the session has no length.
+// Adding a gym session you've already done: when it was first, then its sets, filled in from the
+// sessions before that time, one exercise open at a time. The length is optional.
 export default function LogPast() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   usePageMeta({ title: t('tracker.log.pastTitle') })
   const [session, setSession] = useState(() => loadPending())
-  const [editingTimes, setEditingTimes] = useState(false)
   const [exercises, setExercises] = useState<Exercise[] | null>(null) // for the picker, loaded when it opens
   const [picking, setPicking] = useState(false)
   const [pickError, setPickError] = useState<string | null>(null)
-  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const [jumped, setJumped] = useState(false) // you've moved to another exercise since the page opened
 
-  if (!session || session.mode !== 'past' || session.workoutId === null) {
+  if (!session || session.mode !== 'past' || session.type !== 'gym' || session.workoutId === null) {
     return <Navigate to="/dashboard/log" replace />
   }
   const workoutId = session.workoutId
+  const timed = session.startedAt !== null
+  const openIndex = Math.min(Math.max(session.openIndex, 0), session.exercises.length - 1)
+  const open: PendingExercise | undefined = session.exercises[openIndex]
+  const filledSets = session.exercises.flatMap((exercise) => exercise.sets.filter((set) => counts('past', set))).length
+  // The newest "last time" among the exercises, for the line about where the sets came from
+  const filledFrom = session.exercises.reduce<string | null>(
+    (latest, exercise) => (exercise.lastDoneAt && (latest === null || exercise.lastDoneAt > latest) ? exercise.lastDoneAt : latest),
+    null,
+  )
 
   // Every change goes to the screen and to this device's storage at once
   function update(next: PendingSession) {
@@ -46,20 +59,24 @@ export default function LogPast() {
     savePending(current)
   }
 
-  // The times from "When was it?". Changing them later keeps the sets you've typed; the first
-  // time, the sets are filled in from the last session before this one. An error (say, the
-  // server can't be reached) goes back to the form, which shows it.
-  async function saveTimes(current: PendingSession, times: PastTimes, startedAt: string, endedAt: string | null) {
-    const timed = { ...current, startedAt, endedAt, past: times }
+  // Next, the first time: the sets are filled in from the last session before then. An error (say,
+  // the server can't be reached) goes back to the When card, which shows it.
+  async function firstSet(current: PendingSession, times: PastTimes, startedAt: string, endedAt: string | null) {
+    const withTimes = { ...current, startedAt, endedAt, past: times }
     if (current.exercises.length > 0) {
-      update(timed)
+      update(withTimes)
       return
     }
-    update(fillFromDraft(timed, await getDraft(workoutId, startedAt)))
+    update(fillFromDraft(withTimes, await getDraft(workoutId, startedAt)))
   }
 
   function changeExercise(current: PendingSession, index: number, exercise: PendingExercise) {
     update({ ...current, exercises: current.exercises.map((item, position) => (position === index ? exercise : item)) })
+  }
+
+  function jumpTo(current: PendingSession, index: number) {
+    setJumped(true)
+    update({ ...current, openIndex: index })
   }
 
   function removeExercise(current: PendingSession, index: number) {
@@ -80,13 +97,19 @@ export default function LogPast() {
     }
   }
 
+  // Added exercises go at the end, and the first of them opens
   function addExercises(current: PendingSession, ids: number[]) {
     const added = ids
       .map((id) => exercises?.find((exercise) => exercise.id === id))
       .filter((exercise): exercise is Exercise => exercise !== undefined)
       .map(fromExercise)
       .slice(0, MAX_EXERCISES - current.exercises.length)
-    update({ ...current, exercises: [...current.exercises, ...added], openIndex: current.exercises.length })
+    if (added.length > 0) setJumped(true)
+    update({
+      ...current,
+      exercises: [...current.exercises, ...added],
+      openIndex: added.length > 0 ? current.exercises.length : current.openIndex,
+    })
     setPicking(false)
   }
 
@@ -102,91 +125,75 @@ export default function LogPast() {
     navigate('/dashboard/log')
   }
 
+  const addLabel =
+    session.exercises.length >= MAX_EXERCISES ? null : picking && !exercises ? t('tracker.log.loadingExercises') : t('tracker.log.addAnExercise')
+
+  // The bottom padding keeps the end of the page clear of Review on phones
   return (
-    <div className="space-y-6">
+    <div className={timed ? 'max-sm:pb-28' : undefined}>
       <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard/log">{t('tracker.log.back')}</BackLink>
+      <LogHeader backTo="/dashboard" backLabel={t('tracker.log.backHomeKept')} title={session.title} subtitle={t('tracker.log.doneEarlier')} />
 
-      <header className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
-          {t('tracker.log.pastEyebrow')}
-        </p>
-        <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-tight text-slate-900 md:text-4xl dark:text-white">
-          {session.title}
-        </h1>
-      </header>
+      <div className="max-w-2xl">
+        <WhenCard
+          past={session.past}
+          set={timed}
+          busyText={`${t('tracker.log.loadingLastTime')} ${t('auth.wakeNote')}`}
+          onFirstSet={(times, startedAt, endedAt) => firstSet(session, times, startedAt, endedAt)}
+          onChange={(times) => update(withPastTimes(session, times, Date.now()))}
+        />
 
-      <PastWhen
-        past={session.past}
-        startedAt={session.startedAt}
-        endedAt={session.endedAt}
-        editing={editingTimes}
-        onEditingChange={setEditingTimes}
-        hasContent={session.exercises.length > 0}
-        busyText={`${t('tracker.log.loadingLastTime')} ${t('auth.wakeNote')}`}
-        onSave={(times, startedAt, endedAt) => saveTimes(session, times, startedAt, endedAt)}
-      />
-
-      {session.startedAt && !editingTimes && (
-        <>
-          <div className="max-w-2xl space-y-3">
-            {session.exercises.length === 0 && (
-              <p className="text-slate-500 dark:text-slate-400">{t('tracker.log.noExercises')}</p>
+        {timed && (
+          <>
+            {filledFrom && (
+              <p className="mt-3 flex gap-2 rounded-2xl bg-accent-50 px-3 py-2.5 text-[13px] leading-snug text-accent-800 dark:bg-accent-400/10 dark:text-accent-200">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-px shrink-0">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>{t('tracker.log.pastFilledFrom', { date: formatDay(filledFrom) })}</span>
+              </p>
             )}
-            {session.exercises.map((exercise, index) => (
-              <ExerciseCard
-                key={exercise.exerciseId}
-                exercise={exercise}
-                number={index + 1}
-                total={session.exercises.length}
-                mode="past"
-                open={index === session.openIndex}
-                onOpen={() => update({ ...session, openIndex: index })}
-                onChange={(changed) => changeExercise(session, index, changed)}
-                onRemove={() => removeExercise(session, index)}
-                onNext={
-                  index < session.exercises.length - 1 ? () => update({ ...session, openIndex: index + 1 }) : undefined
-                }
-              />
-            ))}
 
-            {session.exercises.length < MAX_EXERCISES && (
-              <button type="button" onClick={openPicker} className={`${secondaryButton} w-full justify-center border-dashed`}>
-                {picking && !exercises ? t('tracker.log.loadingExercises') : t('tracker.log.addExercise')}
-              </button>
-            )}
+            {!open && <p className="mt-4 text-slate-500 dark:text-slate-400">{t('tracker.log.noExercises')}</p>}
+
+            {/* The open exercise opens in its own place in the list, so the order never changes */}
+            <ExerciseList
+              exercises={session.exercises}
+              mode="past"
+              openIndex={openIndex}
+              onOpen={(index) => jumpTo(session, index)}
+              addLabel={addLabel}
+              onAdd={openPicker}
+            >
+              {open && (
+                <PastExercise
+                  key={open.exerciseId}
+                  exercise={open}
+                  number={openIndex + 1}
+                  focusOnOpen={jumped}
+                  onChange={(changed) => changeExercise(session, openIndex, changed)}
+                  onRemove={() => removeExercise(session, openIndex)}
+                />
+              )}
+            </ExerciseList>
             {pickError && (
-              <p role="alert" className={formError}>
+              <p role="alert" className={`${formError} mt-2`}>
                 {pickError}
               </p>
             )}
-          </div>
 
-          <div className="flex max-w-2xl flex-wrap items-center gap-3 border-t border-slate-200 pt-6 dark:border-slate-800">
-            <button type="button" onClick={() => review(session)} className={accentButton}>
-              {t('tracker.log.review')}
-            </button>
-            {confirmDiscard ? (
-              <>
-                <span className="text-sm text-slate-900 dark:text-white">{t('tracker.log.discardConfirm')}</span>
-                <button type="button" onClick={discard} className={secondaryButton}>
-                  {t('tracker.log.discardYes')}
-                </button>
-                <button type="button" autoFocus onClick={() => setConfirmDiscard(false)} className={secondaryButton}>
-                  {t('tracker.log.discardNo')}
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmDiscard(true)}
-                className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-red-700 hover:underline dark:text-red-400"
-              >
-                {t('tracker.log.discard')}
-              </button>
-            )}
-          </div>
-        </>
+            <SessionEnd onDiscard={discard} />
+          </>
+        )}
+      </div>
+
+      {timed && (
+        <LogFooter>
+          <button type="button" onClick={() => review(session)} className={bigAccentButton}>
+            {t('tracker.log.reviewSets', { count: filledSets })}
+          </button>
+        </LogFooter>
       )}
 
       {picking && exercises && (

@@ -1,28 +1,35 @@
 import { Link } from 'react-router'
-import { sessionLine, type SessionListItem } from '../../lib/tracker'
+import { sessionMeta, sessionNumber, type SessionListItem } from '../../lib/tracker'
 import SessionTypeIcon from './SessionTypeIcon'
-import VisibilityPill from './VisibilityPill'
 
 type Props = {
   session: SessionListItem
 }
 
 // One saved session in a list, linking to its page: a dumbbell for the gym or a mountain for
-// bouldering, the title with who can see it, and a line with the day and totals under them
+// bouldering, the title with the day, length or place and who can see it under it, and the session's
+// number on the right (weight lifted, or sends)
 export default function SessionRow({ session }: Props) {
   return (
-    <Link to={`/dashboard/sessions/${session.id}`} className="group flex min-h-16 items-center gap-3 py-3">
-      <SessionTypeIcon type={session.type} />
+    <Link to={`/dashboard/sessions/${session.id}`} className="group flex min-h-15 items-center gap-3 py-2.5">
+      <SessionTypeIcon type={session.type} className="size-9" />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
-            {session.title}
-          </span>
-          <VisibilityPill visibility={session.visibility} />
+        <span className="block truncate font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
+          {session.title}
         </span>
-        {/* The whole width under the title, so the day, place and totals fit, on two lines if need be */}
-        <span className="mt-0.5 block text-sm text-slate-500 dark:text-slate-400">{sessionLine(session)}</span>
+        {/* Allowed two lines, so a long place name doesn't hide who can see it. The day and who can
+            see it stay in one piece (nowrap), so the line never breaks inside "Public summary"; a
+            place name may wrap. */}
+        <span className="block text-[13px] text-slate-500 dark:text-slate-400">
+          {sessionMeta(session).map((part, index, parts) => (
+            <span key={index}>
+              {index > 0 && ' · '}
+              <span className={index === 0 || index === parts.length - 1 ? 'whitespace-nowrap' : undefined}>{part}</span>
+            </span>
+          ))}
+        </span>
       </span>
+      <span className="shrink-0 font-display font-semibold whitespace-nowrap text-slate-900 dark:text-white">{sessionNumber(session)}</span>
     </Link>
   )
 }

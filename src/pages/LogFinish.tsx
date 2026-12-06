@@ -2,38 +2,41 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { accentButton, secondaryButton } from '../components/buttonStyles'
-import { fieldLabel, formError, textInput } from '../components/formStyles'
+import { formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
-import ReviewDialog from '../components/tracker/ReviewDialog'
-import ShareIcon from '../components/tracker/ShareIcon'
+import LogFooter from '../components/tracker/LogFooter'
+import LogHeader from '../components/tracker/LogHeader'
+import SavedView from '../components/tracker/SavedView'
+import { bigAccentButton } from '../components/tracker/trackerStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { ApiError, isWakingUp } from '../lib/api'
 import {
   boulderTotals,
-  describeSets,
+  clearPending,
   findProblems,
   loadPending,
-  clearPending,
   savePending,
   sessionPath,
   sessionTotals,
   toSaveRequest,
-  type PendingClimb,
   type PendingSession,
 } from '../lib/pendingSession'
 import {
   VISIBILITIES,
   formatDay,
-  formatKg,
   formatMinutes,
+  formatTime,
   formatVolume,
+  getDashboard,
+  getSettings,
   gradeLabel,
   minutesBetween,
   placeName,
   saveSession,
   type SavedSession,
-  type SessionRecord,
+  type Visibility,
 } from '../lib/tracker'
+import { weekLine } from '../lib/weekLine'
 
 // review: checking it over · saving: the first try · waking: trying again while the server
 // wakes up · stuck: it didn't wake up in time · saved: done
@@ -45,16 +48,17 @@ const MAX_TRIES = 24
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const eyebrow = 'text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400'
-const pageTitle = 'mt-2 text-4xl leading-tight font-semibold tracking-tight text-slate-900 md:text-5xl dark:text-white'
-const statBox = 'rounded-xl bg-slate-100 p-3 dark:bg-slate-800'
+const statBox = 'rounded-xl bg-slate-100 px-2.5 py-2 dark:bg-slate-800'
 const statLabel = 'text-xs font-medium text-slate-500 dark:text-slate-400'
-const statValue = 'mt-1 font-display text-2xl font-semibold text-slate-900 tabular-nums dark:text-white'
-const statMuted = 'mt-1 pt-2 text-base font-medium text-slate-500 dark:text-slate-400'
+const statValue = 'font-display text-[22px] leading-tight font-semibold text-slate-900 tabular-nums dark:text-white'
+// The records box turns amber once there is one, like the PR badges
+const recordBox = 'rounded-xl bg-amber-50 px-2.5 py-2 dark:bg-amber-400/10'
+const recordLabel = 'text-xs font-medium text-amber-800 dark:text-amber-300'
+const recordValue = 'font-display text-[22px] leading-tight font-semibold text-amber-800 tabular-nums dark:text-amber-300'
 
-// The wrap-up screen, for the gym and bouldering: the totals, who can see the session, a note, then
-// saving it. Saving keeps trying while the free server wakes up, and the session stays on this
-// device until it's saved.
+// The wrap-up screen, for the gym and bouldering: the session in a card with its totals, who can see
+// it, a note, then Save session. Saving keeps trying while the free server wakes up, and the session
+// stays on this device until it's saved. Then the saved screen (SavedView) takes over.
 export default function LogFinish() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -65,9 +69,8 @@ export default function LogFinish() {
   const [tries, setTries] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState<SavedSession | null>(null)
-  // After a bouldering session: rating the place, if you haven't yet
-  const [rating, setRating] = useState(false)
-  const [rated, setRated] = useState<number | null>(null)
+  const [weekText, setWeekText] = useState<string | null>(null) // your week after saving, once the dashboard answers
+  const [defaultVisibility, setDefaultVisibility] = useState<Visibility | null>(null) // for the "Your default" badge
   // Whether this page is still open, so the retries stop when you leave it
   const open = useRef(false)
 
@@ -78,150 +81,25 @@ export default function LogFinish() {
     }
   }, [])
 
-  // "+2.5 kg on your best", or "+1 rep at your best weight"
-  function recordGain(record: SessionRecord) {
-    const kg = Math.round((record.weightKg - record.previousWeightKg) * 100) / 100
-    return kg > 0
-      ? t('tracker.log.recordKg', { value: formatKg(kg) })
-      : t('tracker.log.recordReps', { count: record.reps - record.previousReps })
-  }
-
-  function lengthText(startedAt: string, endedAt: string | null) {
-    return endedAt ? formatMinutes(minutesBetween(startedAt, endedAt)) : t('tracker.log.noLength')
-  }
+  // Your default from the settings, to mark it among the choices. Without it they just have no badge.
+  useEffect(() => {
+    let cancelled = false
+    getSettings()
+      .then((settings) => {
+        if (!cancelled) setDefaultVisibility(settings.defaultVisibility)
+      })
+      .catch(() => {
+        // Only the badge depends on it
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   if (saved) {
-    const bouldering = saved.type === 'bouldering'
-    const savedSystem = saved.gradeSystem ?? 'bumpDots'
-    // The place, if you haven't rated it yet: after a session there is a good time to
-    const ratePlace = bouldering && session?.place && session.place.myStars === null ? session.place : null
-    let savedTitle = t('tracker.log.savedTitle')
-    if (bouldering && saved.climbRecord) {
-      savedTitle = t('tracker.bouldering.firstGrade', { grade: gradeLabel(t, savedSystem, saved.climbRecord.grade) })
-    } else if (saved.records.length > 0) {
-      savedTitle = t('tracker.log.recordsTitle', { count: saved.records.length })
-    }
-
-    return (
-      <div className="space-y-8">
-        <meta name="robots" content="noindex" />
-        <header role="status" className="max-w-2xl">
-          <p className={eyebrow}>{t('tracker.log.savedEyebrow')}</p>
-          <h1 className={pageTitle}>{savedTitle}</h1>
-          <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">
-            {t('tracker.log.savedIntro', { title: saved.title, day: formatDay(saved.startedAt) })}
-          </p>
-        </header>
-
-        {bouldering && saved.climbRecord && (
-          <div className="max-w-2xl rounded-2xl border border-amber-500/40 bg-amber-50 p-5 dark:border-amber-400/30 dark:bg-amber-400/10">
-            <p className="font-medium text-slate-900 dark:text-white">{t('tracker.bouldering.newHardest')}</p>
-            <p className="mt-1 font-display text-3xl font-semibold text-slate-900 dark:text-white">
-              {gradeLabel(t, savedSystem, saved.climbRecord.grade)}
-            </p>
-            <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">
-              {t('tracker.bouldering.previousBest', { grade: gradeLabel(t, savedSystem, saved.climbRecord.previousBest) })}
-            </p>
-          </div>
-        )}
-
-        {saved.records.length > 0 && (
-          <ul className="max-w-2xl space-y-3">
-            {saved.records.map((record) => (
-              <li
-                key={record.exerciseId}
-                className="rounded-2xl border border-amber-500/40 bg-amber-50 p-5 dark:border-amber-400/30 dark:bg-amber-400/10"
-              >
-                <p className="font-medium text-slate-900 dark:text-white">{record.name}</p>
-                <p className="mt-1 font-display text-3xl font-semibold text-slate-900 tabular-nums dark:text-white">
-                  {formatKg(record.weightKg)} kg × {record.reps}
-                </p>
-                <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">{recordGain(record)}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {bouldering ? (
-          <dl className="grid max-w-2xl grid-cols-3 gap-3">
-            <div className={statBox}>
-              <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
-              <dd className={statValue}>{saved.sends}</dd>
-            </div>
-            <div className={statBox}>
-              <dt className={statLabel}>{t('tracker.bouldering.hardest')}</dt>
-              <dd className={statValue}>{saved.hardestSend ? gradeLabel(t, savedSystem, saved.hardestSend) : '–'}</dd>
-            </div>
-            <div className={statBox}>
-              <dt className={statLabel}>{t('tracker.bouldering.flashes')}</dt>
-              <dd className={statValue}>{saved.flashes}</dd>
-            </div>
-          </dl>
-        ) : (
-          <dl className="grid max-w-2xl grid-cols-3 gap-3">
-            <div className={statBox}>
-              <dt className={statLabel}>{t('tracker.log.statSets')}</dt>
-              <dd className={statValue}>{saved.setsDone}</dd>
-            </div>
-            <div className={statBox}>
-              <dt className={statLabel}>{t('tracker.log.statLifted')}</dt>
-              <dd className={statValue}>{formatVolume(saved.volumeKg)}</dd>
-            </div>
-            <div className={statBox}>
-              <dt className={statLabel}>{t('tracker.log.statLength')}</dt>
-              <dd className={saved.endedAt ? statValue : statMuted}>
-                {lengthText(saved.startedAt, saved.endedAt)}
-              </dd>
-            </div>
-          </dl>
-        )}
-        <p className="max-w-2xl text-sm">
-          {t('tracker.log.savedAs', { visibility: t(`tracker.visibility.${saved.visibility}`) })}
-        </p>
-
-        {ratePlace &&
-          (rated === null ? (
-            <div className={`${plainTile} max-w-2xl p-5`}>
-              <p className="font-medium text-slate-900 dark:text-white">
-                {t('tracker.bouldering.rateAsk', { name: placeName(ratePlace) })}
-              </p>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('tracker.bouldering.rateHint')}</p>
-              <button type="button" onClick={() => setRating(true)} className={`${secondaryButton} mt-3`}>
-                {t('tracker.places.rate')}
-              </button>
-            </div>
-          ) : (
-            <p className="max-w-2xl text-sm">{t('tracker.bouldering.rated', { name: placeName(ratePlace), stars: rated })}</p>
-          ))}
-
-        <div className="flex flex-wrap gap-3">
-          <Link to="/dashboard" className={accentButton}>
-            {t('tracker.log.toDashboard')}
-          </Link>
-          <Link to={`/dashboard/sessions/${saved.id}/share`} className={secondaryButton}>
-            <ShareIcon />
-            {t('tracker.share.button')}
-          </Link>
-          <Link to={`/dashboard/sessions/${saved.id}`} className={secondaryButton}>
-            {t('tracker.log.openSession')}
-          </Link>
-          <Link to="/dashboard/log" className={secondaryButton}>
-            {t('tracker.log.logAnother')}
-          </Link>
-        </div>
-
-        {rating && ratePlace && (
-          <ReviewDialog
-            place={ratePlace}
-            onSaved={(stars) => {
-              setRating(false)
-              setRated(stars)
-            }}
-            onClose={() => setRating(false)}
-          />
-        )}
-      </div>
-    )
+    const place = session?.type === 'bouldering' ? session.place : null
+    // A place you haven't rated yet: right after a session there is a good time to
+    return <SavedView saved={saved} ratePlace={place && place.myStars === null ? place : null} weekText={weekText} />
   }
 
   // Nothing to wrap up here: back to where the session (if any) carries on
@@ -246,6 +124,7 @@ export default function LogFinish() {
   }
 
   function backToSession(current: PendingSession) {
+    if (busy) return // the session is on its way to the server
     // Back to logging: for a live session the clock carries on, so the end time goes
     savePending({ ...current, reviewing: false, endedAt: current.mode === 'live' ? null : current.endedAt })
     navigate(sessionPath(current))
@@ -264,6 +143,13 @@ export default function LogFinish() {
         setSaved(result)
         setPhase('saved')
         window.scrollTo(0, 0)
+        // Your week with this session counted. It's only one sentence, so if the server is slow
+        // or the call fails, the saved screen goes without it.
+        getDashboard()
+          .then((dashboard) => {
+            if (open.current) setWeekText(weekLine(t, dashboard, 'saved'))
+          })
+          .catch(() => {})
         return
       } catch (err) {
         if (!isWakingUp(err)) {
@@ -287,46 +173,12 @@ export default function LogFinish() {
     setPhase('stuck')
   }
 
-  // "7 dots flash", "7 dots in 6 attempts" or "7 dots not yet"
-  function climbLine(climb: PendingClimb) {
-    const grade = gradeLabel(t, system, climb.grade)
-    if (climb.sent && climb.attempts === 1) return t('tracker.bouldering.climbFlash', { grade })
-    return climb.sent
-      ? t('tracker.bouldering.climbSent', { grade, count: climb.attempts })
-      : t('tracker.bouldering.climbNotYet', { grade })
-  }
-
-  // What your public page would show for each choice
-  const day = formatDay(startedAt)
-  const titlePart =
-    bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : session.title
-  const headline = [titlePart, day, ...(session.endedAt ? [lengthText(startedAt, session.endedAt)] : [])].join(' · ')
-  const totalsLine = bouldering
-    ? [
-        t('tracker.bouldering.sendCount', { count: boulder.sends }),
-        ...(boulder.hardest ? [t('tracker.bouldering.hardestIs', { grade: gradeLabel(t, system, boulder.hardest) })] : []),
-        t('tracker.bouldering.flashCount', { count: boulder.flashes }),
-      ].join(' · ')
-    : `${t('tracker.log.setCount', { count: totals.sets })} · ${t('tracker.log.lifted', { volume: formatVolume(totals.volumeKg) })}`
-  // Public shows every exercise or problem; the preview lists the first few
-  const details = bouldering
-    ? session.climbs.map(climbLine)
-    : session.exercises
-        .map((exercise) => ({ name: exercise.name, sets: describeSets(session.mode, exercise) }))
-        .filter((exercise) => exercise.sets !== null)
-        .map((exercise) => `${exercise.name} ${exercise.sets}`)
-  const shown = bouldering ? 3 : 2
-  const setsLine = [
-    ...details.slice(0, shown),
-    ...(details.length > shown ? [t('tracker.log.andMore', { count: details.length - shown })] : []),
-  ].join(' · ')
-
   if (phase === 'waking' || phase === 'stuck') {
     return (
       <div className="space-y-6">
         <meta name="robots" content="noindex" />
         <section role="status" className={`${plainTile} max-w-2xl p-6`}>
-          <p className={eyebrow}>{session.title}</p>
+          <p className="text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">{session.title}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
             {phase === 'waking' ? t('tracker.log.wakingTitle') : t('tracker.log.stuckTitle')}
           </h1>
@@ -355,147 +207,142 @@ export default function LogFinish() {
     )
   }
 
+  // "Sun, Dec 6 · 7:12 PM to 8:06 PM · 54 min", or "… · 7:12 PM · length not recorded"
+  const day = formatDay(startedAt)
+  const when = session.endedAt
+    ? t('tracker.log.finishWhen', {
+        day,
+        from: formatTime(startedAt),
+        to: formatTime(session.endedAt),
+        length: formatMinutes(minutesBetween(startedAt, session.endedAt)),
+      })
+    : t('tracker.log.finishWhenOpen', { day, from: formatTime(startedAt) })
+
+  // On phones the bottom padding keeps the end of the page clear of Save session
   return (
-    <div className="space-y-8">
+    <div className="max-sm:pb-36">
       <meta name="robots" content="noindex" />
-      <header className="max-w-2xl">
-        <p className={eyebrow}>{t('tracker.log.wrapUp')}</p>
-        <h1 className={pageTitle}>{t('tracker.log.niceWork')}</h1>
-        <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">
-          {headline}
-          {!session.endedAt && ` · ${t('tracker.log.noLength')}`}
-        </p>
-      </header>
-
-      {bouldering ? (
-        <dl className="grid max-w-2xl grid-cols-3 gap-3">
-          <div className={statBox}>
-            <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
-            <dd className={statValue}>{boulder.sends}</dd>
-          </div>
-          <div className={statBox}>
-            <dt className={statLabel}>{t('tracker.bouldering.hardest')}</dt>
-            <dd className={statValue}>{boulder.hardest ? gradeLabel(t, system, boulder.hardest) : '–'}</dd>
-          </div>
-          <div className={statBox}>
-            <dt className={statLabel}>{t('tracker.bouldering.flashes')}</dt>
-            <dd className={statValue}>{boulder.flashes}</dd>
-          </div>
-        </dl>
-      ) : (
-        <dl className="grid max-w-2xl grid-cols-3 gap-3">
-          <div className={statBox}>
-            <dt className={statLabel}>{t('tracker.log.statSets')}</dt>
-            <dd className={statValue}>{totals.sets}</dd>
-          </div>
-          <div className={statBox}>
-            <dt className={statLabel}>{t('tracker.log.statLifted')}</dt>
-            <dd className={statValue}>{formatVolume(totals.volumeKg)}</dd>
-          </div>
-          <div className={statBox}>
-            <dt className={statLabel}>{t('tracker.log.statRecords')}</dt>
-            <dd className={statValue}>{totals.records}</dd>
-          </div>
-        </dl>
-      )}
-
-      <fieldset className="max-w-2xl" disabled={busy}>
-        <legend className="text-lg font-semibold text-slate-900 dark:text-white">{t('tracker.log.whoSees')}</legend>
-        <div className="mt-3 space-y-2">
-          {VISIBILITIES.map((option) => (
-            <label
-              key={option}
-              className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 has-checked:border-accent-700 has-checked:bg-accent-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:has-checked:border-accent-400 dark:has-checked:bg-accent-400/10"
-            >
-              <input
-                type="radio"
-                name="visibility"
-                value={option}
-                checked={session.visibility === option}
-                onChange={() => update({ ...session, visibility: option })}
-                className="mt-1 size-4 shrink-0 accent-accent-700 dark:accent-accent-400"
-              />
-              <span>
-                <span className="block font-medium text-slate-900 dark:text-white">{t(`tracker.visibility.${option}`)}</span>
-                <span className="block text-sm text-slate-500 dark:text-slate-400">{t(`tracker.visibilityHint.${option}`)}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-
-        <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-4 dark:border-slate-700">
-          <p className={eyebrow}>{t('tracker.log.onPublicPage')}</p>
-          {/* What a visitor sees: nothing for Only me and Community, the totals for a public summary,
-              and the sets or problems too for Public */}
-          {session.visibility === 'private' || session.visibility === 'community' ? (
-            <p className="mt-2 text-sm">
-              {t(session.visibility === 'private' ? 'tracker.log.previewPrivate' : 'tracker.log.previewCommunity')}
-            </p>
-          ) : (
-            <>
-              <p className="mt-2 text-sm font-medium text-slate-900 dark:text-white">{headline}</p>
-              <p className="text-sm">{totalsLine}</p>
-              {session.visibility === 'public' && setsLine && <p className="mt-1 text-sm">{setsLine}</p>}
-            </>
-          )}
-          {session.visibility === 'summary' && (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.log.previewMembers')}</p>
-          )}
-        </div>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.log.changeLater')}</p>
-      </fieldset>
+      <LogHeader onBack={() => backToSession(session)} backLabel={t('tracker.log.backToSession')} title={t('tracker.log.finishTitle')} />
 
       <div className="max-w-2xl">
-        <label htmlFor="session-note" className={fieldLabel}>
-          {t('tracker.log.sessionNote')}{' '}
-          <span className="font-normal text-slate-500 dark:text-slate-400">{t('tracker.log.optional')}</span>
-        </label>
-        <textarea
-          id="session-note"
-          rows={3}
-          maxLength={1000}
-          disabled={busy}
-          value={session.note}
-          onChange={(event) => update({ ...session, note: event.target.value })}
-          placeholder={t('tracker.log.sessionNotePlaceholder')}
-          className={textInput}
-        />
+        <section aria-labelledby="finish-summary" className={`${plainTile} mt-3 p-3.5 sm:mt-6`}>
+          <h2 id="finish-summary" className="font-display text-[22px] leading-tight font-semibold text-slate-900 dark:text-white">
+            {session.title}
+          </h2>
+          <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
+            {bouldering && session.place ? `${placeName(session.place)} · ${when}` : when}
+          </p>
+          {bouldering ? (
+            <dl className="mt-3 grid grid-cols-3 gap-2">
+              <div className={statBox}>
+                <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
+                <dd className={statValue}>{boulder.sends}</dd>
+              </div>
+              <div className={statBox}>
+                <dt className={statLabel}>{t('tracker.bouldering.hardest')}</dt>
+                <dd className={statValue}>{boulder.hardest ? gradeLabel(t, system, boulder.hardest) : '–'}</dd>
+              </div>
+              <div className={boulder.flashes > 0 ? recordBox : statBox}>
+                <dt className={boulder.flashes > 0 ? recordLabel : statLabel}>{t('tracker.bouldering.flashes')}</dt>
+                <dd className={boulder.flashes > 0 ? recordValue : statValue}>{boulder.flashes}</dd>
+              </div>
+            </dl>
+          ) : (
+            <dl className="mt-3 grid grid-cols-3 gap-2">
+              <div className={statBox}>
+                <dt className={statLabel}>{t('tracker.log.statSets')}</dt>
+                <dd className={statValue}>{totals.sets}</dd>
+              </div>
+              <div className={statBox}>
+                <dt className={statLabel}>{t('tracker.log.statLifted')}</dt>
+                <dd className={statValue}>{formatVolume(totals.volumeKg)}</dd>
+              </div>
+              <div className={totals.records > 0 ? recordBox : statBox}>
+                <dt className={totals.records > 0 ? recordLabel : statLabel}>{t('tracker.log.statRecords')}</dt>
+                <dd className={totals.records > 0 ? recordValue : statValue}>{totals.records}</dd>
+              </div>
+            </dl>
+          )}
+        </section>
+
+        <fieldset disabled={busy} className={`${plainTile} mt-3 px-3.5 pb-1.5`}>
+          {/* The legend floats so it sits inside the card's border, like a heading */}
+          <legend className="float-left w-full pt-2.5 pb-1 text-[15px] font-semibold text-slate-900 dark:text-white">
+            {t('tracker.log.whoSees')}
+          </legend>
+          {/* clear-both starts the choices under the floating legend; without it the first one is squeezed beside it */}
+          <div className="clear-both">
+            {VISIBILITIES.map((option) => (
+              <label
+                key={option}
+                className="flex cursor-pointer items-start gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+              >
+                <input
+                  type="radio"
+                  name="visibility"
+                  value={option}
+                  checked={session.visibility === option}
+                  onChange={() => update({ ...session, visibility: option })}
+                  className="mt-0.5 size-5 shrink-0 accent-accent-700 dark:accent-accent-400"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-x-2 text-[15px] font-medium text-slate-900 dark:text-white">
+                    {t(`tracker.visibility.${option}`)}
+                    {option === defaultVisibility && (
+                      <span className="rounded-full bg-slate-100 px-2 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        {t('tracker.log.yourDefault')}
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-[13px] leading-snug text-slate-500 dark:text-slate-400">{t(`tracker.visibilityHint.${option}`)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="mt-3">
+          <label htmlFor="session-note" className="block text-[15px] font-semibold text-slate-900 dark:text-white">
+            {t('tracker.log.sessionNote')}{' '}
+            <span className="font-normal text-slate-500 dark:text-slate-400">{t('tracker.log.optional')}</span>
+          </label>
+          <textarea
+            id="session-note"
+            rows={2}
+            maxLength={1000}
+            disabled={busy}
+            value={session.note}
+            onChange={(event) => update({ ...session, note: event.target.value })}
+            placeholder={t('tracker.log.sessionNotePlaceholder')}
+            className={`${textInput} resize-none`}
+          />
+        </div>
+
+        {issues.length > 0 && (
+          <div className="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">
+            <p className="font-semibold">{t('tracker.log.problems.title')}</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {issues.map((issue) => (
+                <li key={issue}>{issue}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {error && (
+          <p role="alert" className={`${formError} mt-3`}>
+            {error}
+          </p>
+        )}
       </div>
 
-      {issues.length > 0 && (
-        <div className="max-w-2xl rounded-xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">
-          <p className="font-semibold">{t('tracker.log.problems.title')}</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5">
-            {issues.map((issue) => (
-              <li key={issue}>{issue}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {error && (
-        <p role="alert" className={`max-w-2xl ${formError}`}>
-          {error}
-        </p>
-      )}
-
-      <div className="flex max-w-2xl flex-wrap items-center gap-3">
-        <button
-          type="button"
-          disabled={issues.length > 0 || busy}
-          onClick={() => save(session)}
-          className={accentButton}
-        >
+      <LogFooter>
+        <button type="button" disabled={issues.length > 0 || busy} onClick={() => save(session)} className={bigAccentButton}>
           {phase === 'saving' ? t('tracker.log.saving') : t('tracker.log.save')}
         </button>
-        <button type="button" disabled={busy} onClick={() => backToSession(session)} className={`${secondaryButton} disabled:opacity-50`}>
-          {t('tracker.log.backToSession')}
-        </button>
-      </div>
-      {phase === 'saving' && (
-        <p aria-live="polite" className="-mt-5 text-sm text-slate-500 dark:text-slate-400">
-          {t('auth.wakeNote')}
+        <p aria-live="polite" className="mt-1.5 text-center text-xs text-slate-500 dark:text-slate-400">
+          {phase === 'saving' ? t('auth.wakeNote') : t('tracker.log.keptUntilSaved')}
         </p>
-      )}
+      </LogFooter>
     </div>
   )
 }

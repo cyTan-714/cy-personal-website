@@ -78,6 +78,9 @@ export type PendingClimb = {
   sent: boolean
   holdColour: HoldColour | null
   note: string
+  // When you logged it during a live session, for the time beside it in the list. Only kept on
+  // this device (the API doesn't take it), and left out for sessions added afterwards.
+  loggedAt?: string
 }
 
 // For a session added afterwards: the day, start time and length, as typed
@@ -99,6 +102,9 @@ export type PendingSession = {
   visibility: Visibility
   restSeconds: number | null // null when the rest timer is off
   restEndsAt: number | null // live: when the current rest ends, in milliseconds
+  // live: how long the current rest is in all, in seconds, for the bar that fills as it runs down.
+  // +15s makes it longer; null when you're not resting.
+  restLength: number | null
   note: string
   exercises: PendingExercise[]
   openIndex: number // the exercise that's open on screen
@@ -113,22 +119,60 @@ export type PendingSession = {
 }
 
 export function loadPending(): PendingSession | null {
+  return parsePending(pendingSnapshot())
+}
+
+// The session as it's stored: text, which stays the same string until the session changes. That's
+// what useSyncExternalStore compares to know whether to draw again (see usePendingSession).
+export function pendingSnapshot(): string | null {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (!saved) return null
+    return localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return null // storage switched off
+  }
+}
+
+// The stored text as a session, or null when there's none or it doesn't look like one
+export function parsePending(saved: string | null): PendingSession | null {
+  if (!saved) return null
+  try {
     const session = JSON.parse(saved) as Partial<PendingSession>
     // Something that doesn't look like a session is ignored rather than breaking the page
     if (typeof session.clientId !== 'string' || !Array.isArray(session.exercises)) return null
-    // A gym session kept from before bouldering existed has none of the bouldering fields
-    return { type: 'gym', place: null, gradeSystem: null, grading: [], climbs: [], ...session } as PendingSession
+    // A gym session kept from before bouldering existed has none of the bouldering fields, and one
+    // from before Part 33 has no restLength (the rest bar then goes by your rest timer setting)
+    return { type: 'gym', place: null, gradeSystem: null, grading: [], climbs: [], restLength: null, ...session } as PendingSession
   } catch {
-    return null // storage switched off, or something unreadable in it
+    return null // something unreadable in storage
+  }
+}
+
+// Tells the rest of this tab that the session changed, so the tab bar and the resume bar keep up.
+// Other tabs hear about it from the browser's own storage event.
+const CHANGE_EVENT = 'cy-tracker-session-change'
+
+function announceChange() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(CHANGE_EVENT))
+}
+
+// For useSyncExternalStore: calls back whenever the session changes, in this tab or another one.
+// It returns the function that stops listening, like an effect's cleanup.
+export function subscribePending(callback: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === STORAGE_KEY) callback()
+  }
+  window.addEventListener(CHANGE_EVENT, callback)
+  window.addEventListener('storage', onStorage)
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, callback)
+    window.removeEventListener('storage', onStorage)
   }
 }
 
 export function savePending(session: PendingSession) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+    announceChange()
   } catch {
     // Storage switched off or full: the session still works while the page stays open
   }
@@ -137,6 +181,7 @@ export function savePending(session: PendingSession) {
 export function clearPending() {
   try {
     localStorage.removeItem(STORAGE_KEY)
+    announceChange()
   } catch {
     // Nothing to clear
   }
@@ -209,6 +254,7 @@ export function startLive(draft: SessionDraft): PendingSession {
     visibility: draft.visibility,
     restSeconds: draft.restSeconds,
     restEndsAt: null,
+    restLength: null,
     note: '',
     exercises: draft.exercises.map(fromDraft),
     openIndex: 0,
@@ -253,6 +299,7 @@ export function startPast(workout: { id: number; name: string }): PendingSession
     visibility: 'private', // replaced by your default when the sets are filled in
     restSeconds: null,
     restEndsAt: null,
+    restLength: null,
     note: '',
     exercises: [],
     openIndex: 0,
@@ -281,6 +328,7 @@ export function boulderingSession(
     visibility,
     restSeconds: null,
     restEndsAt: null,
+    restLength: null,
     note: '',
     exercises: [],
     openIndex: 0,
@@ -365,6 +413,13 @@ export function readPastTimes(
   return { ok: true, startedAt: start.toISOString(), endedAt: new Date(end).toISOString() }
 }
 
+// A session added afterwards with its times changed in the When card. The times are kept as you typed
+// them; the start and end only move while they make sense, and the wrap-up checks them again.
+export function withPastTimes(session: PendingSession, times: PastTimes, now: number): PendingSession {
+  const result = readPastTimes(times, now)
+  return result.ok ? { ...session, past: times, startedAt: result.startedAt, endedAt: result.endedAt } : { ...session, past: times }
+}
+
 // "57,5" and "57.5" both become 57.5. Empty becomes 0, which is how bodyweight sets are saved.
 export function toNumber(text: string) {
   return Number(text.trim().replace(',', '.'))
@@ -390,7 +445,7 @@ export function isValidReps(text: string) {
   return /^\d{1,3}$/.test(reps) && Number(reps) >= 1 && Number(reps) <= 500
 }
 
-const isValidSet = (set: PendingSet) => isValidWeight(set.weight) && isValidReps(set.reps)
+export const isValidSet = (set: PendingSet) => isValidWeight(set.weight) && isValidReps(set.reps)
 
 // The sets that count and are filled in properly
 const goodSets = (mode: PendingSession['mode'], exercise: PendingExercise) =>
@@ -454,6 +509,12 @@ export function findProblems(session: PendingSession, now: number): string[] {
     problems.push(i18n.t('tracker.log.problems.noTime'))
   } else if (Date.parse(session.startedAt) > now + 5 * 60_000) {
     problems.push(i18n.t('tracker.log.problems.future'))
+  }
+  // A session added afterwards keeps its day, start time and length as you typed them, and the When
+  // card changes them as you type, so they're checked again here
+  if (session.mode === 'past' && session.past && session.startedAt !== null) {
+    const times = readPastTimes(session.past, now)
+    if (!times.ok && !problems.includes(times.problem)) problems.push(times.problem)
   }
 
   if (session.type === 'bouldering') {
@@ -538,6 +599,7 @@ export function fromSaved(saved: SessionDetail, exercises: Exercise[], grading: 
     visibility: saved.visibility,
     restSeconds: null,
     restEndsAt: null,
+    restLength: null,
     note: saved.note ?? '',
     exercises: saved.exercises.map((exercise) => {
       const known = exercises.find((item) => item.id === exercise.exerciseId)

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
 import { accentButton, rowIconButton, secondaryButton } from '../components/buttonStyles'
@@ -171,7 +170,6 @@ export default function Weight() {
   return (
     <div className="space-y-6">
       <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard">{t('nav.dashboard')}</BackLink>
       <PageHeader title={t('tracker.weight.title')} intro={t('tracker.weight.intro')} />
 
       {!overview && loadError && (

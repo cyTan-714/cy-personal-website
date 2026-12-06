@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { useContent } from '../content'
 
-export default function Footer() {
+type Props = {
+  hideOnPhones?: boolean // the tracker's pages, where the tab bar takes the bottom of a phone's screen
+}
+
+export default function Footer({ hideOnPhones = false }: Props) {
   const { t } = useTranslation()
   const { profile } = useContent()
 
@@ -12,7 +16,7 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="relative border-t border-slate-200 dark:border-slate-800">
+    <footer className={`relative border-t border-slate-200 dark:border-slate-800 ${hideOnPhones ? 'max-sm:hidden' : ''}`}>
       {/* Stacked on phones; from 640px wide, copyright on the left and links on the right */}
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-6 py-6 text-sm text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">

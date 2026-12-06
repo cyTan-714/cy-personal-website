@@ -1,8 +1,9 @@
-import { Outlet, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
 import AuthProvider from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
 import RequireOwner from './auth/RequireOwner'
 import Layout from './components/Layout'
+import TrackerLayout from './components/tracker/TrackerLayout'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import Dashboard from './pages/Dashboard'
@@ -12,6 +13,7 @@ import LogFinish from './pages/LogFinish'
 import LogLive from './pages/LogLive'
 import LogPast from './pages/LogPast'
 import LogStart from './pages/LogStart'
+import More from './pages/More'
 import NotFound from './pages/NotFound'
 import PlaceDetail from './pages/PlaceDetail'
 import Places from './pages/Places'
@@ -55,16 +57,18 @@ export default function App() {
           <Route path="sign-in" element={<SignIn />} />
           <Route path="sign-up" element={<SignUp />} />
           {/* RequireAuth works like Laravel's auth middleware: signed-out visitors are
-              sent to /sign-in. Wrapped around an <Outlet />, it covers every page inside,
-              like Route::middleware('auth')->group(...) */}
+              sent to /sign-in. Wrapped around TrackerLayout (the tabs, with an <Outlet /> for
+              the page), it covers every page inside, like Route::middleware('auth')->group(...) */}
           <Route
             element={
               <RequireAuth>
-                <Outlet />
+                <TrackerLayout />
               </RequireAuth>
             }
           >
             <Route path="dashboard" element={<Dashboard />} />
+            {/* The More tab: the pages without a tab of their own, your account and the site's pages */}
+            <Route path="dashboard/more" element={<More />} />
             {/* The visitor stats are the site owner's alone: RequireOwner sends anyone else to
                 their dashboard, like a gate on top of the auth middleware */}
             <Route

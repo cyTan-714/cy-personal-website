@@ -87,7 +87,7 @@ export default function Stats() {
   return (
     <div className="space-y-8">
       <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard">{t('nav.dashboard')}</BackLink>
+      <BackLink to="/dashboard/more">{t('tracker.tabs.more')}</BackLink>
       <PageHeader title={t('stats.title')} intro={t('stats.intro')} />
 
       {/* The range buttons sit in one row above everything they change */}

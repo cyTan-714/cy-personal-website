@@ -1,17 +1,24 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import BackLink from '../components/BackLink'
+import { useSearchParams } from 'react-router'
 import PageHeader from '../components/PageHeader'
-import { accentButton, secondaryButton } from '../components/buttonStyles'
+import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
-import { tile } from '../components/layoutStyles'
 import SessionRow from '../components/tracker/SessionRow'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { getSessions, localDay, type SessionListItem } from '../lib/tracker'
+import { getSessions, localDay, type SessionListItem, type SessionType } from '../lib/tracker'
 
 // The API sends this many sessions at a time
 const PAGE_SIZE = 20
+
+type Filter = 'all' | SessionType
+
+const FILTERS: Filter[] = ['all', 'gym', 'bouldering']
+
+// ?type=gym or ?type=bouldering in the address; anything else shows every session
+function readFilter(value: string | null): Filter {
+  return value === 'gym' || value === 'bouldering' ? value : 'all'
+}
 
 type Month = { key: string; label: string; sessions: SessionListItem[] }
 
@@ -32,11 +39,53 @@ function byMonth(sessions: SessionListItem[], language: string): Month[] {
   return months
 }
 
-// Every session you've saved, gym and bouldering, newest first and grouped by month. Each one opens
-// its page, where you can change who sees it, edit it or delete it.
+// The History tab: every session you've saved, gym and bouldering, newest first and grouped by
+// month, with All, Gym and Bouldering to narrow it down. Each one opens its page, where you can change
+// who sees it, edit it or delete it. The filter lives in the address (like a query string in Laravel),
+// so Back and a shared link keep it.
 export default function Sessions() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   usePageMeta({ title: t('tracker.sessions.title') })
+  const [params, setParams] = useSearchParams()
+  const filter = readFilter(params.get('type'))
+
+  // replace: switching the filter doesn't add a step to Back
+  function choose(next: Filter) {
+    setParams(next === 'all' ? {} : { type: next }, { replace: true })
+  }
+
+  return (
+    <div className="space-y-6">
+      <meta name="robots" content="noindex" />
+      <PageHeader title={t('tracker.sessions.title')} intro={t('tracker.sessions.intro')} />
+
+      <div role="group" aria-label={t('tracker.sessions.show')} className="flex flex-wrap gap-2">
+        {FILTERS.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={filter === option}
+            onClick={() => choose(option)}
+            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm transition ${
+              filter === option
+                ? 'border-slate-900 bg-slate-900 font-semibold text-white dark:border-white dark:bg-white dark:text-slate-900'
+                : 'border-slate-200 bg-white font-medium text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700'
+            }`}
+          >
+            {t(`tracker.sessions.filter.${option}`)}
+          </button>
+        ))}
+      </div>
+
+      {/* key: a new filter starts a fresh list, so nothing from the last one is left behind */}
+      <SessionList key={filter} filter={filter} />
+    </div>
+  )
+}
+
+function SessionList({ filter }: { filter: Filter }) {
+  const { t, i18n } = useTranslation()
+  const type = filter === 'all' ? null : filter
   const [sessions, setSessions] = useState<SessionListItem[] | null>(null)
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -44,7 +93,7 @@ export default function Sessions() {
 
   useEffect(() => {
     let cancelled = false
-    getSessions()
+    getSessions(type)
       .then((page) => {
         if (cancelled) return
         setSessions(page)
@@ -56,7 +105,7 @@ export default function Sessions() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [type])
 
   // The next 20, older than the last one shown
   async function loadMore(current: SessionListItem[]) {
@@ -65,7 +114,7 @@ export default function Sessions() {
     setLoadingMore(true)
     setError(null)
     try {
-      const page = await getSessions(last.startedAt)
+      const page = await getSessions(type, last)
       setSessions([...current, ...page])
       setHasMore(page.length === PAGE_SIZE)
     } catch (err) {
@@ -75,16 +124,11 @@ export default function Sessions() {
     }
   }
 
-  return (
-    <div className="space-y-8">
-      <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard">{t('nav.dashboard')}</BackLink>
-      <PageHeader title={t('tracker.sessions.title')} intro={t('tracker.sessions.intro')}>
-        <Link to="/dashboard/log" className={accentButton}>
-          {t('tracker.logSession')}
-        </Link>
-      </PageHeader>
+  const months = sessions ? byMonth(sessions, i18n.language) : []
+  const empty = filter === 'gym' ? 'tracker.sessions.emptyGym' : filter === 'bouldering' ? 'tracker.sessions.emptyBouldering' : 'tracker.sessions.empty'
 
+  return (
+    <>
       {!sessions && !error && (
         <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
           <p>{t('tracker.sessions.loading')}</p>
@@ -92,15 +136,23 @@ export default function Sessions() {
         </div>
       )}
 
-      {sessions?.length === 0 && <p className="text-slate-500 dark:text-slate-400">{t('tracker.sessions.empty')}</p>}
+      {sessions?.length === 0 && <p className="text-slate-500 dark:text-slate-400">{t(empty)}</p>}
 
-      {sessions &&
-        byMonth(sessions, i18n.language).map((month) => (
+      {months.map((month, index) => {
+        // A month's count shows once all of it is here: an older month follows, or there's no more
+        const complete = index < months.length - 1 || !hasMore
+        return (
           <section key={month.key} aria-labelledby={`month-${month.key}`} className="max-w-2xl">
-            <h2 id={`month-${month.key}`} className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
-              {month.label}
+            <h2
+              id={`month-${month.key}`}
+              className="flex justify-between gap-3 font-sans text-xs font-semibold tracking-[0.06em] text-slate-500 uppercase dark:text-slate-400"
+            >
+              <span>{month.label}</span>
+              {complete && (
+                <span className="font-medium tracking-normal normal-case">{t('tracker.sessions.monthCount', { count: month.sessions.length })}</span>
+              )}
             </h2>
-            <ul className={`${tile} mt-2 divide-y divide-slate-200 px-5 dark:divide-slate-800`}>
+            <ul className="mt-1.5 divide-y divide-slate-100 rounded-[18px] border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
               {month.sessions.map((session) => (
                 <li key={session.id}>
                   <SessionRow session={session} />
@@ -108,7 +160,8 @@ export default function Sessions() {
               ))}
             </ul>
           </section>
-        ))}
+        )
+      })}
 
       {error && (
         <p role="alert" className={formError}>
@@ -117,10 +170,15 @@ export default function Sessions() {
       )}
 
       {sessions && hasMore && (
-        <button type="button" disabled={loadingMore} onClick={() => loadMore(sessions)} className={`${secondaryButton} disabled:cursor-wait disabled:opacity-60`}>
+        <button
+          type="button"
+          disabled={loadingMore}
+          onClick={() => loadMore(sessions)}
+          className={`${secondaryButton} disabled:cursor-wait disabled:opacity-60`}
+        >
           {loadingMore ? t('tracker.sessions.loadingMore') : t('tracker.sessions.loadMore')}
         </button>
       )}
-    </div>
+    </>
   )
 }

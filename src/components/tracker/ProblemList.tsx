@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { PendingClimb } from '../../lib/pendingSession'
-import { gradeLabel, type GradeSystem } from '../../lib/tracker'
+import { formatTime, gradeLabel, type GradeSystem } from '../../lib/tracker'
 import { plainTile } from '../layoutStyles'
 import { holdSwatch } from './holdColours'
 
@@ -49,6 +49,9 @@ export default function ProblemList({ climbs, system, onOpen }: Props) {
               {climb.note && <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{climb.note}</span>}
               {onOpen && <span className="sr-only"> {t('tracker.bouldering.tapToChangeProblem')}</span>}
             </span>
+            {climb.loggedAt && (
+              <span className="shrink-0 text-[13px] text-slate-500 tabular-nums dark:text-slate-400">{formatTime(climb.loggedAt)}</span>
+            )}
             <svg
               aria-hidden="true"
               width="18"
