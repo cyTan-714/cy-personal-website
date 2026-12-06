@@ -50,7 +50,7 @@ export default function Places() {
   return (
     <div className="space-y-8">
       <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard">{t('nav.dashboard')}</BackLink>
+      <BackLink to="/dashboard/more">{t('tracker.tabs.more')}</BackLink>
       <PageHeader title={t('tracker.places.title')} intro={t('tracker.places.intro')}>
         <button type="button" onClick={() => setAdding(true)} className={accentButton}>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">

@@ -64,7 +64,7 @@ export default function Workouts() {
   return (
     <div className="space-y-8">
       <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard">{t('nav.dashboard')}</BackLink>
+      <BackLink to="/dashboard/more">{t('tracker.tabs.more')}</BackLink>
       <PageHeader title={t('tracker.workouts.title')} intro={t('tracker.workouts.intro')}>
         <div className="flex flex-wrap gap-3">
           <Link to="/dashboard/workouts/new" className={accentButton}>

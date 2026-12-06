@@ -340,10 +340,18 @@ export const getDraft = (workoutId: number, before?: string) =>
 export const saveSession = (session: SaveSession) =>
   apiFetch<SavedSession>('/api/sessions', { method: 'POST', body: session })
 
-// Your sessions, newest first, 20 at a time. For the next page, `before` is the startedAt of the
-// last one you have.
-export const getSessions = (before?: string) =>
-  apiFetch<SessionListItem[]>(`/api/sessions?limit=20${before ? `&before=${encodeURIComponent(before)}` : ''}`)
+// Your sessions, newest first, 20 at a time: all of them, or only the gym or bouldering. For the next
+// page, pass the last one you have: the API carries on from its start time, and its id settles two
+// that started at the same moment.
+export function getSessions(type: SessionType | null = null, last?: { startedAt: string; id: number }) {
+  const query = new URLSearchParams({ limit: '20' })
+  if (type) query.set('type', type)
+  if (last) {
+    query.set('before', last.startedAt)
+    query.set('beforeId', String(last.id))
+  }
+  return apiFetch<SessionListItem[]>(`/api/sessions?${query}`)
+}
 
 export const getSession = (id: number) => apiFetch<SessionDetail>(`/api/sessions/${id}`)
 
@@ -362,18 +370,22 @@ export const addComment = (sessionId: number, text: string) =>
 export const deleteComment = (sessionId: number, commentId: number) =>
   apiFetch<void>(`/api/sessions/${sessionId}/comments/${commentId}`, { method: 'DELETE' })
 
-// A session's line in a list: "Today · 52 min · 4.7 t" for the gym, "Wed, Dec 2 · BUMP Bouldering ·
-// Jaya One · 12 sends" for bouldering
-export function sessionLine(session: SessionListItem) {
+// The parts of a saved session's line under its title in a list, shown with " · " between them:
+// "Today", "52 min", "Public" for the gym; "Wed, Dec 2", "BUMP Bouldering · Jaya One", "Public summary"
+// for bouldering
+export function sessionMeta(session: SessionListItem) {
   const parts = [dayLabel(session.startedAt)]
-  if (session.type === 'bouldering') {
-    if (session.place) parts.push(placeName(session.place))
-    parts.push(i18n.t('tracker.bouldering.sendCount', { count: session.sends }))
-  } else {
-    if (session.endedAt) parts.push(formatMinutes(minutesBetween(session.startedAt, session.endedAt)))
-    parts.push(formatVolume(session.volumeKg))
-  }
-  return parts.join(' · ')
+  if (session.type === 'bouldering' && session.place) parts.push(placeName(session.place))
+  if (session.type === 'gym' && session.endedAt) parts.push(formatMinutes(minutesBetween(session.startedAt, session.endedAt)))
+  parts.push(i18n.t(`tracker.visibility.${session.visibility}`))
+  return parts
+}
+
+// A saved session's number for the right of its row: "4.7 t" lifted (or "9 sets" without weights),
+// or "12 sends"
+export function sessionNumber(session: SessionListItem) {
+  if (session.type === 'bouldering') return i18n.t('tracker.bouldering.sendCount', { count: session.sends })
+  return session.volumeKg > 0 ? formatVolume(session.volumeKg) : i18n.t('tracker.log.setCount', { count: session.setsDone })
 }
 
 // The same rule as the API's GymHistory.IsRecord: heavier than your earlier best, or as heavy

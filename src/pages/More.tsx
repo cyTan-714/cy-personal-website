@@ -1,0 +1,249 @@
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { useAuth } from '../auth/authContext'
+import { secondaryButton } from '../components/buttonStyles'
+import { formError } from '../components/formStyles'
+import { usePageMeta } from '../hooks/usePageMeta'
+import { siteLinks } from '../lib/siteLinks'
+
+type Row = {
+  to: string
+  title: string
+  text: string
+  icon: ReactNode
+  badge?: string // a small label after the title, like "Only you"
+}
+
+const sectionHeading = 'mb-1.5 font-sans text-xs font-semibold tracking-[0.06em] text-slate-500 uppercase dark:text-slate-400'
+
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </svg>
+    </span>
+  )
+}
+
+// One white card of links, each a row with an icon, a title, a line about it and an arrow
+function LinkList({ rows }: { rows: Row[] }) {
+  return (
+    <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+      {rows.map((row) => (
+        <li key={row.to}>
+          <Link to={row.to} className="group flex min-h-15 items-center gap-3 py-2 text-slate-900 dark:text-white">
+            {row.icon}
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-x-2 font-medium group-hover:text-accent-700 dark:group-hover:text-accent-400">
+                {row.title}
+                {row.badge && (
+                  <span className="rounded-full bg-slate-100 px-2 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    {row.badge}
+                  </span>
+                )}
+              </span>
+              <span className="block text-[13px] text-slate-500 dark:text-slate-400">{row.text}</span>
+            </span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-slate-400 dark:text-slate-500">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// "Chee Yang" becomes "CY"; a single word, like the start of an email address, gives its first two letters
+function initialsOf(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  const letters = words.length > 1 ? words.slice(0, 2).map((word) => Array.from(word)[0]) : Array.from(words[0] ?? '?').slice(0, 2)
+  return letters.join('').toUpperCase()
+}
+
+// The More tab: the tracker pages that don't need a tab of their own, your public page and visitor
+// stats (for the site's owner), your account with Sign out, and the website's other pages (on phones
+// the tracker shows no menu, so they're here instead).
+export default function More() {
+  const { t } = useTranslation()
+  const { auth, signOut } = useAuth()
+  const [signingOut, setSigningOut] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  usePageMeta({ title: t('tracker.more.title') })
+
+  // RequireAuth already checked this; after this line TypeScript knows auth.user exists
+  if (auth.status !== 'signedIn') return null
+  const { user } = auth
+  const name = user.displayName ?? user.email.split('@')[0]
+
+  async function handleSignOut() {
+    setError(null)
+    setSigningOut(true)
+    try {
+      await signOut() // when it works, the site reloads on the homepage
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+      setSigningOut(false)
+    }
+  }
+
+  const training: Row[] = [
+    {
+      to: '/dashboard/workouts',
+      title: t('tracker.more.workouts'),
+      text: t('tracker.more.workoutsText'),
+      icon: (
+        <Icon>
+          <rect width="8" height="4" x="8" y="2" rx="1" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          <path d="M12 11h4" />
+          <path d="M12 16h4" />
+          <path d="M8 11h.01" />
+          <path d="M8 16h.01" />
+        </Icon>
+      ),
+    },
+    {
+      to: '/dashboard/places',
+      title: t('tracker.more.places'),
+      text: t('tracker.more.placesText'),
+      icon: (
+        <Icon>
+          <path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0" />
+          <circle cx="12" cy="10" r="3" />
+        </Icon>
+      ),
+    },
+    {
+      to: '/dashboard/weight/goal',
+      title: t('tracker.more.goal'),
+      text: t('tracker.more.goalText'),
+      icon: (
+        <Icon>
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="6" />
+          <circle cx="12" cy="12" r="2" />
+        </Icon>
+      ),
+    },
+    {
+      to: '/dashboard/settings',
+      title: t('tracker.more.settings'),
+      text: t('tracker.more.settingsText'),
+      icon: (
+        <Icon>
+          <path d="M20 7h-9" />
+          <path d="M14 17H5" />
+          <circle cx="17" cy="17" r="3" />
+          <circle cx="7" cy="7" r="3" />
+        </Icon>
+      ),
+    },
+  ]
+
+  // The public tracker page shows the site owner's training, and only the owner has visitor stats.
+  // Everyone else's own public page arrives with profiles (v6).
+  const yourPage: Row[] = user.isOwner
+    ? [
+        {
+          to: '/tracker',
+          title: t('tracker.more.publicPage'),
+          text: t('tracker.more.publicPageText'),
+          icon: (
+            <Icon>
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+              <path d="M2 12h20" />
+            </Icon>
+          ),
+        },
+        {
+          to: '/dashboard/stats',
+          title: t('stats.title'),
+          text: t('tracker.more.statsText'),
+          badge: t('tracker.more.onlyYou'),
+          icon: (
+            <Icon>
+              <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+              <path d="M18 17V9" />
+              <path d="M13 17V5" />
+              <path d="M8 17v-3" />
+            </Icon>
+          ),
+        },
+      ]
+    : []
+
+  return (
+    <div className="max-w-2xl space-y-8">
+      <meta name="robots" content="noindex" />
+      <h1 className="text-3xl leading-tight font-semibold tracking-tight text-slate-900 md:text-4xl dark:text-white">
+        {t('tracker.more.title')}
+      </h1>
+
+      <section aria-labelledby="more-training">
+        <h2 id="more-training" className={sectionHeading}>
+          {t('tracker.more.training')}
+        </h2>
+        <LinkList rows={training} />
+      </section>
+
+      {yourPage.length > 0 && (
+        <section aria-labelledby="more-page">
+          <h2 id="more-page" className={sectionHeading}>
+            {t('tracker.more.yourPage')}
+          </h2>
+          <LinkList rows={yourPage} />
+        </section>
+      )}
+
+      <section aria-labelledby="more-account" className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <h2 id="more-account" className={sectionHeading}>
+          {t('auth.account')}
+        </h2>
+        <div className="mt-2 flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-800 dark:bg-accent-400/15 dark:text-accent-300"
+          >
+            {initialsOf(name)}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium text-slate-900 dark:text-white">{name}</span>
+            <span className="block truncate text-[13px] text-slate-500 dark:text-slate-400">{user.email}</span>
+          </span>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className={`${secondaryButton} shrink-0 disabled:cursor-wait disabled:opacity-60`}
+          >
+            {signingOut ? t('auth.signingOut') : t('auth.signOut')}
+          </button>
+        </div>
+        {error && (
+          <p role="alert" className={`mt-3 ${formError}`}>
+            {error}
+          </p>
+        )}
+      </section>
+
+      <nav aria-label={t('tracker.more.site')} className="flex flex-wrap gap-x-5 text-sm font-medium">
+        {siteLinks.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            className="inline-flex min-h-11 items-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          >
+            {t(link.label)}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  )
+}

@@ -113,22 +113,59 @@ export type PendingSession = {
 }
 
 export function loadPending(): PendingSession | null {
+  return parsePending(pendingSnapshot())
+}
+
+// The session as it's stored: text, which stays the same string until the session changes. That's
+// what useSyncExternalStore compares to know whether to draw again (see usePendingSession).
+export function pendingSnapshot(): string | null {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (!saved) return null
+    return localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return null // storage switched off
+  }
+}
+
+// The stored text as a session, or null when there's none or it doesn't look like one
+export function parsePending(saved: string | null): PendingSession | null {
+  if (!saved) return null
+  try {
     const session = JSON.parse(saved) as Partial<PendingSession>
     // Something that doesn't look like a session is ignored rather than breaking the page
     if (typeof session.clientId !== 'string' || !Array.isArray(session.exercises)) return null
     // A gym session kept from before bouldering existed has none of the bouldering fields
     return { type: 'gym', place: null, gradeSystem: null, grading: [], climbs: [], ...session } as PendingSession
   } catch {
-    return null // storage switched off, or something unreadable in it
+    return null // something unreadable in storage
+  }
+}
+
+// Tells the rest of this tab that the session changed, so the tab bar and the resume bar keep up.
+// Other tabs hear about it from the browser's own storage event.
+const CHANGE_EVENT = 'cy-tracker-session-change'
+
+function announceChange() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(CHANGE_EVENT))
+}
+
+// For useSyncExternalStore: calls back whenever the session changes, in this tab or another one.
+// It returns the function that stops listening, like an effect's cleanup.
+export function subscribePending(callback: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === STORAGE_KEY) callback()
+  }
+  window.addEventListener(CHANGE_EVENT, callback)
+  window.addEventListener('storage', onStorage)
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, callback)
+    window.removeEventListener('storage', onStorage)
   }
 }
 
 export function savePending(session: PendingSession) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+    announceChange()
   } catch {
     // Storage switched off or full: the session still works while the page stays open
   }
@@ -137,6 +174,7 @@ export function savePending(session: PendingSession) {
 export function clearPending() {
   try {
     localStorage.removeItem(STORAGE_KEY)
+    announceChange()
   } catch {
     // Nothing to clear
   }

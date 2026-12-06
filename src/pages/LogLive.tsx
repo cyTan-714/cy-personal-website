@@ -137,9 +137,10 @@ export default function LogLive() {
       </div>
       <p className="-mt-3 max-w-2xl text-xs text-slate-500 dark:text-slate-400">{t('tracker.log.keptOnDevice')}</p>
 
-      {/* The rest countdown stays in view under the navbar while you scroll */}
+      {/* The rest countdown stays in view while you scroll: under the navbar, or at the top of a
+          phone's screen, where this page hides the navbar */}
       {restLeft !== null && (
-        <div className="sticky top-20 z-20 flex max-w-2xl items-center justify-between gap-3 rounded-2xl bg-slate-900 py-2 pr-2 pl-5 text-white shadow-lg dark:bg-white dark:text-slate-900">
+        <div className="sticky top-3 z-20 sm:top-20 flex max-w-2xl items-center justify-between gap-3 rounded-2xl bg-slate-900 py-2 pr-2 pl-5 text-white shadow-lg dark:bg-white dark:text-slate-900">
           <span className="font-display text-lg font-semibold tabular-nums">
             {restLeft > 0 ? t('tracker.log.resting', { time: formatClock(restLeft) }) : t('tracker.log.restOver')}
           </span>

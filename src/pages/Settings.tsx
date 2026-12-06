@@ -90,7 +90,7 @@ export default function Settings() {
   return (
     <div className="space-y-8">
       <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard">{t('nav.dashboard')}</BackLink>
+      <BackLink to="/dashboard/more">{t('tracker.tabs.more')}</BackLink>
       <PageHeader title={t('tracker.settings.title')} intro={t('tracker.settings.intro')} />
 
       {/* The save status, read out by screen readers as it changes */}

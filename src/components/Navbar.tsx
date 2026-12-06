@@ -3,17 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import { useContent } from '../content'
+import { siteLinks } from '../lib/siteLinks'
+import { isFocusPath, isTrackerPath } from '../lib/trackerRoutes'
 import ThemeToggle from './ThemeToggle'
 import { iconButton } from './buttonStyles'
-
-// `label` is a translation key from src/locales/en.json
-const links = [
-  { to: '/about', label: 'nav.about' },
-  { to: '/projects', label: 'nav.projects' },
-  { to: '/tracker', label: 'nav.tracker' },
-  { to: '/resume', label: 'nav.resume' },
-  { to: '/contact', label: 'nav.contact' },
-] as const
 
 // Shown only while signed in. There's no public "Sign in" link:
 // the owner opens /sign-in directly.
@@ -84,7 +77,11 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   // The Dashboard link joins the menu once you're signed in
-  const navLinks = auth.status === 'signedIn' ? [...links, dashboardLink] : links
+  const navLinks = auth.status === 'signedIn' ? [...siteLinks, dashboardLink] : siteLinks
+  // On phones, the tracker's pages have their own tabs at the bottom, so the bar keeps just your name
+  // and the theme switch (More links to the site's pages). The screens you log a session on hide it.
+  const tracker = isTrackerPath(pathname)
+  const focus = isFocusPath(pathname)
 
   // While the phone menu is open, pressing Escape closes it. The cleanup
   // removes the key listener again as soon as the menu closes.
@@ -105,7 +102,9 @@ export default function Navbar() {
   // three-quarters see-through and backdrop-blur blurs the page behind it,
   // which gives the "frosted glass" look.
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-slate-50/75 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/75">
+    <header
+      className={`sticky top-0 z-40 border-b border-slate-200/70 bg-slate-50/75 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/75 ${focus ? 'max-sm:hidden' : ''}`}
+    >
       <nav className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
         <Link
           to="/"
@@ -132,21 +131,23 @@ export default function Navbar() {
 
           <ThemeToggle />
 
-          {/* Phones only. (open) => !open flips the previous value. */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
-            className={`${iconButton} sm:hidden`}
-          >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
+          {/* Phones only, and not in the tracker. (open) => !open flips the previous value. */}
+          {!tracker && (
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+              className={`${iconButton} sm:hidden`}
+            >
+              {menuOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          )}
         </div>
       </nav>
 
-      {menuOpen && (
+      {menuOpen && !tracker && (
         <ul
           id="mobile-menu"
           className="space-y-1 border-t border-slate-200/70 px-4 py-3 sm:hidden dark:border-slate-800/70"
