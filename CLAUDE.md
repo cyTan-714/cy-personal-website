@@ -21,6 +21,7 @@ My personal site (React 19, TypeScript, Vite, Tailwind v4, React Router, i18next
 ## Code conventions
 - ESLint's react-hooks rules: no setState directly in an effect body, only in callbacks (promise handlers, timers, events).
 - A component file exports only components; helpers and types go in src/lib.
+- A new /dashboard page goes in src/pages/trackerPages.ts and in App.tsx as lazyPage(...), never imported straight into App.tsx: that would pull the whole tracker back into the main download. A new public tracker page goes in publicTrackerPages.ts the same way.
 - Every text is a key in src/locales/en.json, with _one/_other plurals. Remove keys that become unused.
 - Comments are plain English and say why, not what.
 - Match the existing look: the accent-* colours (emerald), slate greys, dark: variants, 44px touch targets.
@@ -28,6 +29,7 @@ My personal site (React 19, TypeScript, Vite, Tailwind v4, React Router, i18next
 ## Where we are: the UI revamp (branch ui-revamp)
 - Done: Part 31 (tracker tabs, resume bar, focus mode, More page), Part 32 (start sheet, Up next, History filters), Part 33 (gym logging one set at a time on /dashboard/log/live: LiveExercise, SetStepper, ExerciseList, RestBar, LogHeader) and Part 34 (ProblemLogger on the bouldering page, WhenCard and PastExercise for sessions added afterwards, LogFooter, SessionEnd, the new wrap-up and SavedView with the week line from lib/weekLine.ts). ExerciseCard and PastWhen are now only used by the edit page (SessionEdit), ProblemDialog only for changing a problem.
 - Part 35 done too: drag to reorder with useDragReorder and DragGrip (pointer events, no library; the up/down buttons stay) on the workouts list and a workout's exercises, and WeightRuler under KgStepper (60px per kg, snaps to 0.1 kg). Moving rows use the CSS translate property, because the reveal animation holds transform.
+- Code split done (branch code-split): the tracker and the public tracker pages download on first use (lazyPage, PageErrorBoundary, PageLoading).
 - PR badge done: the API's sessions list and dashboard recent sessions have recordCount (branch pr-badge-api), and SessionRow shows PR on History and Home (branch pr-badge-site).
 - Next, to close v2: mockups for what new members see. Then v3 (runs and hikes), v4 (to be decided), v5 (sign-up approval, password reset, email) and v6 (community feed, /u/handle profiles).
 - The mockups are in a claude.ai design artifact. If you need to see one, ask me for a screenshot.

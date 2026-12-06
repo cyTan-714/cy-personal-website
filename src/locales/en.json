@@ -167,6 +167,13 @@
     "tooManyAttempts": "Too many attempts. Wait a minute, then try again.",
     "http": "Something went wrong (HTTP {{status}}). Try again in a moment."
   },
+  "app": {
+    "loading": "Loading…",
+    "pageFailed": "This page didn't load",
+    "pageFailedHint": "Trying again usually fixes it. Anything you're logging is kept on this device.",
+    "offline": "You're offline, so this page can't load yet. Anything you're logging is kept on this device.",
+    "tryAgain": "Try again"
+  },
   "dialog": {
     "close": "Close"
   },

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { usePendingSession } from '../../hooks/usePendingSession'
 import { isFocusPath, tabFor } from '../../lib/trackerRoutes'
+import PageLoading from '../PageLoading'
 import ResumeBar from './ResumeBar'
 import StartSheet from './StartSheet'
 import { TabBar, TabRow } from './TrackerTabs'
@@ -22,7 +23,15 @@ export default function TrackerLayout() {
   const sheetOpen = sheetFor === location.key
   const openSheet = () => setSheetFor(location.key)
 
-  if (isFocusPath(pathname)) return <Outlet />
+  // The pages come in the same download as this frame, so this only waits a moment. It's here so the
+  // tabs stay put meanwhile, instead of the whole frame giving way to "Loading…" (see App.tsx).
+  const page = (
+    <Suspense fallback={<PageLoading />}>
+      <Outlet />
+    </Suspense>
+  )
+
+  if (isFocusPath(pathname)) return page
 
   // The start page (the Log tab) offers to continue or discard the session itself
   const showResume = pending !== null && active !== 'log'
@@ -38,7 +47,7 @@ export default function TrackerLayout() {
     >
       <TabRow active={active} pending={pending} onStart={openSheet} />
       {showResume && <ResumeBar session={pending} />}
-      <Outlet />
+      {page}
       <TabBar active={active} pending={pending} onStart={openSheet} />
       {sheetOpen && <StartSheet onClose={() => setSheetFor(null)} />}
     </div>

@@ -48,6 +48,18 @@
   }
 }
 
+/* Something that should only show if it's still there after a moment, like "Loading…" for a page
+   that usually arrives at once: it stays hidden for 400 ms, so a quick load doesn't flash it */
+@keyframes appear-late {
+  from {
+    visibility: hidden;
+  }
+}
+
+@utility appear-late {
+  animation: appear-late 0s 400ms both;
+}
+
 @utility reveal {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {

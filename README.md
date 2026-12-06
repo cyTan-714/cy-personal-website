@@ -12,6 +12,7 @@ I built this site to learn modern .NET by shipping something real. The backend l
 - Sign-in with an HttpOnly login cookie set by the API
 - i18next for interface text (English for now, ready for more languages without a rewrite)
 - Hosted on Cloudflare Workers, deployed automatically on every push to `main`
+- Split into downloads: the site's own pages load at once, while the tracker (`src/pages/trackerPages.ts`, every `/dashboard` page in one file, so it keeps working offline once open) and the public tracker pages (`publicTrackerPages.ts`) download the first time one opens. If a download is gone after a deploy, the page reloads once to fetch the new one (`src/lib/lazyPage.ts`); offline, or if that didn't help, it says so (`PageErrorBoundary`)
 - Cloudflare Web Analytics for visitor stats (no cookies)
 - My own visitor stats as well: page views and a few clicks sent to the API with `navigator.sendBeacon`, shown on a private `/dashboard/stats` page that only the owner account can open. No cookies; each visit keeps a shortened IP address (the last part becomes 0), deleted after 60 days
 
@@ -95,6 +96,7 @@ Where the site is heading. Part numbers are the commits on the way; versions are
 **v2, finishing now: the tracker revamp**
 - Done: tabs, the resume bar and focus mode (Part 31); the start sheet, Up next and History's filters (Part 32); gym logging one set at a time (Part 33); bouldering with the logger on the page, adding a session afterwards, the wrap-up and the saved screen with your streak (Part 34); drag to reorder workouts and a workout's exercises, and the body-weight ruler (Part 35).
 - Done: a **PR** badge on History's rows and Home's recent sessions. The API counts each session's records (`recordCount`), worked out on the fly since records aren't stored.
+- Done: a smaller first download. The tracker and the public tracker pages download when first opened, so the home page loads less than before.
 - What new members see: mockups first, then the screens.
 
 **v3: runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones. The dashboard already shows it as "Coming in v3".

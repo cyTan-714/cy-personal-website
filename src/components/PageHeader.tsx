@@ -10,7 +10,7 @@ type Props = {
 // The top of each page, so every page has the same heading size and spacing
 export default function PageHeader({ title, eyebrow, intro, children }: Props) {
   return (
-    <header className="max-w-2xl">
+    <header className="max-w-3xl">
       {eyebrow && <div className="mb-4">{eyebrow}</div>}
       <h1 className="text-4xl leading-tight font-semibold tracking-tight text-slate-900 md:text-5xl dark:text-white">
         {title}

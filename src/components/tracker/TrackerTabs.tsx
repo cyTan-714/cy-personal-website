@@ -105,8 +105,10 @@ function useTab(pending: PendingSession | null) {
   }
 }
 
-// Phones: fixed to the bottom of the screen, with Log raised in the middle. pb-[env(...)] keeps the
-// labels clear of the iPhone's home bar (index.html's viewport-fit=cover makes that value work).
+// Phones: fixed to the bottom of the screen, with Log raised in the middle. The bottom padding of the
+// safe-area inset keeps the labels clear of the iPhone's home bar (index.html's viewport-fit=cover makes
+// that value work). The comment doesn't spell the class out: Tailwind reads comments too, and a class
+// written with "..." in it becomes a CSS rule the build warns about.
 export function TabBar({ active, pending, onStart }: Props) {
   const { t } = useTranslation()
   const tabOf = useTab(pending)
