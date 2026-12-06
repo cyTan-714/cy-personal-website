@@ -1,7 +1,10 @@
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { isTrackerPath } from '../lib/trackerRoutes'
 import Footer from './Footer'
 import Navbar from './Navbar'
+import PageErrorBoundary from './PageErrorBoundary'
+import PageLoading from './PageLoading'
 import ScrollToTop from './ScrollToTop'
 import VisitTracker from './VisitTracker'
 
@@ -26,8 +29,13 @@ export default function Layout() {
       <Navbar />
       {/* relative lifts the page above the dot pattern */}
       <main className={`relative mx-auto w-full max-w-5xl flex-1 px-6 py-12 ${tracker ? 'max-sm:px-4 max-sm:pt-6' : ''}`}>
-        {/* The page that matches the current URL appears here */}
-        <Outlet />
+        {/* The page that matches the current URL appears here. Suspense shows "Loading…" while a page
+            that downloads on first use is on its way; the boundary catches one that fails. */}
+        <PageErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
+        </PageErrorBoundary>
       </main>
       <Footer hideOnPhones={tracker} />
     </div>

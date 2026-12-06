@@ -3,36 +3,45 @@ import AuthProvider from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
 import RequireOwner from './auth/RequireOwner'
 import Layout from './components/Layout'
-import TrackerLayout from './components/tracker/TrackerLayout'
+import { lazyPage } from './lib/lazyPage'
 import About from './pages/About'
 import Contact from './pages/Contact'
-import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
-import LogBoulder from './pages/LogBoulder'
-import LogFinish from './pages/LogFinish'
-import LogLive from './pages/LogLive'
-import LogPast from './pages/LogPast'
-import LogStart from './pages/LogStart'
-import More from './pages/More'
 import NotFound from './pages/NotFound'
-import PlaceDetail from './pages/PlaceDetail'
-import Places from './pages/Places'
 import ProjectDetail from './pages/ProjectDetail'
 import Projects from './pages/Projects'
 import Resume from './pages/Resume'
-import SessionDetail from './pages/SessionDetail'
-import SessionEdit from './pages/SessionEdit'
-import SessionShare from './pages/SessionShare'
-import Sessions from './pages/Sessions'
 import SignIn from './pages/SignIn'
-import Settings from './pages/Settings'
 import SignUp from './pages/SignUp'
-import Stats from './pages/Stats'
-import Tracker from './pages/Tracker'
-import Weight from './pages/Weight'
-import WeightGoal from './pages/WeightGoal'
-import WorkoutEdit from './pages/WorkoutEdit'
-import Workouts from './pages/Workouts'
+
+// The site's own pages (above) are in the main download, so they open at once. The tracker and the
+// public tracker pages download the first time one of them opens, each group as one file, so a visitor
+// to the home page doesn't download the whole tracker. It's like Laravel loading only what a route
+// needs. See lazyPage for what happens if a download fails, and trackerPages.ts for why it's one file.
+const tracker = () => import('./pages/trackerPages')
+const TrackerLayout = lazyPage(() => tracker().then((pages) => pages.TrackerLayout))
+const Dashboard = lazyPage(() => tracker().then((pages) => pages.Dashboard))
+const More = lazyPage(() => tracker().then((pages) => pages.More))
+const Stats = lazyPage(() => tracker().then((pages) => pages.Stats))
+const Workouts = lazyPage(() => tracker().then((pages) => pages.Workouts))
+const WorkoutEdit = lazyPage(() => tracker().then((pages) => pages.WorkoutEdit))
+const Settings = lazyPage(() => tracker().then((pages) => pages.Settings))
+const LogStart = lazyPage(() => tracker().then((pages) => pages.LogStart))
+const LogLive = lazyPage(() => tracker().then((pages) => pages.LogLive))
+const LogPast = lazyPage(() => tracker().then((pages) => pages.LogPast))
+const LogBoulder = lazyPage(() => tracker().then((pages) => pages.LogBoulder))
+const LogFinish = lazyPage(() => tracker().then((pages) => pages.LogFinish))
+const Places = lazyPage(() => tracker().then((pages) => pages.Places))
+const Sessions = lazyPage(() => tracker().then((pages) => pages.Sessions))
+const SessionDetail = lazyPage(() => tracker().then((pages) => pages.SessionDetail))
+const SessionEdit = lazyPage(() => tracker().then((pages) => pages.SessionEdit))
+const SessionShare = lazyPage(() => tracker().then((pages) => pages.SessionShare))
+const Weight = lazyPage(() => tracker().then((pages) => pages.Weight))
+const WeightGoal = lazyPage(() => tracker().then((pages) => pages.WeightGoal))
+
+const publicTracker = () => import('./pages/publicTrackerPages')
+const Tracker = lazyPage(() => publicTracker().then((pages) => pages.Tracker))
+const PlaceDetail = lazyPage(() => publicTracker().then((pages) => pages.PlaceDetail))
 
 export default function App() {
   // AuthProvider shares the sign-in state with every page and the navbar
