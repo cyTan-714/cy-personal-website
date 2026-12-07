@@ -112,6 +112,7 @@ Version numbers are names, not the order we build in.
 - Part 39, done: real emails. The API sends them through Resend from no-reply@tancheeyang.com once its key is set, and keeps writing them to the console when it isn't.
 - Sign-up is open. The way in stays low-key: no Sign in in the navbar, but signed-out visitors see "Log your own training" at the end of the public Tracker page, and Sign in and Sign up link to each other.
 - Done: live gym logging shows a row for every set. Sets still to come are greyed out, the box says "Set 2 of 4", and a set you add glows for a moment, so you can see how many are left.
+- Website content update, in two parts: Part 1, done, brings the Projects, About and homepage text up to what the tracker does now (the Exercise tracker and This website cards and pages, a link from the tracker's page to the public Tracker page). Part 2, next, adds screenshots of the tracker for signed-out visitors: a gallery on the tracker's page and a phone picture on its card, Home's "Currently building" tile included.
 - Next: v6, the community feed and /u/handle profiles.
 
 **Then: v6, community.** A feed of members' sessions, and profiles at `/u/handle`.

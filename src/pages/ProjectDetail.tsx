@@ -92,12 +92,20 @@ export default function ProjectDetail() {
               <ul className="flex flex-wrap gap-2">
                 {project.links.map((link) => (
                   <li key={link.url}>
-                    {/* Other sites open in a new tab. rel="noopener" without "noreferrer",
+                    {/* A page of this site (a path like /tracker) stays in the same tab, without a reload.
+                        Other sites open in a new tab. rel="noopener" without "noreferrer",
                         so GitHub's traffic stats can see that visitors came from this site. */}
-                    <a href={link.url} target="_blank" rel="noopener" className={secondaryButton}>
-                      {link.label}
-                      <span aria-hidden="true">↗</span>
-                    </a>
+                    {link.url.startsWith('/') ? (
+                      <Link to={link.url} className={secondaryButton}>
+                        {link.label}
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    ) : (
+                      <a href={link.url} target="_blank" rel="noopener" className={secondaryButton}>
+                        {link.label}
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

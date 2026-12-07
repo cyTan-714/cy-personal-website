@@ -1,6 +1,7 @@
 // The shape of the page content. Every language folder (en/, later zh/)
 // must follow these types, so TypeScript tells you if something is missing.
 
+// url is a full address for another site, or a path like '/tracker' for a page of this one
 export type ExternalLink = {
   label: string
   url: string
