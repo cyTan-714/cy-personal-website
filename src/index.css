@@ -60,6 +60,18 @@
   animation: appear-late 0s 400ms both;
 }
 
+/* A row that was just added glows with an accent ring that fades out, so pressing "Add a set"
+   visibly does something. No movement, so it suits visitors who ask for less motion too. */
+@keyframes just-added {
+  from {
+    box-shadow: 0 0 0 2px var(--color-accent-500);
+  }
+}
+
+@utility just-added {
+  animation: just-added 1.2s ease-out;
+}
+
 @utility reveal {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
