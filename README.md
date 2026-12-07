@@ -92,8 +92,9 @@ Who can see a session: **Only me**; **Community**, where signed-in members see e
 ## Roadmap
 
 Where the site is heading. Part numbers are the commits on the way; versions are the big steps.
+Version numbers are names, not the order we build in.
 
-**v2, finishing now: the tracker revamp**
+**Done: v2, the tracker revamp**
 - Done: tabs, the resume bar and focus mode (Part 31); the start sheet, Up next and History's filters (Part 32); gym logging one set at a time (Part 33); bouldering with the logger on the page, adding a session afterwards, the wrap-up and the saved screen with your streak (Part 34); drag to reorder workouts and a workout's exercises, and the body-weight ruler (Part 35).
 - Done: a **PR** badge on History's rows and Home's recent sessions. The API counts each session's records (`recordCount`), worked out on the fly since records aren't stored.
 - Done: a smaller first download. The tracker and the public tracker pages download when first opened, so the home page loads less than before.
@@ -102,13 +103,13 @@ Where the site is heading. Part numbers are the commits on the way; versions are
   - B, API, done: new accounts start with no workouts (Push, Pull and Leg day become templates), and the welcome card's flags.
   - C, done: the welcome card on Home, a first-time setup page (/dashboard/setup), and "Start from" a template on a new workout. That closes v2.
 
-**v3: runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones. The dashboard already shows it as "Coming in v3".
+**Next: v5, accounts.** Sign-up that waits for approval, with a "How do you know me?" box; password reset; emails.
 
-**v4: to be decided.**
+**Then: v6, community.** A feed of members' sessions, and profiles at `/u/handle`.
 
-**v5: accounts.** Sign-up that waits for approval, with a "How do you know me?" box; password reset; emails.
+**Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
 
-**v6: community.** A feed of members' sessions, and profiles at `/u/handle`.
+**Undecided: v4.** If there is one, probably the site in 中文 as well as English.
 
 ## Copyright
 

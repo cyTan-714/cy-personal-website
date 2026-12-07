@@ -26,11 +26,11 @@ My personal site (React 19, TypeScript, Vite, Tailwind v4, React Router, i18next
 - Comments are plain English and say why, not what.
 - Match the existing look: the accent-* colours (emerald), slate greys, dark: variants, 44px touch targets.
 
-## Where we are: the UI revamp (branch ui-revamp)
+## Where we are: v2 (the tracker revamp) is finished; v5 is next
 - Done: Part 31 (tracker tabs, resume bar, focus mode, More page), Part 32 (start sheet, Up next, History filters), Part 33 (gym logging one set at a time on /dashboard/log/live: LiveExercise, SetStepper, ExerciseList, RestBar, LogHeader) and Part 34 (ProblemLogger on the bouldering page, WhenCard and PastExercise for sessions added afterwards, LogFooter, SessionEnd, the new wrap-up and SavedView with the week line from lib/weekLine.ts). ExerciseCard and PastWhen are now only used by the edit page (SessionEdit), ProblemDialog only for changing a problem.
 - Part 35 done too: drag to reorder with useDragReorder and DragGrip (pointer events, no library; the up/down buttons stay) on the workouts list and a workout's exercises, and WeightRuler under KgStepper (60px per kg, snaps to 0.1 kg). Moving rows use the CSS translate property, because the reveal animation holds transform.
 - Code split done (branch code-split): the tracker and the public tracker pages download on first use (lazyPage, PageErrorBoundary, PageLoading).
 - PR badge done: the API's sessions list and dashboard recent sessions have recordCount (branch pr-badge-api), and SessionRow shows PR on History and Home (branch pr-badge-site).
 - What new members see, done (site branch new-members, API branch new-members-api; mockups in the design canvas): empty states on Home, History and Body weight (Part A); new accounts start with no workouts, Push, Pull and Leg day are templates (GET /api/workouts/starters), and tracker_settings has WelcomeDismissedAt and SetUpAt (Part B); the welcome card on Home, /dashboard/setup, and "Start from" on a new workout (Part C). Settings and Setup share WeeklyTargetSetting and RestTimerSetting. That closes v2.
-- Next: v3 (runs and hikes), v4 (to be decided), v5 (sign-up approval, password reset, email) and v6 (community feed, /u/handle profiles).
+- Next: v5 (sign-up approval with a "How do you know me?" box, password reset, email). Then v6 (community feed, /u/handle profiles). Later v3 (runs and hikes: GPX import, privacy zones). v4 is undecided, maybe the site in 中文. Version numbers are names, not the build order.
 - The mockups are in a claude.ai design artifact. If you need to see one, ask me for a screenshot.
