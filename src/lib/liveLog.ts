@@ -82,6 +82,11 @@ export function setText(t: TFunction, set: PendingSet) {
   return t('tracker.log.setText', { weight: formatKg(toNumber(set.weight) || 0), reps: set.reps.trim() })
 }
 
+// A set still to do, as its row shows it: "0 kg × " would look broken while its reps are still blank
+export function laterSetText(t: TFunction, set: PendingSet) {
+  return set.reps.trim() === '' ? t('tracker.log.setNotChosen') : setText(t, set)
+}
+
 // Last time's sets in short: "65 × 8, 8, 7" when the weight stayed the same, "60 × 5, 62.5 × 3"
 // when it changed, and just the reps ("12, 10, 10") for bodyweight
 export function shortSets(sets: SetValues[]) {

@@ -111,6 +111,7 @@ Version numbers are names, not the order we build in.
 - Part 38, done: forgot password. "Forgot password?" on Sign in emails a link that works for an hour and only once; choosing a new password signs you out everywhere else within a few minutes and emails you that it changed.
 - Part 39, done: real emails. The API sends them through Resend from no-reply@tancheeyang.com once its key is set, and keeps writing them to the console when it isn't.
 - Sign-up is open. The way in stays low-key: no Sign in in the navbar, but signed-out visitors see "Log your own training" at the end of the public Tracker page, and Sign in and Sign up link to each other.
+- Done: live gym logging shows a row for every set. Sets still to come are greyed out, the box says "Set 2 of 4", and a set you add glows for a moment, so you can see how many are left.
 - Next: v6, the community feed and /u/handle profiles.
 
 **Then: v6, community.** A feed of members' sessions, and profiles at `/u/handle`.
