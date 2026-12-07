@@ -8,6 +8,7 @@ import ActivityTile from '../components/dashboard/ActivityTile'
 import PyramidTile from '../components/dashboard/PyramidTile'
 import { formError } from '../components/formStyles'
 import FeedCard from '../components/publicTracker/FeedCard'
+import JoinTile from '../components/publicTracker/JoinTile'
 import RecordsTile from '../components/publicTracker/RecordsTile'
 import StatTiles from '../components/publicTracker/StatTiles'
 import ViewerNote from '../components/publicTracker/ViewerNote'
@@ -171,6 +172,7 @@ export default function Tracker() {
                   {t('publicTracker.howBuilt')}
                 </Link>
               </section>
+              <JoinTile />
             </aside>
           </div>
         </>

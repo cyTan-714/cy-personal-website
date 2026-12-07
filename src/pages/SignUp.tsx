@@ -202,6 +202,13 @@ export default function SignUp() {
           </button>
         </form>
       )}
+
+      <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-slate-500 dark:text-slate-400">
+        {t('auth.haveAccount')}
+        <Link to="/sign-in" className='-my-3 inline-flex min-h-11 items-center font-medium text-accent-700 hover:underline dark:text-accent-400'>
+          {t('auth.signIn')}
+        </Link>
+      </p>
     </div>
   )
 }

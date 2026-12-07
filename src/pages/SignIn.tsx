@@ -124,6 +124,14 @@ export default function SignIn() {
         </button>
         <p className="text-sm text-slate-500 dark:text-slate-400">{t('auth.wakeNote')}</p>
       </form>
+
+      {/* -my-3 keeps the 44px tap area from adding space around the line */}
+      <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-slate-500 dark:text-slate-400">
+        {t('auth.noAccount')}
+        <Link to="/sign-up" className='-my-3 inline-flex min-h-11 items-center font-medium text-accent-700 hover:underline dark:text-accent-400'>
+          {t('auth.signUpLink')}
+        </Link>
+      </p>
     </div>
   )
 }
