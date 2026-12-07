@@ -8,7 +8,7 @@ import { primaryButton, secondaryButton } from '../components/buttonStyles'
 import { fieldHint, fieldLabel, formError, textInput } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { HOW_YOU_KNOW_ME_MAX } from '../lib/accounts'
+import { DISPLAY_NAME_MAX, HOW_YOU_KNOW_ME_MAX } from '../lib/accounts'
 import { apiFetch } from '../lib/api'
 
 type Registration = 'checking' | 'open' | 'closed' | 'unreachable'
@@ -77,6 +77,8 @@ export default function SignUp() {
           </p>
           <p>{t('accounts.checkEmail.next')}</p>
           <p className="text-sm text-slate-500 dark:text-slate-400">{t('accounts.checkEmail.noEmail')}</p>
+          {/* Sign-up answers the same for a taken email, so this page can't say which it was */}
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('accounts.checkEmail.alreadyHaveAccount')}</p>
           <ResendConfirmation email={sentTo} />
         </section>
       </div>
@@ -116,17 +118,23 @@ export default function SignUp() {
         <form onSubmit={handleSubmit} className={`${tile} max-w-md space-y-5 p-6`}>
           <div>
             <label htmlFor="displayName" className={fieldLabel}>
-              {t('auth.nameOptional')}
+              {t('auth.displayNameOptional')}
             </label>
+            {/* nickname rather than name: browsers would fill in a full name, and everyone sees this */}
             <input
               id="displayName"
               name="displayName"
               type="text"
-              autoComplete="name"
+              autoComplete="nickname"
+              maxLength={DISPLAY_NAME_MAX}
+              aria-describedby="displayName-hint"
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
               className={textInput}
             />
+            <p id="displayName-hint" className={fieldHint}>
+              {t('auth.displayNameHint')}
+            </p>
           </div>
 
           <div>

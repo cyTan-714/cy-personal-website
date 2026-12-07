@@ -18,6 +18,14 @@ My personal site (React 19, TypeScript, Vite, Tailwind v4, React Router, i18next
 - Design for many members, not just the site's owner (me).
 - Keep each file's line endings as they are (CRLF).
 
+## Member privacy: a MUST rule
+- Never show a member's email address to anyone but the site's owner and the member themself, and never let anyone else find it out. Visitors and other members must not see it or be able to guess it: not on a page, a share card, an error message, or anything sent to someone else.
+- The username is the email (the API's Identity UserName), so this rule covers it too.
+- An email may appear only on your own screens (Dashboard, More, the waiting screen, Check your email) and on the owner's Members page. Anywhere that shows another person uses their display name, or "A member" when they have none. Never fall back to their email or the part before the @ (memberName in lib/accounts.ts is for the owner's Members page and your own screens only).
+- Never word a sign-up, sign-in or password screen so it tells someone whether an email has an account. The API answers the same either way, and the page must too.
+- The display name is public, so its field always says so (auth.displayNameHint). The API turns away names with an @.
+- Check this rule in every part that touches accounts, users or anything other people can see. The API's CLAUDE.md has the same rule for responses.
+
 ## Code conventions
 - ESLint's react-hooks rules: no setState directly in an effect body, only in callbacks (promise handlers, timers, events).
 - A component file exports only components; helpers and types go in src/lib.
@@ -39,5 +47,6 @@ My personal site (React 19, TypeScript, Vite, Tailwind v4, React Router, i18next
 - Sign-up is open (Auth__AllowRegistration on Render). On purpose there's no Sign in link in the navbar: JoinTile on the public Tracker page (signed out only) and links between SignIn and SignUp are the way in.
 - Upcoming sets done (branch live-upcoming-sets): LiveExercise draws every set in order, the box at its own place (renderBox), later sets as grey dashed rows that can't be tapped, "Set N of M" on the box, and the just-added utility (index.css) on a set "Add a set" made.
 - Website content update (branch website-content-update): Part 1 done, the project, About and homepage text in src/content/en matches the tracker as it is now; a project link that starts with / is a page of this site (Link, same tab). Part 2 done: tracker screenshots from a made-up demo account (light and dark WebP in public/images/tracker, ThemedImage shows the one for the theme), PhoneFrame, the 'phones' cover (ProjectCover size banner on the project page; also on Home's Currently building tile, which CY may take back with showCover={false}) and ScreenGallery (coverflow, lib/screenshots.ts). To redo the screenshots: tracker-screens.mjs then capture-screens.mjs in the render harness. Part 3 done: LatelyTrainingTile on Home (below Career; the tracker card spans two rows on md and lg) from GET /api/public/tracker via useLatelyTraining (starts when near the screen, waking note after 4 s, 4 tries 5 s apart on no reply or 502+, 404 means not public, summary cached 10 minutes in sessionStorage) and lib/latelyTraining.ts (type-only import from publicTracker.ts, so no tracker code in the main download). Part 4 done: on ProjectDetail a project with a gallery shows Overview and Tech side by side, then ScreenGallery (no cover banner), then highlights and learned beside role and links; projects without one keep the banner and the old order.
+- Member privacy (site branch privacy, API branch privacy-api): Part 40 (API: sign-up answers a taken email the same as a new one and emails the address's owner instead; PUT /api/auth/display-name; DisplayNames.Clean turns away @ and names over 40 characters) and Part 41 (site: "Display name (optional)" with a public hint and autoComplete nickname on SignUp, a line on Check your email about existing accounts, DisplayNameSetting in Settings > Sharing). The MUST rule above came with them.
 - Next: v6 (community feed, /u/handle profiles). Later v3 (runs and hikes: GPX import, privacy zones). v4 is undecided, maybe the site in 中文. Version numbers are names, not the build order.
 - The mockups are in a claude.ai design artifact. If you need to see one, ask me for a screenshot.

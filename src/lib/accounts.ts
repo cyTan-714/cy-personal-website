@@ -1,8 +1,18 @@
+import type { User } from '../auth/authContext'
 import i18n from '../i18n'
 import { ApiError, apiFetch } from './api'
 
 // The API's limit on the "How do you know me?" box
 export const HOW_YOU_KNOW_ME_MAX = 500
+
+// The API's limit on a display name. It also turns away any name with an @, so nobody shows their
+// email by mistake: a member's email is never shown to anyone but the owner (see CLAUDE.md).
+export const DISPLAY_NAME_MAX = 40
+
+// Changes or clears (null) your display name. The API answers like /api/auth/me.
+export function saveDisplayName(displayName: string | null) {
+  return apiFetch<User>('/api/auth/display-name', { method: 'PUT', body: { displayName } })
+}
 
 // One account on the owner's Members page (GET /api/members)
 export type Member = {
