@@ -3,25 +3,30 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import PageHeader from '../components/PageHeader'
+import ResendConfirmation from '../components/ResendConfirmation'
 import { primaryButton, secondaryButton } from '../components/buttonStyles'
 import { fieldHint, fieldLabel, formError, textInput } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { HOW_YOU_KNOW_ME_MAX } from '../lib/accounts'
 import { apiFetch } from '../lib/api'
 
 type Registration = 'checking' | 'open' | 'closed' | 'unreachable'
 
 export default function SignUp() {
   const { t } = useTranslation()
-  const { auth, signIn } = useAuth()
+  const { auth } = useAuth()
   usePageMeta({ title: t('auth.signUpTitle') })
 
   const [registration, setRegistration] = useState<Registration>('checking')
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [howYouKnowMe, setHowYouKnowMe] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  // The email the confirmation link went to, once the account is made
+  const [sentTo, setSentTo] = useState<string | null>(null)
 
   // Ask the API whether sign-up is open (GET /api/auth/registration).
   // `cancelled` ignores the answer if you leave the page before it arrives.
@@ -50,15 +55,32 @@ export default function SignUp() {
     try {
       await apiFetch('/api/auth/register', {
         method: 'POST',
-        body: { email, password, displayName: displayName.trim() || null },
+        body: { email, password, displayName: displayName.trim() || null, howYouKnowMe: howYouKnowMe.trim() },
       })
-      // Then sign straight in. The <Navigate> above takes you to your dashboard.
-      await signIn(email, password)
+      // No signing in yet: the email has to be confirmed first, so show where the link went
+      setSentTo(email)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
       setSubmitting(false)
     }
+  }
+
+  if (sentTo) {
+    return (
+      <div className="space-y-8">
+        <meta name="robots" content="noindex" />
+        <PageHeader title={t('accounts.checkEmail.title')} />
+        <section className={`${tile} max-w-md space-y-4 p-6`}>
+          <p>
+            {t('accounts.checkEmail.sentTo')} <span className="font-medium break-words text-slate-900 dark:text-white">{sentTo}</span>
+          </p>
+          <p>{t('accounts.checkEmail.next')}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('accounts.checkEmail.noEmail')}</p>
+          <ResendConfirmation email={sentTo} />
+        </section>
+      </div>
+    )
   }
 
   return (
@@ -142,6 +164,26 @@ export default function SignUp() {
             />
             <p id="password-hint" className={fieldHint}>
               {t('auth.passwordHint')}
+            </p>
+          </div>
+
+          <div>
+            <label htmlFor="howYouKnowMe" className={fieldLabel}>
+              {t('accounts.howYouKnowMe')}
+            </label>
+            <textarea
+              id="howYouKnowMe"
+              name="howYouKnowMe"
+              required
+              rows={3}
+              maxLength={HOW_YOU_KNOW_ME_MAX}
+              aria-describedby="how-hint"
+              value={howYouKnowMe}
+              onChange={(event) => setHowYouKnowMe(event.target.value)}
+              className={`${textInput} resize-y`}
+            />
+            <p id="how-hint" className={fieldHint}>
+              {t('accounts.howYouKnowMeHint')}
             </p>
           </div>
 

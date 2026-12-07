@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation } from 'react-router'
-import { useAuth } from './authContext'
+import WaitingForApproval from '../components/WaitingForApproval'
+import { isApproved, useAuth } from './authContext'
 
 type Props = {
   children: ReactNode
@@ -9,7 +10,9 @@ type Props = {
 
 // Wraps pages only you can open, a bit like Laravel's auth middleware on a route.
 // Signed in: shows the page. Signed out: sends you to the sign-in page and remembers
-// where you were going. Still checking: shows a short message.
+// where you were going. Still checking: shows a short message. Signed in but still waiting for the
+// owner's approval: the waiting screen instead of the page, so the tracker doesn't even download.
+// The API turns a waiting account away too (403), so this is for the screen, not for safety.
 export default function RequireAuth({ children }: Props) {
   const { t } = useTranslation()
   const { auth } = useAuth()
@@ -27,6 +30,10 @@ export default function RequireAuth({ children }: Props) {
   if (auth.status === 'signedOut') {
     // replace: the sign-in page takes this page's place in the history, so Back doesn't loop
     return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />
+  }
+
+  if (!isApproved(auth.user)) {
+    return <WaitingForApproval user={auth.user} />
   }
 
   return children

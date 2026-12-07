@@ -89,9 +89,16 @@ export default function AuthProvider({ children }: Props) {
     window.location.assign('/')
   }, [])
 
+  // Asks again, for an account waiting for approval. Once approved, the API's answer also renews
+  // the login cookie, so the tracker opens straight away. Throws if the API can't be reached.
+  const refreshUser = useCallback(async () => {
+    const user = await fetchCurrentUser()
+    setAuth(toAuthState(user))
+  }, [])
+
   // useMemo keeps the same object between renders unless something in it changed,
   // so the components that use it don't re-render for nothing
-  const value = useMemo(() => ({ auth, signIn, signOut }), [auth, signIn, signOut])
+  const value = useMemo(() => ({ auth, signIn, signOut, refreshUser }), [auth, signIn, signOut, refreshUser])
 
   // In React 19 a context can be used directly as its own provider
   return <AuthContext value={value}>{children}</AuthContext>

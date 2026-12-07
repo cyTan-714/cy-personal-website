@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import PageHeader from '../components/PageHeader'
+import ResendConfirmation from '../components/ResendConfirmation'
 import { primaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { isEmailNotConfirmed } from '../lib/accounts'
 
 export default function SignIn() {
   const { t } = useTranslation()
@@ -20,6 +22,8 @@ export default function SignIn() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  // The email that signed in with the right password but isn't confirmed yet, to send the link to again
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null)
 
   // Once signed in, go to the page that sent you here, or to your dashboard.
   // This comes after all the hooks above, because hooks must run on every render.
@@ -31,12 +35,17 @@ export default function SignIn() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault() // stop the browser's own submit, which would reload the page
     setError(null)
+    setUnconfirmed(null)
     setSubmitting(true)
     try {
       // If it works, the sign-in state changes and the <Navigate> above moves you on
       await signIn(email, password)
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      if (isEmailNotConfirmed(err)) {
+        setUnconfirmed(email)
+      } else {
+        setError(err instanceof Error ? err.message : String(err))
+      }
     } finally {
       setSubmitting(false)
     }
@@ -67,9 +76,18 @@ export default function SignIn() {
         </div>
 
         <div>
-          <label htmlFor="password" className={fieldLabel}>
-            {t('auth.password')}
-          </label>
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="password" className={fieldLabel}>
+              {t('auth.password')}
+            </label>
+            {/* min-h-11 with -my-3: a 44px tall tap area that doesn't push the field down */}
+            <Link
+              to="/forgot-password"
+              className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-accent-700 hover:underline dark:text-accent-400"
+            >
+              {t('accounts.forgot.link')}
+            </Link>
+          </div>
           <input
             id="password"
             name="password"
@@ -87,6 +105,14 @@ export default function SignIn() {
           <p role="alert" className={formError}>
             {error}
           </p>
+        )}
+
+        {/* The right password, but the email isn't confirmed: say so, and offer a new link */}
+        {unconfirmed && (
+          <div role="alert" className="space-y-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">
+            <p>{t('accounts.unconfirmed')}</p>
+            <ResendConfirmation email={unconfirmed} />
+          </div>
         )}
 
         <button

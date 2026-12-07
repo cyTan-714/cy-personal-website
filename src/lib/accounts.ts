@@ -1,0 +1,53 @@
+import i18n from '../i18n'
+import { ApiError, apiFetch } from './api'
+
+// The API's limit on the "How do you know me?" box
+export const HOW_YOU_KNOW_ME_MAX = 500
+
+// One account on the owner's Members page (GET /api/members)
+export type Member = {
+  id: string
+  email: string
+  displayName: string | null
+  howYouKnowMe: string | null
+  createdAt: string
+  approvedAt: string | null
+  isOwner: boolean
+}
+
+export type MembersList = {
+  waiting: Member[]
+  approved: Member[]
+}
+
+// Signing in with the right password but an email that isn't confirmed yet: the API answers 403 with
+// "code": "emailNotConfirmed", so the page can offer to send the link again
+export function isEmailNotConfirmed(error: unknown) {
+  return error instanceof ApiError && error.status === 403 && error.problem?.code === 'emailNotConfirmed'
+}
+
+// Confirms an email from the link's user and token. Opening the page runs its effect twice in
+// development (React's StrictMode), and two requests at once can trip over each other in the API, so
+// the same link shares one request.
+const confirming = new Map<string, Promise<void>>()
+export function confirmEmail(userId: string, token: string) {
+  const key = `${userId}:${token}`
+  let request = confirming.get(key)
+  if (!request) {
+    request = apiFetch<void>('/api/auth/confirm-email', { method: 'POST', body: { userId, token } })
+    // A failed request may be tried again ("Try again"), so only a success stays shared
+    request.catch(() => confirming.delete(key))
+    confirming.set(key, request)
+  }
+  return request
+}
+
+// A member's name, or the start of their email when they didn't give one
+export function memberName(member: Pick<Member, 'displayName' | 'email'>) {
+  return member.displayName?.trim() || member.email.split('@')[0]
+}
+
+// "7 Dec 2026" from the API's UTC time
+export function formatJoinDate(isoTime: string) {
+  return new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(isoTime))
+}

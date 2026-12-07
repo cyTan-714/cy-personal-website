@@ -107,7 +107,7 @@
     "checking": "Checking your sign-in…",
     "cookieBlocked": "The password was right, but this browser didn't keep the sign-in cookie. Sign in on tancheeyang.com rather than a preview link.",
     "signUpTitle": "Create an account",
-    "signUpIntro": "Sign-up is switched off most of the time. It opens only when I turn it on in the API's settings.",
+    "signUpIntro": "I look at each new account myself before letting it in. Sign up, confirm your email, and I'll email you when you're in.",
     "checkingSignUp": "Checking whether sign-up is open…",
     "signUpClosed": "Sign-up is closed",
     "signUpClosedMessage": "New accounts can't be created right now. You can still look around the rest of the site.",
@@ -121,6 +121,81 @@
     "account": "Account",
     "signOut": "Sign out",
     "signingOut": "Signing out…"
+  },
+  "accounts": {
+    "howYouKnowMe": "How do you know me?",
+    "howYouKnowMeHint": "A sentence is enough: where we met, or who sent you here. Only I read it.",
+    "unconfirmed": "Confirm your email address first: open the link in the email I sent you. Can't find it? Check your spam folder, or get a new link.",
+    "checkEmail": {
+      "title": "Check your email",
+      "sentTo": "I've sent a link to",
+      "next": "Open it to confirm your email address. Then I'll look at your sign-up, and email you when you're in.",
+      "noEmail": "Nothing after a few minutes? Check your spam folder, or get a new link. Accounts that aren't confirmed within a week are deleted."
+    },
+    "resend": {
+      "button": "Send the link again",
+      "sending": "Sending…",
+      "sent": "If that email has an account waiting to be confirmed, a new link is on its way. Links work for a day."
+    },
+    "confirm": {
+      "title": "Confirm your email",
+      "confirming": "Confirming your email address…",
+      "done": "Your email is confirmed",
+      "doneText": "Thanks! I'll look at your sign-up soon, and email you when you're in. You can sign in now to see where it stands.",
+      "invalid": "This link doesn't work",
+      "invalidText": "It may be more than a day old, or cut short by your email app. Sign in with your email and password to get a new one.",
+      "retry": "Try again"
+    },
+    "waiting": {
+      "title": "Waiting for approval",
+      "text": "Thanks for signing up, {{name}}. I look at each new account myself before letting it in, so this can take a day or two.",
+      "email": "I'll email you when you're in, at",
+      "checkAgain": "Check again",
+      "checking": "Checking…",
+      "stillWaiting": "Still waiting. I'll email you as soon as you're in.",
+      "meanwhile": "In the meantime:",
+      "seeTracker": "see what a shared tracker looks like"
+    },
+    "members": {
+      "title": "Members",
+      "intro": "Who signed up, and who's in. Only accounts that confirmed their email are listed.",
+      "loading": "Loading members…",
+      "waiting_one": "Waiting · {{count}}",
+      "waiting_other": "Waiting · {{count}}",
+      "approved_one": "Members · {{count}}",
+      "approved_other": "Members · {{count}}",
+      "nobodyWaiting": "Nobody is waiting.",
+      "signedUp": "Signed up {{date}}",
+      "nothingWritten": "(Nothing written)",
+      "approve": "Approve",
+      "reject": "Reject",
+      "you": "You",
+      "rejectTitle": "Reject {{name}}?",
+      "rejectText": "Their account is deleted, and they don't get an email. They can sign up again.",
+      "cancel": "Cancel"
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset your password",
+      "intro": "Type the email you signed up with, and I'll send you a link to choose a new password.",
+      "send": "Send the link",
+      "sending": "Sending…",
+      "sentTo": "If there's an account for ",
+      "sentToEnd": ", a link to reset its password is on its way. It works for an hour.",
+      "noEmail": "Nothing after a few minutes? Check your spam folder, or try again in a couple of minutes.",
+      "backToSignIn": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "save": "Save new password",
+      "saving": "Saving…",
+      "done": "Your password is changed",
+      "doneText": "Sign in with your new password. Anywhere else you were signed in will be signed out within a few minutes.",
+      "invalid": "This link doesn't work",
+      "invalidText": "Reset links work for an hour, and only once. Ask for a new one.",
+      "askAgain": "Get a new link"
+    }
   },
   "stats": {
     "title": "Visitor stats",
@@ -307,7 +382,10 @@
       "publicPage": "Public tracker page",
       "publicPageText": "What visitors see of your training",
       "statsText": "Who visited the site, and from where",
-      "onlyYou": "Only you",
+      "ownerTools": "Owner privileges",
+      "membersText": "Let new sign-ups in, or turn them away",
+      "waitingBadge_one": "{{count}} waiting",
+      "waitingBadge_other": "{{count}} waiting",
       "site": "The website"
     },
     "start": {
