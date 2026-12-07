@@ -109,7 +109,8 @@ Version numbers are names, not the order we build in.
 - Part 36, API, done: sign-up asks how you know me and emails a link to confirm your address; confirmed accounts wait for my approval and can't see anything members see until then; Members endpoints to approve or reject; unconfirmed accounts are deleted after a week. Emails go to the log for now.
 - Part 37, site, done: the "How do you know me?" box, "Check your email", the confirm page, "Waiting for approval", and a Members page under a new "Owner privileges" section on More (with the visitor stats).
 - Part 38, done: forgot password. "Forgot password?" on Sign in emails a link that works for an hour and only once; choosing a new password signs you out everywhere else within a few minutes and emails you that it changed.
-- Next: sending real emails through Resend (Part 39). Then sign-up opens.
+- Part 39, done: real emails. The API sends them through Resend from no-reply@tancheeyang.com once its key is set, and keeps writing them to the console when it isn't.
+- Next: turning sign-up on (`Auth__AllowRegistration`) once a real email has been tested. Then v6: the community feed and /u/handle profiles.
 
 **Then: v6, community.** A feed of members' sessions, and profiles at `/u/handle`.
 
