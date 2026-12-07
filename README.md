@@ -99,8 +99,8 @@ Where the site is heading. Part numbers are the commits on the way; versions are
 - Done: a smaller first download. The tracker and the public tracker pages download when first opened, so the home page loads less than before.
 - What new members see, in three parts (mockups in the design canvas):
   - A, done: empty states on Home (Up next, Recent), History and Body weight, with a link to the public tracker as an example of sharing.
-  - B: the API's welcome flags (WelcomeDismissedAt and SetUpAt) and showWelcome on /api/dashboard.
-  - C: the welcome card on Home and a first-time setup page.
+  - B, API, done: new accounts start with no workouts (Push, Pull and Leg day become templates), and the welcome card's flags.
+  - C, done: the welcome card on Home, a first-time setup page (/dashboard/setup), and "Start from" a template on a new workout. That closes v2.
 
 **v3: runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones. The dashboard already shows it as "Coming in v3".
 

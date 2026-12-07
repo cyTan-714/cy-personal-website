@@ -66,7 +66,24 @@ export type SaveWorkout = {
   exerciseIds: number[]
 }
 
-// weeklyTarget: how many sessions a week you're aiming for, gym and bouldering together
+// Push, Pull or Leg day as a template, to start a new workout from (GET /api/workouts/starters)
+export type StarterTemplate = {
+  name: string
+  exercises: WorkoutExercise[]
+}
+
+// Whether the workout form still holds exactly this template: same name, same exercises, same order
+export function matchesStarter(template: StarterTemplate, name: string, exerciseIds: number[]) {
+  return (
+    name.trim() === template.name &&
+    exerciseIds.length === template.exercises.length &&
+    template.exercises.every((exercise, index) => exercise.exerciseId === exerciseIds[index])
+  )
+}
+
+// weeklyTarget: how many sessions a week you're aiming for, gym and bouldering together.
+// setUp: whether you've saved the first-time setup; sending true marks it saved. An API from before
+// it leaves it out.
 export type TrackerSettings = {
   restTimerOn: boolean
   restSeconds: number
@@ -75,6 +92,7 @@ export type TrackerSettings = {
   dumbbellStep: number
   machineStep: number
   weeklyTarget: number
+  setUp?: boolean
 }
 
 export const getExercises = () => apiFetch<Exercise[]>('/api/exercises')
@@ -99,6 +117,8 @@ export const createWorkout = (workout: SaveWorkout) =>
 
 export const updateWorkout = (id: number, workout: SaveWorkout) =>
   apiFetch<Workout>(`/api/workouts/${id}`, { method: 'PUT', body: workout })
+
+export const getStarterWorkouts = () => apiFetch<StarterTemplate[]>('/api/workouts/starters')
 
 export const deleteWorkout = (id: number) => apiFetch<void>(`/api/workouts/${id}`, { method: 'DELETE' })
 
@@ -747,6 +767,13 @@ export type Dashboard = {
   pyramid: GradePyramid | null
   records: PersonalRecord[]
   recentSessions: SessionListItem[]
+  // Whether Home shows the welcome card (no sessions yet, and not closed), and whether the first-time
+  // setup was saved. An API from before them leaves both out, which reads as no card.
+  showWelcome?: boolean
+  setUp?: boolean
 }
 
 export const getDashboard = () => apiFetch<Dashboard>('/api/dashboard')
+
+// Closes the welcome card for good, on every device
+export const dismissWelcome = () => apiFetch<void>('/api/dashboard/welcome/dismiss', { method: 'POST' })

@@ -394,6 +394,8 @@
     },
     "edit": {
       "newTitle": "New workout",
+      "startFrom": "Start from",
+      "startFromHint": "Fills in the name and exercises. Change anything before you save.",
       "editTitle": "Edit workout",
       "back": "Your workouts",
       "loading": "Loading the workout…",
@@ -450,6 +452,30 @@
       "create": "Add exercise",
       "saving": "Saving…",
       "cancel": "Cancel"
+    },
+    "welcome": {
+      "title": "Welcome to your tracker",
+      "text": "Only you see what you log, until you choose otherwise.",
+      "close": "Close the welcome",
+      "setUp": "Set your week",
+      "setUpTime": "30 seconds",
+      "setUpAction": "Set up",
+      "change": "Change",
+      "firstSession": "Log your first session",
+      "logAction": "Log",
+      "weighIn": "Weigh in",
+      "ifYouLike": "if you like",
+      "weighInAction": "Weigh in",
+      "done": "done"
+    },
+    "setup": {
+      "title": "Set up your week",
+      "intro": "Three quick choices. You can change any of them later in Settings.",
+      "whoSees": "Who sees new sessions",
+      "perSession": "You can still choose for each one when you save it.",
+      "save": "Save",
+      "stepsNote": "Weight steps for each kind of equipment are in Settings.",
+      "openSettings": "Open Settings"
     },
     "settings": {
       "title": "Tracker settings",

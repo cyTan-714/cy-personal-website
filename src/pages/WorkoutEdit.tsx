@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
-import { accentButton, rowIconButton, secondaryButton } from '../components/buttonStyles'
+import { accentButton, choiceButton, choiceChosen, choiceIdle, rowIconButton, secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import ExerciseDialog from '../components/tracker/ExerciseDialog'
@@ -20,9 +20,12 @@ import {
   describeExercise,
   formatKg,
   getExercises,
+  getStarterWorkouts,
   getWorkout,
+  matchesStarter,
   updateWorkout,
   type Exercise,
+  type StarterTemplate,
   type Workout,
 } from '../lib/tracker'
 
@@ -52,6 +55,8 @@ function WorkoutForm({ workoutId }: FormProps) {
   const [workout, setWorkout] = useState<Workout | null>(null)
   const [name, setName] = useState('')
   const [exerciseIds, setExerciseIds] = useState<number[]>([])
+  // Push, Pull and Leg day, to start a new workout from. Empty when editing, or if they didn't load.
+  const [starters, setStarters] = useState<StarterTemplate[]>([])
 
   const [loadError, setLoadError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -60,13 +65,19 @@ function WorkoutForm({ workoutId }: FormProps) {
   const [details, setDetails] = useState<Exercise | null>(null) // the exercise whose dialog is open
   const [confirmDelete, setConfirmDelete] = useState(false)
 
-  // Load the exercises, and the workout when editing one, both at the same time
+  // Load the exercises, and the workout when editing one (or the starter templates for a new one), all
+  // at the same time. The templates are only a shortcut, so the form works without them.
   useEffect(() => {
     let cancelled = false
-    Promise.all([getExercises(), workoutId === null ? null : getWorkout(workoutId)])
-      .then(([allExercises, loaded]) => {
+    Promise.all([
+      getExercises(),
+      workoutId === null ? null : getWorkout(workoutId),
+      workoutId === null ? getStarterWorkouts().catch(() => []) : [],
+    ])
+      .then(([allExercises, loaded, templates]) => {
         if (cancelled) return
         setExercises(allExercises)
+        setStarters(templates)
         if (loaded) {
           setWorkout(loaded)
           setName(loaded.name)
@@ -86,6 +97,15 @@ function WorkoutForm({ workoutId }: FormProps) {
   const { listRef, drag, gripProps, itemProps } = useDragReorder(move)
   const exerciseById = new Map((exercises ?? []).map((exercise) => [exercise.id, exercise]))
   const canSave = name.trim() !== '' && exerciseIds.length > 0 && busy === null
+  // "Start from" shows while the form is empty or still exactly a template, so picking one can never
+  // throw away changes you've made
+  const formIsBlank = name.trim() === '' && exerciseIds.length === 0
+  const showStarters = starters.length > 0 && (formIsBlank || starters.some((template) => matchesStarter(template, name, exerciseIds)))
+
+  function startFrom(template: StarterTemplate) {
+    setName(template.name)
+    setExerciseIds(template.exercises.map((exercise) => exercise.exerciseId))
+  }
 
   // Moves an exercise to another place, by dragging its grip or with the arrows. It's saved with the form.
   function move(from: number, to: number) {
@@ -165,6 +185,33 @@ function WorkoutForm({ workoutId }: FormProps) {
 
       {exercises && (
         <form onSubmit={handleSave} className={`${tile} max-w-2xl space-y-6 p-4 sm:p-6`}>
+          {showStarters && (
+            <div>
+              <p id="start-from" className={fieldLabel}>
+                {t('tracker.edit.startFrom')}
+              </p>
+              <div role="group" aria-labelledby="start-from" aria-describedby="start-from-hint" className="mt-2 flex flex-wrap gap-2">
+                {starters.map((template) => {
+                  const chosen = matchesStarter(template, name, exerciseIds)
+                  return (
+                    <button
+                      key={template.name}
+                      type="button"
+                      aria-pressed={chosen}
+                      onClick={() => startFrom(template)}
+                      className={`${choiceButton} ${chosen ? choiceChosen : choiceIdle}`}
+                    >
+                      {template.name}
+                    </button>
+                  )
+                })}
+              </div>
+              <p id="start-from-hint" className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+                {t('tracker.edit.startFromHint')}
+              </p>
+            </div>
+          )}
+
           <div>
             <label htmlFor="workout-name" className={fieldLabel}>
               {t('tracker.edit.name')}

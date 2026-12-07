@@ -3,25 +3,16 @@ import { useTranslation } from 'react-i18next'
 import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
-import { choiceButton, choiceChosen, choiceIdle, stepperButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
+import RestTimerSetting from '../components/tracker/RestTimerSetting'
 import StepStepper from '../components/tracker/StepStepper'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
+import WeeklyTargetSetting from '../components/tracker/WeeklyTargetSetting'
 import { usePageMeta } from '../hooks/usePageMeta'
-import {
-  REST_OPTIONS,
-  formatRest,
-  getSettings,
-  saveSettings,
-  type TrackerSettings,
-} from '../lib/tracker'
+import { getSettings, saveSettings, type TrackerSettings } from '../lib/tracker'
 
 type StepKey = 'barbellStep' | 'dumbbellStep' | 'machineStep'
-
-// The weekly target the API takes: 1 to 14 sessions a week
-const MIN_TARGET = 1
-const MAX_TARGET = 14
 
 // The three weight steps: which setting, its name, and a hint about what uses it
 const STEP_ROWS = [
@@ -119,109 +110,21 @@ export default function Settings() {
         <div className="max-w-2xl space-y-4">
           <section className={`${tile} p-6`}>
             <SectionHeading>{t('tracker.settings.weeklyTargetTitle')}</SectionHeading>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p id="weekly-target-label" className="font-medium text-slate-900 dark:text-white">
-                  {t('tracker.settings.weeklyTarget')}
-                </p>
-                <p id="weekly-target-hint" className="text-sm text-slate-500 dark:text-slate-400">
-                  {t('tracker.settings.weeklyTargetHint')}
-                </p>
-              </div>
-              <div
-                role="group"
-                aria-labelledby="weekly-target-label"
-                aria-describedby="weekly-target-hint"
-                className="flex shrink-0 items-center gap-1"
-              >
-                <button
-                  type="button"
-                  aria-label={t('tracker.settings.fewerSessions')}
-                  disabled={settings.weeklyTarget <= MIN_TARGET}
-                  onClick={() => save({ ...settings, weeklyTarget: settings.weeklyTarget - 1 })}
-                  className={stepperButton}
-                >
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                    <path d="M5 12h14" />
-                  </svg>
-                </button>
-                <span aria-live="polite" className="min-w-24 text-center font-display text-base font-semibold text-slate-900 tabular-nums dark:text-white">
-                  {t('tracker.settings.sessionsAWeek', { count: settings.weeklyTarget })}
-                </span>
-                <button
-                  type="button"
-                  aria-label={t('tracker.settings.moreSessions')}
-                  disabled={settings.weeklyTarget >= MAX_TARGET}
-                  onClick={() => save({ ...settings, weeklyTarget: settings.weeklyTarget + 1 })}
-                  className={stepperButton}
-                >
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                    <path d="M5 12h14" />
-                    <path d="M12 5v14" />
-                  </svg>
-                </button>
-              </div>
+            <div className="mt-4">
+              <WeeklyTargetSetting value={settings.weeklyTarget} onChange={(weeklyTarget) => save({ ...settings, weeklyTarget })} />
             </div>
           </section>
 
           <section className={`${tile} p-6`}>
             <SectionHeading>{t('tracker.settings.duringSession')}</SectionHeading>
-            <div className="mt-4 flex items-center gap-4">
-              <div className="min-w-0 flex-1">
-                <p id="rest-timer-label" className="font-medium text-slate-900 dark:text-white">
-                  {t('tracker.settings.restTimer')}
-                </p>
-                <p id="rest-timer-hint" className="text-sm text-slate-500 dark:text-slate-400">
-                  {t('tracker.settings.restTimerHint')}
-                </p>
-              </div>
-              {/* role="switch" tells screen readers this is an on/off switch, and aria-checked says which */}
-              <button
-                type="button"
-                role="switch"
-                aria-checked={settings.restTimerOn}
-                aria-labelledby="rest-timer-label"
-                aria-describedby="rest-timer-hint"
-                onClick={() => save({ ...settings, restTimerOn: !settings.restTimerOn })}
-                className="inline-flex h-11 w-16 shrink-0 items-center justify-center rounded-full"
-              >
-                <span
-                  className={`relative block h-8 w-13 rounded-full transition ${
-                    settings.restTimerOn ? 'bg-accent-700 dark:bg-accent-400' : 'bg-slate-300 dark:bg-slate-700'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-1 left-1 size-6 rounded-full bg-white shadow transition-transform ${
-                      settings.restTimerOn ? 'translate-x-5' : ''
-                    }`}
-                  />
-                </span>
-              </button>
+            <div className="mt-4">
+              <RestTimerSetting
+                on={settings.restTimerOn}
+                seconds={settings.restSeconds}
+                onToggle={(restTimerOn) => save({ ...settings, restTimerOn })}
+                onSeconds={(restSeconds) => save({ ...settings, restSeconds })}
+              />
             </div>
-
-            {settings.restTimerOn && (
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <span id="rest-length-label" className="text-sm font-medium text-slate-900 dark:text-white">
-                  {t('tracker.settings.restLength')}
-                </span>
-                <div role="group" aria-labelledby="rest-length-label" className="flex flex-wrap gap-2">
-                  {REST_OPTIONS.map((seconds) => (
-                    <button
-                      key={seconds}
-                      type="button"
-                      aria-pressed={settings.restSeconds === seconds}
-                      aria-label={t('tracker.settings.seconds', { count: seconds })}
-                      onClick={() => save({ ...settings, restSeconds: seconds })}
-                      className={`${choiceButton} font-display tabular-nums ${
-                        settings.restSeconds === seconds ? choiceChosen : choiceIdle
-                      }`}
-                    >
-                      {formatRest(seconds)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </section>
 
           <section className={`${tile} p-6`}>
