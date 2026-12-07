@@ -1,7 +1,12 @@
-import type { Cover } from '../content/types'
+import type { Cover, Screenshot } from '../content/types'
+import PhoneFrame from './PhoneFrame'
+
+// 'banner' is the wide picture at the top of a project's page; only the phones use more room there
+type Size = 'card' | 'banner'
 
 type Props = {
   cover: Cover
+  size?: Size
 }
 
 // The two pill looks used in the pictures, written once
@@ -63,11 +68,52 @@ function TagsCover({ items }: { items: string[] }) {
   )
 }
 
+// Up to three phones fanned out and cut off by the bottom edge, as if rising out of the card,
+// on a soft accent glow. The card around it has the group class, so hovering the card fans the
+// phones out a little more and lifts the front one. Moves use the translate and rotate properties,
+// not transform, so they don't fight the card's own reveal animation. motion-safe: leaves them
+// still for visitors who asked for less motion.
+function PhonesCover({ screens, size }: { screens: Screenshot[]; size: Size }) {
+  const [front, left, right] = screens
+  const banner = size === 'banner'
+  const move = 'motion-safe:transition-[translate,rotate] motion-safe:duration-500 motion-safe:ease-out'
+  return (
+    <div
+      aria-hidden="true"
+      className={`dot-grid relative overflow-hidden bg-slate-100 [--dot-size:16px] dark:bg-slate-800/50 ${banner ? 'h-80 sm:h-96' : 'h-64'}`}
+    >
+      <div className="absolute inset-0 bg-radial-[ellipse_at_50%_100%] from-accent-400/35 to-transparent to-70% dark:from-accent-500/25" />
+      {left && (
+        <PhoneFrame
+          screen={left}
+          decorative
+          className={`absolute left-1/2 top-[16%] w-[31%] -translate-x-[122%] -rotate-12 group-hover:-translate-x-[132%] group-hover:-rotate-[15deg] ${banner ? 'max-w-52' : 'max-w-36'} ${move}`}
+        />
+      )}
+      {right && (
+        <PhoneFrame
+          screen={right}
+          decorative
+          className={`absolute left-1/2 top-[16%] w-[31%] translate-x-[22%] rotate-12 group-hover:translate-x-[32%] group-hover:rotate-[15deg] ${banner ? 'max-w-52' : 'max-w-36'} ${move}`}
+        />
+      )}
+      <PhoneFrame
+        screen={front}
+        decorative
+        className={`absolute left-1/2 top-[7%] z-10 w-[37%] -translate-x-1/2 group-hover:-translate-y-2 ${banner ? 'max-w-60' : 'max-w-44'} ${move}`}
+      />
+    </div>
+  )
+}
+
 // The picture at the top of a project card. cover.kind says which kind to draw,
 // and after checking it TypeScript knows which fields exist (steps, url, items…).
 // aria-hidden: it's decoration, the card's text already says the same things.
 // min-h-42: at least 168px tall, but it can grow if the picture needs more room (on phones).
-export default function ProjectCover({ cover }: Props) {
+export default function ProjectCover({ cover, size = 'card' }: Props) {
+  if (cover.kind === 'phones') {
+    return <PhonesCover screens={cover.screens} size={size} />
+  }
   return (
     <div
       aria-hidden="true"

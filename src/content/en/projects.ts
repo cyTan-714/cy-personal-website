@@ -1,4 +1,38 @@
-import type { Project } from '../types'
+import type { Project, Screenshot } from '../types'
+
+// The tracker's screens, made with a demo account: the member, the gym and the sessions are made up
+const trackerScreens: Record<'live' | 'bouldering' | 'home' | 'history' | 'saved', Screenshot> = {
+  live: {
+    src: '/images/tracker/live',
+    title: 'Live logging',
+    caption: "One set at a time: last time's numbers are filled in, − and + change them, and the rest timer starts on Done.",
+    alt: 'A gym session on a phone: Romanian deadlift, set 2 of 4 at 67.5 kg for 8 reps, with a rest timer at 1:24.',
+  },
+  bouldering: {
+    src: '/images/tracker/bouldering',
+    title: 'Bouldering',
+    caption: 'Pick a grade, count the attempts and tap Flash or Sent. Every problem lands in the list with its hold colour.',
+    alt: 'A bouldering session on a phone: 6 sends, hardest V4, and the problems logged so far.',
+  },
+  home: {
+    src: '/images/tracker/home',
+    title: 'Home',
+    caption: 'What to do next, the week against your target, the streak and body weight, all on one screen.',
+    alt: 'The tracker home screen: Up next is Leg day, and this week shows 3 of 4 sessions with 9.6 t lifted.',
+  },
+  history: {
+    src: '/images/tracker/history',
+    title: 'History',
+    caption: 'Every session, newest first, with who can see it. A PR badge marks the ones that set a record.',
+    alt: 'The history screen: gym and bouldering sessions by month, two of them marked PR.',
+  },
+  saved: {
+    src: '/images/tracker/saved',
+    title: 'Saved',
+    caption: 'New records get a moment of their own, and the session can go straight to an Instagram Story.',
+    alt: 'The saved screen: two new personal records, a squat of 82.5 kg for 5 and a Romanian deadlift of 67.5 kg for 8.',
+  },
+}
 
 export const projects: Project[] = [
   {
@@ -99,7 +133,12 @@ export const projects: Project[] = [
     title: 'Exercise tracker',
     kind: 'personal',
     inProgress: true,
-    cover: { kind: 'tags', items: ['Gym', 'Bouldering', 'Sharing', 'Members'] },
+    cover: { kind: 'phones', screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.saved] },
+    gallery: {
+      title: 'A look inside',
+      intro: 'The tracker is for members, so here it is with a demo account. Swipe or use the arrows.',
+      screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.home, trackerScreens.history, trackerScreens.saved],
+    },
     summary: 'A gym and bouldering tracker that members log on their phones, choosing who sees each session.',
     overview:
       "I'm at the gym or bouldering most weeks, so I built a tracker I'd actually use every day. It started as my own log and now has member accounts: each member gets their own tracker on their phone and picks who can see each session. You don't need an account to see the sessions I share on my public Tracker page. Next come a feed of members' sessions and profile pages, then runs and hikes with maps and privacy zones.",

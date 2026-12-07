@@ -36,7 +36,36 @@
     "buildingWith": "Building with",
     "copyFailed": "Couldn't copy",
     "featured": "Featured projects",
-    "allProjects": "All projects"
+    "allProjects": "All projects",
+    "training": {
+      "title": "Lately in training",
+      "loading": "Loading…",
+      "waking": "Waking up…",
+      "live": "Live",
+      "noReply": "No reply",
+      "notShared": "Not shared yet",
+      "wakingText": "The free server is waking up. This can take about a minute, and the tile fills in by itself.",
+      "errorText": "The server didn't answer just now. It may still be waking up.",
+      "tryAgain": "Try again",
+      "notSharedText": "My training log isn't public yet. Check back soon.",
+      "streak_one": "week in a row",
+      "streak_other": "weeks in a row",
+      "thisWeek": "This week: {{done}} of {{target}} sessions",
+      "gridLabel_one": "The last {{weeks}} weeks of training: {{count}} session",
+      "gridLabel_other": "The last {{weeks}} weeks of training: {{count}} sessions",
+      "lastShared": "Last shared",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "daysAgo_one": "{{count}} day ago",
+      "daysAgo_other": "{{count}} days ago",
+      "lifted": "{{value}} t lifted",
+      "sends_one": "{{count}} send",
+      "sends_other": "{{count}} sends",
+      "pr": "PR",
+      "prLabel": "Set a personal record",
+      "nothingYet": "No shared sessions yet.",
+      "seeAll": "See my training"
+    }
   },
   "about": {
     "title": "About",
@@ -63,7 +92,15 @@
     "pingIntro": "This site's API is a separate ASP.NET Core app running in Docker on Render. The button below calls it straight from your browser, and the API saves each ping in its Postgres database.",
     "pingNote": "It runs on Render's free plan, which puts it to sleep when nobody is using it, so the first ping after a quiet spell can take about a minute.",
     "pingReply": "Replied in {{seconds}} s · ping #{{number}}",
-    "pingError": "Could not reach the API ({{reason}}). It may still be waking up, so try again in a moment."
+    "pingError": "Could not reach the API ({{reason}}). It may still be waking up, so try again in a moment.",
+    "gallery": {
+      "eyebrow": "Screens",
+      "carousel": "carousel",
+      "previous": "Previous screen",
+      "next": "Next screen",
+      "show": "Show {{title}}",
+      "position": "{{number}} of {{total}}"
+    }
   },
   "resume": {
     "title": "Resume",
