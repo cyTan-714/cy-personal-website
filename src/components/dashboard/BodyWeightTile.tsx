@@ -9,7 +9,11 @@ type Props = {
   className?: string
 }
 
-const tileLink = 'mt-auto pt-4 text-sm font-medium text-accent-700 hover:underline dark:text-accent-400'
+// "Open body weight →" at the bottom. Below sm the tile is half a phone wide, so the line is hidden and
+// the link instead covers the whole tile (absolute, inset-0): tapping anywhere on it opens the page.
+// Screen readers still hear "Open body weight".
+const tileLink =
+  'mt-auto pt-4 text-sm font-medium text-accent-700 hover:underline max-sm:absolute max-sm:inset-0 max-sm:rounded-2xl dark:text-accent-400'
 
 // Your latest weigh-in, how far it's moved since your goal started, the last 12 weeks' 7-day
 // average as a small line, and how far along the goal you are
@@ -19,10 +23,10 @@ export default function BodyWeightTile({ weight, className }: Props) {
 
   if (!latest) {
     return (
-      <DashTile title={t('tracker.dashboard.bodyWeight')} className={className}>
+      <DashTile title={t('tracker.dashboard.bodyWeight')} className={className} compact>
         <p className="text-sm leading-relaxed">{t('tracker.dashboard.noWeighIns')}</p>
         <div className="mt-auto pt-4">
-          <Link to="/dashboard/weight" className={secondaryButton}>
+          <Link to="/dashboard/weight" className={`${secondaryButton} w-full justify-center text-center`}>
             {t('tracker.dashboard.logWeight')}
           </Link>
         </div>
@@ -58,10 +62,11 @@ export default function BodyWeightTile({ weight, className }: Props) {
           </span>
         )
       }
-      className={className}
+      className={`relative ${className ?? ''}`}
+      compact
     >
       <p className="flex items-baseline gap-1.5">
-        <span className="font-display text-4xl leading-none font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
+        <span className="font-display text-3xl leading-none sm:text-4xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
           {formatWeight(latest.weightKg)}
         </span>
         <span className="font-semibold text-slate-900 dark:text-white">kg</span>
@@ -101,9 +106,17 @@ export default function BodyWeightTile({ weight, className }: Props) {
 
       {goal && progress && goal.direction !== 'keep' && (
         <div className="mt-3">
-          <div className="flex justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>{t('tracker.dashboard.startKg', { weight: formatWeight(goal.startKg) })}</span>
-            <span>{t('tracker.dashboard.goalKg', { weight: formatWeight(goal.targetKg) })}</span>
+          <div className="flex flex-wrap justify-between gap-x-2 text-xs text-slate-500 dark:text-slate-400">
+            {/* Below sm, just the weights at each end ("64.2 kg", "68.0 kg"), so they fit on one line; the
+                bar's label still reads out the start and the goal, and the weight page has them in full */}
+            <span>
+              <span className="max-sm:hidden">{t('tracker.dashboard.startKg', { weight: formatWeight(goal.startKg) })}</span>
+              <span className="sm:hidden">{t('tracker.weight.pointValue', { weight: formatWeight(goal.startKg) })}</span>
+            </span>
+            <span>
+              <span className="max-sm:hidden">{t('tracker.dashboard.goalKg', { weight: formatWeight(goal.targetKg) })}</span>
+              <span className="sm:hidden">{t('tracker.weight.pointValue', { weight: formatWeight(goal.targetKg) })}</span>
+            </span>
           </div>
           <div
             role="img"
@@ -123,7 +136,9 @@ export default function BodyWeightTile({ weight, className }: Props) {
       )}
 
       <Link to="/dashboard/weight" className={tileLink}>
-        {t('tracker.dashboard.openWeight')} <span aria-hidden="true">→</span>
+        <span className="max-sm:sr-only">
+          {t('tracker.dashboard.openWeight')} <span aria-hidden="true">→</span>
+        </span>
       </Link>
     </DashTile>
   )

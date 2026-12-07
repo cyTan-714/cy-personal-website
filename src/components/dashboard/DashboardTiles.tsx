@@ -13,20 +13,21 @@ type Props = {
 }
 
 // The dashboard's numbers, in rows of tiles that wrap on smaller screens: this week, the streak
-// and body weight; the year of activity; then the grade pyramid, records and recent sessions
+// and body weight; the year of activity; then the grade pyramid, records and recent sessions.
+// The first row is a grid: below lg, This week takes the full width and Streak and Body weight share
+// the row under it; from lg up, all three sit in one row (This week twice as wide).
 export default function DashboardTiles({ dashboard, weight }: Props) {
   return (
     <>
-      <div className="flex flex-wrap gap-4">
-        <ThisWeekTile week={dashboard.thisWeek} today={dashboard.today} className="flex-[2_1_420px]" />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-[2fr_1fr_1fr]">
+        <ThisWeekTile week={dashboard.thisWeek} today={dashboard.today} className="col-span-2 lg:col-span-1" />
         <StreakTile
           streak={dashboard.streak}
           target={dashboard.thisWeek.target}
           days={dashboard.activity.days}
           thisWeek={dashboard.thisWeek.from}
-          className="flex-[1_1_220px]"
         />
-        <BodyWeightTile weight={weight} className="flex-[1_1_260px]" />
+        <BodyWeightTile weight={weight} />
       </div>
       <ActivityTile activity={dashboard.activity} today={dashboard.today} />
       <div className="flex flex-wrap gap-4">

@@ -862,7 +862,7 @@
       "thatsSessions_other": "That's {{count}} sessions this week",
       "streakNow_one": "so your streak is now {{count}} week.",
       "streakNow_other": "so your streak is now {{count}} weeks.",
-      "logWeight": "Log body weight",
+      "logWeight": "Log weight",
       "loading": "Loading your numbers…",
       "tryAgain": "Try again",
       "thisWeek": "This week",
@@ -888,6 +888,7 @@
       "streakStart_other": "Have {{count}} sessions in a week to start one.",
       "bestRun_one": "Your best run is {{count}} week.",
       "bestRun_other": "Your best run is {{count}} weeks.",
+      "streakInfo": "How your streak counts",
       "weeksChart": "Sessions per week over the last 10 weeks: {{counts}}, and {{current}} so far this week.",
       "bodyWeight": "Body weight",
       "goalPill": {
