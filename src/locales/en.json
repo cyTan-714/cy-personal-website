@@ -151,7 +151,8 @@
     "signUpClosed": "Sign-up is closed",
     "signUpClosedMessage": "New accounts can't be created right now. You can still look around the rest of the site.",
     "name": "Name",
-    "nameOptional": "Name (optional)",
+    "displayNameOptional": "Display name (optional)",
+    "displayNameHint": "Everyone sees it next to the sessions you share and your reviews. Never your email. Leave it empty to show “A member”.",
     "passwordHint": "At least 10 characters.",
     "signUp": "Create account",
     "signingUp": "Creating your account…",
@@ -170,7 +171,8 @@
       "title": "Check your email",
       "sentTo": "I've sent a link to",
       "next": "Open it to confirm your email address. Then I'll look at your sign-up, and email you when you're in.",
-      "noEmail": "Nothing after a few minutes? Check your spam folder, or get a new link. Accounts that aren't confirmed within a week are deleted."
+      "noEmail": "Nothing after a few minutes? Check your spam folder, or get a new link. Accounts that aren't confirmed within a week are deleted.",
+      "alreadyHaveAccount": "If this address already has an account, the email says how to sign in instead."
     },
     "resend": {
       "button": "Send the link again",
@@ -610,6 +612,10 @@
       "seconds_one": "{{count}} second",
       "seconds_other": "{{count}} seconds",
       "sharing": "Sharing",
+      "displayName": "Display name",
+      "saveName": "Save name",
+      "savingName": "Saving…",
+      "nameSaved": "Name saved",
       "defaultVisibility": "Default for new sessions",
       "weightSteps": "Weight steps",
       "weightStepsHint": "What the + kg button adds to the next set.",
