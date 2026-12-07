@@ -1,11 +1,19 @@
 import { createContext, useContext } from 'react'
 
 // What GET /api/auth/me sends back. isOwner is true for the site's owner (you), the only account
-// that can open the visitor stats.
+// that can open the visitor stats. approved is false while a new account waits for the owner to let it
+// in; an older API leaves it out, which counts as approved (see isApproved).
 export type User = {
   email: string
   displayName: string | null
   isOwner: boolean
+  approved?: boolean
+}
+
+// Whether this account is let in. Only an explicit false keeps it out, so the site keeps working with
+// an API from before approval existed.
+export function isApproved(user: User) {
+  return user.approved !== false
 }
 
 // Where sign-in stands. 'checking' while the site waits for the API's answer.
@@ -18,6 +26,8 @@ export type AuthContextValue = {
   auth: AuthState
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
+  // Asks the API again who is signed in, for "Check again" on the waiting screen
+  refreshUser: () => Promise<void>
 }
 
 // A context shares one value with every component inside its provider, without

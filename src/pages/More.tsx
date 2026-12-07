@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { apiFetch } from '../lib/api'
 import { siteLinks } from '../lib/siteLinks'
 
 type Row = {
@@ -12,7 +13,8 @@ type Row = {
   title: string
   text: string
   icon: ReactNode
-  badge?: string // a small label after the title, like "Only you"
+  badge?: string // a small label after the title, like "2 waiting"
+  badgeAccent?: boolean // the badge in the accent colour, for something that needs you
 }
 
 const sectionHeading = 'mb-1.5 font-sans text-xs font-semibold tracking-[0.06em] text-slate-500 uppercase dark:text-slate-400'
@@ -42,7 +44,13 @@ function LinkList({ rows }: { rows: Row[] }) {
               <span className="flex flex-wrap items-center gap-x-2 font-medium group-hover:text-accent-700 dark:group-hover:text-accent-400">
                 {row.title}
                 {row.badge && (
-                  <span className="rounded-full bg-slate-100 px-2 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <span
+                    className={`rounded-full px-2 text-[11px] font-semibold ${
+                      row.badgeAccent
+                        ? 'bg-accent-100 text-accent-800 dark:bg-accent-400/15 dark:text-accent-300'
+                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                    }`}
+                  >
                     {row.badge}
                   </span>
                 )}
@@ -66,15 +74,32 @@ function initialsOf(name: string) {
   return letters.join('').toUpperCase()
 }
 
-// The More tab: the tracker pages that don't need a tab of their own, your public page and visitor
-// stats (for the site's owner), your account with Sign out, and the website's other pages (on phones
+// The More tab: the tracker pages that don't need a tab of their own, your public page and the owner's
+// tools (for the site's owner), your account with Sign out, and the website's other pages (on phones
 // the tracker shows no menu, so they're here instead).
 export default function More() {
   const { t } = useTranslation()
   const { auth, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // How many sign-ups wait for the owner, for the badge on Members. Only the owner asks.
+  const [waiting, setWaiting] = useState(0)
   usePageMeta({ title: t('tracker.more.title') })
+
+  const isOwner = auth.status === 'signedIn' && auth.user.isOwner
+  useEffect(() => {
+    if (!isOwner) return
+    let cancelled = false
+    apiFetch<{ count: number }>('/api/members/waiting-count')
+      .then((result) => {
+        if (!cancelled) setWaiting(result.count)
+      })
+      // No badge is better than an error on the More page: the Members page says what went wrong
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [isOwner])
 
   // RequireAuth already checked this; after this line TypeScript knows auth.user exists
   if (auth.status !== 'signedIn') return null
@@ -146,8 +171,8 @@ export default function More() {
     },
   ]
 
-  // The public tracker page shows the site owner's training, and only the owner has visitor stats.
-  // Everyone else's own public page arrives with profiles (v6).
+  // The public tracker page shows the site owner's training. Everyone else's own public page arrives
+  // with profiles (v6).
   const yourPage: Row[] = user.isOwner
     ? [
         {
@@ -162,11 +187,31 @@ export default function More() {
             </Icon>
           ),
         },
+      ]
+    : []
+
+  // What only the site's owner can do: read the visitor stats and let new members in
+  const ownerTools: Row[] = user.isOwner
+    ? [
+        {
+          to: '/dashboard/members',
+          title: t('accounts.members.title'),
+          text: t('tracker.more.membersText'),
+          badge: waiting > 0 ? t('tracker.more.waitingBadge', { count: waiting }) : undefined,
+          badgeAccent: true,
+          icon: (
+            <Icon>
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </Icon>
+          ),
+        },
         {
           to: '/dashboard/stats',
           title: t('stats.title'),
           text: t('tracker.more.statsText'),
-          badge: t('tracker.more.onlyYou'),
           icon: (
             <Icon>
               <path d="M3 3v16a2 2 0 0 0 2 2h16" />
@@ -199,6 +244,15 @@ export default function More() {
             {t('tracker.more.yourPage')}
           </h2>
           <LinkList rows={yourPage} />
+        </section>
+      )}
+
+      {ownerTools.length > 0 && (
+        <section aria-labelledby="more-owner">
+          <h2 id="more-owner" className={sectionHeading}>
+            {t('tracker.more.ownerTools')}
+          </h2>
+          <LinkList rows={ownerTools} />
         </section>
       )}
 

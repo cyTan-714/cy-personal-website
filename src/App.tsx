@@ -5,6 +5,7 @@ import RequireOwner from './auth/RequireOwner'
 import Layout from './components/Layout'
 import { lazyPage } from './lib/lazyPage'
 import About from './pages/About'
+import ConfirmEmail from './pages/ConfirmEmail'
 import Contact from './pages/Contact'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
@@ -23,6 +24,7 @@ const TrackerLayout = lazyPage(() => tracker().then((pages) => pages.TrackerLayo
 const Dashboard = lazyPage(() => tracker().then((pages) => pages.Dashboard))
 const More = lazyPage(() => tracker().then((pages) => pages.More))
 const Stats = lazyPage(() => tracker().then((pages) => pages.Stats))
+const Members = lazyPage(() => tracker().then((pages) => pages.Members))
 const Workouts = lazyPage(() => tracker().then((pages) => pages.Workouts))
 const WorkoutEdit = lazyPage(() => tracker().then((pages) => pages.WorkoutEdit))
 const Settings = lazyPage(() => tracker().then((pages) => pages.Settings))
@@ -66,6 +68,8 @@ export default function App() {
           <Route path="places/:slug" element={<PlaceDetail />} />
           <Route path="sign-in" element={<SignIn />} />
           <Route path="sign-up" element={<SignUp />} />
+          {/* Where the link in the confirmation email lands, signed in or not */}
+          <Route path="confirm-email" element={<ConfirmEmail />} />
           {/* RequireAuth works like Laravel's auth middleware: signed-out visitors are
               sent to /sign-in. Wrapped around TrackerLayout (the tabs, with an <Outlet /> for
               the page), it covers every page inside, like Route::middleware('auth')->group(...) */}
@@ -86,6 +90,15 @@ export default function App() {
               element={
                 <RequireOwner>
                   <Stats />
+                </RequireOwner>
+              }
+            />
+            {/* The owner's Members page: approving or rejecting sign-ups */}
+            <Route
+              path="dashboard/members"
+              element={
+                <RequireOwner>
+                  <Members />
                 </RequireOwner>
               }
             />
