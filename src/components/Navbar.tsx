@@ -8,8 +8,8 @@ import { isFocusPath, isTrackerPath } from '../lib/trackerRoutes'
 import ThemeToggle from './ThemeToggle'
 import { iconButton } from './buttonStyles'
 
-// Shown only while signed in. There's no public "Sign in" link:
-// the owner opens /sign-in directly.
+// Shown only while signed in. There's no "Sign in" here on purpose, so sign-up stays low-key:
+// visitors find the way in on the public tracker page (JoinTile), and members can bookmark /sign-in.
 const dashboardLink = { to: '/dashboard', label: 'nav.dashboard' } as const
 
 // Pages that belong to a menu link without sitting under its path: a place's page is part of the

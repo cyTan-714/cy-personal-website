@@ -98,11 +98,13 @@
   },
   "auth": {
     "signInTitle": "Sign in",
-    "signInIntro": "This is where I sign in to my private dashboard. You don't need an account to look around the site.",
+    "signInIntro": "Sign in to log your training. You don't need an account to look around the site.",
     "email": "Email",
     "password": "Password",
     "signIn": "Sign in",
     "signingIn": "Signing in…",
+    "noAccount": "No account yet?",
+    "signUpLink": "Create one",
     "wakeNote": "Free server: the first try can take about a minute.",
     "checking": "Checking your sign-in…",
     "cookieBlocked": "The password was right, but this browser didn't keep the sign-in cookie. Sign in on tancheeyang.com rather than a preview link.",
@@ -116,6 +118,7 @@
     "passwordHint": "At least 10 characters.",
     "signUp": "Create account",
     "signingUp": "Creating your account…",
+    "haveAccount": "Already have an account?",
     "dashboardTitle": "Hi, {{name}}",
     "dashboardIntro": "Only you can see this page.",
     "account": "Account",
@@ -301,6 +304,10 @@
     "aboutTitle": "About this log",
     "aboutText": "I log these on my phone with a tracker I'm building in ASP.NET Core and React. Private sessions never appear here, and some are shared only with signed-in members.",
     "howBuilt": "How it's built →",
+    "joinTitle": "Log your own training",
+    "joinText": "Members get their own tracker for gym and bouldering sessions, and see the sessions I share with members. I look at each new account myself before letting it in.",
+    "joinSignUp": "Create an account",
+    "joinSignIn": "Already a member? Sign in",
     "aMember": "A member"
   },
   "placePage": {
