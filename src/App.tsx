@@ -26,6 +26,7 @@ const Stats = lazyPage(() => tracker().then((pages) => pages.Stats))
 const Workouts = lazyPage(() => tracker().then((pages) => pages.Workouts))
 const WorkoutEdit = lazyPage(() => tracker().then((pages) => pages.WorkoutEdit))
 const Settings = lazyPage(() => tracker().then((pages) => pages.Settings))
+const Setup = lazyPage(() => tracker().then((pages) => pages.Setup))
 const LogStart = lazyPage(() => tracker().then((pages) => pages.LogStart))
 const LogLive = lazyPage(() => tracker().then((pages) => pages.LogLive))
 const LogPast = lazyPage(() => tracker().then((pages) => pages.LogPast))
@@ -93,6 +94,7 @@ export default function App() {
             <Route path="dashboard/workouts/new" element={<WorkoutEdit />} />
             <Route path="dashboard/workouts/:id" element={<WorkoutEdit />} />
             <Route path="dashboard/settings" element={<Settings />} />
+            <Route path="dashboard/setup" element={<Setup />} />
             {/* Logging a session: the start screen; the gym live or added afterwards; bouldering
                 (both ways on one page); then the wrap-up for either */}
             <Route path="dashboard/log" element={<LogStart />} />

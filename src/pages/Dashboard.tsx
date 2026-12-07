@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/authContext'
 import DashboardTiles from '../components/dashboard/DashboardTiles'
+import NoWorkoutsCard from '../components/dashboard/NoWorkoutsCard'
 import UpNextCard from '../components/dashboard/UpNextCard'
+import WelcomeCard from '../components/dashboard/WelcomeCard'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { usePendingSession } from '../hooks/usePendingSession'
 import {
+  dismissWelcome,
   formatDate,
   getDashboard,
   getWeight,
@@ -19,7 +22,7 @@ import {
 import { upNextWorkout } from '../lib/upNext'
 import { weekLine } from '../lib/weekLine'
 
-// The Home tab: the workout that's up next, then your week, streak, body weight, a year of activity,
+// The Home tab: a welcome card for a new member, the workout that's up next (or a way to make one), then your week, streak, body weight, a year of activity,
 // the grade pyramid, records and recent sessions. Your account, the visitor stats and the other
 // tracker pages are under More; the Log tab starts anything else.
 // RequireAuth (in App.tsx) only lets a signed-in user in.
@@ -36,6 +39,8 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState<string | null>(null)
   // Goes up with each Try again, which makes the effect below load everything again
   const [attempt, setAttempt] = useState(0)
+  // You closed the welcome card on this visit, so it goes at once, before the API has heard
+  const [welcomeClosed, setWelcomeClosed] = useState(false)
   usePageMeta({ title: t('nav.dashboard') })
 
   // Both at once: on the free server, the first request may have to wait for it to wake up
@@ -79,6 +84,13 @@ export default function Dashboard() {
     setAttempt((count) => count + 1)
   }
 
+  // Closing it is saved on the server, so it stays closed on your other devices too. If that fails,
+  // it's only back on your next visit, so there's nothing to show here.
+  function closeWelcome() {
+    setWelcomeClosed(true)
+    dismissWelcome().catch(() => {})
+  }
+
   const dashboard = data?.dashboard ?? null
   const upNext = !pending && workouts ? upNextWorkout(workouts) : null
 
@@ -104,7 +116,11 @@ export default function Dashboard() {
         </div>
       </header>
 
+      {data?.dashboard.showWelcome && !welcomeClosed && (
+        <WelcomeCard setUp={data.dashboard.setUp ?? false} weighedIn={data.weight.latest !== null} onClose={closeWelcome} />
+      )}
       {upNext && <UpNextCard workout={upNext} />}
+      {!pending && workouts?.length === 0 && <NoWorkoutsCard />}
 
       {!data && !loadError && (
         <div aria-live="polite" className="text-slate-500 dark:text-slate-400">

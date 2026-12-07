@@ -97,7 +97,10 @@ Where the site is heading. Part numbers are the commits on the way; versions are
 - Done: tabs, the resume bar and focus mode (Part 31); the start sheet, Up next and History's filters (Part 32); gym logging one set at a time (Part 33); bouldering with the logger on the page, adding a session afterwards, the wrap-up and the saved screen with your streak (Part 34); drag to reorder workouts and a workout's exercises, and the body-weight ruler (Part 35).
 - Done: a **PR** badge on History's rows and Home's recent sessions. The API counts each session's records (`recordCount`), worked out on the fly since records aren't stored.
 - Done: a smaller first download. The tracker and the public tracker pages download when first opened, so the home page loads less than before.
-- What new members see: mockups first, then the screens.
+- What new members see, in three parts (mockups in the design canvas):
+  - A, done: empty states on Home (Up next, Recent), History and Body weight, with a link to the public tracker as an example of sharing.
+  - B, API, done: new accounts start with no workouts (Push, Pull and Leg day become templates), and the welcome card's flags.
+  - C, done: the welcome card on Home, a first-time setup page (/dashboard/setup), and "Start from" a template on a new workout. That closes v2.
 
 **v3: runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones. The dashboard already shows it as "Coming in v3".
 

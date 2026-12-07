@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 import PageHeader from '../components/PageHeader'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
+import NoSessionsCard from '../components/tracker/NoSessionsCard'
 import SessionRow from '../components/tracker/SessionRow'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { getSessions, localDay, type SessionListItem, type SessionType } from '../lib/tracker'
@@ -125,7 +126,6 @@ function SessionList({ filter }: { filter: Filter }) {
   }
 
   const months = sessions ? byMonth(sessions, i18n.language) : []
-  const empty = filter === 'gym' ? 'tracker.sessions.emptyGym' : filter === 'bouldering' ? 'tracker.sessions.emptyBouldering' : 'tracker.sessions.empty'
 
   return (
     <>
@@ -136,7 +136,7 @@ function SessionList({ filter }: { filter: Filter }) {
         </div>
       )}
 
-      {sessions?.length === 0 && <p className="text-slate-500 dark:text-slate-400">{t(empty)}</p>}
+      {sessions?.length === 0 && <NoSessionsCard type={type} />}
 
       {months.map((month, index) => {
         // A month's count shows once all of it is here: an older month follows, or there's no more
