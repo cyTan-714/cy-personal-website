@@ -5,6 +5,7 @@ import ApiTile from '../components/home/ApiTile'
 import CareerTile from '../components/home/CareerTile'
 import ContactTile from '../components/home/ContactTile'
 import IntroTile from '../components/home/IntroTile'
+import LatelyTrainingTile from '../components/home/LatelyTrainingTile'
 import LocationTile from '../components/home/LocationTile'
 import StackTile from '../components/home/StackTile'
 import { useContent } from '../content'
@@ -29,16 +30,19 @@ export default function Home() {
             | intro: 4 columns, 2 rows          | live API: 2 |
             |                                   | based in: 2 |
             | currently building: 3 | career: 3              |
+            |   (2 rows)            | lately in training: 3  |
             | stack: 4                          | contact: 2  |
-          Medium screens (md): 2 columns. Phones: 1 column, in the order below. */}
+          Medium screens (md): 2 columns, currently building on the left beside career and training.
+          Phones: 1 column, in the order below. */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
         <IntroTile className="md:col-span-2 lg:col-span-4 lg:row-span-2" />
         <ApiTile className="lg:col-span-2" />
         <LocationTile className="lg:col-span-2" />
         {building && (
-          <ProjectCard project={building} label={t('home.currentlyBuilding')} showCover={false} className="lg:col-span-3" />
+          <ProjectCard project={building} label={t('home.currentlyBuilding')} className="md:row-span-2 lg:col-span-3 lg:row-span-2" />
         )}
         {promotedJob && <CareerTile job={promotedJob} className="lg:col-span-3" />}
+        <LatelyTrainingTile className="lg:col-span-3" />
         <StackTile className="lg:col-span-4" />
         <ContactTile className="lg:col-span-2" />
       </div>

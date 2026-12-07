@@ -30,6 +30,7 @@ I built this site to learn modern .NET by shipping something real. The backend l
 | `src/auth/` | Who is signed in, shared with every page, and the guard for private pages |
 | `src/lib/` | The small HTTP client that calls the API, visit tracking (`track.ts`), the tracker's API calls and types (`tracker.ts`), the public pages' (`publicTracker.ts`: the tracker page and a place's sessions), the session you're logging, kept on the device until it's saved (`pendingSession.ts`), the logging screens' helpers (`liveLog.ts`: stepping a set, what comes next, the one-line summaries), the arithmetic of dragging a list (`dragOrder.ts`) and of the body-weight ruler (`weightRuler.ts`), your week in a sentence for Home and the saved screen (`weekLine.ts`), and the share card: what it says (`shareCard.ts`) and drawing it (`drawShareCard.ts`) |
 | `src/content/` | The page content (profile, projects, experience), kept separate from the layout |
+| `public/images/tracker/` | The tracker screenshots on its project page, a light and a dark WebP of each, made from a demo account with the render harness (not in git) so they can be made again when the screens change |
 | `src/locales/` | Short interface labels, one file per language |
 
 ## Run it locally
@@ -112,6 +113,7 @@ Version numbers are names, not the order we build in.
 - Part 39, done: real emails. The API sends them through Resend from no-reply@tancheeyang.com once its key is set, and keeps writing them to the console when it isn't.
 - Sign-up is open. The way in stays low-key: no Sign in in the navbar, but signed-out visitors see "Log your own training" at the end of the public Tracker page, and Sign in and Sign up link to each other.
 - Done: live gym logging shows a row for every set. Sets still to come are greyed out, the box says "Set 2 of 4", and a set you add glows for a moment, so you can see how many are left.
+- Website content update, in two parts: Part 1, done, brings the Projects, About and homepage text up to what the tracker does now (the Exercise tracker and This website cards and pages, a link from the tracker's page to the public Tracker page). Part 2, done, shows signed-out visitors the inside of the tracker: phones fanned out on its card (Home's "Currently building" tile included) and at the top of its page, and a 3D gallery of five screens to swipe through on /projects/exercise-tracker. The screenshots come from a made-up demo account, in light and dark, and follow the site theme. Part 3, done: a "Lately in training" tile on the homepage under Career, live from the public tracker (my streak, this week, the last 12 weeks and the last session I shared). It loads once it nears the screen, says when the free server is waking up, tries again by itself and offers Try again. Part 4, done: the tracker's page puts Overview and Tech side by side first, then the screenshot gallery in place of the phone banner, then What it does, What I learned and the links.
 - Next: v6, the community feed and /u/handle profiles.
 
 **Then: v6, community.** A feed of members' sessions, and profiles at `/u/handle`.

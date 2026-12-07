@@ -1,4 +1,38 @@
-import type { Project } from '../types'
+import type { Project, Screenshot } from '../types'
+
+// The tracker's screens, made with a demo account: the member, the gym and the sessions are made up
+const trackerScreens: Record<'live' | 'bouldering' | 'home' | 'history' | 'saved', Screenshot> = {
+  live: {
+    src: '/images/tracker/live',
+    title: 'Live logging',
+    caption: "One set at a time: last time's numbers are filled in, − and + change them, and the rest timer starts on Done.",
+    alt: 'A gym session on a phone: Romanian deadlift, set 2 of 4 at 67.5 kg for 8 reps, with a rest timer at 1:24.',
+  },
+  bouldering: {
+    src: '/images/tracker/bouldering',
+    title: 'Bouldering',
+    caption: 'Pick a grade, count the attempts and tap Flash or Sent. Every problem lands in the list with its hold colour.',
+    alt: 'A bouldering session on a phone: 6 sends, hardest V4, and the problems logged so far.',
+  },
+  home: {
+    src: '/images/tracker/home',
+    title: 'Home',
+    caption: 'What to do next, the week against your target, the streak and body weight, all on one screen.',
+    alt: 'The tracker home screen: Up next is Leg day, and this week shows 3 of 4 sessions with 9.6 t lifted.',
+  },
+  history: {
+    src: '/images/tracker/history',
+    title: 'History',
+    caption: 'Every session, newest first, with who can see it. A PR badge marks the ones that set a record.',
+    alt: 'The history screen: gym and bouldering sessions by month, two of them marked PR.',
+  },
+  saved: {
+    src: '/images/tracker/saved',
+    title: 'Saved',
+    caption: 'New records get a moment of their own, and the session can go straight to an Instagram Story.',
+    alt: 'The saved screen: two new personal records, a squat of 82.5 kg for 5 and a Romanian deadlift of 67.5 kg for 8.',
+  },
+}
 
 export const projects: Project[] = [
   {
@@ -54,14 +88,19 @@ export const projects: Project[] = [
       frontend: 'React · Cloudflare',
       backend: 'ASP.NET Core · Render',
     },
-    summary: 'My personal site, built to learn modern .NET by shipping something real.',
-    overview: 'My personal site, built to learn modern .NET by shipping something real.',
+    summary: 'My personal site, built to learn modern .NET by shipping something real. It now has member accounts and an exercise tracker.',
+    overview:
+      'My personal site, built to learn modern .NET by shipping something real. It started as a few pages and has grown into a small app with member accounts, emails and an exercise tracker, all on free plans.',
     highlights: {
       heading: "How it's built",
       items: [
         'A React + TypeScript (Vite) frontend on Cloudflare Workers',
         'An ASP.NET Core (.NET 10) API in Docker on Render',
         'A Postgres database on Neon, used through Entity Framework Core',
+        'Accounts with ASP.NET Core Identity and a secure sign-in cookie: email confirmation, sign-ups I approve, and password reset',
+        'Emails sent from my own domain through Resend',
+        'Visitor stats without cookies, on a private page',
+        'The exercise tracker downloads only when it is first opened, so the home page stays light',
         'Every push to GitHub deploys automatically',
       ],
     },
@@ -70,15 +109,18 @@ export const projects: Project[] = [
       'TypeScript',
       'Vite',
       'Tailwind CSS',
+      'React Router',
       'ASP.NET Core (.NET 10)',
+      'ASP.NET Core Identity',
       'Entity Framework Core',
       'PostgreSQL (Neon)',
       'Docker',
       'Cloudflare Workers',
       'Render',
+      'Resend',
     ],
     learned:
-      'Docker multi-stage builds, deploying automatically from GitHub, CORS, build-time vs runtime configuration, database migrations with EF Core, keeping secrets out of the repo, and free-tier trade-offs like cold starts.',
+      'Docker multi-stage builds, deploying automatically from GitHub, CORS, build-time vs runtime configuration, database migrations with EF Core, keeping secrets out of the repo, cookie sign-in between the site and its API, one-time links for confirming an email or resetting a password, sending email from a verified domain, splitting the JavaScript download, and free-tier trade-offs like cold starts.',
     links: [
       { label: 'Live site', url: 'https://tancheeyang.com' },
       { label: 'Frontend repo', url: 'https://github.com/cyTan-714/cy-personal-website' },
@@ -91,20 +133,42 @@ export const projects: Project[] = [
     title: 'Exercise tracker',
     kind: 'personal',
     inProgress: true,
-    cover: { kind: 'tags', items: ['Running', 'Hiking', 'Gym', 'Bouldering'] },
-    summary: 'A tracker for my running, hiking, gym and bouldering.',
+    cover: { kind: 'phones', screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.saved] },
+    gallery: {
+      title: 'A look inside',
+      intro: 'The tracker is for members, so here it is with a demo account. Swipe or use the arrows.',
+      screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.home, trackerScreens.history, trackerScreens.saved],
+    },
+    summary: 'A gym and bouldering tracker that members log on their phones, choosing who sees each session.',
     overview:
-      "A tracker for my running, hiking, gym and bouldering, built because I'll actually use it every day.",
+      "I'm at the gym or bouldering most weeks, so I built a tracker I'd actually use every day. It started as my own log and now has member accounts: each member gets their own tracker on their phone and picks who can see each session. You don't need an account to see the sessions I share on my public Tracker page. Next come a feed of members' sessions and profile pages, then runs and hikes with maps and privacy zones.",
     highlights: {
-      heading: 'Planned features',
+      heading: 'What it does',
       items: [
-        'Gym logging with sets, reps, weights and personal records',
-        'Bouldering logging with grades and attempts',
-        'Four sharing levels for each activity: only me, community, public summary or public',
-        'User accounts from day one',
-        'Route maps with privacy zones, later',
+        "Gym logging one set at a time: − and + for weight and reps, a rest timer, and last time's numbers filled in",
+        'Workouts to start from, built from 80 exercises or your own, in an order you can change by dragging',
+        'Bouldering sessions with grades (BUMP dots, V-scale or Font) and attempts, and a public page for each climbing gym with ratings and reviews',
+        'Personal records, a weekly target and streak, a year of activity, a grade pyramid, and body weight with a goal',
+        'Four sharing levels for each session (only me, members, public summary or public) and a picture of a session to post to Stories',
+        "A session in progress stays on the phone until the server has saved it, so a weak signal doesn't lose a set",
+        'Member accounts: sign-up with email confirmation, approved by me, and password reset',
       ],
     },
-    tech: ['ASP.NET Core', 'EF Core', 'PostgreSQL (Neon)', 'React'],
+    tech: [
+      'ASP.NET Core (.NET 10)',
+      'ASP.NET Core Identity',
+      'Entity Framework Core',
+      'PostgreSQL (Neon)',
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+    ],
+    learned:
+      "Designing for phones first, keeping a session safe on the device until the server answers, modelling who can see what at four levels and enforcing it in the API, accounts with email confirmation and approval, dragging to reorder with pointer events and no library, and loading the tracker's code only when someone opens it.",
+    links: [
+      { label: 'Public tracker page', url: '/tracker' },
+      { label: 'Frontend repo', url: 'https://github.com/cyTan-714/cy-personal-website' },
+      { label: 'API repo', url: 'https://github.com/cyTan-714/cy-personal-website-api' },
+    ],
   },
 ]

@@ -1,6 +1,7 @@
 // The shape of the page content. Every language folder (en/, later zh/)
 // must follow these types, so TypeScript tells you if something is missing.
 
+// url is a full address for another site, or a path like '/tracker' for a page of this one
 export type ExternalLink = {
   label: string
   url: string
@@ -57,12 +58,23 @@ export type Profile = {
   }
 }
 
+// A phone screenshot of one of my own projects. src is the start of the file names:
+// '/images/tracker/live' means live-light.webp and live-dark.webp in public/images/tracker.
+export type Screenshot = {
+  src: string
+  title: string // a few words, e.g. "Live logging"
+  caption: string // one sentence on what the screen shows
+  alt: string // what a screen reader says instead of the picture
+}
+
 // An abstract picture for the top of a project card. Work projects never show
 // screenshots of client systems, so each picture is drawn from a few words instead.
+// Only my own projects use 'phones'.
 export type Cover =
   | { kind: 'flow'; steps: string[] } // stages joined by arrows, the last one highlighted
   | { kind: 'browser'; url: string; frontend: string; backend: string } // a browser window: frontend to backend
   | { kind: 'tags'; items: string[] } // a few labels
+  | { kind: 'phones'; screens: Screenshot[] } // phones fanned out, the first one in front
 
 export type Project = {
   slug: string // used in the URL: /projects/<slug>
@@ -83,6 +95,12 @@ export type Project = {
   learned?: string
   links?: ExternalLink[]
   showApiPing?: boolean // shows the "Ping the API" demo on this project's page
+  // Screenshots to flip through on the project's page
+  gallery?: {
+    title: string
+    intro: string
+    screens: Screenshot[]
+  }
 }
 
 // One step in a job's career progression, e.g. { title: 'Mid-Level', date: 'Jun 2025' }

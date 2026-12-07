@@ -72,6 +72,15 @@
   animation: just-added 1.2s ease-out;
 }
 
+/* The phone in front of the screenshot gallery bobs gently, so the showcase feels alive. It uses the
+   translate property, so it never clashes with the transform that places the phone. Only used with
+   motion-safe:, so visitors who asked for less motion see it still. */
+@keyframes float {
+  50% {
+    translate: 0 -0.5rem;
+  }
+}
+
 @utility reveal {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {

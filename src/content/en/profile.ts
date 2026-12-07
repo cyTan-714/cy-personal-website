@@ -20,7 +20,7 @@ export const profile: Profile = {
   about: [
     "I'm Chee Yang, a software engineer based in Kuala Lumpur. For the past three years I've built and run production web systems with PHP and Laravel. Most recently I worked in fintech at DCAP Digital, where I grew from Junior to Senior Software Engineer in just over two years.",
     'My work is mostly backend: designing database structures, turning business processes into workflows, building REST APIs and troubleshooting live systems. I built a repossession platform and an e-invoice module from scratch as the sole developer. I work closely with product teams and users to understand what they actually need.',
-    "I first used C# and ASP.NET MVC during my internship, and I'm now building with modern .NET. This website runs on a .NET 10 API that I containerised with Docker, and it deploys automatically from GitHub.",
+    "I first used C# and ASP.NET MVC during my internship, and I'm now building with modern .NET. This website runs on a .NET 10 API that I containerised with Docker, and it deploys automatically from GitHub. It now has member accounts and an exercise tracker that anyone can sign up for.",
   ],
   lookingFor:
     "Software engineer roles working with PHP/Laravel or .NET, in Kuala Lumpur or Petaling Jaya, onsite or hybrid. I'm available immediately.",
@@ -42,6 +42,7 @@ export const profile: Profile = {
       'C#',
       'ASP.NET Core (.NET 10)',
       'Entity Framework Core',
+      'ASP.NET Core Identity',
       'React',
       'TypeScript',
       'Vite',
@@ -57,7 +58,7 @@ export const profile: Profile = {
     },
   },
   outsideWork:
-    "When I'm not coding, I'm usually running, hiking, at the gym or bouldering. That's why I'm building my own exercise tracker.",
+    "When I'm not coding, I'm usually running, hiking, at the gym or bouldering. That's why I built my own exercise tracker. It logs my gym and bouldering sessions, which you can see on my Tracker page, and runs and hikes come later.",
   contactIntro:
     "I'm available immediately for software engineer roles working with PHP/Laravel or .NET, onsite or hybrid in Kuala Lumpur or Petaling Jaya.",
   education: {
