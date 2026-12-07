@@ -46,9 +46,11 @@ export default function ThisWeekTile({ week, today, className }: Props) {
       title={t('tracker.dashboard.thisWeek')}
       aside={<span className="text-sm text-slate-500 dark:text-slate-400">{range}</span>}
       className={className}
+      compact
     >
-      <div className="flex flex-wrap items-center gap-x-7 gap-y-5">
-        <div className="relative size-33 shrink-0">
+      {/* Below sm the ring is smaller and the gaps tighter, so the numbers stay beside it, as on desktop */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-5 sm:gap-x-7">
+        <div className="relative size-24 shrink-0 sm:size-33">
           <svg role="img" aria-label={t('tracker.dashboard.ringLabel', { done: week.sessions, target: week.target })} viewBox="0 0 132 132" className="size-full -rotate-90">
             <circle cx="66" cy="66" r={RADIUS} fill="none" strokeWidth="12" className="stroke-accent-100 dark:stroke-accent-400/15" />
             {share > 0 && (
@@ -66,25 +68,25 @@ export default function ThisWeekTile({ week, today, className }: Props) {
             )}
           </svg>
           <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-display text-4xl leading-none font-bold text-slate-900 dark:text-white">
+            <span className="font-display text-3xl leading-none font-bold text-slate-900 sm:text-4xl dark:text-white">
               {week.sessions}
               <span className="text-slate-400 dark:text-slate-500">/{week.target}</span>
             </span>
             <span className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('tracker.dashboard.sessionsWord', { count: week.target })}</span>
           </div>
         </div>
-        <dl className="flex min-w-0 flex-[1_1_11rem] flex-col gap-4">
+        <dl className="flex min-w-0 flex-[1_1_8rem] flex-col gap-3 sm:flex-[1_1_11rem] sm:gap-4">
           <div>
             <dt className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.dashboard.lifted')}</dt>
             <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-              <span className="font-display text-2xl font-semibold text-slate-900 dark:text-white">{formatVolume(week.liftedKg)}</span>
+              <span className="font-display text-xl font-semibold text-slate-900 sm:text-2xl dark:text-white">{formatVolume(week.liftedKg)}</span>
               {comparison}
             </dd>
           </div>
           <div>
             <dt className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.dashboard.bouldersSent')}</dt>
             <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-              <span className="font-display text-2xl font-semibold text-slate-900 dark:text-white">{week.sends}</span>
+              <span className="font-display text-xl font-semibold text-slate-900 sm:text-2xl dark:text-white">{week.sends}</span>
               {week.hardestSend && (
                 <span className="text-sm">
                   {t('tracker.dashboard.hardest', { grade: gradeLabel(t, week.hardestSend.system, week.hardestSend.grade) })}
@@ -108,7 +110,7 @@ export default function ThisWeekTile({ week, today, className }: Props) {
             <li key={index} className="flex flex-col items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className={`flex size-9 items-center justify-center rounded-full ${trained ? trainedDot : later ? laterDot : restDot} ${isToday ? todayRing : ''}`}
+                className={`flex size-8 items-center justify-center rounded-full sm:size-9 ${trained ? trainedDot : later ? laterDot : restDot} ${isToday ? todayRing : ''}`}
               >
                 {trained && (
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
