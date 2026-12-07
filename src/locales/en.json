@@ -173,6 +173,28 @@
       "rejectTitle": "Reject {{name}}?",
       "rejectText": "Their account is deleted, and they don't get an email. They can sign up again.",
       "cancel": "Cancel"
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset your password",
+      "intro": "Type the email you signed up with, and I'll send you a link to choose a new password.",
+      "send": "Send the link",
+      "sending": "Sending…",
+      "sentTo": "If there's an account for ",
+      "sentToEnd": ", a link to reset its password is on its way. It works for an hour.",
+      "noEmail": "Nothing after a few minutes? Check your spam folder, or try again in a couple of minutes.",
+      "backToSignIn": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "save": "Save new password",
+      "saving": "Saving…",
+      "done": "Your password is changed",
+      "doneText": "Sign in with your new password. Anywhere else you were signed in will be signed out within a few minutes.",
+      "invalid": "This link doesn't work",
+      "invalidText": "Reset links work for an hour, and only once. Ask for a new one.",
+      "askAgain": "Get a new link"
     }
   },
   "stats": {

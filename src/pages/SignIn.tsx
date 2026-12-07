@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import PageHeader from '../components/PageHeader'
 import ResendConfirmation from '../components/ResendConfirmation'
@@ -76,9 +76,18 @@ export default function SignIn() {
         </div>
 
         <div>
-          <label htmlFor="password" className={fieldLabel}>
-            {t('auth.password')}
-          </label>
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="password" className={fieldLabel}>
+              {t('auth.password')}
+            </label>
+            {/* min-h-11 with -my-3: a 44px tall tap area that doesn't push the field down */}
+            <Link
+              to="/forgot-password"
+              className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-accent-700 hover:underline dark:text-accent-400"
+            >
+              {t('accounts.forgot.link')}
+            </Link>
+          </div>
           <input
             id="password"
             name="password"

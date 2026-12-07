@@ -7,9 +7,11 @@ import { lazyPage } from './lib/lazyPage'
 import About from './pages/About'
 import ConfirmEmail from './pages/ConfirmEmail'
 import Contact from './pages/Contact'
+import ForgotPassword from './pages/ForgotPassword'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import ProjectDetail from './pages/ProjectDetail'
+import ResetPassword from './pages/ResetPassword'
 import Projects from './pages/Projects'
 import Resume from './pages/Resume'
 import SignIn from './pages/SignIn'
@@ -70,6 +72,9 @@ export default function App() {
           <Route path="sign-up" element={<SignUp />} />
           {/* Where the link in the confirmation email lands, signed in or not */}
           <Route path="confirm-email" element={<ConfirmEmail />} />
+          {/* Forgot password: ask for a link by email, then choose a new password from the link */}
+          <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="reset-password" element={<ResetPassword />} />
           {/* RequireAuth works like Laravel's auth middleware: signed-out visitors are
               sent to /sign-in. Wrapped around TrackerLayout (the tabs, with an <Outlet /> for
               the page), it covers every page inside, like Route::middleware('auth')->group(...) */}
