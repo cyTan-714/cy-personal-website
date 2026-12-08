@@ -1,4 +1,7 @@
-// Members' pictures: one of these icons on one of these colours, or your initials on a colour. The API
+import { API_URL } from './api'
+
+// Members' pictures: one of these icons on one of these colours, or your initials on a colour, or a
+// photo the member uploaded (key "photo-<code>", shown from /api/avatars/<code>). The API
 // saves the choice as a key like "kettlebell-sky" (its Data/Avatars.cs has the same two lists) and the
 // site draws it, so nothing is uploaded. Add to both lists together, and never rename or remove a key
 // that's in use: a key the site doesn't know shows initials instead.
@@ -54,14 +57,19 @@ export const AVATAR_COLOURS = [
 export type AvatarIconId = (typeof AVATAR_ICONS)[number]['id']
 export type AvatarColourId = (typeof AVATAR_COLOURS)[number]['id']
 
-// A picture as the site works with it: an icon, or 'initials', and a colour
-export type AvatarChoice = { icon: AvatarIconId | 'initials'; colour: AvatarColourId }
+// A picture as the site works with it: an icon, or 'initials', and a colour; or 'photo' with the
+// photo's code (the colour then only matters if the photo can't be shown)
+export type AvatarChoice = { icon: AvatarIconId | 'initials' | 'photo'; colour: AvatarColourId; photo?: string }
+
+const PHOTO_PREFIX = 'photo-'
 
 // No choice: your initials on the accent green, as everyone had before avatars
 export const DEFAULT_AVATAR: AvatarChoice = { icon: 'initials', colour: 'emerald' }
 
-// The API's key for a choice, or null for the default (the API saves "initials-emerald" as null too)
+// The API's key for a choice, or null for the default (the API saves "initials-emerald" as null too).
+// A photo is "photo-<code>"; to choose it, PUT /api/auth/avatar takes just "photo" (keyToSend).
 export function avatarKey(choice: AvatarChoice) {
+  if (choice.icon === 'photo') return choice.photo ? `${PHOTO_PREFIX}${choice.photo}` : null
   if (choice.icon === 'initials' && choice.colour === 'emerald') return null
   return `${choice.icon}-${choice.colour}`
 }
@@ -69,6 +77,8 @@ export function avatarKey(choice: AvatarChoice) {
 // A key from the API as a choice. null, or a key this site doesn't know (say, one added to the API
 // before the site), gives the default rather than a broken picture.
 export function parseAvatar(key: string | null | undefined): AvatarChoice {
+  const photo = photoCode(key)
+  if (photo) return { icon: 'photo', colour: 'emerald', photo }
   const dash = key?.lastIndexOf('-') ?? -1
   if (!key || dash <= 0) return DEFAULT_AVATAR
   const icon = key.slice(0, dash)
@@ -76,6 +86,24 @@ export function parseAvatar(key: string | null | undefined): AvatarChoice {
   const known = icon === 'initials' || AVATAR_ICONS.some((i) => i.id === icon)
   if (!colour || !known) return DEFAULT_AVATAR
   return { icon: icon as AvatarChoice['icon'], colour: colour.id }
+}
+
+// The code in a photo's key ("photo-<code>"), or null when the key isn't a photo. Only 0-9 and a-f, as
+// the API makes them, so a key can never put anything else into the photo's address.
+export function photoCode(key: string | null | undefined) {
+  if (!key?.startsWith(PHOTO_PREFIX)) return null
+  const code = key.slice(PHOTO_PREFIX.length)
+  return /^[0-9a-f]{20}$/.test(code) ? code : null
+}
+
+// Where a photo is shown from. It never changes (a new upload gets a new code), so browsers keep it.
+export function photoUrl(code: string) {
+  return `${API_URL}/api/avatars/${code}`
+}
+
+// What to send to PUT /api/auth/avatar for a choice: "photo" picks the photo you uploaded
+export function keyToSend(choice: AvatarChoice) {
+  return choice.icon === 'photo' ? 'photo' : avatarKey(choice)
 }
 
 export function iconPath(icon: AvatarChoice['icon']) {
@@ -87,5 +115,6 @@ export function colourClasses(colour: AvatarColourId) {
 }
 
 export function sameAvatar(a: AvatarChoice, b: AvatarChoice) {
+  if (a.icon === 'photo' || b.icon === 'photo') return a.icon === b.icon && a.photo === b.photo
   return a.icon === b.icon && a.colour === b.colour
 }

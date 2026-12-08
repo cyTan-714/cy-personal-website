@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useAuth } from '../auth/authContext'
-import { saveAvatar } from '../lib/accounts'
-import { avatarKey, parseAvatar, type AvatarChoice } from '../lib/avatars'
+import { useAuth, type User } from '../auth/authContext'
+import { removePhoto, saveAvatar, uploadPhoto } from '../lib/accounts'
+import { keyToSend, parseAvatar, photoCode, type AvatarChoice } from '../lib/avatars'
 
 // Choosing your picture, shared by Settings > Sharing and the sheet on More: the picture you have now,
-// and save() to send a new one. Like DisplayNameSetting, the new picture goes everywhere else on the
-// site by asking the API who's signed in again.
+// the photo you uploaded (if any), and save, upload and remove. Like DisplayNameSetting, a change goes
+// everywhere else on the site by asking the API who's signed in again.
 export function useSaveAvatar() {
   const { auth, refreshUser } = useAuth()
   const user = auth.status === 'signedIn' ? auth.user : null
@@ -13,20 +13,21 @@ export function useSaveAvatar() {
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
   const [error, setError] = useState<string | null>(null)
 
-  // Resolves true once saved, so the sheet knows it can close
-  async function save(choice: AvatarChoice) {
+  // Runs one change against the API. Resolves to the account as the API now has it, or null when it
+  // failed (status and error say why), so the caller can update its own choice or close.
+  async function run(request: () => Promise<User>) {
     setStatus('saving')
     setError(null)
     try {
-      await saveAvatar(avatarKey(choice))
+      const updated = await request()
       // Waited for, so the new picture is on the page by the time "Saved" shows
       await refreshUser().catch(() => undefined)
       setStatus('saved')
-      return true
+      return updated
     } catch (err) {
       setStatus('failed')
       setError(err instanceof Error ? err.message : String(err))
-      return false
+      return null
     }
   }
 
@@ -35,5 +36,16 @@ export function useSaveAvatar() {
     setStatus('idle')
   }
 
-  return { displayName: user?.displayName ?? null, current, status, error, save, touched }
+  return {
+    displayName: user?.displayName ?? null,
+    current,
+    // The code of the photo you uploaded, even while your picture is an icon
+    storedPhoto: photoCode(user?.photo),
+    status,
+    error,
+    touched,
+    save: (choice: AvatarChoice) => run(() => saveAvatar(keyToSend(choice))),
+    upload: (photo: Blob) => run(() => uploadPhoto(photo)),
+    remove: () => run(removePhoto),
+  }
 }

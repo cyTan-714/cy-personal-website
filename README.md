@@ -152,7 +152,9 @@ Version numbers are names, not the order we build in.
 **Now: avatars.** Members choose a picture instead of their initials (plan and mockups in the design canvas, row "Avatars"; branches avatars-api and avatars).
 - Part 52, API, done: your picture is a key from a fixed list, 12 sport icons or your initials, on one of 6 colours (`PUT /api/auth/avatar`). Every place that shows a person says their `avatar`: the feed, place pages, reviews, kudos, member pages and the owner's Members list. No choice means your initials on green, as before.
 - Part 53, site, done: choose your picture in Settings > Sharing, or tap it on More for the same choices in a sheet. The picture shows wherever the initials circle was (Community, Home, who gave kudos, member pages, place reviews) and, small, next to names on place pages. More and reviews now draw initials the same way as everywhere else.
-- Next: photo uploads (Part 54 API, Parts 55 and 56 site), as one more choice in the same picker.
+- Part 54, API, done: photo uploads. A member can upload a small photo (WebP, JPEG or PNG, up to 150 KB) as their picture, switch to an icon and back, or remove it; I can remove anyone's from Members. Photos are kept in the database, each at a random address that's cached for a year and says nothing about the account.
+- Part 55, site, done: upload a photo as your picture, from Settings > Sharing or the sheet on More. You fit it in a circle (drag, pinch, scroll or the slider), the browser cuts it to a small 256px square, and it shows wherever your picture does. Your photo stays as a choice when you switch to an icon, until you remove it.
+- Next: Part 56, pictures on my Members page, with a button to remove a member's photo.
 
 **Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
 

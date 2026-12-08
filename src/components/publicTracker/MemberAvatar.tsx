@@ -1,4 +1,5 @@
-import { colourClasses, iconPath, parseAvatar } from '../../lib/avatars'
+import { useState } from 'react'
+import { colourClasses, iconPath, parseAvatar, photoUrl } from '../../lib/avatars'
 import { initialsOf } from '../../lib/publicTracker'
 
 type Props = {
@@ -15,15 +16,33 @@ const sizes = {
   lg: { box: 'size-20 text-3xl', icon: 40 },
 }
 
-// A member's round picture: the icon they chose (lib/avatars), or else the first letters of their
-// display name, on the colour they chose, or a plain grey person for "A member" with no name. It's only
-// there to tell people apart at a glance, and their name is always beside it, so screen readers skip it.
+// A member's round picture: the photo they uploaded, or the icon they chose (lib/avatars), or else the
+// first letters of their display name, on the colour they chose, or a plain grey person for "A member"
+// with no name. It's only there to tell people apart at a glance, and their name is always beside it,
+// so screen readers skip it.
+//
+// A photo comes from the API, which may be asleep on the free plan, so the initials (or the person) are
+// drawn first and the photo covers them once it arrives; if it can't load, the initials stay.
 export default function MemberAvatar({ name, avatar, size = 'md' }: Props) {
   const choice = parseAvatar(avatar)
   const path = iconPath(choice.icon)
   const initials = initialsOf(name)
   const { box, icon } = sizes[size]
-  const round = `${box} inline-flex shrink-0 items-center justify-center rounded-full`
+  const round = `${box} relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full`
+  // The photo that failed to load, if any, so a new photo (a new code) gets its own try
+  const [failed, setFailed] = useState<string | null>(null)
+  const photo = choice.photo && failed !== choice.photo ? choice.photo : null
+
+  const image = photo && (
+    <img
+      src={photoUrl(photo)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(photo)}
+      className="absolute inset-0 size-full object-cover"
+    />
+  )
 
   if (!path && !initials) {
     return (
@@ -32,6 +51,7 @@ export default function MemberAvatar({ name, avatar, size = 'md' }: Props) {
           <circle cx="12" cy="8" r="4" />
           <path d="M4 21a8 8 0 0 1 16 0" />
         </svg>
+        {image}
       </span>
     )
   }
@@ -44,6 +64,7 @@ export default function MemberAvatar({ name, avatar, size = 'md' }: Props) {
       ) : (
         initials
       )}
+      {image}
     </span>
   )
 }
