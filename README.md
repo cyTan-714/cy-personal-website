@@ -66,7 +66,13 @@ Opened from another device, the site sends its API calls to the dev server, whic
 
 ## Place pages
 
-`/places/:slug`, such as `/places/bump-jaya-one`, is a bouldering place's public page: its website and directions, how it's graded, its rating, the sessions shared there by everyone (a page at a time) and its reviews. A place graded in BUMP's dots also gets a table of the grades with Gear Loop's rough V and Font estimates, and a place with other branches lists them. Each session says who logged it, by display name; mine link to `/tracker`. Who sees which sessions follows the same rule as the tracker page (`/api/places/{slug}/sessions`), and **See it as a visitor** works here too. Signed in, you can write a review, or change yours, on the page. Place names on `/tracker` link here, and so does **Place page** on `/dashboard/places`.
+`/places/:slug`, such as `/places/bump-jaya-one`, is a bouldering place's public page: its website and directions, how it's graded, its rating, the sessions shared there by everyone (a page at a time) and its reviews. A place graded in BUMP's dots also gets a table of the grades with Gear Loop's rough V and Font estimates, and a place with other branches lists them. Each session says who logged it, by display name; mine link to `/tracker`, and a member with a handle links to their page. Who sees which sessions follows the same rule as the tracker page (`/api/places/{slug}/sessions`), and **See it as a visitor** works here too. Signed in, you can write a review, or change yours, on the page. Place names on `/tracker` link here, and so does **Place page** on `/dashboard/places`.
+
+## Member pages
+
+`/u/:handle`, such as `/u/aina`, is a member's training log, laid out like `/tracker`: their four numbers, a year of activity, their shared sessions a page at a time, their records and grade pyramid. Only members who chose a handle in **Settings > Sharing** have one. The page shows their display name (or "A member") and their handle, never their email. Who sees which sessions follows the same rule as the tracker page (`/api/u/{handle}`), and **See it as a visitor** works here too. The owner's handle goes to `/tracker`, and an unknown one says so.
+
+Each session on `/tracker` and on a member's page has a **Kudos** button for signed-in members: tap to give one, tap again to take it back (`PUT` and `DELETE /api/sessions/{id}/kudos`). The count changes at once and goes back if the API says no. Visitors, and you on your own sessions, see only the count.
 
 ## Exercise tracker
 
@@ -133,7 +139,7 @@ Version numbers are names, not the order we build in.
 - Part 44, API, done: the feed. `/api/feed` gives approved members everyone's shared sessions, newest first, each with who it's by, a page at a time.
 - Part 45, API, done: kudos, one per member per session. Every shared session says how many it has and whether you gave one, and your own say who gave them.
 - Part 46, site, done: the handle in Settings > Sharing (it says whether a handle is free as you type), and share cards link to your page.
-- Part 47, site: member pages at `/u/handle`.
+- Part 47, site, done: member pages at `/u/handle`, with a Kudos button on each session there and on `/tracker`, and place pages link members' names to their pages.
 - Part 48, site: the Community feed, its section on Home, and kudos.
 
 **Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.

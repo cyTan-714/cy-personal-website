@@ -47,6 +47,7 @@ const WeightGoal = lazyPage(() => tracker().then((pages) => pages.WeightGoal))
 const publicTracker = () => import('./pages/publicTrackerPages')
 const Tracker = lazyPage(() => publicTracker().then((pages) => pages.Tracker))
 const PlaceDetail = lazyPage(() => publicTracker().then((pages) => pages.PlaceDetail))
+const MemberPage = lazyPage(() => publicTracker().then((pages) => pages.MemberPage))
 
 export default function App() {
   // AuthProvider shares the sign-in state with every page and the navbar
@@ -68,6 +69,8 @@ export default function App() {
           <Route path="tracker" element={<Tracker />} />
           {/* A bouldering place's public page, such as /places/bump-jaya-one, by the same rule */}
           <Route path="places/:slug" element={<PlaceDetail />} />
+          {/* A member's page, such as /u/aina, for members who chose a handle. The owner's goes to /tracker. */}
+          <Route path="u/:handle" element={<MemberPage />} />
           <Route path="sign-in" element={<SignIn />} />
           <Route path="sign-up" element={<SignUp />} />
           {/* Where the link in the confirmation email lands, signed in or not */}

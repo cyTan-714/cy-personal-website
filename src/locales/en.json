@@ -349,6 +349,20 @@
     "joinSignIn": "Already a member? Sign in",
     "aMember": "A member"
   },
+  "community": {
+    "kudos": "Kudos",
+    "kudosCount_one": "{{count}} kudos",
+    "kudosCount_other": "{{count}} kudos"
+  },
+  "memberPage": {
+    "eyebrow": "Member's training log",
+    "loading": "Loading this member's log…",
+    "missing": "No member has the address /u/{{handle}}. They may have changed it, or not chosen one yet.",
+    "toTracker": "See the tracker",
+    "metaDescription": "{{name}}'s training log: workouts, climbs and records they share.",
+    "aboutTitle": "About this page",
+    "aboutText": "{{name}} trains with the tracker on this site. You see the sessions they chose to share with you; the rest stay private."
+  },
   "placePage": {
     "eyebrow": "Bouldering place",
     "breadcrumb": "Breadcrumb",

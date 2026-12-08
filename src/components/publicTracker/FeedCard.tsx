@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { describeSetValues, shownInFull, type PublicSession, type SessionAuthor, type Viewer } from '../../lib/publicTracker'
@@ -12,6 +13,7 @@ type Props = {
   viewer: Viewer
   author?: SessionAuthor // who logged it, where the sessions are from everyone (a place's page)
   showPlace?: boolean // false on the place's own page, where it would only repeat the page's name
+  footer?: ReactNode // under the session, on the right: the Kudos button
 }
 
 const badge =
@@ -30,14 +32,14 @@ function StarIcon() {
   )
 }
 
-// Who logged a session. The site owner's name links to the tracker page, which is their log; the other
-// members' names are plain for now, until members have pages of their own.
+// Who logged a session. The site owner's name links to the tracker page, which is their log, and a
+// member with a handle links to their page; anyone else's name is plain.
 function AuthorName({ author }: { author: SessionAuthor }) {
   const { t } = useTranslation()
   const name = author.name ?? t('publicTracker.aMember')
-  if (author.isOwner) {
+  if (author.isOwner || author.handle) {
     return (
-      <Link to="/tracker" className={metaLink}>
+      <Link to={author.isOwner ? '/tracker' : `/u/${author.handle}`} className={metaLink}>
         {name}
       </Link>
     )
@@ -49,7 +51,7 @@ function AuthorName({ author }: { author: SessionAuthor }) {
 // where it beat the best before it, and a bouldering session its problems; otherwise it shows only its
 // totals. A public session needs no label; the others say who they're shared with. The place links to
 // the place's own page.
-export default function FeedCard({ session, viewer, author, showPlace = true }: Props) {
+export default function FeedCard({ session, viewer, author, showPlace = true, footer }: Props) {
   const { t } = useTranslation()
   const gym = session.type === 'gym'
   const full = shownInFull(session.visibility, viewer)
@@ -185,6 +187,8 @@ export default function FeedCard({ session, viewer, author, showPlace = true }: 
           )}
         </dl>
       )}
+
+      {footer && <div className="mt-3 flex justify-end">{footer}</div>}
     </article>
   )
 }
