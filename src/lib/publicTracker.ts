@@ -182,9 +182,11 @@ export function authorPage(author: { isOwner: boolean; handle?: string | null })
 }
 
 // A session at a place, the same as in the tracker's feed, with who it's by
+// isYours marks your own (never true for visitors); it's missing from an API from before Part 50.
 export type PlaceSession = {
   session: PublicSession
   author: SessionAuthor
+  isYours?: boolean
 }
 
 // The sessions at a place that the viewer may see, from everyone, newest first, a page at a time

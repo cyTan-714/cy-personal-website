@@ -15,7 +15,7 @@ import ViewerNote from '../components/publicTracker/ViewerNote'
 import ReviewDialog from '../components/tracker/ReviewDialog'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { ApiError } from '../lib/api'
-import { getPlaceSessions, type KudosSummary, type PlaceSession, type PlaceSessions, type SessionAuthor } from '../lib/publicTracker'
+import { getPlaceSessions, type KudosSummary, type PlaceSession, type PlaceSessions } from '../lib/publicTracker'
 import { getGrading, getPlace, placeName, type GradeSystemInfo, type PlaceDetail as Place } from '../lib/tracker'
 import NotFound from './NotFound'
 
@@ -182,12 +182,15 @@ function PlaceView({ slug }: { slug: string }) {
   const { place, shared } = page
   // Reviewing is for signed-in members, and not while they're looking at the visitors' view
   const canReview = auth.status === 'signedIn' && !asVisitor
-  // Members can give kudos on sessions that are clearly someone else's: the owner's (unless you're the
-  // owner) or a member's with a handle other than yours. A session by a member without a handle could be
-  // yours, so it shows only its count here; the Community page knows which are yours.
+  // Members can give kudos on anyone's session but their own. The API says which are yours (isYours).
+  // An API from before that doesn't, so then only sessions that are clearly someone else's get the
+  // button: the owner's (unless you're the owner) or a member's with a handle other than yours.
   const user = auth.status === 'signedIn' ? auth.user : null
-  const canGiveKudos = (author: SessionAuthor) =>
-    shared.viewer === 'member' && user !== null && (author.isOwner ? !user.isOwner : !!author.handle && author.handle !== user.handle)
+  const canGiveKudos = ({ author, isYours }: PlaceSession) => {
+    if (shared.viewer !== 'member' || user === null) return false
+    if (isYours !== undefined) return !isYours
+    return author.isOwner ? !user.isOwner : !!author.handle && author.handle !== user.handle
+  }
   const mine = place.reviews.find((review) => review.isMine) ?? null
   // Only grade systems with estimates (BUMP's dots) get the grades table
   const estimates = grading.find((system) => system.system === place.gradeSystem && system.estimatesSource !== null)
@@ -275,14 +278,15 @@ function PlaceView({ slug }: { slug: string }) {
               {t('placePage.sessionsShared')}
             </h2>
             {sessions.length === 0 && <p className="text-slate-500 dark:text-slate-400">{t('placePage.noSessions')}</p>}
-            {sessions.map(({ session, author }) => (
+            {sessions.map((item) => (
               <FeedCard
-                key={session.id}
-                session={session}
+                key={item.session.id}
+                session={item.session}
                 viewer={shared.viewer}
-                author={author}
+                author={item.author}
+                isYours={item.isYours}
                 showPlace={false}
-                footer={<KudosButton session={session} canGive={canGiveKudos(author)} onChange={setKudos} />}
+                footer={<KudosButton session={item.session} canGive={canGiveKudos(item)} onChange={setKudos} />}
               />
             ))}
             {moreError && (

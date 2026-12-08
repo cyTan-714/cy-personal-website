@@ -12,6 +12,7 @@ type Props = {
   session: PublicSession
   viewer: Viewer
   author?: SessionAuthor // who logged it, where the sessions are from everyone (a place's page)
+  isYours?: boolean // your own session: the author shows as "You"
   showPlace?: boolean // false on the place's own page, where it would only repeat the page's name
   header?: ReactNode // above the session: who it's by, in the Community feed
   footer?: ReactNode // under the session, on the right: the Kudos button
@@ -35,9 +36,9 @@ function StarIcon() {
 
 // Who logged a session. The site owner's name links to the tracker page, which is their log, and a
 // member with a handle links to their page; anyone else's name is plain.
-function AuthorName({ author }: { author: SessionAuthor }) {
+function AuthorName({ author, isYours }: { author: SessionAuthor; isYours: boolean }) {
   const { t } = useTranslation()
-  const name = author.name ?? t('publicTracker.aMember')
+  const name = isYours ? t('community.you') : (author.name ?? t('publicTracker.aMember'))
   const page = authorPage(author)
   if (page) {
     return (
@@ -53,7 +54,7 @@ function AuthorName({ author }: { author: SessionAuthor }) {
 // where it beat the best before it, and a bouldering session its problems; otherwise it shows only its
 // totals. A public session needs no label; the others say who they're shared with. The place links to
 // the place's own page.
-export default function FeedCard({ session, viewer, author, showPlace = true, header, footer }: Props) {
+export default function FeedCard({ session, viewer, author, isYours = false, showPlace = true, header, footer }: Props) {
   const { t } = useTranslation()
   const gym = session.type === 'gym'
   const full = shownInFull(session.visibility, viewer)
@@ -77,7 +78,7 @@ export default function FeedCard({ session, viewer, author, showPlace = true, he
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {author && (
               <>
-                <AuthorName author={author} />
+                <AuthorName author={author} isYours={isYours} />
                 {' · '}
               </>
             )}
