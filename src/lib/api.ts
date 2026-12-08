@@ -1,8 +1,19 @@
 import i18n from '../i18n'
 
 // Where the API lives: http://localhost:5016 on your computer (from .env.development)
-// and https://api.tancheeyang.com on the live site (from the Cloudflare build variable)
-export const API_URL = import.meta.env.VITE_API_URL
+// and https://api.tancheeyang.com on the live site (from the Cloudflare build variable).
+// One exception, while developing only: opened from a phone on your Wi-Fi
+// (`npm run dev:phone`), calls go to /api on the dev server itself, which passes them
+// on to the API (the proxy in vite.config.ts). import.meta.env.DEV is false in a
+// build, so the live site never takes this path.
+export const API_URL = import.meta.env.DEV && isOtherDevice() ? '' : import.meta.env.VITE_API_URL
+
+// Whether the page was opened from another device: anything but localhost
+function isOtherDevice() {
+  if (typeof window === 'undefined') return false
+  const host = window.location.hostname
+  return host !== 'localhost' && host !== '127.0.0.1' && host !== '[::1]'
+}
 
 // The JSON the API sends with an error ("problem details"). ASP.NET Core writes
 // { "detail": "Wrong email or password." }, or for invalid input
