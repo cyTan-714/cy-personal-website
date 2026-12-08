@@ -131,7 +131,7 @@ Version numbers are names, not the order we build in.
 - Part 42, API, done: handles. A member can choose one (3 to 20 letters, numbers and `_`, never the start of their email); no handle, no page.
 - Part 43, API, done: member pages. `/api/u/{handle}` is the tracker page's numbers and sessions for any member with a handle, with their name on top, and place pages say each author's handle.
 - Part 44, API, done: the feed. `/api/feed` gives approved members everyone's shared sessions, newest first, each with who it's by, a page at a time.
-- Part 45, API: kudos, one per member per session.
+- Part 45, API, done: kudos, one per member per session. Every shared session says how many it has and whether you gave one, and your own say who gave them.
 - Part 46, site: the handle in Settings > Sharing, and share cards link to your page.
 - Part 47, site: member pages at `/u/handle`.
 - Part 48, site: the Community feed, its section on Home, and kudos.
