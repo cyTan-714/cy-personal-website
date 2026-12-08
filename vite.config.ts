@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 // Your Cloudflare Web Analytics token (Web Analytics > Manage site in the dashboard).
 // It isn't a secret: it ends up in the page's HTML anyway, and Cloudflare only accepts
@@ -22,6 +22,23 @@ function cloudflareWebAnalytics(token: string): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss(), cloudflareWebAnalytics(CF_WEB_ANALYTICS_TOKEN)],
+export default defineConfig(({ mode }) => {
+  // The .env file for this mode (.env.development for `npm run dev`). The config file
+  // runs before Vite fills in import.meta.env, so it reads the file itself.
+  const env = loadEnv(mode, process.cwd())
+
+  return {
+    plugins: [react(), tailwindcss(), cloudflareWebAnalytics(CF_WEB_ANALYTICS_TOKEN)],
+    server: {
+      // For testing on a phone (`npm run dev:phone`): the phone can't reach the API at
+      // localhost, because that's the phone itself. So when the site is opened from
+      // another device, it calls /api on the dev server, and Vite passes those calls on
+      // to the API on this computer. To the phone it's all one address, so there's no
+      // CORS and the login cookie just works. Only the dev server does this: a build
+      // has no server, and the live site calls api.tancheeyang.com as always.
+      proxy: {
+        '/api': env.VITE_API_URL || 'http://localhost:5016',
+      },
+    },
+  }
 })

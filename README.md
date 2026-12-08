@@ -42,6 +42,16 @@ npm run dev
 
 The Ping buttons call `POST /api/pings` on the API at `VITE_API_URL` (set in `.env.development`). To see them work locally, run the API as well: `dotnet run` in the API repo, with its development database set up as its README explains.
 
+### On a phone
+
+To try your local changes on a real phone on the same Wi-Fi as your computer:
+
+1. Run the API as usual (`dotnet run`), then `npm run dev:phone` here.
+2. Vite prints a **Network** address, like `http://192.168.1.23:5173`. Open it on the phone.
+3. If the phone can't load it, let Node.js through Windows Firewall on private networks (Windows usually asks the first time).
+
+Opened from another device, the site sends its API calls to the dev server, which passes them on to the API on your computer (the proxy in `vite.config.ts`), so signing in works too. Links in emails the API writes to its console still say `localhost:5173`: swap in the Network address to open one on the phone. This is for development only; the live site is unchanged.
+
 ## Signing in
 
 `/sign-in` and the private `/dashboard` aren't in the menu; the Dashboard link appears once I'm signed in, and the tracker's More tab (below) has your account, **Sign out** and, for the owner account only, the visitor stats at `/dashboard/stats`. The owner is the account in the API's `Site:OwnerEmail` setting; anyone else who opens `/dashboard/stats` is sent back to the dashboard, and the API answers 403. The API sets an HttpOnly login cookie, and the site sends it back on each call with `credentials: 'include'`.
