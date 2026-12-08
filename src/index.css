@@ -89,12 +89,24 @@
 @keyframes tour-in {
   from {
     opacity: 0;
-    transform: translateX(1rem);
+    transform: translateX(2.5rem);
   }
 }
 
 @utility tour-in {
   animation: tour-in 0.3s ease-out;
+}
+
+/* Going back, the card comes in from the left instead */
+@keyframes tour-back {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+  }
+}
+
+@utility tour-back {
+  animation: tour-back 0.3s ease-out;
 }
 
 /* The phone in front of the screenshot gallery bobs gently, so the showcase feels alive. It uses the

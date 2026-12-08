@@ -165,6 +165,18 @@ export default function More() {
         </Icon>
       ),
     },
+    {
+      // Home opens the first-time tour when it sees ?tour=1, for anyone, however long they've been here
+      to: '/dashboard?tour=1',
+      title: t('tracker.more.tour'),
+      text: t('tracker.more.tourText'),
+      icon: (
+        <Icon>
+          <circle cx="12" cy="12" r="10" />
+          <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z" />
+        </Icon>
+      ),
+    },
   ]
 
   // The Community: everyone's shared sessions, then your own page. The public tracker page shows the

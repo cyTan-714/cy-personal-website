@@ -506,6 +506,8 @@
       "goalText": "Where you're heading",
       "settings": "Settings",
       "settingsText": "Weekly target, rest timer, who sees new sessions",
+      "tour": "Take the tour",
+      "tourText": "What the tracker can do, in a minute",
       "publicPage": "Public tracker page",
       "publicPageText": "What visitors see of your training",
       "memberPage": "Your training log",
@@ -675,7 +677,8 @@
       "weighIn": "Weigh in",
       "ifYouLike": "if you like",
       "weighInAction": "Weigh in",
-      "done": "done"
+      "done": "done",
+      "tour": "Take the tour"
     },
     "tour": {
       "title": "Quick tour",
