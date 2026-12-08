@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/authContext'
+import CommunityTile from '../components/dashboard/CommunityTile'
 import DashboardTiles from '../components/dashboard/DashboardTiles'
 import NoWorkoutsCard from '../components/dashboard/NoWorkoutsCard'
 import UpNextCard from '../components/dashboard/UpNextCard'
@@ -23,7 +24,7 @@ import { upNextWorkout } from '../lib/upNext'
 import { weekLine } from '../lib/weekLine'
 
 // The Home tab: a welcome card for a new member, the workout that's up next (or a way to make one), then your week, streak, body weight, a year of activity,
-// the grade pyramid, records and recent sessions. Your account, the visitor stats and the other
+// the grade pyramid, records and recent sessions, then the newest sessions from the Community. Your account, the visitor stats and the other
 // tracker pages are under More; the Log tab starts anything else.
 // RequireAuth (in App.tsx) only lets a signed-in user in.
 export default function Dashboard() {
@@ -140,6 +141,9 @@ export default function Dashboard() {
       )}
 
       {data && <DashboardTiles dashboard={data.dashboard} weight={data.weight} />}
+
+      {/* The newest sessions everyone shared, with See all for the Community page */}
+      <CommunityTile />
 
       <section className="flex max-w-2xl min-w-0 flex-col gap-2 rounded-2xl bg-slate-100 p-6 dark:bg-slate-900/60">
         <h2 className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">

@@ -171,24 +171,45 @@ export default function More() {
     },
   ]
 
-  // The public tracker page shows the site owner's training. Everyone else's own public page arrives
-  // with profiles (v6).
+  // The Community: everyone's shared sessions, then your own page. The public tracker page shows the
+  // site owner's training; a member who chose a handle has their own page at /u/handle. Without a
+  // handle there's no page, so only the feed shows.
+  const globe = (
+    <Icon>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" />
+    </Icon>
+  )
+  const memberPage: Row[] = user.handle
+    ? [{ to: `/u/${user.handle}`, title: t('tracker.more.memberPage'), text: t('tracker.more.memberPageText', { handle: user.handle }), icon: globe }]
+    : []
   const yourPage: Row[] = user.isOwner
     ? [
         {
           to: '/tracker',
           title: t('tracker.more.publicPage'),
           text: t('tracker.more.publicPageText'),
-          icon: (
-            <Icon>
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-              <path d="M2 12h20" />
-            </Icon>
-          ),
+          icon: globe,
         },
       ]
-    : []
+    : memberPage
+  const community: Row[] = [
+    {
+      to: '/dashboard/feed',
+      title: t('tracker.more.feed'),
+      text: t('tracker.more.communityText'),
+      icon: (
+        <Icon>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </Icon>
+      ),
+    },
+    ...yourPage,
+  ]
 
   // What only the site's owner can do: read the visitor stats and let new members in
   const ownerTools: Row[] = user.isOwner
@@ -238,14 +259,12 @@ export default function More() {
         <LinkList rows={training} />
       </section>
 
-      {yourPage.length > 0 && (
-        <section aria-labelledby="more-page">
-          <h2 id="more-page" className={sectionHeading}>
-            {t('tracker.more.yourPage')}
-          </h2>
-          <LinkList rows={yourPage} />
-        </section>
-      )}
+      <section aria-labelledby="more-community">
+        <h2 id="more-community" className={sectionHeading}>
+          {t('community.title')}
+        </h2>
+        <LinkList rows={community} />
+      </section>
 
       {ownerTools.length > 0 && (
         <section aria-labelledby="more-owner">

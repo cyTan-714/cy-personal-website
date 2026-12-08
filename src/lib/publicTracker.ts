@@ -174,6 +174,13 @@ export type SessionAuthor = {
   handle?: string | null
 }
 
+// Where someone's name links to: the owner's log is the tracker page, a member with a handle has their
+// own page, and anyone else has none (null)
+export function authorPage(author: { isOwner: boolean; handle?: string | null }) {
+  if (author.isOwner) return '/tracker'
+  return author.handle ? `/u/${author.handle}` : null
+}
+
 // A session at a place, the same as in the tracker's feed, with who it's by
 export type PlaceSession = {
   session: PublicSession

@@ -10,11 +10,12 @@ import OtherBranches from '../components/place/OtherBranches'
 import PlaceStats from '../components/place/PlaceStats'
 import ReviewCard from '../components/place/ReviewCard'
 import FeedCard from '../components/publicTracker/FeedCard'
+import KudosButton from '../components/publicTracker/KudosButton'
 import ViewerNote from '../components/publicTracker/ViewerNote'
 import ReviewDialog from '../components/tracker/ReviewDialog'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { ApiError } from '../lib/api'
-import { getPlaceSessions, type PlaceSession, type PlaceSessions } from '../lib/publicTracker'
+import { getPlaceSessions, type KudosSummary, type PlaceSession, type PlaceSessions, type SessionAuthor } from '../lib/publicTracker'
 import { getGrading, getPlace, placeName, type GradeSystemInfo, type PlaceDetail as Place } from '../lib/tracker'
 import NotFound from './NotFound'
 
@@ -117,6 +118,15 @@ function PlaceView({ slug }: { slug: string }) {
 
   const sessions = page ? [...page.shared.sessions, ...older] : []
 
+  // A session's kudos changed (you tapped Kudos, or the API answered). It's in the first page or in the
+  // older ones, so both are updated.
+  function setKudos(sessionId: number, kudos: KudosSummary) {
+    const update = (list: PlaceSession[]) =>
+      list.map((item) => (item.session.id === sessionId ? { ...item, session: { ...item.session, kudosCount: kudos.count, gaveKudos: kudos.gave } } : item))
+    setPage((current) => (current ? { ...current, shared: { ...current.shared, sessions: update(current.shared.sessions) } } : current))
+    setOlder((current) => update(current))
+  }
+
   // The next page, older than the last session shown
   async function loadOlder() {
     const last = sessions.at(-1)
@@ -172,6 +182,12 @@ function PlaceView({ slug }: { slug: string }) {
   const { place, shared } = page
   // Reviewing is for signed-in members, and not while they're looking at the visitors' view
   const canReview = auth.status === 'signedIn' && !asVisitor
+  // Members can give kudos on sessions that are clearly someone else's: the owner's (unless you're the
+  // owner) or a member's with a handle other than yours. A session by a member without a handle could be
+  // yours, so it shows only its count here; the Community page knows which are yours.
+  const user = auth.status === 'signedIn' ? auth.user : null
+  const canGiveKudos = (author: SessionAuthor) =>
+    shared.viewer === 'member' && user !== null && (author.isOwner ? !user.isOwner : !!author.handle && author.handle !== user.handle)
   const mine = place.reviews.find((review) => review.isMine) ?? null
   // Only grade systems with estimates (BUMP's dots) get the grades table
   const estimates = grading.find((system) => system.system === place.gradeSystem && system.estimatesSource !== null)
@@ -260,7 +276,14 @@ function PlaceView({ slug }: { slug: string }) {
             </h2>
             {sessions.length === 0 && <p className="text-slate-500 dark:text-slate-400">{t('placePage.noSessions')}</p>}
             {sessions.map(({ session, author }) => (
-              <FeedCard key={session.id} session={session} viewer={shared.viewer} author={author} showPlace={false} />
+              <FeedCard
+                key={session.id}
+                session={session}
+                viewer={shared.viewer}
+                author={author}
+                showPlace={false}
+                footer={<KudosButton session={session} canGive={canGiveKudos(author)} onChange={setKudos} />}
+              />
             ))}
             {moreError && (
               <p role="alert" className={formError}>

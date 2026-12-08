@@ -4,6 +4,7 @@
 // losing signal mid-session (say, at the gym) can't stop you reaching the wrap-up screen.
 export { default as TrackerLayout } from '../components/tracker/TrackerLayout'
 export { default as Dashboard } from './Dashboard'
+export { default as Feed } from './Feed'
 export { default as More } from './More'
 export { default as Stats } from './Stats'
 export { default as Members } from './Members'

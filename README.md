@@ -72,7 +72,11 @@ Opened from another device, the site sends its API calls to the dev server, whic
 
 `/u/:handle`, such as `/u/aina`, is a member's training log, laid out like `/tracker`: their four numbers, a year of activity, their shared sessions a page at a time, their records and grade pyramid. Only members who chose a handle in **Settings > Sharing** have one. The page shows their display name (or "A member") and their handle, never their email. Who sees which sessions follows the same rule as the tracker page (`/api/u/{handle}`), and **See it as a visitor** works here too. The owner's handle goes to `/tracker`, and an unknown one says so.
 
-Each session on `/tracker` and on a member's page has a **Kudos** button for signed-in members: tap to give one, tap again to take it back (`PUT` and `DELETE /api/sessions/{id}/kudos`). The count changes at once and goes back if the API says no. Visitors, and you on your own sessions, see only the count.
+Each session on `/tracker`, on a member's page and in the Community has a **Kudos** button for signed-in members: tap to give one, tap again to take it back (`PUT` and `DELETE /api/sessions/{id}/kudos`). The count changes at once and goes back if the API says no. Visitors, and you on your own sessions, see only the count.
+
+## Community
+
+`/dashboard/feed`, linked from Home and More, is everyone's shared sessions, newest first, for approved members (`/api/feed`): each with who it's by (linking to their page), shown the way members see it, with a **Kudos** button. Your own say "You" and who gave them kudos instead. Home shows the newest three with **See all**, and More has a Community section with the feed and your own page (`/tracker` for me, `/u/handle` for a member with a handle). Notes, comments and Only me sessions never show. On place pages, kudos work on sessions that are clearly someone else's (mine, or a member with a handle); the rest show their count.
 
 ## Exercise tracker
 
@@ -133,14 +137,14 @@ Version numbers are names, not the order we build in.
 - Member privacy, in two parts. Part 40, API: signing up with an email that already has an account looks exactly like a new sign-up, and the address's owner gets an email instead, so nobody can use sign-up to find out who has an account; members can change or clear their display name, which can't contain @. Part 41, site: the sign-up form says the display name is shown to everyone (and never the email), and Settings > Sharing lets members change it. A member's email is never shown to anyone but me and them: that's now a must rule in both repos.
 - Next: v6, the community feed and /u/handle profiles.
 
-**Then: v6, community.** A feed of members' sessions, and profiles at `/u/handle` (mockups in the design canvas, branches community-api and community).
+**Done: v6, community.** A feed of members' sessions, and profiles at `/u/handle` (mockups in the design canvas, branches community-api and community).
 - Part 42, API, done: handles. A member can choose one (3 to 20 letters, numbers and `_`, never the start of their email); no handle, no page.
 - Part 43, API, done: member pages. `/api/u/{handle}` is the tracker page's numbers and sessions for any member with a handle, with their name on top, and place pages say each author's handle.
 - Part 44, API, done: the feed. `/api/feed` gives approved members everyone's shared sessions, newest first, each with who it's by, a page at a time.
 - Part 45, API, done: kudos, one per member per session. Every shared session says how many it has and whether you gave one, and your own say who gave them.
 - Part 46, site, done: the handle in Settings > Sharing (it says whether a handle is free as you type), and share cards link to your page.
 - Part 47, site, done: member pages at `/u/handle`, with a Kudos button on each session there and on `/tracker`, and place pages link members' names to their pages.
-- Part 48, site: the Community feed, its section on Home, and kudos.
+- Part 48, site, done: the Community page at `/dashboard/feed`, the newest three on Home, a Community section on More, and kudos on place pages. v6 is finished.
 
 **Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
 
