@@ -6,12 +6,13 @@ type Props = {
   setUp: boolean // the first-time setup was saved
   weighedIn: boolean // there's a weigh-in already
   onClose: () => void
+  onTour: () => void // opens the first-time tour again
 }
 
 // The top of Home for a new member: what the tracker keeps private, and three first steps. It shows
 // until you close it or save your first session (the API's showWelcome), so "Log your first session"
 // is never ticked here: doing it is what hides the card.
-export default function WelcomeCard({ setUp, weighedIn, onClose }: Props) {
+export default function WelcomeCard({ setUp, weighedIn, onClose, onTour }: Props) {
   const { t } = useTranslation()
   return (
     <section
@@ -32,7 +33,13 @@ export default function WelcomeCard({ setUp, weighedIn, onClose }: Props) {
       <h2 id="welcome" className="pr-10 font-display text-lg font-semibold text-slate-900 dark:text-white">
         {t('tracker.welcome.title')}
       </h2>
-      <p className="mt-0.5 pr-10 text-[13px] leading-snug text-accent-800 dark:text-accent-300">{t('tracker.welcome.text')}</p>
+      <p className="mt-0.5 pr-10 text-[13px] leading-snug text-accent-800 dark:text-accent-300">
+        {t('tracker.welcome.text')}{' '}
+        {/* A small link-like button: the text above stays one short paragraph */}
+        <button type="button" onClick={onTour} className="font-semibold underline underline-offset-2 hover:no-underline">
+          {t('tracker.welcome.tour')}
+        </button>
+      </p>
       <ol className="mt-2">
         <Step number={1} done={setUp} to="/dashboard/setup" action={setUp ? t('tracker.welcome.change') : t('tracker.welcome.setUpAction')}>
           {t('tracker.welcome.setUp')} <span className="font-normal text-slate-600 dark:text-slate-400">· {t('tracker.welcome.setUpTime')}</span>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import CommunityTile from '../components/dashboard/CommunityTile'
 import DashboardTiles from '../components/dashboard/DashboardTiles'
@@ -47,6 +48,9 @@ export default function Dashboard() {
   // The first-time tour, until this browser has seen it. It only opens alongside the welcome card, so
   // it never shows to someone who has logged a session or closed the welcome.
   const [tourOpen, setTourOpen] = useState(() => !tourSeen())
+  // ?tour=1 opens it again on purpose (Take the tour on More or the welcome card), for anyone
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tourAsked = searchParams.get('tour') === '1'
   usePageMeta({ title: t('nav.dashboard') })
 
   // Both at once: on the free server, the first request may have to wait for it to wake up
@@ -100,6 +104,12 @@ export default function Dashboard() {
   function closeTour() {
     markTourSeen()
     setTourOpen(false)
+    // replace: Back after closing goes to where you were before, not into the tour again
+    if (tourAsked) setSearchParams({}, { replace: true })
+  }
+
+  function openTour() {
+    setSearchParams({ tour: '1' })
   }
 
   const dashboard = data?.dashboard ?? null
@@ -129,9 +139,10 @@ export default function Dashboard() {
       </header>
 
       {data && showWelcome && (
-        <WelcomeCard setUp={data.dashboard.setUp ?? false} weighedIn={data.weight.latest !== null} onClose={closeWelcome} />
+        <WelcomeCard setUp={data.dashboard.setUp ?? false} weighedIn={data.weight.latest !== null} onClose={closeWelcome} onTour={openTour} />
       )}
-      {data && showWelcome && tourOpen && <TrackerTour setUp={data.dashboard.setUp ?? false} onClose={closeTour} />}
+      {/* Asked for, it opens at once; Set up my week shows once Home knows you haven't set up */}
+      {(tourAsked || (data && showWelcome && tourOpen)) && <TrackerTour setUp={data?.dashboard.setUp ?? true} onClose={closeTour} />}
       {upNext && <UpNextCard workout={upNext} />}
       {!pending && workouts?.length === 0 && <NoWorkoutsCard />}
 

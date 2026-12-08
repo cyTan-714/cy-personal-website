@@ -158,7 +158,7 @@ Version numbers are names, not the order we build in.
 
 **First-time tour.** New members get a short tour of what the tracker does (mockups in the design canvas, row "First-time tour"; branch tracker-tour). Site only: nothing new in the API.
 - Part 57, done: the first time a new member opens Home, a sheet rises from the bottom (a window in the middle on a computer). It asks what you train (gym, bouldering or both), then shows a card for each thing the tracker does: gym logging set by set, bouldering in two taps, logging live or adding a session later, your progress, sharing, and Settings. It ends on "Set up my week". Skip, Esc or any way out counts as seen, and this browser remembers it. It only shows next to the welcome card, so it never shows once you've logged a session.
-- Next: Part 58, "Take the tour" on the welcome card and on More to see it again, and swiping between cards on a phone.
+- Part 58, done: "Take the tour" on the welcome card and on More opens the tour again, for anyone, existing members too. On a phone you can swipe between cards: the card follows your finger, slides off when you let go far or fast enough (left for the next, right for the one before) and springs back when you don't. At the first and last card it only gives a little. With less motion asked for, the card stays still and simply changes.
 
 **Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
 
