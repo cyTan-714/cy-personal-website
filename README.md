@@ -76,7 +76,7 @@ Each session on `/tracker`, on a member's page and in the Community has a **Kudo
 
 ## Community
 
-`/dashboard/feed`, linked from Home and More, is everyone's shared sessions, newest first, for approved members (`/api/feed`): each with who it's by (linking to their page), shown the way members see it, with a **Kudos** button. Your own say "You" and who gave them kudos instead. Home shows the newest three with **See all**, and More has a Community section with the feed and your own page (`/tracker` for me, `/u/handle` for a member with a handle). Notes, comments and Only me sessions never show. On place pages, kudos work on sessions that are clearly someone else's (mine, or a member with a handle); the rest show their count.
+`/dashboard/feed`, linked from Home and More, is everyone's shared sessions, newest first, for approved members (`/api/feed`): each with who it's by (linking to their page), shown the way members see it, with a **Kudos** button. Your own say "You" and who gave them kudos instead, and so does each session's own page in History. Home shows the newest three with **See all**, and More has a Community section with the feed and your own page (`/tracker` for me, `/u/handle` for a member with a handle). Notes, comments and Only me sessions never show. On place pages, kudos work on sessions that are clearly someone else's (mine, or a member with a handle); the rest show their count.
 
 ## Exercise tracker
 
@@ -144,7 +144,8 @@ Version numbers are names, not the order we build in.
 - Part 45, API, done: kudos, one per member per session. Every shared session says how many it has and whether you gave one, and your own say who gave them.
 - Part 46, site, done: the handle in Settings > Sharing (it says whether a handle is free as you type), and share cards link to your page.
 - Part 47, site, done: member pages at `/u/handle`, with a Kudos button on each session there and on `/tracker`, and place pages link members' names to their pages.
-- Part 48, site, done: the Community page at `/dashboard/feed`, the newest three on Home, a Community section on More, and kudos on place pages. v6 is finished.
+- Part 48, site, done: the Community page at `/dashboard/feed`, the newest three on Home, a Community section on More, and kudos on place pages. v6 is finished and live.
+- Part 49, site, done (branch session-kudos): your own session's page (`/dashboard/sessions/:id`) lists who gave it kudos, by name, linking to their page when they have a handle. An Only me session says why it has none.
 
 **Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
 

@@ -364,7 +364,9 @@
     "emptyLink": "Share yours by default",
     "kudosFrom": "Kudos from {{names}}",
     "others_one": "{{count}} other",
-    "others_other": "{{count}} others"
+    "others_other": "{{count}} others",
+    "noKudos": "No kudos yet. Other members can give them when they see this session.",
+    "kudosPrivate": "Only you can see this session, so no one can give it kudos. Share it with members to change that."
   },
   "memberPage": {
     "eyebrow": "Member's training log",
