@@ -59,11 +59,14 @@ export type PublicClimb = {
 
 // A session as the page shows it: its totals, like a session in your own list, and when it's shown
 // in full, its exercises and sets or its problems, with the records it set. Never a note or a comment.
+// kudosCount and gaveKudos (whether you gave one) are missing from an API from before kudos.
 export type PublicSession = SessionListItem & {
   exercises: PublicExercise[]
   records: SessionRecord[]
   climbs: PublicClimb[]
   climbRecord: { grade: string; previousBest: string } | null
+  kudosCount?: number
+  gaveKudos?: boolean
 }
 
 // A page of sessions, newest first. hasMore: there are older ones to load.
@@ -86,7 +89,7 @@ export type PublicTracker = {
 
 // The last session shown. Its start time and id are the cursor for the next page, so two sessions
 // that started at the same moment never fall between pages.
-type Cursor = Pick<PublicSession, 'startedAt' | 'id'>
+export type Cursor = Pick<PublicSession, 'startedAt' | 'id'>
 
 // The query for a page of sessions: ?before=…&beforeId=… for the ones older than `last`, and
 // asVisitor=true for what visitors see. Empty for the first page of your own view.
@@ -110,13 +113,72 @@ export function getOlderSessions(last: Cursor, asVisitor = false) {
   return apiFetch<PublicFeed>(`/api/public/tracker/sessions${pageQuery(last, asVisitor)}`)
 }
 
+// Where a page's sessions are, for usePublicLog
+export const trackerFeed = (page: PublicTracker) => page.feed
+
+// ----- A member's page (/u/handle) -----
+
+// Who a member's page is by: their display name (null shows "A member"), their handle, and whether
+// they're the site's owner, whose page is /tracker. Never an email.
+export type MemberProfile = {
+  name: string | null
+  handle: string
+  isOwner: boolean
+}
+
+// A member's page (GET /api/u/{handle}): who it is, and the same page as the tracker's, worked out for
+// whoever is looking. 404 when no member has that handle.
+export type MemberPage = {
+  member: MemberProfile
+  page: PublicTracker
+}
+
+export const getMemberPage = (handle: string, asVisitor = false) =>
+  apiFetch<MemberPage>(`/api/u/${encodeURIComponent(handle)}${asVisitor ? '?asVisitor=true' : ''}`)
+
+export function getMemberOlderSessions(handle: string, last: Cursor, asVisitor = false) {
+  return apiFetch<PublicFeed>(`/api/u/${encodeURIComponent(handle)}/sessions${pageQuery(last, asVisitor)}`)
+}
+
+export const memberFeed = (page: MemberPage) => page.page.feed
+
+// ----- Kudos -----
+
+// How many kudos a session has, and whether you gave one, as PUT and DELETE /api/sessions/{id}/kudos
+// answer
+export type KudosSummary = { count: number; gave: boolean }
+
+export const giveKudos = (sessionId: number) => apiFetch<KudosSummary>(`/api/sessions/${sessionId}/kudos`, { method: 'PUT' })
+
+export const takeKudos = (sessionId: number) => apiFetch<KudosSummary>(`/api/sessions/${sessionId}/kudos`, { method: 'DELETE' })
+
+// The letters on someone's round picture: the first letter of their first two words, like "AR" for
+// Aina Rahman. Null when they have no display name.
+export function initialsOf(name: string | null) {
+  const words = name?.trim().split(/\s+/).filter(Boolean) ?? []
+  if (words.length === 0) return null
+  return words
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0].toLocaleUpperCase())
+    .join('')
+}
+
 // ----- A place's page -----
 
-// Who logged a session: their display name, never their email (null if they haven't set one), and
-// whether they're the site's owner, whose log is the tracker page
+// Who logged a session: their display name, never their email (null if they haven't set one),
+// whether they're the site's owner, whose log is the tracker page, and their handle for a link to their
+// page (null when they have none; missing from an older API)
 export type SessionAuthor = {
   name: string | null
   isOwner: boolean
+  handle?: string | null
+}
+
+// Where someone's name links to: the owner's log is the tracker page, a member with a handle has their
+// own page, and anyone else has none (null)
+export function authorPage(author: { isOwner: boolean; handle?: string | null }) {
+  if (author.isOwner) return '/tracker'
+  return author.handle ? `/u/${author.handle}` : null
 }
 
 // A session at a place, the same as in the tracker's feed, with who it's by

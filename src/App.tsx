@@ -24,6 +24,7 @@ import SignUp from './pages/SignUp'
 const tracker = () => import('./pages/trackerPages')
 const TrackerLayout = lazyPage(() => tracker().then((pages) => pages.TrackerLayout))
 const Dashboard = lazyPage(() => tracker().then((pages) => pages.Dashboard))
+const Feed = lazyPage(() => tracker().then((pages) => pages.Feed))
 const More = lazyPage(() => tracker().then((pages) => pages.More))
 const Stats = lazyPage(() => tracker().then((pages) => pages.Stats))
 const Members = lazyPage(() => tracker().then((pages) => pages.Members))
@@ -47,6 +48,7 @@ const WeightGoal = lazyPage(() => tracker().then((pages) => pages.WeightGoal))
 const publicTracker = () => import('./pages/publicTrackerPages')
 const Tracker = lazyPage(() => publicTracker().then((pages) => pages.Tracker))
 const PlaceDetail = lazyPage(() => publicTracker().then((pages) => pages.PlaceDetail))
+const MemberPage = lazyPage(() => publicTracker().then((pages) => pages.MemberPage))
 
 export default function App() {
   // AuthProvider shares the sign-in state with every page and the navbar
@@ -68,6 +70,8 @@ export default function App() {
           <Route path="tracker" element={<Tracker />} />
           {/* A bouldering place's public page, such as /places/bump-jaya-one, by the same rule */}
           <Route path="places/:slug" element={<PlaceDetail />} />
+          {/* A member's page, such as /u/aina, for members who chose a handle. The owner's goes to /tracker. */}
+          <Route path="u/:handle" element={<MemberPage />} />
           <Route path="sign-in" element={<SignIn />} />
           <Route path="sign-up" element={<SignUp />} />
           {/* Where the link in the confirmation email lands, signed in or not */}
@@ -86,6 +90,8 @@ export default function App() {
             }
           >
             <Route path="dashboard" element={<Dashboard />} />
+            {/* The Community: everyone's shared sessions, linked from Home and More */}
+            <Route path="dashboard/feed" element={<Feed />} />
             {/* The More tab: the pages without a tab of their own, your account and the site's pages */}
             <Route path="dashboard/more" element={<More />} />
             {/* The visitor stats are the site owner's alone: RequireOwner sends anyone else to

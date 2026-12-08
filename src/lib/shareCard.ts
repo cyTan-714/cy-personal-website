@@ -36,6 +36,7 @@ export type ShareCard = {
 type Author = {
   displayName: string | null
   isOwner: boolean
+  handle?: string | null
 }
 
 // The most records that get a badge of their own
@@ -59,8 +60,8 @@ function describeWeight(t: TFunction, weighIn: WeighIn, goal: Goal | null): Shar
 
 // The card for a session. weighIn is your weigh-in on the session's day, when you want it on the
 // card; goal is your body-weight goal, if you have one. host is the site's address, like
-// tancheeyang.com. The site's owner links to their tracker page; other members get the site's
-// address until members have pages of their own.
+// tancheeyang.com. The site's owner links to their tracker page, a member with a handle to their page
+// (/u/handle), and anyone else to the site's address.
 export function describeShareCard(
   t: TFunction,
   session: SessionDetail,
@@ -110,7 +111,7 @@ export function describeShareCard(
     badges,
     more,
     name: author.displayName?.trim() || null,
-    link: author.isOwner ? `${host}/tracker` : host,
+    link: author.isOwner ? `${host}/tracker` : author.handle ? `${host}/u/${author.handle}` : host,
   }
 }
 

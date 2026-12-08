@@ -4,6 +4,7 @@ import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
 import DisplayNameSetting from '../components/tracker/DisplayNameSetting'
+import HandleSetting from '../components/tracker/HandleSetting'
 import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import RestTimerSetting from '../components/tracker/RestTimerSetting'
@@ -133,7 +134,10 @@ export default function Settings() {
             <div className="mt-4">
               <DisplayNameSetting />
             </div>
-            <p id="visibility-label" className="mt-2 border-t border-slate-200 pt-4 font-medium text-slate-900 dark:border-slate-800 dark:text-white">
+            <div className="mt-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+              <HandleSetting />
+            </div>
+            <p id="visibility-label" className="mt-4 border-t border-slate-200 pt-4 font-medium text-slate-900 dark:border-slate-800 dark:text-white">
               {t('tracker.settings.defaultVisibility')}
             </p>
             {/* The same four choices as a session's own page, saved as soon as you pick one */}

@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { describeSetValues, shownInFull, type PublicSession, type SessionAuthor, type Viewer } from '../../lib/publicTracker'
+import { authorPage, describeSetValues, shownInFull, type PublicSession, type SessionAuthor, type Viewer } from '../../lib/publicTracker'
 import { formatDay, formatMinutes, formatVolume, gradeLabel, minutesBetween, placeName } from '../../lib/tracker'
 import { tile } from '../layoutStyles'
 import SessionTypeIcon from '../tracker/SessionTypeIcon'
@@ -12,6 +13,8 @@ type Props = {
   viewer: Viewer
   author?: SessionAuthor // who logged it, where the sessions are from everyone (a place's page)
   showPlace?: boolean // false on the place's own page, where it would only repeat the page's name
+  header?: ReactNode // above the session: who it's by, in the Community feed
+  footer?: ReactNode // under the session, on the right: the Kudos button
 }
 
 const badge =
@@ -30,14 +33,15 @@ function StarIcon() {
   )
 }
 
-// Who logged a session. The site owner's name links to the tracker page, which is their log; the other
-// members' names are plain for now, until members have pages of their own.
+// Who logged a session. The site owner's name links to the tracker page, which is their log, and a
+// member with a handle links to their page; anyone else's name is plain.
 function AuthorName({ author }: { author: SessionAuthor }) {
   const { t } = useTranslation()
   const name = author.name ?? t('publicTracker.aMember')
-  if (author.isOwner) {
+  const page = authorPage(author)
+  if (page) {
     return (
-      <Link to="/tracker" className={metaLink}>
+      <Link to={page} className={metaLink}>
         {name}
       </Link>
     )
@@ -49,7 +53,7 @@ function AuthorName({ author }: { author: SessionAuthor }) {
 // where it beat the best before it, and a bouldering session its problems; otherwise it shows only its
 // totals. A public session needs no label; the others say who they're shared with. The place links to
 // the place's own page.
-export default function FeedCard({ session, viewer, author, showPlace = true }: Props) {
+export default function FeedCard({ session, viewer, author, showPlace = true, header, footer }: Props) {
   const { t } = useTranslation()
   const gym = session.type === 'gym'
   const full = shownInFull(session.visibility, viewer)
@@ -63,6 +67,7 @@ export default function FeedCard({ session, viewer, author, showPlace = true }: 
 
   return (
     <article className={`${tile} p-6`}>
+      {header && <div className="mb-4 border-b border-slate-100 pb-4 dark:border-slate-800">{header}</div>}
       {/* The badges sit under the title on a phone, so the date and place keep the width, and on the
           right from sm up */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
@@ -185,6 +190,8 @@ export default function FeedCard({ session, viewer, author, showPlace = true }: 
           )}
         </dl>
       )}
+
+      {footer && <div className="mt-3 flex justify-end">{footer}</div>}
     </article>
   )
 }
