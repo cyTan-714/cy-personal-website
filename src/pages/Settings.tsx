@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
+import AvatarSetting from '../components/tracker/AvatarSetting'
 import DisplayNameSetting from '../components/tracker/DisplayNameSetting'
 import HandleSetting from '../components/tracker/HandleSetting'
 import { formError } from '../components/formStyles'
@@ -42,6 +43,10 @@ export default function Settings() {
   // latestSave: counts the saves, so only the answer to the newest one changes the status.
   const saved = useRef<TrackerSettings | null>(null)
   const latestSave = useRef(0)
+  // The "Saved" message at the top fades out after a moment; a failed save stays until the next change
+  const [toastHidden, setToastHidden] = useState(false)
+  const hideToast = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(hideToast.current), [])
 
   useEffect(() => {
     let cancelled = false
@@ -64,6 +69,8 @@ export default function Settings() {
     setSettings(next)
     setStatus('saving')
     setError(null)
+    clearTimeout(hideToast.current)
+    setToastHidden(false)
     latestSave.current += 1
     const thisSave = latestSave.current
     saveSettings(next)
@@ -71,6 +78,7 @@ export default function Settings() {
         if (thisSave !== latestSave.current) return
         saved.current = confirmed
         setStatus('saved')
+        hideToast.current = setTimeout(() => setToastHidden(true), 2000)
       })
       .catch((err: unknown) => {
         if (thisSave !== latestSave.current) return
@@ -86,14 +94,32 @@ export default function Settings() {
       <BackLink to="/dashboard/more">{t('tracker.tabs.more')}</BackLink>
       <PageHeader title={t('tracker.settings.title')} intro={t('tracker.settings.intro')} />
 
-      {/* The save status, read out by screen readers as it changes */}
-      <p aria-live="polite" className="min-h-6 text-sm">
-        {status === 'saving' && <span className="text-slate-500 dark:text-slate-400">{t('tracker.settings.saving')}</span>}
-        {status === 'saved' && <span className="text-accent-700 dark:text-accent-400">{t('tracker.settings.saved')}</span>}
-        {status === 'failed' && error && (
-          <span className={formError}>{t('tracker.settings.notSaved', { message: error })}</span>
+      {/* The save status floats at the top centre, just under the site's bar, so nothing on the page
+          moves. The box is always there (empty until the first change) so screen readers read it out
+          as it changes. */}
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center px-4">
+        {status !== 'idle' && (
+          <p
+            aria-hidden={toastHidden}
+            className={`flex max-w-sm items-center gap-2 border px-4 py-2 text-sm font-medium shadow-lg shadow-slate-900/10 motion-safe:transition motion-safe:duration-300 motion-safe:starting:-translate-y-2 motion-safe:starting:opacity-0 dark:shadow-black/40 ${
+              toastHidden ? '-translate-y-2 opacity-0' : ''
+            } ${
+              status === 'failed'
+                ? 'pointer-events-auto rounded-2xl border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200'
+                : 'rounded-full border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+            }`}
+          >
+            {status === 'saved' && (
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-accent-700 dark:text-accent-400">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            )}
+            {status === 'saving' && t('tracker.settings.saving')}
+            {status === 'saved' && t('tracker.settings.saved')}
+            {status === 'failed' && t('tracker.settings.notSaved', { message: error ?? '' })}
+          </p>
         )}
-      </p>
+      </div>
 
       {!settings && error && status === 'idle' && (
         <p role="alert" className={formError}>
@@ -132,6 +158,9 @@ export default function Settings() {
           <section className={`${tile} p-6`}>
             <SectionHeading>{t('tracker.settings.sharing')}</SectionHeading>
             <div className="mt-4">
+              <AvatarSetting />
+            </div>
+            <div className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-800">
               <DisplayNameSetting />
             </div>
             <div className="mt-2 border-t border-slate-200 pt-4 dark:border-slate-800">
@@ -151,9 +180,11 @@ export default function Settings() {
           <section className={`${tile} p-6`}>
             <SectionHeading>{t('tracker.settings.weightSteps')}</SectionHeading>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.settings.weightStepsHint')}</p>
+            {/* On a phone each stepper sits under its name, so the three rows line up whatever the
+                hint's length; from sm up they sit side by side */}
             <ul className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
               {STEP_ROWS.map((row) => (
-                <li key={row.key} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <li key={row.key} className="flex flex-col items-start gap-3 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="font-medium text-slate-900 dark:text-white">{t(row.label)}</p>
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t(row.hint)}</p>

@@ -22,7 +22,7 @@ function CommunityRow({ item }: { item: FeedItem }) {
   const meta = [formatDay(session.startedAt), sessionNumber(session), session.place ? placeName(session.place) : null].filter(Boolean)
   return (
     <li className="flex min-h-15 items-center gap-3 py-2.5">
-      <MemberAvatar name={author.name} />
+      <MemberAvatar name={author.name} avatar={author.avatar} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-slate-700 dark:text-slate-300">
           {page ? (

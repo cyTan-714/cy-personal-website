@@ -42,14 +42,17 @@ export class ApiError extends Error {
 type ApiOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown // sent as JSON
+  file?: Blob // sent as it is, with its own type (a photo), instead of a JSON body
 }
 
 // Calls the API and returns its JSON reply: one shared HTTP client, a bit like
 // Laravel's Http facade. credentials: 'include' sends the login cookie along,
 // so the API knows who is calling.
-export async function apiFetch<T>(path: string, { method = 'GET', body }: ApiOptions = {}): Promise<T> {
+export async function apiFetch<T>(path: string, { method = 'GET', body, file }: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) {
+  if (file) {
+    headers['Content-Type'] = file.type
+  } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json'
   }
 
@@ -59,7 +62,7 @@ export async function apiFetch<T>(path: string, { method = 'GET', body }: ApiOpt
       method,
       headers,
       credentials: 'include',
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: file ?? (body === undefined ? undefined : JSON.stringify(body)),
     })
   } catch {
     // fetch only throws when no reply came back: offline, or the server can't be reached

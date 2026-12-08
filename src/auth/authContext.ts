@@ -10,6 +10,12 @@ export type User = {
   approved?: boolean
   // Your page's address (/u/handle), or null when you haven't chosen one. Missing from an older API.
   handle?: string | null
+  // Your picture, a key from lib/avatars like "kettlebell-sky", or null for your initials. Missing from
+  // an older API.
+  avatar?: string | null
+  // The photo you uploaded ("photo-<code>"), even while your picture is an icon, so you can go back to
+  // it; null when you have none. Missing from an older API.
+  photo?: string | null
 }
 
 // Whether this account is let in. Only an explicit false keeps it out, so the site keeps working with

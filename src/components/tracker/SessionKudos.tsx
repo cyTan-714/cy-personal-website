@@ -35,7 +35,7 @@ export default function SessionKudos({ givers, visibility }: Props) {
             const name = giver.name ?? t('publicTracker.aMember')
             const who = (
               <>
-                <MemberAvatar name={giver.name} />
+                <MemberAvatar name={giver.name} avatar={giver.avatar} />
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">{name}</span>
                   {giver.handle && <span className="block truncate text-[13px] text-slate-500 dark:text-slate-400">@{giver.handle}</span>}

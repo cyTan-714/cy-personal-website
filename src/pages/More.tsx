@@ -4,6 +4,8 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
+import MemberAvatar from '../components/publicTracker/MemberAvatar'
+import AvatarSheet from '../components/tracker/AvatarSheet'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { apiFetch } from '../lib/api'
 import { siteLinks } from '../lib/siteLinks'
@@ -67,13 +69,6 @@ function LinkList({ rows }: { rows: Row[] }) {
   )
 }
 
-// "Chee Yang" becomes "CY"; a single word, like the start of an email address, gives its first two letters
-function initialsOf(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean)
-  const letters = words.length > 1 ? words.slice(0, 2).map((word) => Array.from(word)[0]) : Array.from(words[0] ?? '?').slice(0, 2)
-  return letters.join('').toUpperCase()
-}
-
 // The More tab: the tracker pages that don't need a tab of their own, your public page and the owner's
 // tools (for the site's owner), your account with Sign out, and the website's other pages (on phones
 // the tracker shows no menu, so they're here instead).
@@ -82,6 +77,7 @@ export default function More() {
   const { auth, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [choosingAvatar, setChoosingAvatar] = useState(false)
   // How many sign-ups wait for the owner, for the badge on Members. Only the owner asks.
   const [waiting, setWaiting] = useState(0)
   usePageMeta({ title: t('tracker.more.title') })
@@ -280,12 +276,25 @@ export default function More() {
           {t('auth.account')}
         </h2>
         <div className="mt-2 flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-800 dark:bg-accent-400/15 dark:text-accent-300"
+          {/* Your picture as everyone else sees it (so from your display name, never your email). Tapping
+              it opens the same choices as Settings > Sharing. */}
+          <button
+            type="button"
+            onClick={() => setChoosingAvatar(true)}
+            aria-label={t('avatar.change')}
+            className="relative shrink-0 rounded-full p-0.5"
           >
-            {initialsOf(name)}
-          </span>
+            <MemberAvatar name={user.displayName} avatar={user.avatar} />
+            <span
+              aria-hidden="true"
+              className="absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            >
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </span>
+          </button>
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium text-slate-900 dark:text-white">{name}</span>
             <span className="block truncate text-[13px] text-slate-500 dark:text-slate-400">{user.email}</span>
@@ -328,6 +337,8 @@ export default function More() {
           ))}
         </ul>
       </nav>
+
+      {choosingAvatar && <AvatarSheet onClose={() => setChoosingAvatar(false)} />}
     </div>
   )
 }

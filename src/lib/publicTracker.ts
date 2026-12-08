@@ -124,6 +124,7 @@ export type MemberProfile = {
   name: string | null
   handle: string
   isOwner: boolean
+  avatar?: string | null // their picture's key (lib/avatars); missing from an older API
 }
 
 // A member's page (GET /api/u/{handle}): who it is, and the same page as the tracker's, worked out for
@@ -167,11 +168,12 @@ export function initialsOf(name: string | null) {
 
 // Who logged a session: their display name, never their email (null if they haven't set one),
 // whether they're the site's owner, whose log is the tracker page, and their handle for a link to their
-// page (null when they have none; missing from an older API)
+// page (null when they have none; missing from an older API), and their picture's key (lib/avatars)
 export type SessionAuthor = {
   name: string | null
   isOwner: boolean
   handle?: string | null
+  avatar?: string | null
 }
 
 // Where someone's name links to: the owner's log is the tracker page, a member with a handle has their

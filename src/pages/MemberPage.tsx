@@ -47,7 +47,7 @@ function MemberLog({ handle }: { handle: string }) {
   return (
     <div className="space-y-8">
       <header className="flex items-center gap-4 sm:gap-5">
-        {member && <MemberAvatar name={member.name} size="lg" />}
+        {member && <MemberAvatar name={member.name} avatar={member.avatar} size="lg" />}
         <div className="min-w-0">
           <p className="font-sans text-xs font-semibold tracking-[0.08em] text-accent-700 uppercase dark:text-accent-400">
             {t('memberPage.eyebrow')}

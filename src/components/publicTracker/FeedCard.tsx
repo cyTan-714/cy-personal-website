@@ -6,6 +6,7 @@ import { formatDay, formatMinutes, formatVolume, gradeLabel, minutesBetween, pla
 import { tile } from '../layoutStyles'
 import SessionTypeIcon from '../tracker/SessionTypeIcon'
 import VisibilityPill from '../tracker/VisibilityPill'
+import MemberAvatar from './MemberAvatar'
 import ProblemChips from './ProblemChips'
 
 type Props = {
@@ -34,20 +35,25 @@ function StarIcon() {
   )
 }
 
-// Who logged a session. The site owner's name links to the tracker page, which is their log, and a
-// member with a handle links to their page; anyone else's name is plain.
+// Who logged a session, with their little round picture in the line. The site owner's name links to
+// the tracker page, which is their log, and a member with a handle links to their page; anyone else's
+// name is plain.
 function AuthorName({ author, isYours }: { author: SessionAuthor; isYours: boolean }) {
   const { t } = useTranslation()
   const name = isYours ? t('community.you') : (author.name ?? t('publicTracker.aMember'))
   const page = authorPage(author)
-  if (page) {
-    return (
-      <Link to={page} className={metaLink}>
-        {name}
-      </Link>
-    )
-  }
-  return <span className="font-medium text-slate-700 dark:text-slate-300">{name}</span>
+  return (
+    <span className="whitespace-nowrap">
+      <MemberAvatar name={author.name} avatar={author.avatar} size="xs" />{' '}
+      {page ? (
+        <Link to={page} className={metaLink}>
+          {name}
+        </Link>
+      ) : (
+        <span className="font-medium text-slate-700 dark:text-slate-300">{name}</span>
+      )}
+    </span>
+  )
 }
 
 // One session in the feed. Shown in full, a gym session lists its exercises and sets, with a PR mark
