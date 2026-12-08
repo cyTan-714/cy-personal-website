@@ -6,6 +6,7 @@ import DashboardTiles from '../components/dashboard/DashboardTiles'
 import NoWorkoutsCard from '../components/dashboard/NoWorkoutsCard'
 import UpNextCard from '../components/dashboard/UpNextCard'
 import WelcomeCard from '../components/dashboard/WelcomeCard'
+import TrackerTour from '../components/tracker/TrackerTour'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -20,6 +21,7 @@ import {
   type WeightOverview,
   type WorkoutListItem,
 } from '../lib/tracker'
+import { markTourSeen, tourSeen } from '../lib/tour'
 import { upNextWorkout } from '../lib/upNext'
 import { weekLine } from '../lib/weekLine'
 
@@ -42,6 +44,9 @@ export default function Dashboard() {
   const [attempt, setAttempt] = useState(0)
   // You closed the welcome card on this visit, so it goes at once, before the API has heard
   const [welcomeClosed, setWelcomeClosed] = useState(false)
+  // The first-time tour, until this browser has seen it. It only opens alongside the welcome card, so
+  // it never shows to someone who has logged a session or closed the welcome.
+  const [tourOpen, setTourOpen] = useState(() => !tourSeen())
   usePageMeta({ title: t('nav.dashboard') })
 
   // Both at once: on the free server, the first request may have to wait for it to wake up
@@ -92,8 +97,14 @@ export default function Dashboard() {
     dismissWelcome().catch(() => {})
   }
 
+  function closeTour() {
+    markTourSeen()
+    setTourOpen(false)
+  }
+
   const dashboard = data?.dashboard ?? null
   const upNext = !pending && workouts ? upNextWorkout(workouts) : null
+  const showWelcome = Boolean(data?.dashboard.showWelcome) && !welcomeClosed
 
   return (
     <div className="space-y-8">
@@ -117,9 +128,10 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {data?.dashboard.showWelcome && !welcomeClosed && (
+      {data && showWelcome && (
         <WelcomeCard setUp={data.dashboard.setUp ?? false} weighedIn={data.weight.latest !== null} onClose={closeWelcome} />
       )}
+      {data && showWelcome && tourOpen && <TrackerTour setUp={data.dashboard.setUp ?? false} onClose={closeTour} />}
       {upNext && <UpNextCard workout={upNext} />}
       {!pending && workouts?.length === 0 && <NoWorkoutsCard />}
 

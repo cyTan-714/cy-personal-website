@@ -156,6 +156,10 @@ Version numbers are names, not the order we build in.
 - Part 55, site, done: upload a photo as your picture, from Settings > Sharing or the sheet on More. You fit it in a circle (drag, pinch, scroll or the slider), the browser cuts it to a small 256px square, and it shows wherever your picture does. Your photo stays as a choice when you switch to an icon, until you remove it.
 - Next: Part 56, pictures on my Members page, with a button to remove a member's photo.
 
+**First-time tour.** New members get a short tour of what the tracker does (mockups in the design canvas, row "First-time tour"; branch tracker-tour). Site only: nothing new in the API.
+- Part 57, done: the first time a new member opens Home, a sheet rises from the bottom (a window in the middle on a computer). It asks what you train (gym, bouldering or both), then shows a card for each thing the tracker does: gym logging set by set, bouldering in two taps, logging live or adding a session later, your progress, sharing, and Settings. It ends on "Set up my week". Skip, Esc or any way out counts as seen, and this browser remembers it. It only shows next to the welcome card, so it never shows once you've logged a session.
+- Next: Part 58, "Take the tour" on the welcome card and on More to see it again, and swiping between cards on a phone.
+
 **Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
 
 **Undecided: v4.** If there is one, probably the site in 中文 as well as English.

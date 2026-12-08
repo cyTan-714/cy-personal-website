@@ -677,6 +677,73 @@
       "weighInAction": "Weigh in",
       "done": "done"
     },
+    "tour": {
+      "title": "Quick tour",
+      "eyebrowQuestion": "Quick tour · 1 minute",
+      "eyebrowCard": "What your tracker does · {{step}} of {{total}}",
+      "skip": "Skip",
+      "back": "Back",
+      "next": "Next",
+      "start": "Start tracking",
+      "setUp": "Set up my week",
+      "setUpTime": "30 seconds",
+      "openSettings": "Open Settings",
+      "question": {
+        "title": "What do you train?",
+        "text": "Pick one and the tour shows the parts that fit. You can log both kinds any time.",
+        "gym": "Gym",
+        "boulder": "Bouldering",
+        "both": "Both"
+      },
+      "gym": {
+        "title": "Log the gym one set at a time",
+        "text": "Pick a workout and tap through each set. The rest timer starts on its own, and you can see how many sets are left."
+      },
+      "boulder": {
+        "title": "Log bouldering in two taps",
+        "text": "Choose the grade, then Flash or Sent. Add the hold colour or a note if you like, and rate the gym you climbed at."
+      },
+      "when": {
+        "title": "Log it live, or add it later",
+        "text": "Tap Now to log as you train, with the clock running. Forgot? Choose Done earlier and pick the day.",
+        "textGym": "Tap Now to log as you train, with the clock running. Forgot? Choose Done earlier and pick the day, and gym sets fill in from last time."
+      },
+      "progress": {
+        "title": "Watch yourself get stronger",
+        "text": "Your week, your streak and new records show up on Home. Weigh in now and then to see the trend."
+      },
+      "share": {
+        "title": "Share only what you want",
+        "text": "Your sessions stay Only me unless you choose otherwise. Share one with the Community or everyone, and give kudos to others."
+      },
+      "settings": {
+        "title": "Make it yours in Settings",
+        "text": "Change your weekly target, the rest timer, weight steps and who sees new sessions. Your picture, name and page address are there too, under Sharing."
+      },
+      "pic": {
+        "exercise": "Bench press",
+        "setOf": "Set {{set}} of {{total}}",
+        "set": "Set {{set}} · {{kg}} kg × {{reps}}",
+        "done": "Done",
+        "logAsYouTrain": "Log as you train",
+        "live": "Live · {{time}}",
+        "pickTheDay": "Pick the day after",
+        "yesterday": "Yesterday, {{time}}",
+        "weeks": "weeks",
+        "ofTarget": "of {{total}}",
+        "prRow": "Squat · {{kg}} kg × {{reps}}",
+        "feedTitle": "{{name}} · Pull day",
+        "feedLine": "5 exercises · 52 min",
+        "kudos": "Kudos · {{n}}",
+        "weeklyTarget": "Weekly target",
+        "perWeek": "{{n}} a week",
+        "restTimer": "Rest timer",
+        "minutes": "{{n}} min",
+        "newSessions": "New sessions",
+        "pictureNamePage": "Picture, name, page",
+        "sharing": "Sharing"
+      }
+    },
     "setup": {
       "title": "Set up your week",
       "intro": "Three quick choices. You can change any of them later in Settings.",

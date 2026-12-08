@@ -8,13 +8,15 @@ type Props = {
   children: ReactNode
   footer?: ReactNode // buttons that stay at the bottom while the content scrolls
   sheet?: boolean // on phones, a sheet up from the bottom (as tall as it needs) instead of the whole screen
+  bare?: boolean // no title bar: the content draws its own heading and way out (the tour); title still names it
+  rise?: boolean // fades and slides up as it opens, unless the visitor asked for less motion
 }
 
 // A pop-up window over the page, built on the browser's own <dialog> element. Opening it
 // with showModal() gives a lot for free: the page behind can't be clicked or tabbed to,
 // Esc closes it, and focus moves into it. On phones it fills the screen, or slides up from the
 // bottom as a sheet. The parent shows it by rendering it, and closes it by not rendering it any more.
-export default function Dialog({ title, onClose, children, footer, sheet = false }: Props) {
+export default function Dialog({ title, onClose, children, footer, sheet = false, bare = false, rise = false }: Props) {
   const { t } = useTranslation()
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -31,7 +33,8 @@ export default function Dialog({ title, onClose, children, footer, sheet = false
   return (
     <dialog
       ref={ref}
-      aria-labelledby={titleId}
+      aria-labelledby={bare ? undefined : titleId}
+      aria-label={bare ? title : undefined}
       // After Esc the browser closes the dialog itself, then tells us here
       onClose={onClose}
       // open:flex rather than flex: a closed <dialog> has to stay hidden
@@ -39,19 +42,21 @@ export default function Dialog({ title, onClose, children, footer, sheet = false
         sheet
           ? 'max-sm:mx-0 max-sm:mt-auto max-sm:mb-0 max-sm:max-h-[92dvh] max-sm:rounded-b-none max-sm:rounded-t-3xl max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)]'
           : 'max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:rounded-none max-sm:border-0'
-      }`}
+      } ${rise ? 'motion-safe:dialog-rise' : ''}`}
     >
-      <div className="flex items-center gap-3 border-b border-slate-200 py-2 pr-2 pl-5 dark:border-slate-800">
-        <h2 id={titleId} className="min-w-0 flex-1 truncate text-lg font-semibold text-slate-900 dark:text-white">
-          {title}
-        </h2>
-        <button type="button" onClick={onClose} aria-label={t('dialog.close')} className={rowIconButton}>
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
-      </div>
+      {!bare && (
+        <div className="flex items-center gap-3 border-b border-slate-200 py-2 pr-2 pl-5 dark:border-slate-800">
+          <h2 id={titleId} className="min-w-0 flex-1 truncate text-lg font-semibold text-slate-900 dark:text-white">
+            {title}
+          </h2>
+          <button type="button" onClick={onClose} aria-label={t('dialog.close')} className={rowIconButton}>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
       {/* min-h-0 lets this part shrink and scroll: flex items never shrink below their content otherwise */}
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
       {footer && <div className="border-t border-slate-200 px-5 py-3 dark:border-slate-800">{footer}</div>}

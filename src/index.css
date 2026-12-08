@@ -72,6 +72,31 @@
   animation: just-added 1.2s ease-out;
 }
 
+/* A dialog that rises into place as it opens (the first-time tour), and a tour card sliding in from
+   the right as you move on. Both only with motion-safe:, so visitors who asked for less motion see
+   them appear in place. */
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@utility dialog-rise {
+  animation: dialog-rise 0.35s ease-out;
+}
+
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+
+@utility tour-in {
+  animation: tour-in 0.3s ease-out;
+}
+
 /* The phone in front of the screenshot gallery bobs gently, so the showcase feels alive. It uses the
    translate property, so it never clashes with the transform that places the phone. Only used with
    motion-safe:, so visitors who asked for less motion see it still. */
