@@ -40,6 +40,12 @@ export function saveDisplayName(displayName: string | null) {
   return apiFetch<User>('/api/auth/display-name', { method: 'PUT', body: { displayName } })
 }
 
+// Chooses your picture, a key from lib/avatars like "kettlebell-sky", or null for your initials on
+// green. The API answers like /api/auth/me.
+export function saveAvatar(avatar: string | null) {
+  return apiFetch<User>('/api/auth/avatar', { method: 'PUT', body: { avatar } })
+}
+
 // One account on the owner's Members page (GET /api/members)
 export type Member = {
   id: string
@@ -49,6 +55,7 @@ export type Member = {
   createdAt: string
   approvedAt: string | null
   isOwner: boolean
+  avatar?: string | null // their picture's key; missing from an older API
 }
 
 export type MembersList = {

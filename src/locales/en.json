@@ -349,6 +349,43 @@
     "joinSignIn": "Already a member? Sign in",
     "aMember": "A member"
   },
+  "avatar": {
+    "title": "Your picture",
+    "hint": "Everyone sees it next to your name on the sessions you share, kudos and reviews.",
+    "hintShort": "Everyone sees it next to your name.",
+    "noName": "Without a display name, everyone sees a plain person here. Pick an icon, or add a display name in Settings > Sharing.",
+    "picture": "Picture",
+    "colour": "Colour",
+    "save": "Save picture",
+    "saveShort": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "change": "Change your picture",
+    "icons": {
+      "initials": "Your initials",
+      "dumbbell": "Dumbbell",
+      "kettlebell": "Kettlebell",
+      "hold": "Climbing hold",
+      "mountain": "Mountain",
+      "runner": "Runner",
+      "bike": "Bike",
+      "swim": "Swimming",
+      "heart": "Heart",
+      "flame": "Flame",
+      "bolt": "Lightning",
+      "trophy": "Trophy",
+      "timer": "Timer"
+    },
+    "colours": {
+      "emerald": "Green",
+      "sky": "Blue",
+      "violet": "Purple",
+      "rose": "Pink",
+      "amber": "Yellow",
+      "slate": "Grey"
+    }
+  },
   "community": {
     "kudos": "Kudos",
     "kudosCount_one": "{{count}} kudos",

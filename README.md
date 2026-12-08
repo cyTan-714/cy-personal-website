@@ -149,6 +149,11 @@ Version numbers are names, not the order we build in.
 - Part 50, API, done (branch place-kudos-api): place sessions say `isYours`, true only on your own, so place pages can show "You" and give a Kudos button on everyone else's.
 - Part 51, site, done (branch place-kudos): place pages use `isYours`. Your own sessions there say "You", and every other session gets a Kudos button, members without a handle included.
 
+**Now: avatars.** Members choose a picture instead of their initials (plan and mockups in the design canvas, row "Avatars"; branches avatars-api and avatars).
+- Part 52, API, done: your picture is a key from a fixed list, 12 sport icons or your initials, on one of 6 colours (`PUT /api/auth/avatar`). Every place that shows a person says their `avatar`: the feed, place pages, reviews, kudos, member pages and the owner's Members list. No choice means your initials on green, as before.
+- Part 53, site, done: choose your picture in Settings > Sharing, or tap it on More for the same choices in a sheet. The picture shows wherever the initials circle was (Community, Home, who gave kudos, member pages, place reviews) and, small, next to names on place pages. More and reviews now draw initials the same way as everywhere else.
+- Next: photo uploads (Part 54 API, Parts 55 and 56 site), as one more choice in the same picker.
+
 **Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
 
 **Undecided: v4.** If there is one, probably the site in 中文 as well as English.

@@ -19,7 +19,7 @@ export default function FeedAuthor({ author, isYours }: Props) {
   const page = authorPage(author)
   return (
     <div className="flex items-center gap-3">
-      <MemberAvatar name={author.name} />
+      <MemberAvatar name={author.name} avatar={author.avatar} />
       <div className="min-w-0 leading-tight">
         {page ? (
           <Link to={page} className={`${nameLink} -my-2.5`}>

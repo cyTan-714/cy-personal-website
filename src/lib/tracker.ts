@@ -518,6 +518,7 @@ export type PlaceListItem = {
 export type Review = {
   id: number
   authorName: string | null
+  authorAvatar?: string | null // the writer's picture's key (lib/avatars); missing from an older API
   stars: number
   text: string | null
   createdAt: string

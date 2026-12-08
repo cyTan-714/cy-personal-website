@@ -9,7 +9,7 @@ import type { Cursor, KudosSummary, PublicSession, SessionAuthor } from './publi
 
 // Someone who gave one of your sessions kudos: their display name (null shows "A member") and handle.
 // Never an email.
-export type KudosGiver = { name: string | null; handle: string | null }
+export type KudosGiver = { name: string | null; handle: string | null; avatar?: string | null }
 
 // A session in the feed, with who it's by. isYours marks your own, which show "You", and only your own
 // carry kudosFrom: who gave them kudos, oldest first.

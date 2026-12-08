@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Review } from '../../lib/tracker'
 import { tile } from '../layoutStyles'
+import MemberAvatar from '../publicTracker/MemberAvatar'
 
 type Props = {
   review: Review
@@ -8,18 +9,6 @@ type Props = {
 }
 
 const STARS = [1, 2, 3, 4, 5]
-
-// "Chee Yang" gives "CY", and a one-word name its first letter (Array.from keeps a character that
-// takes two code units, like some Chinese ones, in one piece)
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0])
-    .join('')
-    .toLocaleUpperCase()
-}
 
 // One review on a place's page: who wrote it and when, their stars and what they said. The name is the
 // writer's display name, never their email.
@@ -33,19 +22,7 @@ export default function ReviewCard({ review, mine }: Props) {
   return (
     <article className={`${tile} p-6`}>
       <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-800 dark:bg-accent-400/15 dark:text-accent-300"
-        >
-          {review.authorName ? (
-            initials(review.authorName)
-          ) : (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
-            </svg>
-          )}
-        </span>
+        <MemberAvatar name={review.authorName} avatar={review.authorAvatar} />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-slate-900 dark:text-white">{name}</p>
           <p className="text-sm text-slate-500 dark:text-slate-400">
