@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 import i18n from '../i18n'
 import { apiFetch } from './api'
 import { parseDay } from './stats'
+import type { KudosGiver } from './feed'
 
 // The exercise tracker's API calls and the shapes of their data. Each type matches a
 // record in the API's Endpoints folder; the API sends its fixed choices as lowercase words.
@@ -348,6 +349,9 @@ export type SessionDetail = SavedSession & {
     note: string | null
   }[]
   comments: SessionComment[]
+  // Who gave it kudos, oldest first, by display name and handle (never an email). Missing from an API
+  // from before kudos.
+  kudos?: KudosGiver[]
 }
 
 // What the site sends to change a saved session: the same as saving it, without the parts

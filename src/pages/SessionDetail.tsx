@@ -6,6 +6,7 @@ import { accentButton, rowIconButton, secondaryButton } from '../components/butt
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
 import ProblemList from '../components/tracker/ProblemList'
+import SessionKudos from '../components/tracker/SessionKudos'
 import ShareIcon from '../components/tracker/ShareIcon'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -39,8 +40,8 @@ const recordCard = 'rounded-2xl border border-amber-500/40 bg-amber-50 p-5 dark:
 const recordBadge = 'inline-flex h-6 items-center rounded-md bg-amber-400 px-1.5 text-[11px] font-bold text-slate-950'
 const dangerLink = 'inline-flex min-h-11 items-center px-2 text-sm font-medium text-red-700 hover:underline dark:text-red-400'
 
-// One saved session: its totals, records, sets or problems and note, who can see it, and your
-// comments. From here you can edit it or delete it.
+// One saved session: its totals, records, sets or problems and note, who can see it, who gave it
+// kudos, and your comments. From here you can edit it or delete it.
 export default function SessionDetail() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -328,6 +329,9 @@ export default function SessionDetail() {
           </p>
         )}
       </section>
+
+      {/* Who gave it kudos: other members, from the Community, your page or a place's page */}
+      <SessionKudos givers={session.kudos ?? []} visibility={session.visibility} />
 
       <section aria-labelledby="comments-title" className="max-w-2xl">
         <h2 id="comments-title" className={sectionTitle}>
