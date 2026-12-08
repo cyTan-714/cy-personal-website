@@ -9,6 +9,32 @@ export const HOW_YOU_KNOW_ME_MAX = 500
 // email by mistake: a member's email is never shown to anyone but the owner (see CLAUDE.md).
 export const DISPLAY_NAME_MAX = 40
 
+// A handle's rules, the same as the API's Data/Handles.cs: 3 to 20 letters, numbers and _, in lower
+// case. The API also turns away site words (as taken) and the start of your own email.
+export const HANDLE_MIN = 3
+export const HANDLE_MAX = 20
+
+// What's wrong with a handle by the rules the site can check by itself, as a locales key, or null
+export function handleProblem(handle: string) {
+  if (handle.length < HANDLE_MIN || handle.length > HANDLE_MAX) return 'tracker.settings.handleLength'
+  if (!/^[a-z0-9_]+$/.test(handle)) return 'tracker.settings.handleChars'
+  return null
+}
+
+// Whether a handle could be yours (GET /api/auth/handle/check): the handle as the API would save it,
+// whether it's free, and the API's message when it breaks one of its rules
+export type HandleCheck = { handle: string | null; available: boolean; error: string | null }
+
+export function checkHandle(handle: string) {
+  return apiFetch<HandleCheck>(`/api/auth/handle/check?handle=${encodeURIComponent(handle)}`)
+}
+
+// Chooses, changes or clears (null) your handle. The API answers like /api/auth/me, or 409 when
+// someone else has it.
+export function saveHandle(handle: string | null) {
+  return apiFetch<User>('/api/auth/handle', { method: 'PUT', body: { handle } })
+}
+
 // Changes or clears (null) your display name. The API answers like /api/auth/me.
 export function saveDisplayName(displayName: string | null) {
   return apiFetch<User>('/api/auth/display-name', { method: 'PUT', body: { displayName } })

@@ -8,6 +8,8 @@ export type User = {
   displayName: string | null
   isOwner: boolean
   approved?: boolean
+  // Your page's address (/u/handle), or null when you haven't chosen one. Missing from an older API.
+  handle?: string | null
 }
 
 // Whether this account is let in. Only an explicit false keeps it out, so the site keeps working with
