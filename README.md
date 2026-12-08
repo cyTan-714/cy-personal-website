@@ -127,7 +127,14 @@ Version numbers are names, not the order we build in.
 - Member privacy, in two parts. Part 40, API: signing up with an email that already has an account looks exactly like a new sign-up, and the address's owner gets an email instead, so nobody can use sign-up to find out who has an account; members can change or clear their display name, which can't contain @. Part 41, site: the sign-up form says the display name is shown to everyone (and never the email), and Settings > Sharing lets members change it. A member's email is never shown to anyone but me and them: that's now a must rule in both repos.
 - Next: v6, the community feed and /u/handle profiles.
 
-**Then: v6, community.** A feed of members' sessions, and profiles at `/u/handle`.
+**Then: v6, community.** A feed of members' sessions, and profiles at `/u/handle` (mockups in the design canvas, branches community-api and community).
+- Part 42, API, done: handles. A member can choose one (3 to 20 letters, numbers and `_`, never the start of their email); no handle, no page.
+- Part 43, API: member pages, the tracker page's numbers for anyone with a handle.
+- Part 44, API: the feed, everyone's shared sessions for approved members.
+- Part 45, API: kudos, one per member per session.
+- Part 46, site: the handle in Settings > Sharing, and share cards link to your page.
+- Part 47, site: member pages at `/u/handle`.
+- Part 48, site: the Community feed, its section on Home, and kudos.
 
 **Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
 
