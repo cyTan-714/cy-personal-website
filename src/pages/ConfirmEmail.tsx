@@ -8,6 +8,7 @@ import { tile } from '../components/layoutStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { confirmEmail } from '../lib/accounts'
 import { ApiError } from '../lib/api'
+import { phonePlatform } from '../lib/install'
 
 type Result = 'confirming' | 'confirmed' | 'invalid' | 'failed'
 
@@ -70,6 +71,8 @@ export default function ConfirmEmail() {
         <section className={`${tile} max-w-md space-y-4 p-6`}>
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('accounts.confirm.done')}</h2>
           <p>{t('accounts.confirm.doneText')}</p>
+          {/* The installed app keeps its own sign-in, and this link opened in the browser */}
+          {phonePlatform() && <p className="text-sm text-slate-500 dark:text-slate-400">{t('install.backToApp')}</p>}
           <Link to="/sign-in" className={primaryButton}>
             {t('auth.signIn')}
           </Link>
