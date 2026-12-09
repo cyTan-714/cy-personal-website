@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useRefreshOnReturn } from '../../hooks/useRefreshOnReturn'
 import { getFeed, type FeedItem } from '../../lib/feed'
 import { authorPage } from '../../lib/publicTracker'
 import { formatDay, placeName, sessionNumber } from '../../lib/tracker'
@@ -57,12 +58,18 @@ export default function CommunityTile() {
   const { t } = useTranslation()
   const [items, setItems] = useState<FeedItem[] | null>(null)
   const [failed, setFailed] = useState(false)
+  // Goes up when you come back to Home after a while, which loads the newest sessions again
+  const [round, setRound] = useState(0)
+
+  useRefreshOnReturn(() => setRound((count) => count + 1))
 
   useEffect(() => {
     let cancelled = false
     getFeed(undefined, SHOWN)
       .then((page) => {
-        if (!cancelled) setItems(page.sessions)
+        if (cancelled) return
+        setItems(page.sessions)
+        setFailed(false)
       })
       .catch(() => {
         if (!cancelled) setFailed(true)
@@ -70,7 +77,7 @@ export default function CommunityTile() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [round])
 
   if (failed) return null
 

@@ -6,6 +6,7 @@
     "contact": "Contact",
     "dashboard": "Dashboard",
     "tracker": "Tracker",
+    "back": "Back",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
@@ -291,6 +292,52 @@
     "offline": "You're offline, so this page can't load yet. Anything you're logging is kept on this device.",
     "tryAgain": "Try again"
   },
+  "install": {
+    "appName": "Tracker",
+    "beforeTitle": "Before you install",
+    "beforeIntroIos": "What Tracker can and can't do on iPhone. Please read it first.",
+    "beforeIntroAndroid": "What Tracker can and can't do on Android. Please read it first.",
+    "good": "Good",
+    "limit": "Limit",
+    "limits": {
+      "signInOnce": { "title": "You'll sign in once inside the app", "text": "It keeps its own sign-in, separate from Safari." },
+      "linksSafari": { "title": "Links open in Safari, not the app", "text": "Email links (confirm your email, reset your password) and shared sessions." },
+      "notifications": { "title": "No notifications yet", "text": "You won't get alerts, for kudos or anything else." },
+      "offline": { "title": "Needs an internet connection", "text": "Just like the website: it doesn't work offline." },
+      "noBack": { "title": "No back button or pull-to-refresh", "text": "Use the app's own back links. It refreshes itself when you come back to it." },
+      "iosExtras": { "title": "No widgets, Siri, Shortcuts or Health app", "text": "Those need an App Store app." },
+      "removeIcon": { "title": "Removing the icon signs you out", "text": "Your training stays safe on the site." },
+      "upToDateIos": { "title": "Always up to date", "text": "It isn't in the App Store: it's this site, so there's nothing to update." },
+      "staySignedIn": { "title": "You stay signed in", "text": "The app shares your sign-in with Chrome." },
+      "linksBrowser": { "title": "Some links open in your browser", "text": "Email links and shared sessions may open in Chrome instead of the app." },
+      "androidExtras": { "title": "No widgets", "text": "Those need a Play Store app." },
+      "upToDateAndroid": { "title": "Always up to date", "text": "It isn't in the Play Store: it's this site, so there's nothing to update." }
+    },
+    "notNow": "Not now",
+    "showMe": "Got it, show me how",
+    "stepsTitle": "Install Tracker",
+    "stepsIntroIos": "Add it to your Home Screen. It opens full screen, like an app. Free, no App Store.",
+    "stepsIntroAndroid": "It opens full screen, like an app. Free, no Play Store.",
+    "ios": {
+      "share": "In Safari, tap Share in the toolbar.",
+      "shareMore": "On iOS 26, tap More first:",
+      "addBefore": "Scroll down and tap",
+      "addToHome": "Add to Home Screen",
+      "add": "Keep the name Tracker and tap Add.",
+      "otherBrowser": "Another browser, like Chrome? Look for Share, then Add to Home Screen."
+    },
+    "android": {
+      "install": "Install Tracker",
+      "noButton": "Nothing happens? Open your browser's menu",
+      "menu": "Open your browser's menu",
+      "menuThen": "and tap Install app or Add to Home screen.",
+      "installing": "Tracker is installing. Open it from your Home Screen: you'll still be signed in."
+    },
+    "afterIos": "Then open Tracker from your Home Screen and sign in once.",
+    "afterAndroid": "Then open Tracker from your Home Screen. You'll still be signed in.",
+    "done": "Done",
+    "backToApp": "Using the Tracker app on your phone? Go back to it and sign in there."
+  },
   "dialog": {
     "close": "Close"
   },
@@ -508,6 +555,8 @@
       "settingsText": "Weekly target, rest timer, who sees new sessions",
       "tour": "Take the tour",
       "tourText": "What the tracker can do, in a minute",
+      "install": "Install the app",
+      "installText": "Add Tracker to your Home Screen",
       "publicPage": "Public tracker page",
       "publicPageText": "What visitors see of your training",
       "memberPage": "Your training log",

@@ -6,12 +6,16 @@ import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import MemberAvatar from '../components/publicTracker/MemberAvatar'
 import AvatarSheet from '../components/tracker/AvatarSheet'
+import InstallSheet from '../components/tracker/InstallSheet'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { apiFetch } from '../lib/api'
+import { phonePlatform } from '../lib/install'
+import { isInstalledApp } from '../lib/installedApp'
 import { siteLinks } from '../lib/siteLinks'
 
 type Row = {
-  to: string
+  to?: string // a page, or
+  onClick?: () => void // something on this page, like a sheet
   title: string
   text: string
   icon: ReactNode
@@ -39,33 +43,53 @@ function LinkList({ rows }: { rows: Row[] }) {
   return (
     <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
       {rows.map((row) => (
-        <li key={row.to}>
-          <Link to={row.to} className="group flex min-h-15 items-center gap-3 py-2 text-slate-900 dark:text-white">
-            {row.icon}
-            <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-center gap-x-2 font-medium group-hover:text-accent-700 dark:group-hover:text-accent-400">
-                {row.title}
-                {row.badge && (
-                  <span
-                    className={`rounded-full px-2 text-[11px] font-semibold ${
-                      row.badgeAccent
-                        ? 'bg-accent-100 text-accent-800 dark:bg-accent-400/15 dark:text-accent-300'
-                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                    }`}
-                  >
-                    {row.badge}
-                  </span>
-                )}
-              </span>
-              <span className="block text-[13px] text-slate-500 dark:text-slate-400">{row.text}</span>
-            </span>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-slate-400 dark:text-slate-500">
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </Link>
+        <li key={row.to ?? row.title}>
+          <RowLink row={row} />
         </li>
       ))}
     </ul>
+  )
+}
+
+// One row: a link to a page, or a button for something on this one (Install the app)
+function RowLink({ row }: { row: Row }) {
+  const className = 'group flex min-h-15 w-full items-center gap-3 py-2 text-left text-slate-900 dark:text-white'
+  const content = (
+    <>
+      {row.icon}
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2 font-medium group-hover:text-accent-700 dark:group-hover:text-accent-400">
+          {row.title}
+          {row.badge && (
+            <span
+              className={`rounded-full px-2 text-[11px] font-semibold ${
+                row.badgeAccent
+                  ? 'bg-accent-100 text-accent-800 dark:bg-accent-400/15 dark:text-accent-300'
+                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+              }`}
+            >
+              {row.badge}
+            </span>
+          )}
+        </span>
+        <span className="block text-[13px] text-slate-500 dark:text-slate-400">{row.text}</span>
+      </span>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-slate-400 dark:text-slate-500">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </>
+  )
+  if (row.onClick) {
+    return (
+      <button type="button" onClick={row.onClick} className={className}>
+        {content}
+      </button>
+    )
+  }
+  return (
+    <Link to={row.to ?? '/dashboard'} className={className}>
+      {content}
+    </Link>
   )
 }
 
@@ -78,6 +102,11 @@ export default function More() {
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [choosingAvatar, setChoosingAvatar] = useState(false)
+  const [installing, setInstalling] = useState(false)
+  // Install the app shows on an iPhone or Android phone, until the site runs as the installed app. Only
+  // approved members get this far (RequireAuth), so nobody else is offered it.
+  const platform = phonePlatform()
+  const offerInstall = platform !== null && !isInstalledApp()
   // How many sign-ups wait for the owner, for the badge on Members. Only the owner asks.
   const [waiting, setWaiting] = useState(0)
   usePageMeta({ title: t('tracker.more.title') })
@@ -177,6 +206,23 @@ export default function More() {
         </Icon>
       ),
     },
+    ...(offerInstall
+      ? [
+          {
+            onClick: () => setInstalling(true),
+            title: t('tracker.more.install'),
+            text: t('tracker.more.installText'),
+            icon: (
+              <Icon>
+                <rect width="12" height="20" x="6" y="2" rx="2" />
+                <path d="M12 6v7" />
+                <path d="m9 10 3 3 3-3" />
+                <path d="M11 18h2" />
+              </Icon>
+            ),
+          },
+        ]
+      : []),
   ]
 
   // The Community: everyone's shared sessions, then your own page. The public tracker page shows the
@@ -351,6 +397,7 @@ export default function More() {
       </nav>
 
       {choosingAvatar && <AvatarSheet onClose={() => setChoosingAvatar(false)} />}
+      {installing && platform && <InstallSheet platform={platform} onClose={() => setInstalling(false)} />}
     </div>
   )
 }

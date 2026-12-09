@@ -10,6 +10,7 @@ import { formError } from '../components/formStyles'
 import FeedCard from '../components/publicTracker/FeedCard'
 import KudosButton from '../components/publicTracker/KudosButton'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { getFeed, withKudos, type FeedItem } from '../lib/feed'
 import type { KudosSummary } from '../lib/publicTracker'
 
@@ -48,6 +49,12 @@ export default function Feed() {
     setError(null)
     setAttempt((count) => count + 1)
   }
+
+  // Back after a while: the newest sessions again (older pages you opened go, as on a fresh visit)
+  useRefreshOnReturn(() => {
+    setMoreError(null)
+    retry()
+  })
 
   // The next page, older than the last session shown
   async function loadOlder() {

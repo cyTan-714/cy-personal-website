@@ -12,6 +12,7 @@ import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { usePendingSession } from '../hooks/usePendingSession'
+import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import {
   dismissWelcome,
   formatDate,
@@ -52,6 +53,12 @@ export default function Dashboard() {
   const [searchParams, setSearchParams] = useSearchParams()
   const tourAsked = searchParams.get('tour') === '1'
   usePageMeta({ title: t('nav.dashboard') })
+  // Back after a while (the installed app keeps Home paused in memory): load everything again. The old
+  // numbers stay on screen until the new ones arrive.
+  useRefreshOnReturn(() => {
+    setLoadError(null)
+    setAttempt((count) => count + 1)
+  })
 
   // Both at once: on the free server, the first request may have to wait for it to wake up
   useEffect(() => {

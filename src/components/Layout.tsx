@@ -1,6 +1,8 @@
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { setTouchIcon } from '../lib/touchIcon'
 import { isTrackerPath } from '../lib/trackerRoutes'
+import AppBackLink from './AppBackLink'
 import Footer from './Footer'
 import Navbar from './Navbar'
 import PageErrorBoundary from './PageErrorBoundary'
@@ -14,6 +16,9 @@ import VisitTracker from './VisitTracker'
 export default function Layout() {
   const { pathname } = useLocation()
   const tracker = isTrackerPath(pathname)
+
+  // The icon iPhone uses when you add the page to your Home Screen: the dumbbell on tracker pages
+  useEffect(() => setTouchIcon(tracker), [tracker])
 
   // The env() paddings keep the page clear of a phone's notch when it's turned sideways
   // (index.html's viewport-fit=cover lets the page use the whole screen)
@@ -31,6 +36,7 @@ export default function Layout() {
       <main className={`relative mx-auto w-full max-w-5xl flex-1 px-6 py-12 ${tracker ? 'max-sm:px-4 max-sm:pt-6' : ''}`}>
         {/* The page that matches the current URL appears here. Suspense shows "Loading…" while a page
             that downloads on first use is on its way; the boundary catches one that fails. */}
+        {!tracker && <AppBackLink />}
         <PageErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoading />}>
             <Outlet />

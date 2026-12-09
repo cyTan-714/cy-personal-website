@@ -6,6 +6,17 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- The installed app (Add to Home Screen): its name, icons and the page it opens on are in
+         public/manifest.webmanifest -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- The colour of the phone's status bar, and of Android's title bar in the installed app: the page
+         background. The script below switches it to the dark one in dark mode, and lib/themeColor.ts
+         keeps it in step when the theme changes. -->
+    <meta name="theme-color" content="#f8fafc" />
+    <!-- iPhone: the name under the icon, and a status bar that follows the theme colour -->
+    <meta name="apple-mobile-web-app-title" content="Tracker" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="mobile-web-app-capable" content="yes" />
 
     <!-- Title and description for the first load. usePageMeta updates them on every
          page. Keep them in sync with profile.meta in src/content/en/profile.ts -->
@@ -39,6 +50,7 @@
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         if (saved === 'dark' || (!saved && prefersDark)) {
           document.documentElement.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#020618')
         }
       } catch {
         // Storage blocked: stay on the light theme
