@@ -165,7 +165,9 @@ Version numbers are names, not the order we build in.
 - Part 60, done: "Install the app" on More, for approved members on an iPhone or Android phone (not on a computer, and not once it's installed). It opens "Before you install" first: an honest list of what the app can and can't do on that phone (sign in once on iPhone, links open in the browser, no notifications yet, needs internet...). "Got it, show me how" then shows the steps: Share, then Add to Home Screen on iPhone (the name it suggests is Tracker), or an Install button on Android. Chrome's own install bar is kept back so visitors never see it. The confirm-email and reset-password pages remind phone users to go back to the app and sign in there.
 - Later, maybe: opening offline with an update prompt, then notifications.
 
-**Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
+**Now: v3, runs and hikes.** Runs and hikes count in the tracker like the gym and bouldering: in your week, streak and History. Import a GPX file from Zepp, Strava or AllTrails (or add one by hand), see it on a map, and hide where you start and finish with privacy zones (plan in the project's v3/v3-plan.md, mockups in the design canvas, row "v3 · Runs and hikes"; branches runs-hikes-api and runs-hikes).
+- Part 61, API, done: runs and hikes as two new kinds of session, with a distance, a time and the climb if you know it. They count toward your weekly target and streak, and the dashboard adds up this week's runs, hikes and climb.
+- Next: Part 62, API: saving a run's or hike's route.
 
 **Undecided: v4.** If there is one, probably the site in 中文 as well as English.
 
