@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { setThemeColor } from '../lib/themeColor'
 import { iconButton } from './buttonStyles'
 
 function SunIcon() {
@@ -47,6 +48,7 @@ export default function ThemeToggle() {
   function toggleTheme() {
     const next = !isDark
     document.documentElement.classList.toggle('dark', next)
+    setThemeColor(next)
     try {
       localStorage.setItem('theme', next ? 'dark' : 'light')
     } catch {

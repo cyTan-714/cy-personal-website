@@ -160,6 +160,11 @@ Version numbers are names, not the order we build in.
 - Part 57, done: the first time a new member opens Home, a sheet rises from the bottom (a window in the middle on a computer). It asks what you train (gym, bouldering or both), then shows a card for each thing the tracker does: gym logging set by set, bouldering in two taps, logging live or adding a session later, your progress, sharing, and Settings. It ends on "Set up my week". Skip, Esc or any way out counts as seen, and this browser remembers it. It only shows next to the welcome card, so it never shows once you've logged a session.
 - Part 58, done: "Take the tour" on the welcome card and on More opens the tour again, for anyone, existing members too. On a phone you can swipe between cards: the card follows your finger, slides off when you let go far or fast enough (left for the next, right for the one before) and springs back when you don't. At the first and last card it only gives a little. With less motion asked for, the card stays still and simply changes.
 
+**Now: the tracker as a phone app.** Members can add the tracker to their phone's Home Screen and open it full screen like an app, on iPhone and Android, free and with nothing to download from a store (mockups in the design canvas, row "Phone app"; branch pwa). Site only: nothing new in the API.
+- Part 59, done: installable. The app is called Tracker, has a dumbbell icon and always opens on Home, whichever page you added it from. The phone's status bar follows light and dark. Home, History and Community load again when you come back to the app after a minute away, and the site's own pages (a member's page, a place page) get a Back button inside the app, which has no browser Back button. In a browser tab nothing looks different.
+- Next: Part 60, an "Install the app" row on More for approved members on a phone, with an honest "Before you install" list for iPhone or Android first, then the steps.
+- Later, maybe: opening offline with an update prompt, then notifications.
+
 **Later: v3, runs and hikes.** GPX files from Zepp, Strava or AllTrails, with maps and privacy zones.
 
 **Undecided: v4.** If there is one, probably the site in 中文 as well as English.

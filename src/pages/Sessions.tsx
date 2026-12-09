@@ -7,6 +7,7 @@ import { formError } from '../components/formStyles'
 import NoSessionsCard from '../components/tracker/NoSessionsCard'
 import SessionRow from '../components/tracker/SessionRow'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { getSessions, localDay, type SessionListItem, type SessionType } from '../lib/tracker'
 
 // The API sends this many sessions at a time
@@ -91,6 +92,13 @@ function SessionList({ filter }: { filter: Filter }) {
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Goes up when you come back after a while, which makes the effect below load the list again
+  const [round, setRound] = useState(0)
+
+  useRefreshOnReturn(() => {
+    setError(null)
+    setRound((count) => count + 1)
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -106,7 +114,7 @@ function SessionList({ filter }: { filter: Filter }) {
     return () => {
       cancelled = true
     }
-  }, [type])
+  }, [type, round])
 
   // The next 20, older than the last one shown
   async function loadMore(current: SessionListItem[]) {
