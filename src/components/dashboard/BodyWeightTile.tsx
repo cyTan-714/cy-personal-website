@@ -80,6 +80,8 @@ export default function BodyWeightTile({ weight, className }: Props) {
           : t('tracker.dashboard.loggedOn', { day: dayLabel(latest.date) })}
       </p>
 
+      {/* Only with two or more weigh-ins in the chart's 12 weeks. Hidden below sm: the tile is half a phone
+          wide there, and the line made it (and Streak beside it) much taller for little to see */}
       {points.length > 1 && (
         <svg
           role="img"
@@ -89,7 +91,7 @@ export default function BodyWeightTile({ weight, className }: Props) {
           })}
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="mt-3 h-14 w-full overflow-visible"
+          className="mt-3 h-14 w-full overflow-visible max-sm:hidden"
         >
           <path d={area} className="fill-accent-600/10 dark:fill-accent-400/10" />
           <path
