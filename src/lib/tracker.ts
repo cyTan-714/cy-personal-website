@@ -350,6 +350,10 @@ export type SessionListItem = {
   // A run's or hike's distance and climb in metres (null for the others, or a climb you didn't give)
   distanceM?: number | null
   elevationGainM?: number | null
+  // A run's or hike's outline: in your own lists, the whole route as one piece, for the small picture
+  // in History; on other people's pages, the pieces they may see (cut by privacy zones), only when the
+  // session is shown in full. Null without a route; missing from an older API.
+  routeOutline?: RoutePiece[] | null
 }
 
 export type SessionComment = {
@@ -412,6 +416,50 @@ export function getSessions(type: SessionType | null = null, last?: { startedAt:
 }
 
 export const getSession = (id: number) => apiFetch<SessionDetail>(`/api/sessions/${id}`)
+
+// One kilometre of a route: 1000 m, or less for the bit after the last whole kilometre. Seconds is
+// null when the route has no times; climbM is 0 when it has no heights.
+export type RouteSplit = {
+  distanceM: number
+  seconds: number | null
+  climbM: number
+}
+
+// Your own run's or hike's route for its map: the saved points (thinned to about one every few metres,
+// so a few hundred), its km splits, and how many points the file had when it was sent
+export type SessionRoute = {
+  points: RoutePoint[]
+  splits: RouteSplit[]
+  sentPoints: number
+}
+
+// 404 when the session has no route (added by hand) or isn't yours
+export const getRoute = (id: number) => apiFetch<SessionRoute>(`/api/sessions/${id}/route`)
+
+// A stretch of a route that others see, as [latitude, longitude] points. Others get a list of these:
+// one when nothing is cut, more when a privacy zone cuts the middle out, none when all of it is hidden.
+export type RoutePiece = [number, number][]
+
+// One of your routes cut the way everyone else gets it, by your privacy zones as they are now
+export const getRouteForOthers = (id: number) => apiFetch<{ pieces: RoutePiece[] }>(`/api/sessions/${id}/route/others`)
+
+// A place hidden from your routes when others see them, like home. lat and lon are where you put it;
+// the API moves the gap's middle a little at random and never sends that.
+export type PrivacyZone = { id: number; name: string; lat: number; lon: number; radiusM: number }
+export type PrivacyZones = { hideRouteEnds: boolean; zones: PrivacyZone[] }
+// The API allows this many zones each
+export const MAX_ZONES = 10
+
+export const getPrivacyZones = () => apiFetch<PrivacyZones>('/api/privacy-zones')
+
+export const addPrivacyZone = (zone: { name: string; lat: number; lon: number; radiusM: number }) =>
+  apiFetch<PrivacyZone>('/api/privacy-zones', { method: 'POST', body: zone })
+
+export const deletePrivacyZone = (id: number) => apiFetch<void>(`/api/privacy-zones/${id}`, { method: 'DELETE' })
+
+// Hide or show the first and last 200 m of your routes to others. The answer is your zones again.
+export const saveRouteEnds = (hideRouteEnds: boolean) =>
+  apiFetch<PrivacyZones>('/api/privacy-zones/settings', { method: 'PUT', body: { hideRouteEnds } })
 
 // The exercises and sets, or the climbs, replace the old ones
 export const updateSession = (id: number, session: EditSession) =>

@@ -1,3 +1,4 @@
+import { fitPieces } from './routeShape'
 import type { ShareCard } from './shareCard'
 
 // The share card is laid out at a phone screen's size, 360 x 640, and drawn three times as big:
@@ -102,8 +103,8 @@ function textHeight(card: ShareCard) {
   )
 }
 
-// The panel at the top: your photo, cropped to fill it the way CSS's object-fit: cover does, or the
-// session's icon when there's no photo. The day sits on it in a white pill.
+// The panel at the top: your photo, cropped to fill it the way CSS's object-fit: cover does, or with
+// no photo, a run's or hike's route (as others see it), or else the session's icon. The day sits on it in a white pill.
 function drawPanel(ctx: CanvasRenderingContext2D, card: ShareCard, photo: HTMLImageElement | null, height: number) {
   const x = PAD
   const y = PAD
@@ -129,6 +130,21 @@ function drawPanel(ctx: CanvasRenderingContext2D, card: ShareCard, photo: HTMLIm
       width,
       height,
     )
+  } else if (card.route && (card.type === 'run' || card.type === 'hike')) {
+    // The route's line in the run's blue or the hike's violet, on a tint of the same colour, kept clear
+    // of the day's pill at the bottom
+    const hike = card.type === 'hike'
+    ctx.fillStyle = hike ? COLOURS.violetSoft : COLOURS.skySoft
+    ctx.fillRect(x, y, width, height)
+    ctx.strokeStyle = hike ? COLOURS.violet : COLOURS.sky
+    ctx.lineWidth = 4
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (const piece of fitPieces(card.route, width - 48, height - 74, 0)) {
+      ctx.beginPath()
+      piece.forEach(([pointX, pointY], index) => (index === 0 ? ctx.moveTo(x + 24 + pointX, y + 24 + pointY) : ctx.lineTo(x + 24 + pointX, y + 24 + pointY)))
+      ctx.stroke()
+    }
   } else {
     // Each kind in its own colour, as on the site
     const look = {

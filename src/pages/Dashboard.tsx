@@ -174,14 +174,6 @@ export default function Dashboard() {
 
       {/* The newest sessions everyone shared, with See all for the Community page */}
       <CommunityTile />
-
-      <section className="flex max-w-2xl min-w-0 flex-col gap-2 rounded-2xl bg-slate-100 p-6 dark:bg-slate-900/60">
-        <h2 className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
-          {t('tracker.dashboard.comingTitle')}
-        </h2>
-        <p className="mt-1 font-medium text-slate-900 dark:text-white">{t('tracker.dashboard.comingName')}</p>
-        <p className="text-sm leading-relaxed">{t('tracker.dashboard.comingText')}</p>
-      </section>
     </div>
   )
 }

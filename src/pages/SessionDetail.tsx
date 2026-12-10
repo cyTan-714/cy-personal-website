@@ -5,11 +5,15 @@ import BackLink from '../components/BackLink'
 import { accentButton, rowIconButton, secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
+import ElevationProfile from '../components/tracker/ElevationProfile'
 import ProblemList from '../components/tracker/ProblemList'
+import RouteMapCard from '../components/tracker/RouteMapCard'
 import SessionKudos from '../components/tracker/SessionKudos'
 import ShareIcon from '../components/tracker/ShareIcon'
+import SplitsTable from '../components/tracker/SplitsTable'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useSessionRoute } from '../hooks/useSessionRoute'
 import { ApiError } from '../lib/api'
 import {
   addComment,
@@ -69,6 +73,8 @@ export default function SessionDetail() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   usePageMeta({ title: session?.title ?? t('tracker.session.title') })
+  // A run's or hike's route (map, elevation and splits), once the session says it has one
+  const { state: route, retry: retryRoute } = useSessionRoute(sessionId, Boolean(session?.hasRoute) && isOnFoot(session?.type ?? 'gym'))
 
   useEffect(() => {
     if (!validId) return
@@ -208,6 +214,21 @@ export default function SessionDetail() {
         </Link>
       </header>
 
+      {onFoot && route.status === 'ready' && <RouteMapCard sessionId={session.id} points={route.route.points} type={session.type === 'hike' ? 'hike' : 'run'} />}
+      {onFoot && route.status === 'loading' && (
+        <p className="flex h-64 max-w-2xl items-center justify-center rounded-2xl bg-slate-100 text-sm text-slate-500 sm:h-80 dark:bg-slate-900 dark:text-slate-400">
+          {t('tracker.foot.route.loading')}
+        </p>
+      )}
+      {onFoot && route.status === 'failed' && (
+        <div className="flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
+          <p className="text-sm text-slate-600 dark:text-slate-400">{t('tracker.foot.route.failed')}</p>
+          <button type="button" onClick={retryRoute} className={secondaryButton}>
+            {t('app.tryAgain')}
+          </button>
+        </div>
+      )}
+
       {onFoot ? (
         <dl className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
           <div className={statBox}>
@@ -294,6 +315,17 @@ export default function SessionDetail() {
             </li>
           ))}
         </ul>
+      )}
+
+      {onFoot && route.status === 'ready' && (
+        <>
+          <ElevationProfile points={route.route.points} type={session.type === 'hike' ? 'hike' : 'run'} />
+          <SplitsTable
+            splits={route.route.splits}
+            type={session.type === 'hike' ? 'hike' : 'run'}
+            hasHeights={route.route.points.every((point) => point[2] !== null)}
+          />
+        </>
       )}
 
       {onFoot ? null : bouldering ? (

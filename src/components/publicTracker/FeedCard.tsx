@@ -12,10 +12,12 @@ import {
   gradeLabel,
   isOnFoot,
   minutesBetween,
+  onFootValue,
   placeName,
   secondsBetween,
 } from '../../lib/tracker'
 import { tile } from '../layoutStyles'
+import RouteOutline from '../tracker/RouteOutline'
 import SessionTypeIcon from '../tracker/SessionTypeIcon'
 import VisibilityPill from '../tracker/VisibilityPill'
 import MemberAvatar from './MemberAvatar'
@@ -70,9 +72,10 @@ function AuthorName({ author, isYours }: { author: SessionAuthor; isYours: boole
 
 // One session in the feed. Shown in full, a gym session lists its exercises and sets, with a PR mark
 // where it beat the best before it, and a bouldering session its problems; otherwise it shows only its
-// totals. A run or hike shows its distance, pace and climb either way (its records when in full), and
-// never its route here: that comes as a cut-down outline in a later part. A public session needs no label; the others say who they're shared with. The place links to
-// the place's own page.
+// totals. A run or hike shows its distance, pace and climb either way; in full, also its records and
+// its route's outline, cut the way the API cuts it for others (privacy zones, and the first and last
+// 200 m unless its author shows them). A public session needs no label; the others say who they're
+// shared with. The place links to the place's own page.
 export default function FeedCard({ session, viewer, author, isYours = false, showPlace = true, header, footer }: Props) {
   const { t } = useTranslation()
   const gym = session.type === 'gym'
@@ -87,6 +90,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
   const newPr = full && ((gym && session.records.length > 0) || footRecords.length > 0)
   const firstGrade = full ? session.climbRecord : null
   const label = session.visibility !== 'public'
+  const outline = full && onFoot ? (session.routeOutline ?? []) : []
 
   return (
     <article className={`${tile} p-6`}>
@@ -141,6 +145,18 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
         )}
       </div>
 
+      {outline.length > 0 && (
+        <div className={`mt-4 h-32 rounded-[14px] p-2.5 sm:h-40 ${session.type === 'hike' ? 'bg-violet-50 dark:bg-violet-400/10' : 'bg-sky-50 dark:bg-sky-400/10'}`}>
+          <RouteOutline
+            pieces={outline}
+            type={session.type === 'hike' ? 'hike' : 'run'}
+            label={t('publicTracker.routeOutline')}
+            strokeWidth={3.5}
+            className="h-full w-full"
+          />
+        </div>
+      )}
+
       {full && gym && (
         <>
           <table className="mt-4 w-full text-sm tabular-nums">
@@ -193,6 +209,17 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
             </div>
           )}
         </dl>
+      )}
+
+      {footRecords.length > 0 && (
+        <ul aria-label={t('publicTracker.newPr')} className="mt-3 flex flex-wrap gap-1.5">
+          {footRecords.map((record) => (
+            <li key={record.kind} className={badge}>
+              <StarIcon />
+              {t(`tracker.foot.records.${record.kind}`)} {onFootValue(record.kind, record.value)}
+            </li>
+          ))}
+        </ul>
       )}
 
       {full && session.type === 'bouldering' && <ProblemChips climbs={session.climbs} system={system} sends={session.sends} />}

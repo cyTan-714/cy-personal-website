@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { sessionMeta, sessionNumber, type SessionListItem } from '../../lib/tracker'
+import RouteOutline from './RouteOutline'
 import SessionTypeIcon from './SessionTypeIcon'
 import { recordBadge } from './trackerStyles'
 
@@ -10,8 +11,8 @@ type Props = {
 
 // One saved session in a list, linking to its page: a dumbbell for the gym or a mountain for
 // bouldering, the title with the day, length or place and who can see it under it, a PR badge when it
-// set a personal record, and the session's number on the right (weight lifted, or sends).
-// History and Home's recent sessions share it.
+// set a personal record, a run's or hike's route as a small picture, and the session's number on the
+// right (weight lifted, sends, or distance). History and Home's recent sessions share it.
 export default function SessionRow({ session }: Props) {
   const { t } = useTranslation()
   const records = session.recordCount ?? 0
@@ -40,6 +41,16 @@ export default function SessionRow({ session }: Props) {
         <span className={recordBadge}>
           <span aria-hidden="true">{t('tracker.log.recordShort')}</span>
           <span className="sr-only">{t('tracker.sessions.records', { count: records })}</span>
+        </span>
+      )}
+      {/* Only a picture: the row's text already says what it is, so screen readers skip it */}
+      {session.routeOutline && session.routeOutline.length > 0 && (
+        <span
+          className={`flex h-10 w-12 shrink-0 items-center justify-center rounded-[10px] p-1 ${
+            session.type === 'hike' ? 'bg-violet-50 dark:bg-violet-400/10' : 'bg-sky-50 dark:bg-sky-400/10'
+          }`}
+        >
+          <RouteOutline pieces={session.routeOutline} type={session.type === 'hike' ? 'hike' : 'run'} width={40} height={32} strokeWidth={2.5} className="h-full w-full" />
         </span>
       )}
       <span className="shrink-0 font-display font-semibold whitespace-nowrap text-slate-900 dark:text-white">{sessionNumber(session)}</span>

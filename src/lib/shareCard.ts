@@ -16,6 +16,7 @@ import {
   onFootValue,
   placeName,
   type Goal,
+  type RoutePiece,
   type SessionDetail,
   type SessionType,
   type WeighIn,
@@ -34,6 +35,8 @@ export type ShareCard = {
   more: string | null // "+1 more PR", when there were more records than badges
   name: string | null // your display name, if your account has one
   link: string // where people can see more of your training
+  // A run's or hike's route as others see it (cut by your privacy zones), drawn when there's no photo
+  route: RoutePiece[] | null
 }
 
 // Who the card is by: the signed-in account
@@ -65,7 +68,8 @@ function describeWeight(t: TFunction, weighIn: WeighIn, goal: Goal | null): Shar
 // The card for a session. weighIn is your weigh-in on the session's day, when you want it on the
 // card; goal is your body-weight goal, if you have one. host is the site's address, like
 // tancheeyang.com. The site's owner links to their tracker page, a member with a handle to their page
-// (/u/handle), and anyone else to the site's address.
+// (/u/handle), and anyone else to the site's address. route is the run's or hike's route the way others
+// get it (GET /api/sessions/{id}/route/others), never the whole one: the card is for everyone to see.
 export function describeShareCard(
   t: TFunction,
   session: SessionDetail,
@@ -73,6 +77,7 @@ export function describeShareCard(
   goal: Goal | null,
   author: Author,
   host: string,
+  route: RoutePiece[] | null = null,
 ): ShareCard {
   const bouldering = session.type === 'bouldering'
   const onFoot = isOnFoot(session.type)
@@ -129,6 +134,7 @@ export function describeShareCard(
     more,
     name: author.displayName?.trim() || null,
     link: author.isOwner ? `${host}/tracker` : author.handle ? `${host}/u/${author.handle}` : host,
+    route: onFoot && route && route.length > 0 ? route : null,
   }
 }
 

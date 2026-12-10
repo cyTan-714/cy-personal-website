@@ -16,9 +16,12 @@ import {
   daysBetween,
   formatDate,
   formatWeight,
+  getRouteForOthers,
   getSession,
   getWeight,
+  isOnFoot,
   localDay,
+  type RoutePiece,
   type SessionDetail,
   type WeightOverview,
 } from '../lib/tracker'
@@ -26,6 +29,7 @@ import {
 type Loaded = {
   session: SessionDetail
   weight: WeightOverview | null // null when your weigh-ins didn't load, so the card goes without
+  route: RoutePiece[] | null // a run's or hike's route as others see it; null without one, or if it didn't load
 }
 
 // The picture made from the card as it is now, ready to share or save
@@ -114,8 +118,16 @@ export default function SessionShare() {
       .then(async (session) => {
         // A couple of days to spare, in case your time zone and the API's Malaysian days differ
         const days = Math.min(730, Math.max(7, daysBetween(localDay(new Date(session.startedAt)), localDay(new Date())) + 3))
-        const weight = await getWeight(days).catch(() => null)
-        if (!cancelled) setLoaded({ session, weight })
+        // A run's or hike's route, cut the way everyone else gets it, at the same time
+        const [weight, route] = await Promise.all([
+          getWeight(days).catch(() => null),
+          session.hasRoute && isOnFoot(session.type)
+            ? getRouteForOthers(session.id)
+                .then((answer) => answer.pieces)
+                .catch(() => null)
+            : Promise.resolve(null),
+        ])
+        if (!cancelled) setLoaded({ session, weight, route })
       })
       .catch((err: unknown) => {
         if (cancelled) return
@@ -132,13 +144,14 @@ export default function SessionShare() {
   const sessionDay = session ? localDay(new Date(session.startedAt)) : null
   const weighIn = loaded?.weight?.entries.find((entry) => entry.date === sessionDay) ?? null
   const goal = loaded?.weight?.goal ?? null
+  const route = loaded?.route ?? null
   const host = window.location.host
 
   // What the card says. useMemo keeps the same card between renders until something on it changes,
   // so the picture below is only drawn again when it needs to be.
   const card = useMemo(
-    () => (session && user ? describeShareCard(t, session, showWeight ? weighIn : null, goal, user, host) : null),
-    [t, session, user, showWeight, weighIn, goal, host],
+    () => (session && user ? describeShareCard(t, session, showWeight ? weighIn : null, goal, user, host, route) : null),
+    [t, session, user, showWeight, weighIn, goal, host, route],
   )
 
   // Draws the card whenever it or the photo changes, then makes the picture file straight away.
@@ -260,6 +273,7 @@ export default function SessionShare() {
             <div className="p-5">
               <p className={rowTitle}>{t('tracker.share.photo')}</p>
               <p className={rowHint}>{t('tracker.share.photoNote')}</p>
+              {route && route.length > 0 && <p className={`${rowHint} mt-1`}>{t('tracker.share.routeNote')}</p>}
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => photoInput.current?.click()} className={secondaryButton}>
                   {photo ? t('tracker.share.changePhoto') : t('tracker.share.addPhoto')}
