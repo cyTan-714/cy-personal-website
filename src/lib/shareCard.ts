@@ -2,14 +2,18 @@ import type { TFunction } from 'i18next'
 import i18n from '../i18n'
 import {
   formatDate,
+  formatDistance,
   formatKg,
+  formatMetres,
   formatMinutes,
   formatVolume,
   formatWeight,
   formatWeightChange,
   gradeLabel,
+  isOnFoot,
   localDay,
   minutesBetween,
+  onFootValue,
   placeName,
   type Goal,
   type SessionDetail,
@@ -71,18 +75,31 @@ export function describeShareCard(
   host: string,
 ): ShareCard {
   const bouldering = session.type === 'bouldering'
+  const onFoot = isOnFoot(session.type)
   const system = session.gradeSystem ?? 'bumpDots'
 
-  // The title, the length (when it has one) and the main number: weight lifted, or sends
+  // The title, the length (when it has one) and the main number: weight lifted, sends, or the distance
+  // and climb
   const line = [session.title]
   if (session.endedAt) line.push(formatMinutes(minutesBetween(session.startedAt, session.endedAt)))
-  if (bouldering) line.push(t('tracker.share.card.sends', { count: session.sends }))
+  if (onFoot) {
+    line.push(formatDistance(session.distanceM ?? 0))
+    if (session.elevationGainM) line.push(t('tracker.foot.climbUp', { climb: formatMetres(session.elevationGainM) }))
+  } else if (bouldering) line.push(t('tracker.share.card.sends', { count: session.sends }))
   else if (session.volumeKg > 0) line.push(t('tracker.share.card.lifted', { volume: formatVolume(session.volumeKg) }))
   else line.push(t('tracker.log.setCount', { count: session.setsDone }))
 
   let badges: ShareCard['badges'] = []
   let more: string | null = null
-  if (bouldering) {
+  if (onFoot) {
+    const records = session.onFootRecords ?? []
+    badges = records.slice(0, MAX_BADGES).map((record) => ({
+      text: t('tracker.share.card.newPr', { name: t(`tracker.foot.records.${record.kind}`), value: onFootValue(record.kind, record.value) }),
+      record: true,
+    }))
+    const left = records.length - MAX_BADGES
+    if (left > 0) more = t('tracker.share.card.morePrs', { count: left })
+  } else if (bouldering) {
     if (session.climbRecord) {
       badges = [{ text: t('publicTracker.firstGrade', { grade: gradeLabel(t, system, session.climbRecord.grade) }), record: true }]
     } else if (session.hardestSend) {

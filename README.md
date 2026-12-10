@@ -170,7 +170,9 @@ Version numbers are names, not the order we build in.
 - Part 62, API, done: a run or hike imported from a GPX file keeps its route. The API works out the distance, the climb and each kilometre's time from every point, then keeps a few hundred points to draw the line. The file itself, heart rate included, is never stored.
 - Part 63, API, done: privacy zones. Pick places like home, and everyone else sees a gap where your routes pass through them; the first and last 200 m of every route are hidden too, unless you turn that off. The gap's middle is moved at random, so its edges don't point at your door.
 - Part 64, API, done: run and hike records (fastest 1K, 5K and 10K, longest run, longest hike, biggest climb), and a small outline of the route on other people's pages and the Community feed, cut by your zones.
-- Next: Part 65, site: logging a run or hike by hand.
+- Part 65, site, done: runs and hikes in the tracker. Add one by hand from the Log sheet (day, start, distance, time and climb, with the pace worked out as you type), and see them everywhere sessions show: History (with Runs and Hikes filters), Home's week and records, the session page, editing, the wrap-up and saved screen, the Community feed and the share card. Runs are blue with footprints, hikes violet with a pine tree.
+- Part 66, site, done: import a GPX file from your watch or app (Zepp, Strava, AllTrails). It's read in the browser: the route's outline, distance, time, climb and pace fill in, run or hike is guessed, and a file you may have imported already is flagged. Only the route goes to the API, never heart rate or the device.
+- Next: Part 67, site: the route on a map.
 
 **Undecided: v4.** If there is one, probably the site in 中文 as well as English.
 

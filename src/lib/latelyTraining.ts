@@ -12,10 +12,11 @@ export type DayLevel = -1 | 0 | 1 | 2 | 3
 
 export type LastSession = {
   title: string
-  type: 'gym' | 'bouldering'
+  type: 'gym' | 'bouldering' | 'run' | 'hike'
   daysAgo: number
   volumeKg: number
   sends: number
+  distanceM: number // a run's or hike's, 0 for the others
   hasRecord: boolean
 }
 
@@ -77,7 +78,9 @@ export function summarize(page: PublicTracker): TrainingSummary {
         daysAgo: Math.max(0, daysBetween(malaysiaDay(latest.startedAt), today)),
         volumeKg: latest.volumeKg,
         sends: latest.sends,
-        hasRecord: (latest.recordCount ?? 0) > 0 || latest.records.length > 0 || latest.climbRecord !== null,
+        distanceM: latest.distanceM ?? 0,
+        hasRecord:
+          (latest.recordCount ?? 0) > 0 || latest.records.length > 0 || latest.climbRecord !== null || (latest.onFootRecords?.length ?? 0) > 0,
       }
     : null
 

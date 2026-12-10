@@ -6,14 +6,14 @@ import { plainTile } from '../layoutStyles'
 import SharedExampleLink from './SharedExampleLink'
 
 type Props = {
-  type: SessionType | null // the History filter: gym, bouldering, or null for every session
+  type: SessionType | null // the History filter: one kind, or null for every session
 }
 
 // History with nothing to list: one line and a way to log a session. With no filter you have no
 // sessions at all, so it also shows what a shared tracker looks like.
 export default function NoSessionsCard({ type }: Props) {
   const { t } = useTranslation()
-  const title = type === 'gym' ? 'tracker.sessions.emptyGym' : type === 'bouldering' ? 'tracker.sessions.emptyBouldering' : 'tracker.sessions.empty'
+  const title = type ? (`tracker.sessions.emptyType.${type}` as const) : ('tracker.sessions.empty' as const)
   return (
     <section aria-labelledby="no-sessions" className={`${plainTile} max-w-2xl px-4 pt-5 pb-2 text-center`}>
       <span

@@ -1,17 +1,31 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { boulderingSession, loadPending, savePending, startLive, startPast } from '../lib/pendingSession'
-import { getDraft, getGrading, getSettings, type PlaceListItem } from '../lib/tracker'
+import { boulderingSession, footSession, loadPending, savePending, startLive, startPast, type PendingFoot } from '../lib/pendingSession'
+import { getDraft, getGrading, getSettings, type PlaceListItem, type Visibility } from '../lib/tracker'
+
+// How long a run or hike waits for your default visibility before starting with "Only me". The form
+// doesn't need the server, so a sleeping one shouldn't hold it up; the wrap-up still lets you choose.
+const SETTINGS_WAIT_MS = 3000
+
+function defaultVisibility(): Promise<Visibility> {
+  const fallback = new Promise<Visibility>((resolve) => setTimeout(() => resolve('private'), SETTINGS_WAIT_MS))
+  const fromSettings = getSettings()
+    .then((settings) => settings.defaultVisibility)
+    .catch((): Visibility => 'private')
+  return Promise.race([fromSettings, fallback])
+}
 
 // Starts a session. From a workout: live (loads last time's sets, then opens the live page) or
 // added afterwards (opens the page that asks when it was). At a bouldering place: live or added
-// afterwards, both on the bouldering page. If a session is already in progress, it goes to the
-// start page instead, where you can continue or discard it.
+// afterwards, both on the bouldering page. A run or hike: always added afterwards, from a GPX file
+// or by hand. If a session is already in progress, it goes to the start page instead, where you can
+// continue or discard it.
 export function useStartSession() {
   const navigate = useNavigate()
   const [startingId, setStartingId] = useState<number | null>(null) // the workout being started
   const [startingPlaceId, setStartingPlaceId] = useState<number | null>(null) // the place being started at
   const [error, setError] = useState<string | null>(null)
+  const [startingFoot, setStartingFoot] = useState<PendingFoot['how'] | null>(null) // a run or hike being started
 
   async function start(mode: 'live' | 'past', workout: { id: number; name: string }) {
     if (loadPending()) {
@@ -53,5 +67,16 @@ export function useStartSession() {
     }
   }
 
-  return { start, startBouldering, startingId, startingPlaceId, error }
+  async function startFoot(how: PendingFoot['how']) {
+    if (loadPending()) {
+      navigate('/dashboard/log')
+      return
+    }
+    setError(null)
+    setStartingFoot(how)
+    savePending(footSession(how, await defaultVisibility()))
+    navigate('/dashboard/log/foot')
+  }
+
+  return { start, startBouldering, startFoot, startingId, startingPlaceId, startingFoot, error }
 }

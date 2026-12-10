@@ -2,7 +2,19 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { authorPage, describeSetValues, shownInFull, type PublicSession, type SessionAuthor, type Viewer } from '../../lib/publicTracker'
-import { formatDay, formatMinutes, formatVolume, gradeLabel, minutesBetween, placeName } from '../../lib/tracker'
+import {
+  formatDay,
+  formatKm,
+  formatMetres,
+  formatMinutes,
+  formatPace,
+  formatVolume,
+  gradeLabel,
+  isOnFoot,
+  minutesBetween,
+  placeName,
+  secondsBetween,
+} from '../../lib/tracker'
 import { tile } from '../layoutStyles'
 import SessionTypeIcon from '../tracker/SessionTypeIcon'
 import VisibilityPill from '../tracker/VisibilityPill'
@@ -58,17 +70,21 @@ function AuthorName({ author, isYours }: { author: SessionAuthor; isYours: boole
 
 // One session in the feed. Shown in full, a gym session lists its exercises and sets, with a PR mark
 // where it beat the best before it, and a bouldering session its problems; otherwise it shows only its
-// totals. A public session needs no label; the others say who they're shared with. The place links to
+// totals. A run or hike shows its distance, pace and climb either way (its records when in full), and
+// never its route here: that comes as a cut-down outline in a later part. A public session needs no label; the others say who they're shared with. The place links to
 // the place's own page.
 export default function FeedCard({ session, viewer, author, isYours = false, showPlace = true, header, footer }: Props) {
   const { t } = useTranslation()
   const gym = session.type === 'gym'
+  const onFoot = isOnFoot(session.type)
   const full = shownInFull(session.visibility, viewer)
+  const footRecords = full && onFoot ? (session.onFootRecords ?? []) : []
+  const seconds = session.endedAt ? secondsBetween(session.startedAt, session.endedAt) : 0
   const system = session.gradeSystem ?? 'bumpDots'
   const recordIds = new Set(session.records.map((record) => record.exerciseId))
   const duration = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : null
   const place = showPlace ? session.place : null
-  const newPr = full && gym && session.records.length > 0
+  const newPr = full && ((gym && session.records.length > 0) || footRecords.length > 0)
   const firstGrade = full ? session.climbRecord : null
   const label = session.visibility !== 'public'
 
@@ -160,9 +176,28 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
         </>
       )}
 
-      {full && !gym && <ProblemChips climbs={session.climbs} system={system} sends={session.sends} />}
+      {onFoot && (
+        <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
+          <div>
+            <dt className={statLabel}>{t('tracker.foot.distanceKm')}</dt>
+            <dd className={statValue}>{formatKm(session.distanceM ?? 0, 2)}</dd>
+          </div>
+          <div>
+            <dt className={statLabel}>{t('tracker.foot.pacePerKm')}</dt>
+            <dd className={statValue}>{formatPace(session.distanceM, seconds) ?? '–'}</dd>
+          </div>
+          {typeof session.elevationGainM === 'number' && (
+            <div>
+              <dt className={statLabel}>{t('tracker.foot.climb')}</dt>
+              <dd className={statValue}>{formatMetres(session.elevationGainM)}</dd>
+            </div>
+          )}
+        </dl>
+      )}
 
-      {!full && (
+      {full && session.type === 'bouldering' && <ProblemChips climbs={session.climbs} system={system} sends={session.sends} />}
+
+      {!full && !onFoot && (
         <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
           {gym ? (
             <>

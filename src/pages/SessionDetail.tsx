@@ -16,14 +16,22 @@ import {
   dayLabel,
   deleteComment,
   deleteSession,
+  formatClock,
   formatKg,
+  formatKm,
+  formatMetres,
   formatMinutes,
+  formatPace,
   formatTime,
   formatVolume,
   getSession,
   gradeLabel,
+  isOnFoot,
   minutesBetween,
+  onFootGain,
+  onFootValue,
   placeName,
+  secondsBetween,
   setSessionVisibility,
   type SessionDetail as Session,
   type SessionRecord,
@@ -40,8 +48,8 @@ const recordCard = 'rounded-2xl border border-amber-500/40 bg-amber-50 p-5 dark:
 const recordBadge = 'inline-flex h-6 items-center rounded-md bg-amber-400 px-1.5 text-[11px] font-bold text-slate-950'
 const dangerLink = 'inline-flex min-h-11 items-center px-2 text-sm font-medium text-red-700 hover:underline dark:text-red-400'
 
-// One saved session: its totals, records, sets or problems and note, who can see it, who gave it
-// kudos, and your comments. From here you can edit it or delete it.
+// One saved session: its totals, records, sets or problems (a run or hike has its distance, time,
+// pace and climb) and note, who can see it, who gave it kudos, and your comments. From here you can edit it or delete it.
 export default function SessionDetail() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -175,6 +183,9 @@ export default function SessionDetail() {
   }
 
   const bouldering = session.type === 'bouldering'
+  const onFoot = isOnFoot(session.type)
+  const seconds = session.endedAt ? secondsBetween(session.startedAt, session.endedAt) : 0
+  const footRecords = session.onFootRecords ?? []
   const system = session.gradeSystem ?? 'bumpDots'
   const title = bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : session.title
   const length = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : t('tracker.log.noLength')
@@ -186,7 +197,7 @@ export default function SessionDetail() {
       {back}
 
       <header className="max-w-2xl">
-        <p className={eyebrow}>{bouldering ? t('tracker.log.bouldering') : t('tracker.log.gym')}</p>
+        <p className={eyebrow}>{onFoot ? t(session.type === 'run' ? 'tracker.foot.run' : 'tracker.foot.hike') : bouldering ? t('tracker.log.bouldering') : t('tracker.log.gym')}</p>
         <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-tight text-slate-900 md:text-4xl dark:text-white">{title}</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           {dayLabel(session.startedAt)} · {formatTime(session.startedAt)} · {length}
@@ -197,7 +208,28 @@ export default function SessionDetail() {
         </Link>
       </header>
 
-      {bouldering ? (
+      {onFoot ? (
+        <dl className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.foot.distanceKm')}</dt>
+            <dd className={statValue}>{formatKm(session.distanceM ?? 0, 2)}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.foot.time')}</dt>
+            <dd className={statValue}>{seconds > 0 ? formatClock(seconds) : '–'}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.foot.pacePerKm')}</dt>
+            <dd className={statValue}>{formatPace(session.distanceM, seconds) ?? '–'}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.foot.climb')}</dt>
+            <dd className={typeof session.elevationGainM === 'number' ? statValue : statMuted}>
+              {typeof session.elevationGainM === 'number' ? formatMetres(session.elevationGainM) : t('tracker.foot.notGiven')}
+            </dd>
+          </div>
+        </dl>
+      ) : bouldering ? (
         <dl className="grid max-w-2xl grid-cols-3 gap-3">
           <div className={statBox}>
             <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
@@ -252,7 +284,19 @@ export default function SessionDetail() {
         </ul>
       )}
 
-      {bouldering ? (
+      {footRecords.length > 0 && (
+        <ul className="max-w-2xl space-y-3">
+          {footRecords.map((record) => (
+            <li key={record.kind} className={recordCard}>
+              <p className="font-medium text-slate-900 dark:text-white">{t(`tracker.foot.records.${record.kind}`)}</p>
+              <p className="mt-1 font-display text-3xl font-semibold text-slate-900 tabular-nums dark:text-white">{onFootValue(record.kind, record.value)}</p>
+              <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">{onFootGain(t, record)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {onFoot ? null : bouldering ? (
         <section aria-labelledby="problems-title" className="max-w-2xl">
           <h2 id="problems-title" className={sectionTitle}>
             {t('tracker.session.problems', { count: climbs.length })}
@@ -320,6 +364,7 @@ export default function SessionDetail() {
         <VisibilityChoice
           labelledBy="who-sees"
           value={session.visibility}
+          type={session.type}
           disabled={visibilityStatus === 'saving'}
           onChange={(next) => changeVisibility(session, next)}
         />

@@ -4,8 +4,10 @@ import { Link, useNavigate, useParams } from 'react-router'
 import BackLink from '../components/BackLink'
 import { accentButton, secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
+import { plainTile } from '../components/layoutStyles'
 import ExerciseCard from '../components/tracker/ExerciseCard'
 import ExercisePicker from '../components/tracker/ExercisePicker'
+import FootFields from '../components/tracker/FootFields'
 import PastWhen from '../components/tracker/PastWhen'
 import PlaceButton from '../components/tracker/PlaceButton'
 import PlaceChooser from '../components/tracker/PlaceChooser'
@@ -23,6 +25,7 @@ import {
   gradesOf,
   toEditRequest,
   toPendingPlace,
+  withFoot,
   type PendingClimb,
   type PendingExercise,
   type PendingSession,
@@ -43,7 +46,7 @@ const statLabel = 'text-xs font-medium text-slate-500 dark:text-slate-400'
 const statValue = 'font-display text-xl font-semibold text-slate-900 tabular-nums dark:text-white'
 
 // Changing a saved session: its title, when it was, its exercises and sets (or its place and
-// problems), the note and who can see it. It uses the same cards and dialogs as logging one,
+// problems, or a run's or hike's distance, time and climb), the note and who can see it. It uses the same cards and dialogs as logging one,
 // and keeps the changes on this page until you save them. The server works the records out again.
 export default function SessionEdit() {
   const { t } = useTranslation()
@@ -212,20 +215,28 @@ export default function SessionEdit() {
         />
       </div>
 
-      <PastWhen
-        past={session.past}
-        startedAt={session.startedAt}
-        endedAt={session.endedAt}
-        editing={editingTimes}
-        onEditingChange={setEditingTimes}
-        hasContent
-        busyText=""
-        onSave={(times, startedAt, endedAt) => update({ ...session, past: times, startedAt, endedAt })}
-      />
+      {session.foot && (
+        <div className={`${plainTile} max-w-2xl p-3.5`}>
+          <FootFields foot={session.foot} onChange={(foot) => update(withFoot(session, foot, Date.now()))} />
+        </div>
+      )}
+
+      {!session.foot && (
+        <PastWhen
+          past={session.past}
+          startedAt={session.startedAt}
+          endedAt={session.endedAt}
+          editing={editingTimes}
+          onEditingChange={setEditingTimes}
+          hasContent
+          busyText=""
+          onSave={(times, startedAt, endedAt) => update({ ...session, past: times, startedAt, endedAt })}
+        />
+      )}
 
       {!editingTimes && (
         <>
-          {bouldering ? (
+          {session.foot ? null : bouldering ? (
             <>
               <PlaceButton place={session.place} system={system} onClick={() => setChangingPlace(true)} />
               <dl className="grid max-w-2xl grid-cols-3 gap-2">
@@ -301,7 +312,7 @@ export default function SessionEdit() {
             <h2 id="who-sees" className="font-sans text-base font-semibold text-slate-900 dark:text-white">
               {t('tracker.log.whoSees')}
             </h2>
-            <VisibilityChoice labelledBy="who-sees" value={session.visibility} onChange={(visibility) => update({ ...session, visibility })} />
+            <VisibilityChoice labelledBy="who-sees" value={session.visibility} type={session.type} onChange={(visibility) => update({ ...session, visibility })} />
           </section>
 
           {issues.length > 0 && (

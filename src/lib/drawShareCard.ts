@@ -34,6 +34,10 @@ const COLOURS = {
   greenSoft: 'rgba(0, 212, 146, 0.12)',
   amber: '#ffd230', // amber-300, for records
   amberSoft: 'rgba(255, 185, 0, 0.12)',
+  sky: '#00bcff', // sky-400, for runs
+  skySoft: 'rgba(0, 188, 255, 0.12)',
+  violet: '#a684ff', // violet-400, for hikes
+  violetSoft: 'rgba(166, 132, 255, 0.14)',
   greySoft: 'rgba(144, 161, 185, 0.16)',
 }
 
@@ -45,6 +49,8 @@ const sans = (weight: number, size: number) => `${weight} ${size}px "Inter Varia
 const ICONS = {
   gym: 'M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12',
   bouldering: 'm8 3 4 8 5-5 5 15H2L8 3z',
+  run: 'M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0ZM20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0ZM16 17h4M4 13h4',
+  hike: 'm17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17ZM12 22v-3',
   trophy: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z',
 }
 
@@ -124,14 +130,20 @@ function drawPanel(ctx: CanvasRenderingContext2D, card: ShareCard, photo: HTMLIm
       height,
     )
   } else {
-    const gym = card.type === 'gym'
+    // Each kind in its own colour, as on the site
+    const look = {
+      gym: { icon: ICONS.gym, colour: COLOURS.green, soft: COLOURS.greenSoft },
+      bouldering: { icon: ICONS.bouldering, colour: COLOURS.amber, soft: COLOURS.amberSoft },
+      run: { icon: ICONS.run, colour: COLOURS.sky, soft: COLOURS.skySoft },
+      hike: { icon: ICONS.hike, colour: COLOURS.violet, soft: COLOURS.violetSoft },
+    }[card.type]
     const centreX = x + width / 2
     const centreY = y + height / 2 - 8
     ctx.beginPath()
     ctx.arc(centreX, centreY, 44, 0, Math.PI * 2)
-    ctx.fillStyle = gym ? COLOURS.greenSoft : COLOURS.amberSoft
+    ctx.fillStyle = look.soft
     ctx.fill()
-    drawIcon(ctx, gym ? ICONS.gym : ICONS.bouldering, centreX - 24, centreY - 24, 48, gym ? COLOURS.green : COLOURS.amber, 1.8)
+    drawIcon(ctx, look.icon, centreX - 24, centreY - 24, 48, look.colour, 1.8)
   }
   ctx.restore()
 
