@@ -168,7 +168,9 @@ Version numbers are names, not the order we build in.
 **Now: v3, runs and hikes.** Runs and hikes count in the tracker like the gym and bouldering: in your week, streak and History. Import a GPX file from Zepp, Strava or AllTrails (or add one by hand), see it on a map, and hide where you start and finish with privacy zones (plan in the project's v3/v3-plan.md, mockups in the design canvas, row "v3 · Runs and hikes"; branches runs-hikes-api and runs-hikes).
 - Part 61, API, done: runs and hikes as two new kinds of session, with a distance, a time and the climb if you know it. They count toward your weekly target and streak, and the dashboard adds up this week's runs, hikes and climb.
 - Part 62, API, done: a run or hike imported from a GPX file keeps its route. The API works out the distance, the climb and each kilometre's time from every point, then keeps a few hundred points to draw the line. The file itself, heart rate included, is never stored.
-- Next: Part 63, API: privacy zones.
+- Part 63, API, done: privacy zones. Pick places like home, and everyone else sees a gap where your routes pass through them; the first and last 200 m of every route are hidden too, unless you turn that off. The gap's middle is moved at random, so its edges don't point at your door.
+- Part 64, API, done: run and hike records (fastest 1K, 5K and 10K, longest run, longest hike, biggest climb), and a small outline of the route on other people's pages and the Community feed, cut by your zones.
+- Next: Part 65, site: logging a run or hike by hand.
 
 **Undecided: v4.** If there is one, probably the site in 中文 as well as English.
 
