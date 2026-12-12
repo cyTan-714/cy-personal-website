@@ -217,6 +217,9 @@
       "you": "You",
       "rejectTitle": "Reject {{name}}?",
       "rejectText": "Their account is deleted, and they don't get an email. They can sign up again.",
+      "removePhoto": "Remove photo",
+      "removePhotoTitle": "Remove {{name}}'s photo?",
+      "removePhotoText": "It's deleted, and their picture goes back to their initials. They don't get an email, and they can choose a picture again.",
       "cancel": "Cancel"
     },
     "forgot": {
@@ -346,8 +349,8 @@
   "publicTracker": {
     "title": "Tracker",
     "eyebrow": "Training log",
-    "intro": "The gym and bouldering sessions I log to keep myself honest. Some I share in full, some only as a summary.",
-    "metaDescription": "My training log: the gym and bouldering sessions I share, with my streak, personal records and a year of activity.",
+    "intro": "The gym and bouldering sessions, runs and hikes I log to keep myself honest. Some I share in full, some only as a summary.",
+    "metaDescription": "My training log: the gym and bouldering sessions, runs and hikes I share, with my streak, personal records and a year of activity.",
     "loading": "Loading the tracker…",
     "missing": "The tracker isn't public yet. Check back soon.",
     "memberNote": "You're signed in, so you also see the sessions shared with members, all in full.",
@@ -394,7 +397,7 @@
     "aboutText": "I log these on my phone with a tracker I'm building in ASP.NET Core and React. Private sessions never appear here, and some are shared only with signed-in members.",
     "howBuilt": "How it's built →",
     "joinTitle": "Log your own training",
-    "joinText": "Members get their own tracker for gym and bouldering sessions, and see the sessions I share with members. I look at each new account myself before letting it in.",
+    "joinText": "Members get their own tracker for the gym, bouldering, runs and hikes, and see the sessions I share with members. I look at each new account myself before letting it in.",
     "joinSignUp": "Create an account",
     "joinSignIn": "Already a member? Sign in",
     "aMember": "A member"
@@ -849,7 +852,7 @@
       "notSaved": "Not saved. {{message}}",
       "weeklyTargetTitle": "Weekly target",
       "weeklyTarget": "Sessions a week",
-      "weeklyTargetHint": "Gym and bouldering together. Your streak counts the weeks in a row that reach it.",
+      "weeklyTargetHint": "Every kind of session counts: gym, bouldering, runs and hikes. Your streak counts the weeks in a row that reach it.",
       "sessionsAWeek_one": "{{count}} session",
       "sessionsAWeek_other": "{{count}} sessions",
       "fewerSessions": "One session fewer",
