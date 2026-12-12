@@ -82,7 +82,7 @@ export function matchesStarter(template: StarterTemplate, name: string, exercise
   )
 }
 
-// weeklyTarget: how many sessions a week you're aiming for, gym and bouldering together.
+// weeklyTarget: how many sessions a week you're aiming for, of every kind together.
 // setUp: whether you've saved the first-time setup; sending true marks it saved. An API from before
 // it leaves it out.
 export type TrackerSettings = {
@@ -267,6 +267,28 @@ export type SaveSession = {
     holdColour: HoldColour | null
     note: string | null
   }[]
+  // A run's or hike's (left out for the others): its distance in metres and its climb in metres (null
+  // when you don't know it). One from a GPX file also sends every point of its route, and the API then
+  // works out the distance and climb from the route itself.
+  distanceM?: number | null
+  elevationGainM?: number | null
+  route?: RoutePoint[] | null
+}
+
+// One point of a route, the way the API takes it: [latitude, longitude, height in metres, seconds since
+// the start]. The height and the time are null when the file has none.
+export type RoutePoint = [number, number, number | null, number | null]
+
+// The kinds of run and hike records, the way the API names them
+export const ON_FOOT_KINDS = ['fastest1k', 'fastest5k', 'fastest10k', 'longestRun', 'longestHike', 'biggestClimb'] as const
+export type OnFootKind = (typeof ON_FOOT_KINDS)[number]
+
+// A run or hike record: a fastest 1K, 5K or 10K (value and previous in seconds), the longest run or
+// hike, or the biggest climb (in metres). Like the gym's, the first of each kind isn't a record.
+export type OnFootRecord = {
+  kind: OnFootKind
+  value: number
+  previous: number
 }
 
 // An exercise where the session beat your best from earlier sessions
@@ -297,6 +319,12 @@ export type SavedSession = {
   flashes: number
   hardestSend: string | null
   climbRecord: { grade: string; previousBest: string } | null
+  // A run's or hike's distance and climb in metres, whether it has a route, and the run and hike
+  // records it set. Missing from an API from before runs and hikes.
+  distanceM?: number | null
+  elevationGainM?: number | null
+  hasRoute?: boolean
+  onFootRecords?: OnFootRecord[]
 }
 
 // A session in a list: its totals, without the sets or problems
@@ -319,6 +347,13 @@ export type SessionListItem = {
   // How many personal records the session set (the API works it out the same way as the session's
   // own page). Optional, because an API from before it was added leaves it out: then no badge shows.
   recordCount?: number
+  // A run's or hike's distance and climb in metres (null for the others, or a climb you didn't give)
+  distanceM?: number | null
+  elevationGainM?: number | null
+  // A run's or hike's outline: in your own lists, the whole route as one piece, for the small picture
+  // in History; on other people's pages, the pieces they may see (cut by privacy zones), only when the
+  // session is shown in full. Null without a route; missing from an older API.
+  routeOutline?: RoutePiece[] | null
 }
 
 export type SessionComment = {
@@ -367,7 +402,7 @@ export const getDraft = (workoutId: number, before?: string) =>
 export const saveSession = (session: SaveSession) =>
   apiFetch<SavedSession>('/api/sessions', { method: 'POST', body: session })
 
-// Your sessions, newest first, 20 at a time: all of them, or only the gym or bouldering. For the next
+// Your sessions, newest first, 20 at a time: all of them, or only one kind. For the next
 // page, pass the last one you have: the API carries on from its start time, and its id settles two
 // that started at the same moment.
 export function getSessions(type: SessionType | null = null, last?: { startedAt: string; id: number }) {
@@ -381,6 +416,50 @@ export function getSessions(type: SessionType | null = null, last?: { startedAt:
 }
 
 export const getSession = (id: number) => apiFetch<SessionDetail>(`/api/sessions/${id}`)
+
+// One kilometre of a route: 1000 m, or less for the bit after the last whole kilometre. Seconds is
+// null when the route has no times; climbM is 0 when it has no heights.
+export type RouteSplit = {
+  distanceM: number
+  seconds: number | null
+  climbM: number
+}
+
+// Your own run's or hike's route for its map: the saved points (thinned to about one every few metres,
+// so a few hundred), its km splits, and how many points the file had when it was sent
+export type SessionRoute = {
+  points: RoutePoint[]
+  splits: RouteSplit[]
+  sentPoints: number
+}
+
+// 404 when the session has no route (added by hand) or isn't yours
+export const getRoute = (id: number) => apiFetch<SessionRoute>(`/api/sessions/${id}/route`)
+
+// A stretch of a route that others see, as [latitude, longitude] points. Others get a list of these:
+// one when nothing is cut, more when a privacy zone cuts the middle out, none when all of it is hidden.
+export type RoutePiece = [number, number][]
+
+// One of your routes cut the way everyone else gets it, by your privacy zones as they are now
+export const getRouteForOthers = (id: number) => apiFetch<{ pieces: RoutePiece[] }>(`/api/sessions/${id}/route/others`)
+
+// A place hidden from your routes when others see them, like home. lat and lon are where you put it;
+// the API moves the gap's middle a little at random and never sends that.
+export type PrivacyZone = { id: number; name: string; lat: number; lon: number; radiusM: number }
+export type PrivacyZones = { hideRouteEnds: boolean; zones: PrivacyZone[] }
+// The API allows this many zones each
+export const MAX_ZONES = 10
+
+export const getPrivacyZones = () => apiFetch<PrivacyZones>('/api/privacy-zones')
+
+export const addPrivacyZone = (zone: { name: string; lat: number; lon: number; radiusM: number }) =>
+  apiFetch<PrivacyZone>('/api/privacy-zones', { method: 'POST', body: zone })
+
+export const deletePrivacyZone = (id: number) => apiFetch<void>(`/api/privacy-zones/${id}`, { method: 'DELETE' })
+
+// Hide or show the first and last 200 m of your routes to others. The answer is your zones again.
+export const saveRouteEnds = (hideRouteEnds: boolean) =>
+  apiFetch<PrivacyZones>('/api/privacy-zones/settings', { method: 'PUT', body: { hideRouteEnds } })
 
 // The exercises and sets, or the climbs, replace the old ones
 export const updateSession = (id: number, session: EditSession) =>
@@ -398,20 +477,21 @@ export const deleteComment = (sessionId: number, commentId: number) =>
   apiFetch<void>(`/api/sessions/${sessionId}/comments/${commentId}`, { method: 'DELETE' })
 
 // The parts of a saved session's line under its title in a list, shown with " · " between them:
-// "Today", "52 min", "Public" for the gym; "Wed, Dec 2", "BUMP Bouldering · Jaya One", "Public summary"
-// for bouldering
+// "Today", "52 min", "Public" for the gym, a run or a hike; "Wed, Dec 2", "BUMP Bouldering · Jaya One",
+// "Public summary" for bouldering
 export function sessionMeta(session: SessionListItem) {
   const parts = [dayLabel(session.startedAt)]
   if (session.type === 'bouldering' && session.place) parts.push(placeName(session.place))
-  if (session.type === 'gym' && session.endedAt) parts.push(formatMinutes(minutesBetween(session.startedAt, session.endedAt)))
+  if (session.type !== 'bouldering' && session.endedAt) parts.push(formatMinutes(minutesBetween(session.startedAt, session.endedAt)))
   parts.push(i18n.t(`tracker.visibility.${session.visibility}`))
   return parts
 }
 
 // A saved session's number for the right of its row: "4.7 t" lifted (or "9 sets" without weights),
-// or "12 sends"
+// "12 sends", or "5.0 km"
 export function sessionNumber(session: SessionListItem) {
   if (session.type === 'bouldering') return i18n.t('tracker.bouldering.sendCount', { count: session.sends })
+  if (isOnFoot(session.type)) return formatDistance(session.distanceM ?? 0)
   return session.volumeKg > 0 ? formatVolume(session.volumeKg) : i18n.t('tracker.log.setCount', { count: session.setsDone })
 }
 
@@ -467,7 +547,7 @@ export function formatTime(isoDateTime: string) {
 
 // ----- Bouldering -----
 
-export const SESSION_TYPES = ['gym', 'bouldering'] as const
+export const SESSION_TYPES = ['gym', 'bouldering', 'run', 'hike'] as const
 export type SessionType = (typeof SESSION_TYPES)[number]
 
 // How a place grades its problems: BUMP's dots, the V-scale or the Font scale
@@ -592,6 +672,64 @@ export function gradeLabel(t: TFunction, system: GradeSystem, grade: string) {
   return t('tracker.bouldering.dots', { count: Number(grade) })
 }
 
+// ----- Runs and hikes -----
+
+// A run or a hike: the kinds with a distance, logged afterwards from a GPX file or by hand
+export function isOnFoot(type: SessionType): type is 'run' | 'hike' {
+  return type === 'run' || type === 'hike'
+}
+
+// Metres as kilometres with a fixed number of decimals: 5000 is "5.0", or "5.00" with 2
+export function formatKm(metres: number, decimals = 1) {
+  return (metres / 1000).toLocaleString(i18n.language, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+}
+
+// "5.0 km", or "5.00 km" with 2 decimals
+export function formatDistance(metres: number, decimals = 1) {
+  return i18n.t('tracker.foot.km', { value: formatKm(metres, decimals) })
+}
+
+// "412 m"
+export function formatMetres(metres: number) {
+  return i18n.t('tracker.foot.metres', { value: Math.round(metres).toLocaleString(i18n.language) })
+}
+
+// How long a kilometre took on average, as a clock: 28 minutes over 5 km is "5:36". Null without a
+// distance or a time.
+export function formatPace(distanceM: number | null | undefined, seconds: number) {
+  if (!distanceM || distanceM <= 0 || seconds <= 0) return null
+  return formatClock(Math.round(seconds / (distanceM / 1000)))
+}
+
+// Whole seconds from one time to another
+export function secondsBetween(startIso: string, endIso: string) {
+  return Math.max(0, Math.round((Date.parse(endIso) - Date.parse(startIso)) / 1000))
+}
+
+const FASTEST_KINDS: readonly OnFootKind[] = ['fastest1k', 'fastest5k', 'fastest10k']
+
+// A record's own number: "24:00" for a fastest 5K, "12.40 km" for the longest run, "412 m" for a climb
+export function onFootValue(kind: OnFootKind, value: number) {
+  if (FASTEST_KINDS.includes(kind)) return formatClock(value)
+  if (kind === 'biggestClimb') return formatMetres(value)
+  return formatDistance(value, 2)
+}
+
+// What it beat by: "1:00 faster than your best", "+0.40 km on your longest", "+12 m on your biggest"
+export function onFootGain(t: TFunction, record: OnFootRecord) {
+  if (FASTEST_KINDS.includes(record.kind)) return t('tracker.foot.records.faster', { time: formatClock(record.previous - record.value) })
+  if (record.kind === 'biggestClimb') return t('tracker.foot.records.higher', { value: formatMetres(record.value - record.previous) })
+  return t('tracker.foot.records.further', { value: formatDistance(record.value - record.previous, 2) })
+}
+
+// Every personal record on the dashboard, newest first: the gym and bouldering ones, and the run and
+// hike ones, which the API sends in a list of their own (so a version of the site from before runs
+// never met a kind it didn't know)
+export function allRecords(dashboard: Pick<Dashboard, 'records' | 'onFootRecords'>): PersonalRecord[] {
+  const onFoot = (dashboard.onFootRecords ?? []).map((record) => ({ ...record, type: 'onFoot' as const }))
+  return [...dashboard.records, ...onFoot].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+}
+
 // ----- Body weight -----
 
 export const GOAL_DIRECTIONS = ['gain', 'lose', 'keep'] as const
@@ -701,7 +839,8 @@ export type GradeValue = {
 
 // This week so far, Monday to Sunday (Malaysian days). week is its number in the year.
 // sessionsByDay has seven numbers, Monday first. liftedKg and lastWeekLiftedKg add up the gym
-// volume like a session's volumeKg; last week's is the whole week.
+// volume like a session's volumeKg; last week's is the whole week. runM, hikeM and climbM add up this
+// week's runs, hikes and climb in metres (missing from an API from before runs and hikes).
 export type WeekSummary = {
   week: number
   from: string
@@ -713,6 +852,9 @@ export type WeekSummary = {
   lastWeekLiftedKg: number
   sends: number
   hardestSend: GradeValue | null
+  runM?: number
+  hikeM?: number
+  climbM?: number
 }
 
 // The weeks in a row that reached your weekly target. includesThisWeek: this week has reached it
@@ -760,6 +902,7 @@ export type PersonalRecord = { sessionId: number; startedAt: string } & (
       grade: string
       previousBest: string
     }
+  | ({ type: 'onFoot' } & OnFootRecord)
 )
 
 // Everything the dashboard shows, from GET /api/dashboard. Days are Malaysian days.
@@ -771,6 +914,8 @@ export type Dashboard = {
   activity: { from: string; to: string; sessions: number; days: ActivityDay[] }
   pyramid: GradePyramid | null
   records: PersonalRecord[]
+  // Your latest run and hike records, newest first (see allRecords). Missing from an older API.
+  onFootRecords?: ({ sessionId: number; startedAt: string } & OnFootRecord)[]
   recentSessions: SessionListItem[]
   // Whether Home shows the welcome card (no sessions yet, and not closed), and whether the first-time
   // setup was saved. An API from before them leaves both out, which reads as no card.

@@ -7,6 +7,7 @@ import {
   type GradePyramid,
   type GradeSystem,
   type HoldColour,
+  type OnFootRecord,
   type SessionListItem,
   type SessionRecord,
   type SetValues,
@@ -60,6 +61,7 @@ export type PublicClimb = {
 // A session as the page shows it: its totals, like a session in your own list, and when it's shown
 // in full, its exercises and sets or its problems, with the records it set. Never a note or a comment.
 // kudosCount and gaveKudos (whether you gave one) are missing from an API from before kudos.
+// onFootRecords are a run's or hike's records, when it's shown in full (missing from an older API).
 export type PublicSession = SessionListItem & {
   exercises: PublicExercise[]
   records: SessionRecord[]
@@ -67,6 +69,7 @@ export type PublicSession = SessionListItem & {
   climbRecord: { grade: string; previousBest: string } | null
   kudosCount?: number
   gaveKudos?: boolean
+  onFootRecords?: OnFootRecord[]
 }
 
 // A page of sessions, newest first. hasMore: there are older ones to load.

@@ -132,7 +132,13 @@ function LastShared({ last }: { last: LastSession }) {
   const when =
     last.daysAgo === 0 ? t('home.training.today') : last.daysAgo === 1 ? t('home.training.yesterday') : t('home.training.daysAgo', { count: last.daysAgo })
   const tonnes = (last.volumeKg / 1000).toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  const number = last.type === 'gym' ? t('home.training.lifted', { value: tonnes }) : t('home.training.sends', { count: last.sends })
+  const km = (last.distanceM / 1000).toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  const number =
+    last.type === 'gym'
+      ? t('home.training.lifted', { value: tonnes })
+      : last.type === 'bouldering'
+        ? t('home.training.sends', { count: last.sends })
+        : t(`home.training.${last.type}`, { value: km })
   return (
     <div className="rounded-xl bg-slate-100 px-4 py-3 dark:bg-slate-800">
       <p className="text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">{t('home.training.lastShared')}</p>

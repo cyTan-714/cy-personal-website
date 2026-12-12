@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { resumePath, type PendingSession } from '../../lib/pendingSession'
 import { TAB_PATHS, TRACKER_TABS, type TrackerTab } from '../../lib/trackerRoutes'
+import TypeGlyph from './TypeGlyph'
 
 type Props = {
   active: TrackerTab | null // the tab the current page belongs to
@@ -53,22 +54,9 @@ function MoreIcon({ size }: { size: number }) {
   )
 }
 
-// A plus to start a session; while one is in progress, a dumbbell (gym) or a mountain (bouldering)
+// A plus to start a session; while one is in progress, its kind's icon (see TypeGlyph)
 function LogIcon({ size, pending }: { size: number; pending: PendingSession | null }) {
-  if (pending?.type === 'bouldering') {
-    return (
-      <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
-      </svg>
-    )
-  }
-  if (pending) {
-    return (
-      <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-        <path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" />
-      </svg>
-    )
-  }
+  if (pending) return <TypeGlyph type={pending.type} size={size} />
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
       <path d="M5 12h14" />

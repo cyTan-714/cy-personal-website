@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import BackLink from '../components/BackLink'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
@@ -175,6 +176,21 @@ export default function Settings() {
               value={settings.defaultVisibility}
               onChange={(defaultVisibility) => save({ ...settings, defaultVisibility })}
             />
+            {/* Privacy zones have a page of their own: a map to place them on, and a list */}
+            <Link
+              to="/dashboard/settings/privacy-zones"
+              className="group mt-4 flex min-h-12 items-center gap-3 border-t border-slate-200 pt-4 dark:border-slate-800"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
+                  {t('tracker.zones.title')}
+                </span>
+                <span className="block text-sm text-slate-500 dark:text-slate-400">{t('tracker.zones.settingsLine')}</span>
+              </span>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-slate-400 dark:text-slate-500">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </Link>
           </section>
 
           <section className={`${tile} p-6`}>

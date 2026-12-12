@@ -30,7 +30,7 @@ export function isTrackerPath(pathname: string) {
 }
 
 // The screens you log a session on. On a phone they get the whole screen: no tab bar and no menu.
-const FOCUS_PATHS = ['/dashboard/log/live', '/dashboard/log/past', '/dashboard/log/bouldering', '/dashboard/log/finish']
+const FOCUS_PATHS = ['/dashboard/log/live', '/dashboard/log/past', '/dashboard/log/bouldering', '/dashboard/log/foot', '/dashboard/log/finish']
 
 export function isFocusPath(pathname: string) {
   return FOCUS_PATHS.includes(clean(pathname))

@@ -1,9 +1,11 @@
 import i18n from '../i18n'
 import {
   formatKg,
+  isOnFoot,
   isRecord,
   localDay,
   minutesBetween,
+  secondsBetween,
   setVolume,
   type BestSet,
   type DraftExercise,
@@ -16,6 +18,7 @@ import {
   type HoldColour,
   type Muscle,
   type PlaceListItem,
+  type RoutePoint,
   type SaveSession,
   type SessionDetail,
   type SessionDraft,
@@ -26,7 +29,7 @@ import {
 
 // The session you're logging, kept on this device (in localStorage) until the server has
 // saved it. Closing the page, losing signal or the server being asleep can't lose it.
-// There's one at a time, gym or bouldering: save or discard it before starting another.
+// There's one at a time, of any kind: save or discard it before starting another.
 
 const STORAGE_KEY = 'cy-tracker-session'
 
@@ -90,6 +93,24 @@ export type PastTimes = {
   minutes: string // empty when you don't remember
 }
 
+// A run or hike as you typed it, or as a GPX file filled it in. Everything stays text while you type,
+// like a set's weight, and is checked by readFoot. From a file, `route` holds every point and
+// `fileTimes` its exact start and end, and the totals come from the route (`fromRoute`): the API works
+// them out again from the points. A saved session with a route keeps its totals the same way.
+export type PendingFoot = {
+  how: 'hand' | 'file'
+  date: string // like "2026-12-06"
+  time: string // like "07:12"
+  hours: string
+  minutes: string
+  distance: string // in km, like "5" or "6.21"
+  climb: string // in metres; empty when you don't know it
+  fromRoute: boolean
+  route: RoutePoint[] | null
+  fileName: string | null
+  fileTimes: { startedAt: string; endedAt: string } | null
+}
+
 export type PendingSession = {
   mode: 'live' | 'past'
   type: SessionType
@@ -116,6 +137,8 @@ export type PendingSession = {
   gradeSystem: GradeSystem | null
   grading: GradeSystemInfo[]
   climbs: PendingClimb[]
+  // A run or hike's details (null for the gym and bouldering)
+  foot: PendingFoot | null
 }
 
 export function loadPending(): PendingSession | null {
@@ -139,9 +162,10 @@ export function parsePending(saved: string | null): PendingSession | null {
     const session = JSON.parse(saved) as Partial<PendingSession>
     // Something that doesn't look like a session is ignored rather than breaking the page
     if (typeof session.clientId !== 'string' || !Array.isArray(session.exercises)) return null
-    // A gym session kept from before bouldering existed has none of the bouldering fields, and one
-    // from before Part 33 has no restLength (the rest bar then goes by your rest timer setting)
-    return { type: 'gym', place: null, gradeSystem: null, grading: [], climbs: [], restLength: null, ...session } as PendingSession
+    // A gym session kept from before bouldering existed has none of the bouldering fields, one
+    // from before Part 33 has no restLength (the rest bar then goes by your rest timer setting), and one
+    // from before runs and hikes has no foot
+    return { type: 'gym', place: null, gradeSystem: null, grading: [], climbs: [], restLength: null, foot: null, ...session } as PendingSession
   } catch {
     return null // something unreadable in storage
   }
@@ -169,12 +193,15 @@ export function subscribePending(callback: () => void) {
   }
 }
 
+// Whether it was kept: false when storage is switched off or full (a very long route can fill it)
 export function savePending(session: PendingSession) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
     announceChange()
+    return true
   } catch {
     // Storage switched off or full: the session still works while the page stays open
+    return false
   }
 }
 
@@ -189,6 +216,7 @@ export function clearPending() {
 
 // The page where a session is logged
 export function sessionPath(session: PendingSession) {
+  if (session.foot) return '/dashboard/log/foot'
   if (session.type === 'bouldering') return '/dashboard/log/bouldering'
   return session.mode === 'live' ? '/dashboard/log/live' : '/dashboard/log/past'
 }
@@ -238,7 +266,7 @@ export function fromExercise(exercise: Exercise): PendingExercise {
 }
 
 // The fields a gym session leaves empty
-const noBouldering = { place: null, gradeSystem: null, grading: [], climbs: [] } satisfies Partial<PendingSession>
+const noBouldering = { place: null, gradeSystem: null, grading: [], climbs: [], foot: null } satisfies Partial<PendingSession>
 
 // A live session, starting now. crypto.randomUUID() makes the clientId.
 export function startLive(draft: SessionDraft): PendingSession {
@@ -337,7 +365,140 @@ export function boulderingSession(
     gradeSystem: place.gradeSystem,
     grading,
     climbs: [],
+    foot: null,
   }
+}
+
+// ----- Runs and hikes -----
+
+// The API's limits for a run or hike
+const MAX_DISTANCE_KM = 200
+const MAX_CLIMB_M = 10_000
+const MAX_FOOT_HOURS = 24
+const MAX_KMH = 30
+
+// "Morning run", "Evening hike": a title from the time of day it started, until you type your own
+export function footTitle(type: 'run' | 'hike', time: string) {
+  const hour = /^\d{2}:\d{2}/.test(time) ? Number(time.slice(0, 2)) : new Date().getHours()
+  const part = hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 17 ? 'afternoon' : hour >= 17 && hour < 21 ? 'evening' : 'night'
+  return i18n.t(`tracker.foot.titles.${part}`, { context: type })
+}
+
+// A run (you can switch it to a hike) added afterwards, from a GPX file or by hand. The tracker
+// doesn't record GPS, so a run or hike is always added afterwards.
+export function footSession(how: PendingFoot['how'], visibility: Visibility): PendingSession {
+  return {
+    mode: 'past',
+    type: 'run',
+    clientId: crypto.randomUUID(),
+    workoutId: null,
+    title: footTitle('run', ''),
+    startedAt: null,
+    endedAt: null,
+    past: null,
+    visibility,
+    restSeconds: null,
+    restEndsAt: null,
+    restLength: null,
+    note: '',
+    exercises: [],
+    openIndex: 0,
+    reviewing: false,
+    place: null,
+    gradeSystem: null,
+    grading: [],
+    climbs: [],
+    foot: {
+      how,
+      date: today(),
+      time: '',
+      hours: '',
+      minutes: '',
+      distance: '',
+      climb: '',
+      fromRoute: false,
+      route: null,
+      fileName: null,
+      fileTimes: null,
+    },
+  }
+}
+
+export type FootTimes = { startedAt: string; endedAt: string; distanceM: number; elevationGainM: number | null }
+
+// Reads a typed number with a dot or a comma: "6,21" and "6.21" are both 6.21. NaN when it isn't one.
+function readDecimal(text: string) {
+  const clean = text.trim().replace(',', '.')
+  return /^\d+(\.\d+)?$/.test(clean) ? Number(clean) : Number.NaN
+}
+
+// A run or hike's start, end, distance and climb, or what's wrong with them, with the API's limits:
+// up to 24 hours, 10 m to 200 km, up to 10,000 m of climb, and under 30 km/h (faster is a typo).
+export function readFoot(foot: PendingFoot, now: number): { ok: true; value: FootTimes } | { ok: false; problems: string[] } {
+  const problems: string[] = []
+  const t = (key: 'length' | 'noLength' | 'tooLong' | 'noDistance' | 'distance' | 'tooFast' | 'climb') =>
+    i18n.t(`tracker.foot.problems.${key}` as const)
+
+  let start: number | null = null
+  let seconds: number | null = null
+  if (foot.fileTimes) {
+    start = Date.parse(foot.fileTimes.startedAt)
+    seconds = secondsBetween(foot.fileTimes.startedAt, foot.fileTimes.endedAt)
+  } else {
+    const typed = new Date(`${foot.date}T${foot.time}`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(foot.date) || !/^\d{2}:\d{2}(:\d{2})?$/.test(foot.time) || Number.isNaN(typed.getTime())) {
+      problems.push(i18n.t('tracker.log.problems.noTime'))
+    } else {
+      start = typed.getTime()
+    }
+    const hoursText = foot.hours.trim()
+    const minutesText = foot.minutes.trim()
+    const hours = hoursText === '' ? 0 : Number(hoursText)
+    const minutes = minutesText === '' ? 0 : Number(minutesText)
+    if ((hoursText !== '' && !/^\d{1,2}$/.test(hoursText)) || (minutesText !== '' && !/^\d{1,4}$/.test(minutesText))) {
+      problems.push(t('length'))
+    } else if (hours * 60 + minutes < 1) {
+      problems.push(t('noLength'))
+    } else if (hours * 60 + minutes > MAX_FOOT_HOURS * 60) {
+      problems.push(t('tooLong'))
+    } else {
+      seconds = (hours * 60 + minutes) * 60
+    }
+  }
+
+  if (start !== null) {
+    if (new Date(start).getFullYear() < 2020) problems.push(i18n.t('tracker.log.problems.tooEarly'))
+    // A few minutes of slack, like the API, in case the phone's clock runs a little fast
+    else if (start > now + 5 * 60_000) problems.push(i18n.t('tracker.log.problems.future'))
+    else if (seconds !== null && start + seconds * 1000 > now + 5 * 60_000) problems.push(i18n.t('tracker.log.problems.endsLater'))
+  }
+
+  const km = readDecimal(foot.distance)
+  if (foot.distance.trim() === '') problems.push(t('noDistance'))
+  else if (Number.isNaN(km) || km < 0.01 || km > MAX_DISTANCE_KM) problems.push(t('distance'))
+  else if (seconds !== null && seconds > 0 && km / (seconds / 3600) >= MAX_KMH) problems.push(t('tooFast'))
+
+  const climbText = foot.climb.trim()
+  const climb = climbText === '' ? null : Number(climbText)
+  if (climbText !== '' && (!/^\d{1,5}$/.test(climbText) || (climb ?? 0) > MAX_CLIMB_M)) problems.push(t('climb'))
+
+  if (problems.length > 0 || start === null || seconds === null) return { ok: false, problems }
+  return {
+    ok: true,
+    value: {
+      startedAt: new Date(start).toISOString(),
+      endedAt: new Date(start + seconds * 1000).toISOString(),
+      distanceM: Math.round(km * 1000),
+      elevationGainM: climb,
+    },
+  }
+}
+
+// A run or hike with its details changed: the start and end follow while they make sense, as for a
+// session added afterwards; the wrap-up checks them again
+export function withFoot(session: PendingSession, foot: PendingFoot, now: number): PendingSession {
+  const result = readFoot(foot, now)
+  return result.ok ? { ...session, foot, startedAt: result.value.startedAt, endedAt: result.value.endedAt } : { ...session, foot }
 }
 
 export function toPendingPlace(place: PlaceListItem): PendingPlace {
@@ -504,6 +665,10 @@ export function sessionTotals(session: PendingSession) {
 
 // What still needs fixing before the session can be saved. Empty means it's ready.
 export function findProblems(session: PendingSession, now: number): string[] {
+  if (session.foot) {
+    const foot = readFoot(session.foot, now)
+    return foot.ok ? [] : foot.problems
+  }
   const problems: string[] = []
   if (session.startedAt === null) {
     problems.push(i18n.t('tracker.log.problems.noTime'))
@@ -536,13 +701,17 @@ export function findProblems(session: PendingSession, now: number): string[] {
 // exercises that still have one. For bouldering, the place and every problem.
 export function toSaveRequest(session: PendingSession): SaveSession {
   const bouldering = session.type === 'bouldering'
+  // A run or hike: its distance and climb, and from a file every point (the API works out the totals
+  // from them). The start and end come from what was typed, or from the file.
+  const foot = session.foot ? readFoot(session.foot, Date.now()) : null
+  const onFoot = foot?.ok ? foot.value : null
   return {
     clientId: session.clientId,
     type: session.type,
     workoutId: bouldering ? null : session.workoutId,
     title: session.title,
-    startedAt: session.startedAt ?? '',
-    endedAt: session.endedAt,
+    startedAt: onFoot?.startedAt ?? session.startedAt ?? '',
+    endedAt: onFoot?.endedAt ?? session.endedAt,
     visibility: session.visibility,
     note: session.note.trim() || null,
     placeId: bouldering ? (session.place?.id ?? null) : null,
@@ -565,6 +734,11 @@ export function toSaveRequest(session: PendingSession): SaveSession {
           .map((set) => ({ weightKg: toNumber(set.weight) || 0, reps: toNumber(set.reps), done: true })),
       }))
       .filter((exercise) => exercise.sets.length > 0),
+    ...(session.foot && {
+      distanceM: onFoot?.distanceM ?? null,
+      elevationGainM: onFoot?.elevationGainM ?? null,
+      route: session.foot.route,
+    }),
   }
 }
 
@@ -634,6 +808,28 @@ export function fromSaved(saved: SessionDetail, exercises: Exercise[], grading: 
       holdColour: climb.holdColour,
       note: climb.note ?? '',
     })),
+    foot: isOnFoot(saved.type) ? footOf(saved) : null,
+  }
+}
+
+// A saved run or hike's details as the form shows them. Its route stays on the server: a run with one
+// keeps the distance and climb the route gave it (the API won't change them), so they can't be typed.
+// fileTimes keeps its exact start and end to the second, until you change a time (see FootFields).
+function footOf(saved: SessionDetail): PendingFoot {
+  const times = pastTimesOf(saved.startedAt, saved.endedAt)
+  const minutes = saved.endedAt ? minutesBetween(saved.startedAt, saved.endedAt) : 0
+  return {
+    how: 'hand',
+    date: times.date,
+    time: times.time,
+    hours: String(Math.floor(minutes / 60)),
+    minutes: String(minutes % 60),
+    distance: saved.distanceM ? String(Math.round(saved.distanceM / 10) / 100) : '',
+    climb: saved.elevationGainM === null || saved.elevationGainM === undefined ? '' : String(saved.elevationGainM),
+    fromRoute: saved.hasRoute === true,
+    route: null,
+    fileName: null,
+    fileTimes: saved.endedAt ? { startedAt: saved.startedAt, endedAt: saved.endedAt } : null,
   }
 }
 
@@ -651,5 +847,6 @@ export function toEditRequest(session: PendingSession): EditSession {
     placeId: request.placeId,
     gradeSystem: request.gradeSystem,
     climbs: request.climbs,
+    ...(session.foot && { distanceM: request.distanceM, elevationGainM: request.elevationGainM }),
   }
 }

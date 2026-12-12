@@ -15,6 +15,7 @@ import {
   clearPending,
   findProblems,
   loadPending,
+  readFoot,
   savePending,
   sessionPath,
   sessionTotals,
@@ -23,8 +24,12 @@ import {
 } from '../lib/pendingSession'
 import {
   VISIBILITIES,
+  formatClock,
   formatDay,
+  formatKm,
+  formatMetres,
   formatMinutes,
+  formatPace,
   formatTime,
   formatVolume,
   getDashboard,
@@ -33,6 +38,7 @@ import {
   minutesBetween,
   placeName,
   saveSession,
+  secondsBetween,
   type SavedSession,
   type Visibility,
 } from '../lib/tracker'
@@ -56,8 +62,8 @@ const recordBox = 'rounded-xl bg-amber-50 px-2.5 py-2 dark:bg-amber-400/10'
 const recordLabel = 'text-xs font-medium text-amber-800 dark:text-amber-300'
 const recordValue = 'font-display text-[22px] leading-tight font-semibold text-amber-800 tabular-nums dark:text-amber-300'
 
-// The wrap-up screen, for the gym and bouldering: the session in a card with its totals, who can see
-// it, a note, then Save session. Saving keeps trying while the free server wakes up, and the session
+// The wrap-up screen, for every kind: the session in a card with its totals, who can see it, a note,
+// then Save session. Saving keeps trying while the free server wakes up, and the session
 // stays on this device until it's saved. Then the saved screen (SavedView) takes over.
 export default function LogFinish() {
   const { t } = useTranslation()
@@ -114,6 +120,8 @@ export default function LogFinish() {
   const system = session.gradeSystem ?? 'bumpDots'
   const totals = sessionTotals(session)
   const boulder = boulderTotals(session)
+  const foot = session.foot ? readFoot(session.foot, now) : null
+  const onFoot = foot?.ok ? foot.value : null
   // What still needs fixing before it can be saved
   const issues = findProblems(session, now)
   const busy = phase === 'saving' || phase === 'waking'
@@ -232,7 +240,30 @@ export default function LogFinish() {
           <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
             {bouldering && session.place ? `${placeName(session.place)} · ${when}` : when}
           </p>
-          {bouldering ? (
+          {session.foot ? (
+            // A run: distance, time and pace. A hike: distance, time and climb, which matters more there.
+            <dl className="mt-3 grid grid-cols-3 gap-2">
+              <div className={statBox}>
+                <dt className={statLabel}>{t('tracker.foot.distanceKm')}</dt>
+                <dd className={statValue}>{onFoot ? formatKm(onFoot.distanceM, 2) : '–'}</dd>
+              </div>
+              <div className={statBox}>
+                <dt className={statLabel}>{t('tracker.foot.time')}</dt>
+                <dd className={statValue}>{onFoot ? formatClock(secondsBetween(onFoot.startedAt, onFoot.endedAt)) : '–'}</dd>
+              </div>
+              {session.type === 'hike' ? (
+                <div className={statBox}>
+                  <dt className={statLabel}>{t('tracker.foot.climb')}</dt>
+                  <dd className={statValue}>{onFoot && onFoot.elevationGainM !== null ? formatMetres(onFoot.elevationGainM) : '–'}</dd>
+                </div>
+              ) : (
+                <div className={statBox}>
+                  <dt className={statLabel}>{t('tracker.foot.pacePerKm')}</dt>
+                  <dd className={statValue}>{(onFoot && formatPace(onFoot.distanceM, secondsBetween(onFoot.startedAt, onFoot.endedAt))) ?? '–'}</dd>
+                </div>
+              )}
+            </dl>
+          ) : bouldering ? (
             <dl className="mt-3 grid grid-cols-3 gap-2">
               <div className={statBox}>
                 <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
@@ -294,7 +325,7 @@ export default function LogFinish() {
                       </span>
                     )}
                   </span>
-                  <span className="block text-[13px] leading-snug text-slate-500 dark:text-slate-400">{t(`tracker.visibilityHint.${option}`)}</span>
+                  <span className="block text-[13px] leading-snug text-slate-500 dark:text-slate-400">{option === 'public' && session.foot ? t('tracker.foot.publicHint') : t(`tracker.visibilityHint.${option}`)}</span>
                 </span>
               </label>
             ))}

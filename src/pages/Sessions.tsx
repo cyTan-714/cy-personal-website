@@ -8,18 +8,18 @@ import NoSessionsCard from '../components/tracker/NoSessionsCard'
 import SessionRow from '../components/tracker/SessionRow'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
-import { getSessions, localDay, type SessionListItem, type SessionType } from '../lib/tracker'
+import { SESSION_TYPES, getSessions, localDay, type SessionListItem, type SessionType } from '../lib/tracker'
 
 // The API sends this many sessions at a time
 const PAGE_SIZE = 20
 
 type Filter = 'all' | SessionType
 
-const FILTERS: Filter[] = ['all', 'gym', 'bouldering']
+const FILTERS: Filter[] = ['all', ...SESSION_TYPES]
 
-// ?type=gym or ?type=bouldering in the address; anything else shows every session
+// ?type=gym, bouldering, run or hike in the address; anything else shows every session
 function readFilter(value: string | null): Filter {
-  return value === 'gym' || value === 'bouldering' ? value : 'all'
+  return SESSION_TYPES.find((type) => type === value) ?? 'all'
 }
 
 type Month = { key: string; label: string; sessions: SessionListItem[] }
@@ -41,8 +41,8 @@ function byMonth(sessions: SessionListItem[], language: string): Month[] {
   return months
 }
 
-// The History tab: every session you've saved, gym and bouldering, newest first and grouped by
-// month, with All, Gym and Bouldering to narrow it down. Each one opens its page, where you can change
+// The History tab: every session you've saved, of every kind, newest first and grouped by month,
+// with All, Gym, Bouldering, Runs and Hikes to narrow it down. Each one opens its page, where you can change
 // who sees it, edit it or delete it. The filter lives in the address (like a query string in Laravel),
 // so Back and a shared link keep it.
 export default function Sessions() {
@@ -61,14 +61,15 @@ export default function Sessions() {
       <meta name="robots" content="noindex" />
       <PageHeader title={t('tracker.sessions.title')} intro={t('tracker.sessions.intro')} />
 
-      <div role="group" aria-label={t('tracker.sessions.show')} className="flex flex-wrap gap-2">
+      {/* One row that scrolls sideways on a narrow phone, rather than wrapping onto a second line */}
+      <div role="group" aria-label={t('tracker.sessions.show')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
         {FILTERS.map((option) => (
           <button
             key={option}
             type="button"
             aria-pressed={filter === option}
             onClick={() => choose(option)}
-            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm transition ${
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm whitespace-nowrap transition ${
               filter === option
                 ? 'border-slate-900 bg-slate-900 font-semibold text-white dark:border-white dark:bg-white dark:text-slate-900'
                 : 'border-slate-200 bg-white font-medium text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700'

@@ -5,25 +5,37 @@ import BackLink from '../components/BackLink'
 import { accentButton, rowIconButton, secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
+import ElevationProfile from '../components/tracker/ElevationProfile'
 import ProblemList from '../components/tracker/ProblemList'
+import RouteMapCard from '../components/tracker/RouteMapCard'
 import SessionKudos from '../components/tracker/SessionKudos'
 import ShareIcon from '../components/tracker/ShareIcon'
+import SplitsTable from '../components/tracker/SplitsTable'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useSessionRoute } from '../hooks/useSessionRoute'
 import { ApiError } from '../lib/api'
 import {
   addComment,
   dayLabel,
   deleteComment,
   deleteSession,
+  formatClock,
   formatKg,
+  formatKm,
+  formatMetres,
   formatMinutes,
+  formatPace,
   formatTime,
   formatVolume,
   getSession,
   gradeLabel,
+  isOnFoot,
   minutesBetween,
+  onFootGain,
+  onFootValue,
   placeName,
+  secondsBetween,
   setSessionVisibility,
   type SessionDetail as Session,
   type SessionRecord,
@@ -40,8 +52,8 @@ const recordCard = 'rounded-2xl border border-amber-500/40 bg-amber-50 p-5 dark:
 const recordBadge = 'inline-flex h-6 items-center rounded-md bg-amber-400 px-1.5 text-[11px] font-bold text-slate-950'
 const dangerLink = 'inline-flex min-h-11 items-center px-2 text-sm font-medium text-red-700 hover:underline dark:text-red-400'
 
-// One saved session: its totals, records, sets or problems and note, who can see it, who gave it
-// kudos, and your comments. From here you can edit it or delete it.
+// One saved session: its totals, records, sets or problems (a run or hike has its distance, time,
+// pace and climb) and note, who can see it, who gave it kudos, and your comments. From here you can edit it or delete it.
 export default function SessionDetail() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -61,6 +73,8 @@ export default function SessionDetail() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   usePageMeta({ title: session?.title ?? t('tracker.session.title') })
+  // A run's or hike's route (map, elevation and splits), once the session says it has one
+  const { state: route, retry: retryRoute } = useSessionRoute(sessionId, Boolean(session?.hasRoute) && isOnFoot(session?.type ?? 'gym'))
 
   useEffect(() => {
     if (!validId) return
@@ -175,6 +189,9 @@ export default function SessionDetail() {
   }
 
   const bouldering = session.type === 'bouldering'
+  const onFoot = isOnFoot(session.type)
+  const seconds = session.endedAt ? secondsBetween(session.startedAt, session.endedAt) : 0
+  const footRecords = session.onFootRecords ?? []
   const system = session.gradeSystem ?? 'bumpDots'
   const title = bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : session.title
   const length = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : t('tracker.log.noLength')
@@ -186,7 +203,7 @@ export default function SessionDetail() {
       {back}
 
       <header className="max-w-2xl">
-        <p className={eyebrow}>{bouldering ? t('tracker.log.bouldering') : t('tracker.log.gym')}</p>
+        <p className={eyebrow}>{onFoot ? t(session.type === 'run' ? 'tracker.foot.run' : 'tracker.foot.hike') : bouldering ? t('tracker.log.bouldering') : t('tracker.log.gym')}</p>
         <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-tight text-slate-900 md:text-4xl dark:text-white">{title}</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           {dayLabel(session.startedAt)} · {formatTime(session.startedAt)} · {length}
@@ -197,7 +214,43 @@ export default function SessionDetail() {
         </Link>
       </header>
 
-      {bouldering ? (
+      {onFoot && route.status === 'ready' && <RouteMapCard sessionId={session.id} points={route.route.points} type={session.type === 'hike' ? 'hike' : 'run'} />}
+      {onFoot && route.status === 'loading' && (
+        <p className="flex h-64 max-w-2xl items-center justify-center rounded-2xl bg-slate-100 text-sm text-slate-500 sm:h-80 dark:bg-slate-900 dark:text-slate-400">
+          {t('tracker.foot.route.loading')}
+        </p>
+      )}
+      {onFoot && route.status === 'failed' && (
+        <div className="flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
+          <p className="text-sm text-slate-600 dark:text-slate-400">{t('tracker.foot.route.failed')}</p>
+          <button type="button" onClick={retryRoute} className={secondaryButton}>
+            {t('app.tryAgain')}
+          </button>
+        </div>
+      )}
+
+      {onFoot ? (
+        <dl className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.foot.distanceKm')}</dt>
+            <dd className={statValue}>{formatKm(session.distanceM ?? 0, 2)}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.foot.time')}</dt>
+            <dd className={statValue}>{seconds > 0 ? formatClock(seconds) : '–'}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.foot.pacePerKm')}</dt>
+            <dd className={statValue}>{formatPace(session.distanceM, seconds) ?? '–'}</dd>
+          </div>
+          <div className={statBox}>
+            <dt className={statLabel}>{t('tracker.foot.climb')}</dt>
+            <dd className={typeof session.elevationGainM === 'number' ? statValue : statMuted}>
+              {typeof session.elevationGainM === 'number' ? formatMetres(session.elevationGainM) : t('tracker.foot.notGiven')}
+            </dd>
+          </div>
+        </dl>
+      ) : bouldering ? (
         <dl className="grid max-w-2xl grid-cols-3 gap-3">
           <div className={statBox}>
             <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
@@ -252,7 +305,30 @@ export default function SessionDetail() {
         </ul>
       )}
 
-      {bouldering ? (
+      {footRecords.length > 0 && (
+        <ul className="max-w-2xl space-y-3">
+          {footRecords.map((record) => (
+            <li key={record.kind} className={recordCard}>
+              <p className="font-medium text-slate-900 dark:text-white">{t(`tracker.foot.records.${record.kind}`)}</p>
+              <p className="mt-1 font-display text-3xl font-semibold text-slate-900 tabular-nums dark:text-white">{onFootValue(record.kind, record.value)}</p>
+              <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">{onFootGain(t, record)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {onFoot && route.status === 'ready' && (
+        <>
+          <ElevationProfile points={route.route.points} type={session.type === 'hike' ? 'hike' : 'run'} />
+          <SplitsTable
+            splits={route.route.splits}
+            type={session.type === 'hike' ? 'hike' : 'run'}
+            hasHeights={route.route.points.every((point) => point[2] !== null)}
+          />
+        </>
+      )}
+
+      {onFoot ? null : bouldering ? (
         <section aria-labelledby="problems-title" className="max-w-2xl">
           <h2 id="problems-title" className={sectionTitle}>
             {t('tracker.session.problems', { count: climbs.length })}
@@ -320,6 +396,7 @@ export default function SessionDetail() {
         <VisibilityChoice
           labelledBy="who-sees"
           value={session.visibility}
+          type={session.type}
           disabled={visibilityStatus === 'saving'}
           onChange={(next) => changeVisibility(session, next)}
         />

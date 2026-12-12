@@ -1,4 +1,4 @@
-import type { Dashboard, WeightOverview } from '../../lib/tracker'
+import { allRecords, type Dashboard, type WeightOverview } from '../../lib/tracker'
 import ActivityTile from './ActivityTile'
 import BodyWeightTile from './BodyWeightTile'
 import PyramidTile from './PyramidTile'
@@ -32,7 +32,7 @@ export default function DashboardTiles({ dashboard, weight }: Props) {
       <ActivityTile activity={dashboard.activity} today={dashboard.today} />
       <div className="flex flex-wrap gap-4">
         <PyramidTile pyramid={dashboard.pyramid} className="flex-[1_1_280px]" />
-        <RecordsTile records={dashboard.records} className="flex-[1_1_280px]" />
+        <RecordsTile records={allRecords(dashboard)} className="flex-[1_1_280px]" />
         <RecentTile sessions={dashboard.recentSessions} className="flex-[1_1_320px]" />
       </div>
     </>

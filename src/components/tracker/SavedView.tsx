@@ -2,7 +2,22 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { PendingPlace } from '../../lib/pendingSession'
-import { formatDay, formatKg, formatMinutes, formatVolume, gradeLabel, minutesBetween, placeName, type SavedSession, type SessionRecord } from '../../lib/tracker'
+import {
+  formatDay,
+  formatDistance,
+  formatKg,
+  formatMetres,
+  formatMinutes,
+  formatVolume,
+  gradeLabel,
+  isOnFoot,
+  minutesBetween,
+  onFootGain,
+  onFootValue,
+  placeName,
+  type SavedSession,
+  type SessionRecord,
+} from '../../lib/tracker'
 import ReviewDialog from './ReviewDialog'
 import ShareIcon from './ShareIcon'
 import { bigAccentButton } from './trackerStyles'
@@ -25,9 +40,11 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
   const [ratingWith, setRatingWith] = useState<number | null>(null) // the star you tapped, while the review is open
   const [rated, setRated] = useState<number | null>(null)
   const bouldering = saved.type === 'bouldering'
+  const onFoot = isOnFoot(saved.type)
   const system = saved.gradeSystem ?? 'bumpDots'
-  const records = bouldering ? [] : saved.records
-  const hasRecords = records.length > 0 || (bouldering && saved.climbRecord !== null)
+  const records = bouldering || onFoot ? [] : saved.records
+  const footRecords = onFoot ? (saved.onFootRecords ?? []) : []
+  const hasRecords = records.length > 0 || footRecords.length > 0 || (bouldering && saved.climbRecord !== null)
 
   // "+2.5 kg on your best", or "+1 rep at your best weight"
   function recordGain(record: SessionRecord) {
@@ -37,11 +54,16 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
       : t('tracker.log.recordReps', { count: record.reps - record.previousReps })
   }
 
-  // "Sun, Dec 6 · 54 min · 12 sets · 7.8 t lifted", or "… · 9 sends · hardest 6 dots"
+  // "Sun, Dec 6 · 54 min · 12 sets · 7.8 t lifted", "… · 9 sends · hardest 6 dots", or "… · 6.2 km · 412 m up"
   const summary = [
     formatDay(saved.startedAt),
     ...(saved.endedAt ? [formatMinutes(minutesBetween(saved.startedAt, saved.endedAt))] : []),
-    ...(bouldering
+    ...(onFoot
+      ? [
+          formatDistance(saved.distanceM ?? 0),
+          ...(saved.elevationGainM ? [t('tracker.foot.climbUp', { climb: formatMetres(saved.elevationGainM) })] : []),
+        ]
+      : bouldering
       ? [
           t('tracker.bouldering.sendCount', { count: saved.sends }),
           ...(saved.hardestSend ? [t('tracker.bouldering.hardestIs', { grade: gradeLabel(t, system, saved.hardestSend) })] : []),
@@ -80,7 +102,35 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
                 <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
               </svg>
             </span>
-            {bouldering && saved.climbRecord ? (
+            {footRecords.length === 1 ? (
+              <>
+                <p className="mt-4 text-xs font-bold tracking-[0.12em] text-amber-800 uppercase dark:text-amber-300">
+                  {t('tracker.log.recordsTitle', { count: 1 })}
+                </p>
+                <h1 className="mt-1 text-lg font-medium text-slate-900 dark:text-white">{t(`tracker.foot.records.${footRecords[0].kind}`)}</h1>
+                <p className="font-display text-5xl leading-tight font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
+                  {onFootValue(footRecords[0].kind, footRecords[0].value)}
+                </p>
+                <p className={`mt-1 ${recordGainClass}`}>{onFootGain(t, footRecords[0])}</p>
+              </>
+            ) : footRecords.length > 1 ? (
+              <>
+                <h1 className="mt-4 text-xs font-bold tracking-[0.12em] text-amber-800 uppercase dark:text-amber-300">
+                  {t('tracker.log.recordsTitle', { count: footRecords.length })}
+                </h1>
+                <ul className="mt-3 w-full space-y-2 text-left">
+                  {footRecords.map((record) => (
+                    <li key={record.kind} className="rounded-2xl bg-amber-50 px-4 py-2.5 dark:bg-amber-400/10">
+                      <p className="text-sm font-medium text-slate-900 dark:text-white">{t(`tracker.foot.records.${record.kind}`)}</p>
+                      <p className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="font-display text-2xl font-bold text-slate-900 tabular-nums dark:text-white">{onFootValue(record.kind, record.value)}</span>
+                        <span className="text-sm font-semibold text-accent-700 dark:text-accent-300">{onFootGain(t, record)}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : bouldering && saved.climbRecord ? (
               <>
                 <p className="mt-4 text-xs font-bold tracking-[0.12em] text-amber-800 uppercase dark:text-amber-300">
                   {t('tracker.bouldering.newHardest')}
@@ -149,7 +199,7 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
               <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            {t(`tracker.log.savedVisibility.${saved.visibility}`)}
+            {onFoot && saved.visibility === 'public' ? t('tracker.foot.savedPublic') : t(`tracker.log.savedVisibility.${saved.visibility}`)}
           </p>
         </Link>
 

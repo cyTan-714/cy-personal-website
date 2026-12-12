@@ -1,3 +1,4 @@
+import { fitPieces } from './routeShape'
 import type { ShareCard } from './shareCard'
 
 // The share card is laid out at a phone screen's size, 360 x 640, and drawn three times as big:
@@ -34,6 +35,10 @@ const COLOURS = {
   greenSoft: 'rgba(0, 212, 146, 0.12)',
   amber: '#ffd230', // amber-300, for records
   amberSoft: 'rgba(255, 185, 0, 0.12)',
+  sky: '#00bcff', // sky-400, for runs
+  skySoft: 'rgba(0, 188, 255, 0.12)',
+  violet: '#a684ff', // violet-400, for hikes
+  violetSoft: 'rgba(166, 132, 255, 0.14)',
   greySoft: 'rgba(144, 161, 185, 0.16)',
 }
 
@@ -45,6 +50,8 @@ const sans = (weight: number, size: number) => `${weight} ${size}px "Inter Varia
 const ICONS = {
   gym: 'M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12',
   bouldering: 'm8 3 4 8 5-5 5 15H2L8 3z',
+  run: 'M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0ZM20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0ZM16 17h4M4 13h4',
+  hike: 'm17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17ZM12 22v-3',
   trophy: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z',
 }
 
@@ -96,8 +103,8 @@ function textHeight(card: ShareCard) {
   )
 }
 
-// The panel at the top: your photo, cropped to fill it the way CSS's object-fit: cover does, or the
-// session's icon when there's no photo. The day sits on it in a white pill.
+// The panel at the top: your photo, cropped to fill it the way CSS's object-fit: cover does, or with
+// no photo, a run's or hike's route (as others see it), or else the session's icon. The day sits on it in a white pill.
 function drawPanel(ctx: CanvasRenderingContext2D, card: ShareCard, photo: HTMLImageElement | null, height: number) {
   const x = PAD
   const y = PAD
@@ -123,15 +130,36 @@ function drawPanel(ctx: CanvasRenderingContext2D, card: ShareCard, photo: HTMLIm
       width,
       height,
     )
+  } else if (card.route && (card.type === 'run' || card.type === 'hike')) {
+    // The route's line in the run's blue or the hike's violet, on a tint of the same colour, kept clear
+    // of the day's pill at the bottom
+    const hike = card.type === 'hike'
+    ctx.fillStyle = hike ? COLOURS.violetSoft : COLOURS.skySoft
+    ctx.fillRect(x, y, width, height)
+    ctx.strokeStyle = hike ? COLOURS.violet : COLOURS.sky
+    ctx.lineWidth = 4
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (const piece of fitPieces(card.route, width - 48, height - 74, 0)) {
+      ctx.beginPath()
+      piece.forEach(([pointX, pointY], index) => (index === 0 ? ctx.moveTo(x + 24 + pointX, y + 24 + pointY) : ctx.lineTo(x + 24 + pointX, y + 24 + pointY)))
+      ctx.stroke()
+    }
   } else {
-    const gym = card.type === 'gym'
+    // Each kind in its own colour, as on the site
+    const look = {
+      gym: { icon: ICONS.gym, colour: COLOURS.green, soft: COLOURS.greenSoft },
+      bouldering: { icon: ICONS.bouldering, colour: COLOURS.amber, soft: COLOURS.amberSoft },
+      run: { icon: ICONS.run, colour: COLOURS.sky, soft: COLOURS.skySoft },
+      hike: { icon: ICONS.hike, colour: COLOURS.violet, soft: COLOURS.violetSoft },
+    }[card.type]
     const centreX = x + width / 2
     const centreY = y + height / 2 - 8
     ctx.beginPath()
     ctx.arc(centreX, centreY, 44, 0, Math.PI * 2)
-    ctx.fillStyle = gym ? COLOURS.greenSoft : COLOURS.amberSoft
+    ctx.fillStyle = look.soft
     ctx.fill()
-    drawIcon(ctx, gym ? ICONS.gym : ICONS.bouldering, centreX - 24, centreY - 24, 48, gym ? COLOURS.green : COLOURS.amber, 1.8)
+    drawIcon(ctx, look.icon, centreX - 24, centreY - 24, 48, look.colour, 1.8)
   }
   ctx.restore()
 

@@ -63,8 +63,30 @@ function RowAction({ kind, when }: { kind: 'next' | 'gym' | 'place'; when: When 
   )
 }
 
-// What you can start: a gym workout or a bouldering place, now or done earlier, plus a way to log
-// your weight instead. The start sheet (the Log tab) and the start page (/dashboard/log) share it.
+// The round icon at the end of a run or hike row: a file to import, or a pencil to type it in
+function FootAction({ how }: { how: 'file' | 'hand' }) {
+  return (
+    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-400">
+      {how === 'file' ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+          <path d="M12 12v6" />
+          <path d="m15 15-3-3-3 3" />
+        </svg>
+      ) : (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5Z" />
+          <path d="m15 5 4 4" />
+        </svg>
+      )}
+    </span>
+  )
+}
+
+// What you can start: a gym workout or a bouldering place, now or done earlier, a run or hike (always
+// added afterwards), plus a way to log your weight instead. The start sheet (the Log tab) and the start
+// page (/dashboard/log) share it.
 export default function StartChoices({ headingLevel }: Props) {
   const { t } = useTranslation()
   const [when, setWhen] = useState<When>('now')
@@ -74,7 +96,7 @@ export default function StartChoices({ headingLevel }: Props) {
   const [slow, setSlow] = useState(false)
   const [choosingWorkout, setChoosingWorkout] = useState(false)
   const [choosingPlace, setChoosingPlace] = useState(false)
-  const { start, startBouldering, startingId, startingPlaceId, error: startError } = useStartSession()
+  const { start, startBouldering, startFoot, startingId, startingPlaceId, startingFoot, error: startError } = useStartSession()
   const mode = when === 'now' ? 'live' : 'past'
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
@@ -108,7 +130,7 @@ export default function StartChoices({ headingLevel }: Props) {
   // "Up next" only means something when there's more than one to choose from
   const upNextId = ordered.length > 1 ? ordered[0].id : null
   const climbed = places ? recentPlaces(places).slice(0, PLACES_SHOWN) : []
-  const busy = startingId !== null || startingPlaceId !== null
+  const busy = startingId !== null || startingPlaceId !== null || startingFoot !== null
 
   function item(key: string | number, children: ReactNode) {
     return (
@@ -244,6 +266,51 @@ export default function StartChoices({ headingLevel }: Props) {
           )}
         </ul>
       )}
+
+      {/* The tracker doesn't record GPS, so a run or hike is added afterwards, whichever of Now and
+          Done earlier is chosen: only the hint changes */}
+      <Heading className={groupHeading}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-sky-700 dark:text-sky-400">
+          <circle cx="6" cy="19" r="3" />
+          <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+          <circle cx="18" cy="5" r="3" />
+        </svg>
+        {t('tracker.foot.startHeading')}
+      </Heading>
+      <p className="mb-1 text-[13px] leading-snug text-slate-600 dark:text-slate-400">
+        {when === 'now' ? t('tracker.foot.startHintNow') : t('tracker.foot.startHintEarlier')}
+      </p>
+      <ul>
+        {item(
+          'file',
+          <button type="button" disabled={busy} onClick={() => startFoot('file')} className={row}>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-x-2 font-semibold">
+                {t('tracker.foot.importFile')}
+                <span className="rounded-full bg-sky-50 px-2 text-[11px] font-semibold text-sky-800 dark:bg-sky-400/10 dark:text-sky-300">
+                  {t('tracker.foot.new')}
+                </span>
+              </span>
+              <span className="block text-[13px] text-slate-500 dark:text-slate-400">
+                {startingFoot === 'file' ? t('tracker.log.starting') : t('tracker.foot.importFileLine')}
+              </span>
+            </span>
+            <FootAction how="file" />
+          </button>,
+        )}
+        {item(
+          'hand',
+          <button type="button" disabled={busy} onClick={() => startFoot('hand')} className={row}>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t('tracker.foot.byHand')}</span>
+              <span className="block text-[13px] text-slate-500 dark:text-slate-400">
+                {startingFoot === 'hand' ? t('tracker.log.starting') : t('tracker.foot.byHandLine')}
+              </span>
+            </span>
+            <FootAction how="hand" />
+          </button>,
+        )}
+      </ul>
 
       <Link
         to="/dashboard/weight"

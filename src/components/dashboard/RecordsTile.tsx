@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { dayLabel, formatKg, gradeLabel, type PersonalRecord } from '../../lib/tracker'
+import { dayLabel, formatKg, gradeLabel, onFootGain, onFootValue, type PersonalRecord } from '../../lib/tracker'
 import DashTile from './DashTile'
 
 type Props = {
@@ -11,12 +11,13 @@ type Props = {
 const SHOWN = 5
 
 // Your latest personal records, each linking to the session that set it: gym sets that beat your
-// best, and the first time you sent a grade
+// best, the first time you sent a grade, and run and hike records
 export default function RecordsTile({ records, className }: Props) {
   const { t } = useTranslation()
 
-  // What it beat by: "+2.5 kg", "+1 rep", or "first 7 dots"
+  // What it beat by: "+2.5 kg", "+1 rep", "first 7 dots", or "1:00 faster than your best"
   function gain(record: PersonalRecord) {
+    if (record.type === 'onFoot') return onFootGain(t, record)
     if (record.type === 'bouldering') {
       return t('tracker.dashboard.firstGrade', { grade: gradeLabel(t, record.gradeSystem, record.grade) })
     }
@@ -37,7 +38,7 @@ export default function RecordsTile({ records, className }: Props) {
       ) : (
         <ul className="-my-1.5">
           {records.slice(0, SHOWN).map((record) => (
-            <li key={`${record.sessionId}-${record.type === 'gym' ? record.exerciseId : 'climb'}`}>
+            <li key={`${record.sessionId}-${record.type === 'gym' ? record.exerciseId : record.type === 'onFoot' ? record.kind : 'climb'}`}>
               <Link to={`/dashboard/sessions/${record.sessionId}`} className="group flex min-h-12 items-center gap-3 py-1.5">
                 <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -51,7 +52,11 @@ export default function RecordsTile({ records, className }: Props) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
-                    {record.type === 'gym' ? record.name : t('tracker.dashboard.hardestSendRecord')}
+                    {record.type === 'gym'
+                      ? record.name
+                      : record.type === 'onFoot'
+                        ? t(`tracker.foot.records.${record.kind}`)
+                        : t('tracker.dashboard.hardestSendRecord')}
                   </span>
                   {/* When it doesn't fit on one line, it breaks between the day and the gain, not inside them */}
                   <span className="block text-xs text-slate-500 dark:text-slate-400">
@@ -62,7 +67,9 @@ export default function RecordsTile({ records, className }: Props) {
                 <span className="font-display font-semibold whitespace-nowrap text-slate-900 tabular-nums dark:text-white">
                   {record.type === 'gym'
                     ? t('tracker.dashboard.setValue', { weight: formatKg(record.weightKg), reps: record.reps })
-                    : gradeLabel(t, record.gradeSystem, record.grade)}
+                    : record.type === 'onFoot'
+                      ? onFootValue(record.kind, record.value)
+                      : gradeLabel(t, record.gradeSystem, record.grade)}
                 </span>
               </Link>
             </li>

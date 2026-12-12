@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { addDays, daysBetween, formatDate, formatVolume, gradeLabel, type WeekSummary } from '../../lib/tracker'
+import { addDays, daysBetween, formatDate, formatDistance, formatMetres, formatVolume, gradeLabel, type WeekSummary } from '../../lib/tracker'
 import DashTile from './DashTile'
 
 type Props = {
@@ -16,8 +16,8 @@ const restDot = 'bg-slate-100 dark:bg-slate-800'
 const laterDot = 'border border-slate-200 dark:border-slate-700'
 const todayRing = 'ring-2 ring-slate-900 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-slate-900'
 
-// This week against your weekly target: a ring, the weight lifted and the boulders sent, then a
-// dot for each day, Monday to Sunday
+// This week against your weekly target: a ring, the weight lifted and the boulders sent (and the
+// distance run and hiked, once there is some), then a dot for each day, Monday to Sunday
 export default function ThisWeekTile({ week, today, className }: Props) {
   const { t } = useTranslation()
   const range = `${formatDate(week.from, { day: 'numeric', month: 'short' })} – ${formatDate(week.to, { day: 'numeric', month: 'short' })}`
@@ -83,6 +83,30 @@ export default function ThisWeekTile({ week, today, className }: Props) {
               {comparison}
             </dd>
           </div>
+          {/* Runs and hikes only show once you've done one this week, so the tile stays as it was for
+              members who only lift or climb */}
+          {(week.runM ?? 0) + (week.hikeM ?? 0) > 0 && (
+            <div>
+              <dt className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.dashboard.onFoot')}</dt>
+              <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-3">
+                {(week.runM ?? 0) > 0 && (
+                  <span className="inline-flex items-baseline gap-1.5">
+                    <span aria-hidden="true" className="size-2 self-center rounded-full bg-sky-600 dark:bg-sky-400" />
+                    <span className="font-display text-xl font-semibold text-slate-900 sm:text-2xl dark:text-white">{formatDistance(week.runM ?? 0)}</span>
+                    <span className="text-sm">{t('tracker.dashboard.ran')}</span>
+                  </span>
+                )}
+                {(week.hikeM ?? 0) > 0 && (
+                  <span className="inline-flex items-baseline gap-1.5">
+                    <span aria-hidden="true" className="size-2 self-center rounded-full bg-violet-600 dark:bg-violet-400" />
+                    <span className="font-display text-xl font-semibold text-slate-900 sm:text-2xl dark:text-white">{formatDistance(week.hikeM ?? 0)}</span>
+                    <span className="text-sm">{t('tracker.dashboard.hiked')}</span>
+                  </span>
+                )}
+                {(week.climbM ?? 0) > 0 && <span className="text-sm">{t('tracker.foot.climbUp', { climb: formatMetres(week.climbM ?? 0) })}</span>}
+              </dd>
+            </div>
+          )}
           <div>
             <dt className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.dashboard.bouldersSent')}</dt>
             <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
