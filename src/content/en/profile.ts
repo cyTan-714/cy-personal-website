@@ -58,7 +58,7 @@ export const profile: Profile = {
     },
   },
   outsideWork:
-    "When I'm not coding, I'm usually running, hiking, at the gym or bouldering. That's why I built my own exercise tracker. It logs my gym and bouldering sessions, which you can see on my Tracker page, and runs and hikes come later.",
+    "When I'm not coding, I'm usually running, hiking, at the gym or bouldering. That's why I built my own exercise tracker. It logs my gym and bouldering sessions, runs and hikes, which you can see on my Tracker page.",
   contactIntro:
     "I'm available immediately for software engineer roles working with PHP/Laravel or .NET, onsite or hybrid in Kuala Lumpur or Petaling Jaya.",
   education: {

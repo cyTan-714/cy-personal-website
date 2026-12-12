@@ -2,7 +2,7 @@
   "id": "/dashboard",
   "name": "Tracker",
   "short_name": "Tracker",
-  "description": "Log your gym and bouldering sessions, and see your progress.",
+  "description": "Log your gym and bouldering sessions, runs and hikes, and see your progress.",
   "lang": "en",
   "start_url": "/dashboard",
   "scope": "/",

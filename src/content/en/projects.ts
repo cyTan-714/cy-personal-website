@@ -1,7 +1,7 @@
 import type { Project, Screenshot } from '../types'
 
 // The tracker's screens, made with a demo account: the member, the gym and the sessions are made up
-const trackerScreens: Record<'live' | 'bouldering' | 'home' | 'history' | 'saved', Screenshot> = {
+const trackerScreens: Record<'live' | 'bouldering' | 'import' | 'community' | 'home' | 'history' | 'saved', Screenshot> = {
   live: {
     src: '/images/tracker/live',
     title: 'Live logging',
@@ -13,6 +13,18 @@ const trackerScreens: Record<'live' | 'bouldering' | 'home' | 'history' | 'saved
     title: 'Bouldering',
     caption: 'Pick a grade, count the attempts and tap Flash or Sent. Every problem lands in the list with its hold colour.',
     alt: 'A bouldering session on a phone: 6 sends, hardest V4, and the problems logged so far.',
+  },
+  import: {
+    src: '/images/tracker/import',
+    title: 'Runs and hikes',
+    caption: "Bring in the GPX file from your watch or app. It's read on the phone: the route, distance, time and climb fill in, and only the route is sent.",
+    alt: 'Adding a hike from a GPX file: the route drawn as an outline, 7.84 km in 2 h 21 min with 486 m of climb, chosen as a hike.',
+  },
+  community: {
+    src: '/images/tracker/community',
+    title: 'Community',
+    caption: "Members' shared sessions, newest first, with kudos. A run shows its route with the start, the finish and any privacy zones cut out.",
+    alt: "The Community feed: a member's evening run of 5.63 km with its route outline, a new fastest 5K and 4 kudos.",
   },
   home: {
     src: '/images/tracker/home',
@@ -101,6 +113,8 @@ export const projects: Project[] = [
         'Emails sent from my own domain through Resend',
         'Visitor stats without cookies, on a private page',
         'The exercise tracker downloads only when it is first opened, so the home page stays light',
+        'Run and hike maps from OpenFreeMap through MapLibre: free, no key, and downloaded only on pages that show a route',
+        "The tracker installs on a phone's Home Screen as an app, from a web app manifest",
         'Every push to GitHub deploys automatically',
       ],
     },
@@ -118,6 +132,7 @@ export const projects: Project[] = [
       'Cloudflare Workers',
       'Render',
       'Resend',
+      'MapLibre GL',
     ],
     learned:
       'Docker multi-stage builds, deploying automatically from GitHub, CORS, build-time vs runtime configuration, database migrations with EF Core, keeping secrets out of the repo, cookie sign-in between the site and its API, one-time links for confirming an email or resetting a password, sending email from a verified domain, splitting the JavaScript download, and free-tier trade-offs like cold starts.',
@@ -137,19 +152,23 @@ export const projects: Project[] = [
     gallery: {
       title: 'A look inside',
       intro: 'The tracker is for members, so here it is with a demo account. Swipe or use the arrows.',
-      screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.home, trackerScreens.history, trackerScreens.saved],
+      screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.import, trackerScreens.community, trackerScreens.home, trackerScreens.history, trackerScreens.saved],
     },
-    summary: 'A gym and bouldering tracker that members log on their phones, choosing who sees each session.',
+    summary: 'A tracker for the gym, bouldering, runs and hikes that members log on their phones, choosing who sees each session.',
     overview:
-      "I'm at the gym or bouldering most weeks, so I built a tracker I'd actually use every day. It started as my own log and now has member accounts: each member gets their own tracker on their phone and picks who can see each session. You don't need an account to see the sessions I share on my public Tracker page. Next come a feed of members' sessions and profile pages, then runs and hikes with maps and privacy zones.",
+      "I'm at the gym or bouldering most weeks, and I run and hike too, so I built a tracker I'd actually use every day. It started as my own log and now has member accounts: each member gets their own tracker on their phone, picks who can see each session, and sees what other members share in a Community feed. Runs and hikes come in from a watch's GPX file and show on a map, with privacy zones that hide where you start and finish. You don't need an account to see the sessions I share on my public Tracker page.",
     highlights: {
       heading: 'What it does',
       items: [
         "Gym logging one set at a time: − and + for weight and reps, a rest timer, and last time's numbers filled in",
         'Workouts to start from, built from 80 exercises or your own, in an order you can change by dragging',
         'Bouldering sessions with grades (BUMP dots, V-scale or Font) and attempts, and a public page for each climbing gym with ratings and reviews',
-        'Personal records, a weekly target and streak, a year of activity, a grade pyramid, and body weight with a goal',
+        'Runs and hikes from a GPX file (Zepp, Strava, AllTrails) or typed in by hand: the route on a map, an elevation profile and each kilometre\'s time',
+        'Privacy zones: other people see a gap where your routes pass places like home, and the first and last 200 m are hidden',
+        'Personal records (lifts, the fastest 1K, 5K and 10K, the longest run and hike), a weekly target and streak, a year of activity, a grade pyramid, and body weight with a goal',
         'Four sharing levels for each session (only me, members, public summary or public) and a picture of a session to post to Stories',
+        'A Community feed of members\' shared sessions with kudos, a page for each member, and a picture or photo of their choice',
+        "Installs on a phone's Home Screen like an app, with nothing to download from a store",
         "A session in progress stays on the phone until the server has saved it, so a weak signal doesn't lose a set",
         'Member accounts: sign-up with email confirmation, approved by me, and password reset',
       ],
@@ -162,9 +181,10 @@ export const projects: Project[] = [
       'React',
       'TypeScript',
       'Tailwind CSS',
+      'MapLibre GL',
     ],
     learned:
-      "Designing for phones first, keeping a session safe on the device until the server answers, modelling who can see what at four levels and enforcing it in the API, accounts with email confirmation and approval, dragging to reorder with pointer events and no library, and loading the tracker's code only when someone opens it.",
+      "Designing for phones first, keeping a session safe on the device until the server answers, modelling who can see what at four levels and enforcing it in the API, accounts with email confirmation and approval, dragging to reorder with pointer events and no library, loading the tracker's code only when someone opens it, reading GPX files in the browser, and hiding the start and end of a route without giving away where it was.",
     links: [
       { label: 'Public tracker page', url: '/tracker' },
       { label: 'Frontend repo', url: 'https://github.com/cyTan-714/cy-personal-website' },
