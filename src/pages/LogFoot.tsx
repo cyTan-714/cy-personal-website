@@ -1,17 +1,22 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router'
+import { secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
+import Coachmark from '../components/tracker/Coachmark'
 import FootFields from '../components/tracker/FootFields'
 import LogFooter from '../components/tracker/LogFooter'
 import LogHeader from '../components/tracker/LogHeader'
 import RouteOutline from '../components/tracker/RouteOutline'
 import SegmentPicker from '../components/tracker/SegmentPicker'
-import { bigAccentButton, statLabel } from '../components/tracker/trackerStyles'
+import { accentLink, bigAccentButton, statLabel } from '../components/tracker/trackerStyles'
+import { useFootGuide } from '../hooks/useFootGuide'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { guideSteps, sampleFoot } from '../lib/footGuide'
 import { GpxError, readGpx, type GpxProblem } from '../lib/gpx'
 import {
+  clearPending,
   findProblems,
   footTitle,
   loadPending,
@@ -58,11 +63,14 @@ export default function LogFoot() {
   const [now] = useState(() => Date.now())
   const [tried, setTried] = useState(false) // Review was tapped, so what's missing shows
   const [reading, setReading] = useState(false)
+  const [discarding, setDiscarding] = useState(false) // Discard session was tapped: it asks first
   const [fileProblem, setFileProblem] = useState<FileProblem | null>(null)
   const [thinnedFrom, setThinnedFrom] = useState<number | null>(null)
   const [duplicate, setDuplicate] = useState<SessionListItem | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const start = session?.foot?.fileTimes?.startedAt ?? null
+  // The runs and hikes guide, for a member with no runs or hikes yet (it asks the API once)
+  const guide = useFootGuide(Boolean(session?.foot))
 
   // A file you might have imported before: your latest sessions, looked at once the file is read.
   // Only a warning, as two runs can start close together.
@@ -86,8 +94,16 @@ export default function LogFoot() {
   if (!session || !session.foot || !isOnFoot(session.type)) {
     return <Navigate to="/dashboard/log" replace />
   }
-  const foot = session.foot
-  const type = session.type
+  // The guide's steps, all on this screen. From Run or hike on, with no file read yet, it walks through
+  // a sample hike instead, so a member without a file at hand still sees the whole way
+  const steps = guideSteps(session.foot.how, session.foot.route !== null)
+  const guideStep = guide.active ? steps.find((step) => !guide.seen.includes(step)) : undefined
+  const guideAt = guideStep ? steps.indexOf(guideStep) : -1
+  const guideBefore = guideAt > 0 ? steps[guideAt - 1] : undefined
+  const guideMore = guideAt >= 0 && steps.slice(guideAt + 1).some((step) => !guide.seen.includes(step))
+  const sample = session.foot.how === 'file' && session.foot.route === null && (guideStep === 'type' || guideStep === 'review' || guideStep === 'zones')
+  const foot = sample ? sampleFoot(now) : session.foot
+  const type = sample ? 'hike' : session.type
   const fromFile = foot.how === 'file'
   const read = fromFile && foot.route !== null
   const problems = tried ? findProblems(session, now) : []
@@ -164,6 +180,13 @@ export default function LogFoot() {
     }
   }
 
+  // Discard session: let go of it on this device and go back to the start page, as the other logging
+  // screens do
+  function discard() {
+    clearPending()
+    navigate('/dashboard/log')
+  }
+
   function review() {
     setTried(true)
     const current = session as PendingSession
@@ -195,20 +218,24 @@ export default function LogFoot() {
 
   // On phones the bottom padding keeps the end of the page clear of Review
   return (
-    <div className="max-sm:pb-40">
+    // While the guide shows, extra room under the page lets its last item scroll up far enough for
+    // the pop-up to fit beside it on a small phone
+    <div className={guideStep ? 'max-sm:pb-96' : 'max-sm:pb-60'}>
       <meta name="robots" content="noindex" />
       <LogHeader backTo="/dashboard" backLabel={t('tracker.log.backHomeKept')} title={t('tracker.foot.addTitle')} />
 
       <div className="mt-3 max-w-2xl space-y-4 sm:mt-6">
-        <SegmentPicker
-          label={t('tracker.foot.how')}
-          options={[
-            { value: 'file', label: t('tracker.foot.fromFile') },
-            { value: 'hand', label: t('tracker.foot.byHandShort') },
-          ]}
-          value={foot.how}
-          onChange={changeHow}
-        />
+        <div data-guide="foot-how">
+          <SegmentPicker
+            label={t('tracker.foot.how')}
+            options={[
+              { value: 'file', label: t('tracker.foot.fromFile') },
+              { value: 'hand', label: t('tracker.foot.byHandShort') },
+            ]}
+            value={foot.how}
+            onChange={changeHow}
+          />
+        </div>
 
         {/* The file picker itself stays out of sight: the buttons below open it */}
         <input ref={fileInput} id={`${id}-file`} type="file" accept=".gpx,application/gpx+xml" onChange={pickFile} className="sr-only" tabIndex={-1} />
@@ -219,19 +246,22 @@ export default function LogFoot() {
               {t('tracker.foot.pickTitle')}
             </h2>
             <p className="mx-auto mt-1 max-w-sm text-[13px] leading-snug text-slate-500 dark:text-slate-400">{t('tracker.foot.pickLine')}</p>
-            <button type="button" disabled={reading} onClick={() => fileInput.current?.click()} className={`${bigAccentButton} mx-auto mt-3 max-w-xs`}>
-              {reading ? t('tracker.foot.reading') : t('tracker.foot.chooseFile')}
-            </button>
-            <details className="mt-3 text-left text-[13px] leading-snug text-slate-600 dark:text-slate-300">
-              <summary className="mx-auto flex min-h-11 w-fit cursor-pointer items-center font-semibold text-accent-700 dark:text-accent-400">
-                {t('tracker.foot.howToExport')}
-              </summary>
-              <ul className="mt-1 list-disc space-y-1.5 pl-5">
-                <li>{t('tracker.foot.exportZepp')}</li>
-                <li>{t('tracker.foot.exportStrava')}</li>
-                <li>{t('tracker.foot.exportAllTrails')}</li>
-              </ul>
-            </details>
+            {/* What the guide's file step points at: the button and how to get the file */}
+            <div data-guide="foot-file">
+              <button type="button" disabled={reading} onClick={() => fileInput.current?.click()} className={`${bigAccentButton} mx-auto mt-3 max-w-xs`}>
+                {reading ? t('tracker.foot.reading') : t('tracker.foot.chooseFile')}
+              </button>
+              <details className="mt-3 text-left text-[13px] leading-snug text-slate-600 dark:text-slate-300">
+                <summary className="mx-auto flex min-h-11 w-fit cursor-pointer items-center font-semibold text-accent-700 dark:text-accent-400">
+                  {t('tracker.foot.howToExport')}
+                </summary>
+                <ul className="mt-1 list-disc space-y-1.5 pl-5">
+                  <li>{t('tracker.foot.exportZepp')}</li>
+                  <li>{t('tracker.foot.exportStrava')}</li>
+                  <li>{t('tracker.foot.exportAllTrails')}</li>
+                </ul>
+              </details>
+            </div>
           </section>
         )}
 
@@ -277,7 +307,7 @@ export default function LogFoot() {
         )}
 
         {(!fromFile || read) && (
-          <div>
+          <div data-guide="foot-type">
             <h2 className="mb-1.5 font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">{t('tracker.foot.whatWasIt')}</h2>
             <SegmentPicker
               label={t('tracker.foot.whatWasIt')}
@@ -357,7 +387,7 @@ export default function LogFoot() {
               type="text"
               maxLength={60}
               autoComplete="off"
-              value={session.title}
+              value={sample ? footTitle('hike', foot.time) : session.title}
               onChange={(event) => update({ ...session, title: event.target.value })}
               className={textInput}
             />
@@ -379,19 +409,87 @@ export default function LogFoot() {
             {t('tracker.foot.pickFirst')}
           </p>
         )}
+
+        {/* Privacy zones are set in Settings, but a first run or hike is when you think of them, so
+            they're a tap away here too. The guide's last step points at this. */}
+        <Link
+          to="/dashboard/settings/privacy-zones"
+          data-guide="foot-zones"
+          className={`${plainTile} group flex min-h-14 items-center gap-3 px-4 py-3`}
+        >
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-accent-700 dark:text-accent-400">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
+              {t('tracker.zones.title')}
+            </span>
+            <span className="block text-sm text-slate-500 dark:text-slate-400">{t('tracker.zones.settingsLine')}</span>
+          </span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-slate-400 dark:text-slate-500">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </Link>
+
+        {/* Once the guide is over (seen, skipped, or you've runs or hikes already), it can play again */}
+        {guide.over && (
+          <p className="text-center">
+            <button type="button" onClick={guide.replay} className={accentLink}>
+              {t('tracker.foot.guide.showMe')}
+            </button>
+          </p>
+        )}
       </div>
 
-      {/* Until a file is read, Choose a GPX file is the only thing to do, so there's no Review */}
-      {fromFile && !read ? null : (
-        <LogFooter>
-          <button type="button" disabled={reading} onClick={review} className={bigAccentButton}>
-            {reviewLabel}
-          </button>
-          <p className="mt-1.5 text-center text-xs text-slate-500 dark:text-slate-400">
-            {fromFile ? t('tracker.foot.fileStaysHere') : t('tracker.foot.chooseNext')}
-          </p>
-        </LogFooter>
+      {guideStep && (
+        <Coachmark
+          key={guideStep}
+          target={`foot-${guideStep}`}
+          kicker={t('tracker.foot.guide.stepOf', { step: steps.indexOf(guideStep) + 1, total: steps.length })}
+          dots={{ at: steps.indexOf(guideStep), of: steps.length }}
+          title={t(`tracker.foot.guide.${guideStep}.title`)}
+          body={guideStep === 'type' ? t(fromFile ? 'tracker.foot.guide.type.bodyFile' : 'tracker.foot.guide.type.bodyHand') : t(`tracker.foot.guide.${guideStep}.body`)}
+          primary={{ label: guideMore ? t('tracker.foot.guide.next') : t('tracker.foot.guide.gotIt'), onClick: guideMore ? () => guide.see(guideStep) : guide.end }}
+          note={sample ? t('tracker.foot.guide.sampleNote') : undefined}
+          secondary={guideBefore ? { label: t('tracker.foot.guide.back'), onClick: () => guide.unsee(guideBefore) } : undefined}
+          onSkip={guide.end}
+        />
       )}
+
+      {/* The bar at the bottom: Discard session always, which asks first, and Review under it once there's
+          something to review (until a file is read, Choose a GPX file is the only thing to do) */}
+      <LogFooter>
+        {discarding ? (
+          <div className="mb-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center">
+            <p className="w-full text-sm text-slate-900 dark:text-white">{t('tracker.log.discardConfirm')}</p>
+            <button type="button" onClick={discard} className={secondaryButton}>
+              {t('tracker.log.discardYes')}
+            </button>
+            <button type="button" autoFocus onClick={() => setDiscarding(false)} className={secondaryButton}>
+              {t('tracker.log.discardNo')}
+            </button>
+          </div>
+        ) : (
+          // Shaped like Review: white with red text
+          <button
+            type="button"
+            onClick={() => setDiscarding(true)}
+            className={`flex min-h-13 w-full items-center justify-center rounded-2xl border border-red-300 bg-white px-4 text-base font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-900 dark:bg-slate-900 dark:text-red-400 dark:hover:bg-red-950 ${fromFile && !read ? '' : 'mb-2'}`}
+          >
+            {t('tracker.log.discard')}
+          </button>
+        )}
+        {(!fromFile || read) && (
+          <>
+            <button type="button" data-guide="foot-review" disabled={reading} onClick={review} className={bigAccentButton}>
+              {reviewLabel}
+            </button>
+            <p className="mt-1.5 text-center text-xs text-slate-500 dark:text-slate-400">
+              {fromFile ? t('tracker.foot.fileStaysHere') : t('tracker.foot.chooseNext')}
+            </p>
+          </>
+        )}
+      </LogFooter>
     </div>
   )
 }

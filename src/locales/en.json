@@ -1667,6 +1667,43 @@
         "faster": "{{time}} faster than your best",
         "further": "+{{value}} on your longest",
         "higher": "+{{value}} on your biggest"
+      },
+      "guide": {
+        "stepOf": "Step {{step}} of {{total}}",
+        "lastTip": "One last tip",
+        "skip": "Skip",
+        "next": "Next",
+        "back": "Back",
+        "gotIt": "Got it",
+        "notNow": "Not now",
+        "setUpZones": "Set up privacy zones",
+        "showMe": "Show me around",
+        "sampleNote": "This is a sample hike to show you around. Nothing is saved.",
+        "how": {
+          "title": "Bring in your run or hike",
+          "body": "Bring in the GPX file your watch or phone saved, or tap By hand and type the distance, time and climb yourself."
+        },
+        "file": {
+          "title": "Pick the file",
+          "body": "Your watch or app saves one after each run or hike. It's read on this device, and only the route is sent: never your heart rate or which watch you use. No file now? Tap Next to see the rest with a sample."
+        },
+        "type": {
+          "title": "Run or hike?",
+          "bodyFile": "We guessed from the pace and climb, so change it if we got it wrong. Runs count toward your fastest 1K, 5K and 10K and your longest run. Hikes count toward your longest hike and biggest climb.",
+          "bodyHand": "Pick which it was. Runs count toward your fastest 1K, 5K and 10K and your longest run. Hikes count toward your longest hike and biggest climb."
+        },
+        "review": {
+          "title": "Then choose who sees it",
+          "body": "Review takes you to Who can see it. Whoever you pick, others never see where you start or finish: the first and last 200 m are hidden."
+        },
+        "zones": {
+          "title": "Hide places like home",
+          "body": "Privacy zones hide your route near places you pick, like home or work. Open it, tap Add a zone, tap the map on the spot, choose a size and a name only you see, then Save zone. Routes you've already saved are covered too."
+        },
+        "others": {
+          "title": "See what others see",
+          "body": "Turn this on to see your route the way everyone else gets it, with the hidden parts left out. Add a privacy zone to hide more."
+        }
       }
     }
   }

@@ -1,8 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { useFootGuide } from '../../hooks/useFootGuide'
 import { useRouteForOthers } from '../../hooks/useRouteForOthers'
 import type { RoutePoint } from '../../lib/tracker'
+import Coachmark from './Coachmark'
 import RouteOutline from './RouteOutline'
 import Switch from './Switch'
 
@@ -32,6 +34,9 @@ export default function RouteMapCard({ sessionId, points, type }: Props) {
   const [othersAsk, setOthersAsk] = useState(0)
   const [lastAsk, setLastAsk] = useState(0)
   const others = useRouteForOthers(sessionId, othersAsk)
+  // The guide's last tip, once on this browser, the first time you open a route of yours
+  const guide = useFootGuide()
+  const navigate = useNavigate()
   const label = t(type === 'hike' ? 'tracker.foot.route.mapHike' : 'tracker.foot.route.mapRun')
 
   function toggleOthers(on: boolean) {
@@ -60,7 +65,7 @@ export default function RouteMapCard({ sessionId, points, type }: Props) {
           <RouteMap points={points} type={type} others={others.status === 'ready' ? others.pieces : null} onFail={() => setFailed(true)} />
         </Suspense>
       </section>
-      <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white py-2 pr-2 pl-4 dark:border-slate-800 dark:bg-slate-900">
+      <div data-guide="foot-others" className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white py-2 pr-2 pl-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="min-w-0 flex-1 py-1">
           <p id="others-label" className="font-medium text-slate-900 dark:text-white">
             {t('tracker.foot.route.others')}
@@ -84,6 +89,23 @@ export default function RouteMapCard({ sessionId, points, type }: Props) {
         </div>
         <Switch on={othersAsk > 0} onChange={toggleOthers} labelledBy="others-label" describedBy="others-hint" />
       </div>
+      {!guide.tipSeen && (
+        <Coachmark
+          target="foot-others"
+          kicker={t('tracker.foot.guide.lastTip')}
+          title={t('tracker.foot.guide.others.title')}
+          body={t('tracker.foot.guide.others.body')}
+          primary={{
+            label: t('tracker.foot.guide.setUpZones'),
+            onClick: () => {
+              guide.seeTip()
+              navigate('/dashboard/settings/privacy-zones')
+            },
+          }}
+          secondary={{ label: t('tracker.foot.guide.notNow'), onClick: guide.seeTip }}
+          onSkip={guide.seeTip}
+        />
+      )}
     </div>
   )
 }
