@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { exerciseName } from '../../lib/builtInNames'
 import { allSetsDone, exerciseSummary } from '../../lib/liveLog'
 import { describeSets, recordSetIndex, type PendingExercise, type PendingSession } from '../../lib/pendingSession'
 import { recordBadge } from './trackerStyles'
@@ -52,7 +53,7 @@ export default function ExerciseList({ exercises, mode, openIndex, onOpen, addLa
           )}
           <span className="min-w-0 flex-1">
             <span className="block font-medium text-slate-900 dark:text-white">
-              {live ? exercise.name : t('tracker.log.numberedName', { number: index + 1, name: exercise.name })}
+              {live ? exerciseName(exercise.exerciseId, exercise.name) : t('tracker.log.numberedName', { number: index + 1, name: exerciseName(exercise.exerciseId, exercise.name) })}
             </span>
             <span className="block truncate text-[13px] text-slate-500 dark:text-slate-400">
               {done && <span className="sr-only">{t('tracker.log.exerciseDone')} </span>}

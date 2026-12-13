@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { exerciseName } from '../../lib/builtInNames'
 import type { PublicTracker } from '../../lib/publicTracker'
 import { formatKg, gradeLabel } from '../../lib/tracker'
 import StatTile from './StatTile'
@@ -29,7 +30,7 @@ export default function StatTiles({ page }: Props) {
         unit={hardestSend?.approxV ? t('tracker.dashboard.approx', { grade: hardestSend.approxV }) : undefined}
       />
       <StatTile
-        label={lift ? t('publicTracker.bestLift', { lift: lift.name.toLocaleLowerCase(i18n.language) }) : t('publicTracker.bestLiftNone')}
+        label={lift ? t('publicTracker.bestLift', { lift: exerciseName(lift.exerciseId, lift.name).toLocaleLowerCase(i18n.language) }) : t('publicTracker.bestLiftNone')}
         value={lift ? `${formatKg(lift.weightKg)} kg` : '–'}
         unit={lift ? `× ${lift.reps}` : undefined}
       />

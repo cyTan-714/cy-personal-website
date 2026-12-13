@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { exerciseName } from '../../lib/builtInNames'
 import {
   canStepReps,
   canStepWeight,
@@ -214,7 +215,7 @@ export default function LiveExercise({ exercise, nextName, focusOnOpen, onChange
             tabIndex={-1}
             className="scroll-mt-24 font-display text-[22px] leading-tight font-semibold text-slate-900 dark:text-white"
           >
-            {exercise.name}
+            {exerciseName(exercise.exerciseId, exercise.name)}
           </h2>
           <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
             {describeExercise(t, exercise)}
@@ -322,7 +323,7 @@ export default function LiveExercise({ exercise, nextName, focusOnOpen, onChange
 
       {confirmRemove && (
         <div className="mt-2 rounded-xl bg-red-50 p-3 dark:bg-red-950/40">
-          <p className="text-sm text-slate-900 dark:text-white">{t('tracker.log.removeConfirm', { name: exercise.name })}</p>
+          <p className="text-sm text-slate-900 dark:text-white">{t('tracker.log.removeConfirm', { name: exerciseName(exercise.exerciseId, exercise.name) })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={onRemove} className={secondaryButton}>
               {t('tracker.log.removeYes')}

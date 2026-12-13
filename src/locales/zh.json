@@ -429,7 +429,9 @@
     "joinText": "成员有自己的训练记录，可以记录健身、抱石、跑步和徒步，也能看到我分享给成员的训练。每个新账号我都会亲自看过再放行。",
     "joinSignUp": "注册账号",
     "joinSignIn": "已经是成员？登录",
-    "aMember": "一位成员"
+    "aMember": "一位成员",
+    "showDetails": "显示详情",
+    "hideDetails": "收起详情"
   },
   "avatar": {
     "title": "你的头像",

@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { authorPage, describeSetValues, shownInFull, type PublicSession, type SessionAuthor, type Viewer } from '../../lib/publicTracker'
+import { exerciseName } from '../../lib/builtInNames'
 import {
   formatDay,
   formatKm,
@@ -37,8 +38,31 @@ const badge =
   'inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300'
 const statLabel = 'text-xs text-slate-500 dark:text-slate-400'
 const statValue = 'font-display text-2xl font-semibold text-slate-900 dark:text-white'
+// A quiet text button; -ml-3 lines its words up with the card's text while the 44px target stays
+const detailsButton =
+  '-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
 const metaLink =
   'font-medium text-slate-700 underline decoration-slate-300 underline-offset-2 hover:text-slate-900 dark:text-slate-300 dark:decoration-slate-600 dark:hover:text-white'
+
+// The arrow on Show details, pointing up once the details are open
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`motion-safe:transition-transform ${open ? 'rotate-180' : ''}`}
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  )
+}
 
 // A star, for a new personal record of either kind
 function StarIcon() {
@@ -76,6 +100,9 @@ function AuthorName({ author, isYours }: { author: SessionAuthor; isYours: boole
 // its route's outline, cut the way the API cuts it for others (privacy zones, and the first and last
 // 200 m unless its author shows them). A public session needs no label; the others say who they're
 // shared with. The place links to the place's own page.
+// A card shown in full starts closed, looking like the summary card (totals and badges), so a page of
+// sessions stays short; Show details opens the sets, problems, run records and route outline. Each
+// card opens on its own and nothing is remembered.
 export default function FeedCard({ session, viewer, author, isYours = false, showPlace = true, header, footer }: Props) {
   const { t } = useTranslation()
   const gym = session.type === 'gym'
@@ -91,6 +118,10 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
   const firstGrade = full ? session.climbRecord : null
   const label = session.visibility !== 'public'
   const outline = full && onFoot ? (session.routeOutline ?? []) : []
+  const [open, setOpen] = useState(false)
+  // Only a card with more than its totals to show gets the button: a run with no route or records doesn't
+  const expandable = full && (gym || session.type === 'bouldering' || outline.length > 0 || footRecords.length > 0)
+  const details = full && (open || !expandable)
 
   return (
     <article className={`${tile} p-6`}>
@@ -145,7 +176,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
         )}
       </div>
 
-      {outline.length > 0 && (
+      {details && outline.length > 0 && (
         <div className={`mt-4 h-32 rounded-[14px] p-2.5 sm:h-40 ${session.type === 'hike' ? 'bg-violet-50 dark:bg-violet-400/10' : 'bg-sky-50 dark:bg-sky-400/10'}`}>
           <RouteOutline
             pieces={outline}
@@ -157,7 +188,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
         </div>
       )}
 
-      {full && gym && (
+      {details && gym && (
         <>
           <table className="mt-4 w-full text-sm tabular-nums">
             <caption className="sr-only">{t('publicTracker.exercisesAndSets')}</caption>
@@ -165,7 +196,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
               {session.exercises.map((exercise, index) => (
                 <tr key={`${exercise.exerciseId}-${index}`} className="border-t border-slate-100 dark:border-slate-800">
                   <th scope="row" className="py-2.5 pr-3 text-left align-top font-medium break-keep text-slate-900 dark:text-white">
-                    {exercise.name}
+                    {exerciseName(exercise.exerciseId, exercise.name)}
                   </th>
                   <td className="py-2.5 text-right align-top text-slate-700 dark:text-slate-300">
                     {describeSetValues(exercise.sets)}
@@ -211,7 +242,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
         </dl>
       )}
 
-      {footRecords.length > 0 && (
+      {details && footRecords.length > 0 && (
         <ul aria-label={t('publicTracker.newPr')} className="mt-3 flex flex-wrap gap-1.5">
           {footRecords.map((record) => (
             <li key={record.kind} className={badge}>
@@ -222,9 +253,9 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
         </ul>
       )}
 
-      {full && session.type === 'bouldering' && <ProblemChips climbs={session.climbs} system={system} sends={session.sends} />}
+      {details && session.type === 'bouldering' && <ProblemChips climbs={session.climbs} system={system} sends={session.sends} />}
 
-      {!full && !onFoot && (
+      {!details && !onFoot && (
         <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
           {gym ? (
             <>
@@ -260,7 +291,18 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
         </dl>
       )}
 
-      {footer && <div className="mt-3 flex justify-end">{footer}</div>}
+      {(expandable || footer) && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          {expandable && (
+            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={detailsButton}>
+              {t(open ? 'publicTracker.hideDetails' : 'publicTracker.showDetails')}
+              <ChevronIcon open={open} />
+            </button>
+          )}
+          {/* Kudos stays on the right when there's no button */}
+          {footer && <div className="ml-auto">{footer}</div>}
+        </div>
+      )}
     </article>
   )
 }

@@ -14,6 +14,7 @@ import SplitsTable from '../components/tracker/SplitsTable'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSessionRoute } from '../hooks/useSessionRoute'
+import { exerciseName } from '../lib/builtInNames'
 import { ApiError } from '../lib/api'
 import {
   addComment,
@@ -295,7 +296,7 @@ export default function SessionDetail() {
         <ul className="max-w-2xl space-y-3">
           {session.records.map((record) => (
             <li key={record.exerciseId} className={recordCard}>
-              <p className="font-medium text-slate-900 dark:text-white">{record.name}</p>
+              <p className="font-medium text-slate-900 dark:text-white">{exerciseName(record.exerciseId, record.name)}</p>
               <p className="mt-1 font-display text-3xl font-semibold text-slate-900 tabular-nums dark:text-white">
                 {t('tracker.dashboard.setValue', { weight: formatKg(record.weightKg), reps: record.reps })}
               </p>
@@ -343,7 +344,7 @@ export default function SessionDetail() {
           <ol className="mt-2 space-y-3">
             {session.exercises.map((exercise) => (
               <li key={exercise.exerciseId} className={`${plainTile} p-4`}>
-                <p className="font-medium text-slate-900 dark:text-white">{exercise.name}</p>
+                <p className="font-medium text-slate-900 dark:text-white">{exerciseName(exercise.exerciseId, exercise.name)}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{t(`tracker.equipment.${exercise.equipment}`)}</p>
                 <ol className="mt-3 space-y-1">
                   {exercise.sets.map((set, index) => (

@@ -186,6 +186,10 @@ Version numbers are names, not the order we build in.
 - Part 75, API, done: every error comes with a code next to its English text, so the site can show it in Chinese, and each member has a language (English unless they choose Chinese), so their emails come in Chinese. PUT /api/auth/language chooses it, /api/auth/me says it, and sign-up takes the site's language at the time.
 - Part 76, site: uses Part 75. Done: API errors show in the reader's language from their codes, sign-up sends the language, and the account and device languages are kept in step.
 - Part 77, site, done: the switch is on. A Chinese browser opens the site in Chinese, everyone else gets English, and the CN / EN button shows on every page. The Chinese project page shows the tracker's screenshots in Chinese (the English ones were re-shot so they show the new button), and every website and tracker page was checked in Chinese at phone and desktop width, light and dark.
+- Part 79, site, done (branch session-expand): built-in exercise and template names follow a language switch straight away, on a page that's already open, instead of after a reload.
+
+**Done: shorter session lists** (branch session-expand, site only).
+- Part 78, done: a shared session that shows everything (Public, or Public summary and Community to signed-in members) starts closed, looking like a summary: its totals, distance and pace, and any New PR badge. "Show details" opens the sets, problems, run records and route outline, and "Hide details" closes them again. Who sees what is unchanged. On the tracker page, members' pages, place pages and the Community feed; your own session's page stays as it was.
 
 **Next: nothing else planned yet.** Ideas for later: the phone app opening offline with an update prompt, then notifications; comments from other members on a session.
 

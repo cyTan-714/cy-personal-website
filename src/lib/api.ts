@@ -1,6 +1,5 @@
 import i18n from '../i18n'
 import { localizeProblem } from './apiErrors'
-import { localizeBuiltIns } from './builtInNames'
 
 // Where the API lives: http://localhost:5016 on your computer (from .env.development)
 // and https://api.tancheeyang.com on the live site (from the Cloudflare build variable).
@@ -81,8 +80,7 @@ export async function apiFetch<T>(path: string, { method = 'GET', body, file }: 
   if (response.status === 204) {
     return undefined as T
   }
-  // Built-in exercise names come in English; this shows them in the reader's language
-  return localizeBuiltIns(await response.json()) as T
+  return (await response.json()) as T
 }
 
 // The problem details in an error reply, or null when there's no JSON in it.

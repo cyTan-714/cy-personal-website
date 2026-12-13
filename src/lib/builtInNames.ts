@@ -5,6 +5,9 @@ import en from '../locales/en.json'
 // day templates come from the API in English. The site shows them in the reader's language: en.json
 // and zh.json have each name under exerciseNames (by id) and starterWorkouts. Exercises and workouts a
 // member made, and session titles, are their own words, so they're shown as they were typed.
+// Names stay in English in the data and are translated where they're drawn, so a page already open
+// follows a language switch (components re-render through useTranslation); like a Blade view calling
+// __() at render time rather than the controller storing translated text.
 
 type ExerciseId = keyof typeof en.exerciseNames
 type StarterKey = keyof typeof en.starterWorkouts
@@ -24,7 +27,7 @@ export function exerciseName(id: number, name: string): string {
 }
 
 // Same, for the lists that only carry names (a workout's exerciseNames)
-function exerciseNameByName(name: string): string {
+export function builtInName(name: string): string {
   const id = idByName.get(name)
   return id ? i18n.t(`exerciseNames.${id}`, { defaultValue: name }) : name
 }
@@ -33,39 +36,4 @@ function exerciseNameByName(name: string): string {
 export function starterName(name: string): string {
   const key = starterByName.get(name)
   return key ? i18n.t(`starterWorkouts.${key}`, { defaultValue: name }) : name
-}
-
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
-
-// Goes through a reply from the API and puts built-in exercise names in the reader's language. An
-// exercise is anything with a name and an exerciseId (in workouts, sessions, records and the public
-// tracker), or an id and isOwn: false (the exercise list); the English name stays in nameEn, so
-// search finds an exercise in either language. In English nothing changes. Like an API resource in
-// Laravel that formats the model on its way out, but on the way in.
-export function localizeBuiltIns<T>(data: T): T {
-  if (!i18n.language || i18n.language === 'en') return data
-  return walk(data as Json) as T
-}
-
-function walk(value: Json): Json {
-  if (Array.isArray(value)) return value.map(walk)
-  if (value === null || typeof value !== 'object') return value
-
-  const out: { [key: string]: Json } = {}
-  for (const [key, child] of Object.entries(value)) {
-    out[key] =
-      key === 'exerciseNames' && Array.isArray(child)
-        ? child.map((name) => (typeof name === 'string' ? exerciseNameByName(name) : name))
-        : walk(child)
-  }
-
-  const id = typeof value.exerciseId === 'number' ? value.exerciseId : value.isOwn === false && typeof value.id === 'number' ? value.id : null
-  if (id !== null && typeof value.name === 'string') {
-    const name = exerciseName(id, value.name)
-    if (name !== value.name) {
-      out.name = name
-      out.nameEn = value.name
-    }
-  }
-  return out
 }

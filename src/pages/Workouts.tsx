@@ -8,6 +8,7 @@ import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import DragGrip from '../components/tracker/DragGrip'
 import { useDragReorder } from '../hooks/useDragReorder'
+import { builtInName } from '../lib/builtInNames'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useStartSession } from '../hooks/useStartSession'
 import { moveItem } from '../lib/dragOrder'
@@ -128,7 +129,7 @@ export default function Workouts() {
                     ? t('tracker.workouts.lastDone', { date: formatDay(workout.lastDoneAt) })
                     : t('tracker.workouts.notDoneYet')}
                 </span>
-                <span className="mt-1 block truncate text-sm">{workout.exerciseNames.join(', ')}</span>
+                <span className="mt-1 block truncate text-sm">{workout.exerciseNames.map(builtInName).join(', ')}</span>
               </Link>
               <button
                 type="button"

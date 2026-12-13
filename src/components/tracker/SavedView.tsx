@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { exerciseName } from '../../lib/builtInNames'
 import type { PendingPlace } from '../../lib/pendingSession'
 import {
   formatDay,
@@ -147,7 +148,7 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
                 <p className="mt-4 text-xs font-bold tracking-[0.12em] text-amber-800 uppercase dark:text-amber-300">
                   {t('tracker.log.recordsTitle', { count: 1 })}
                 </p>
-                <h1 className="mt-1 text-lg font-medium text-slate-900 dark:text-white">{records[0].name}</h1>
+                <h1 className="mt-1 text-lg font-medium text-slate-900 dark:text-white">{exerciseName(records[0].exerciseId, records[0].name)}</h1>
                 <p className="font-display text-5xl leading-tight font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
                   {t('tracker.log.setText', { weight: formatKg(records[0].weightKg), reps: records[0].reps })}
                 </p>
@@ -161,7 +162,7 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
                 <ul className="mt-3 w-full space-y-2 text-left">
                   {records.map((record) => (
                     <li key={record.exerciseId} className="rounded-2xl bg-amber-50 px-4 py-2.5 dark:bg-amber-400/10">
-                      <p className="text-sm font-medium text-slate-900 dark:text-white">{record.name}</p>
+                      <p className="text-sm font-medium text-slate-900 dark:text-white">{exerciseName(record.exerciseId, record.name)}</p>
                       <p className="flex flex-wrap items-baseline gap-x-2">
                         <span className="font-display text-2xl font-bold text-slate-900 tabular-nums dark:text-white">
                           {t('tracker.log.setText', { weight: formatKg(record.weightKg), reps: record.reps })}

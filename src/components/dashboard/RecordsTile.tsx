@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { exerciseName } from '../../lib/builtInNames'
 import { dayLabel, formatKg, gradeLabel, onFootGain, onFootValue, type PersonalRecord } from '../../lib/tracker'
 import DashTile from './DashTile'
 
@@ -53,7 +54,7 @@ export default function RecordsTile({ records, className }: Props) {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
                     {record.type === 'gym'
-                      ? record.name
+                      ? exerciseName(record.exerciseId, record.name)
                       : record.type === 'onFoot'
                         ? t(`tracker.foot.records.${record.kind}`)
                         : t('tracker.dashboard.hardestSendRecord')}

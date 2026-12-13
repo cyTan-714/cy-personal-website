@@ -10,6 +10,7 @@ import LogHeader from '../components/tracker/LogHeader'
 import RestBar from '../components/tracker/RestBar'
 import SessionEnd from '../components/tracker/SessionEnd'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { exerciseName } from '../lib/builtInNames'
 import { allSetsDone, nextExerciseIndex, setProgress } from '../lib/liveLog'
 import {
   MAX_EXERCISES,
@@ -58,7 +59,7 @@ export default function LogLive() {
   const openIndex = Math.min(Math.max(session.openIndex, 0), session.exercises.length - 1)
   const open: PendingExercise | undefined = session.exercises[openIndex]
   const nextIndex = open ? nextExerciseIndex(session, openIndex) : null
-  const nextName = nextIndex === null ? null : session.exercises[nextIndex].name
+  const nextName = nextIndex === null ? null : exerciseName(session.exercises[nextIndex].exerciseId, session.exercises[nextIndex].name)
 
   // Every change goes to the screen and to this device's storage at once. Changing anything
   // means you're still training, so a Finish from before no longer counts.

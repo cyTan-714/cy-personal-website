@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { exerciseName } from '../../lib/builtInNames'
 import { MUSCLES, describeExercise, type Exercise, type Muscle } from '../../lib/tracker'
 import Dialog from '../Dialog'
 import { accentButton, choiceButton, choiceChosen, choiceIdle } from '../buttonStyles'
@@ -18,7 +19,8 @@ type Props = {
 type Filter = 'all' | 'yours' | Muscle
 
 // An exercise's names to search, lower case: a built-in one is found by its English name too
-const names = (exercise: Exercise) => [exercise.name, exercise.nameEn ?? ''].filter(Boolean).map((name) => name.toLowerCase())
+// A built-in exercise is found by its English name too, whatever language the page is in
+const names = (exercise: Exercise) => [exerciseName(exercise.id, exercise.name), exercise.name].map((name) => name.toLowerCase())
 
 // Picks exercises to add to a workout: search, filter by muscle group, tick some, add them.
 // When what you type isn't in the list, you can add it as your own exercise.
@@ -68,7 +70,7 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
     pick(exerciseId)
     setNewName(null)
     setQuery('')
-    setNote(existing ? t('tracker.picker.found', { name: existing.name }) : null)
+    setNote(existing ? t('tracker.picker.found', { name: exerciseName(existing.id, existing.name) }) : null)
   }
 
   return (
@@ -147,7 +149,7 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
                 className="flex min-h-14 w-full items-center gap-3 py-2 text-left disabled:cursor-default"
               >
                 <span className={`min-w-0 flex-1 ${added ? 'opacity-60' : ''}`}>
-                  <span className="block font-medium text-slate-900 dark:text-white">{exercise.name}</span>
+                  <span className="block font-medium text-slate-900 dark:text-white">{exerciseName(exercise.id, exercise.name)}</span>
                   <span className="block text-xs text-slate-500 dark:text-slate-400">
                     {added ? (alreadyInLabel ?? t('tracker.picker.alreadyIn')) : describeExercise(t, exercise)}
                   </span>
