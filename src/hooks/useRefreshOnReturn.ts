@@ -6,7 +6,8 @@ const AWAY_MS = 60_000
 // Calls refresh when you come back to the page after a minute or more away: another app, the phone
 // locked, another tab. The installed app has no pull-to-refresh, and iPhone keeps it paused in memory,
 // so without this Home could show yesterday's numbers. Like a Laravel page that reloads its data when
-// you return, but only the data: what's on screen stays until the new answer arrives.
+// you return, but only the data: what's on screen stays until the new answer arrives. It also calls it
+// when the device is back online, so a page that couldn't load offline loads by itself.
 export function useRefreshOnReturn(refresh: () => void) {
   // useEffectEvent: always the latest refresh, without starting the listener again on every render
   const onReturn = useEffectEvent(refresh)
@@ -21,7 +22,14 @@ export function useRefreshOnReturn(refresh: () => void) {
       if (hiddenAt !== null && Date.now() - hiddenAt >= AWAY_MS) onReturn()
       hiddenAt = null
     }
+    function handleOnline() {
+      onReturn()
+    }
     document.addEventListener('visibilitychange', handleChange)
-    return () => document.removeEventListener('visibilitychange', handleChange)
+    window.addEventListener('online', handleOnline)
+    return () => {
+      document.removeEventListener('visibilitychange', handleChange)
+      window.removeEventListener('online', handleOnline)
+    }
   }, [])
 }

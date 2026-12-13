@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import BackLink from '../components/BackLink'
+import OfflineCard from '../components/OfflineCard'
 import PageHeader from '../components/PageHeader'
 import { secondaryButton } from '../components/buttonStyles'
 import FeedAuthor from '../components/community/FeedAuthor'
@@ -9,6 +10,7 @@ import KudosFrom from '../components/community/KudosFrom'
 import { formError } from '../components/formStyles'
 import FeedCard from '../components/publicTracker/FeedCard'
 import KudosButton from '../components/publicTracker/KudosButton'
+import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { getFeed, withKudos, type FeedItem } from '../lib/feed'
@@ -28,6 +30,7 @@ export default function Feed() {
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [moreError, setMoreError] = useState<string | null>(null)
+  const online = useOnline()
 
   useEffect(() => {
     let cancelled = false
@@ -89,7 +92,8 @@ export default function Feed() {
           <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
         </div>
       )}
-      {error && (
+      {error && !online && <OfflineCard onRetry={retry} />}
+      {error && online && (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert" className={formError}>
             {error}

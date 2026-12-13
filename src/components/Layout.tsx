@@ -3,11 +3,13 @@ import { Outlet, useLocation } from 'react-router'
 import { setTouchIcon } from '../lib/touchIcon'
 import { isTrackerPath } from '../lib/trackerRoutes'
 import AppBackLink from './AppBackLink'
+import ConnectionBar from './ConnectionBar'
 import Footer from './Footer'
 import Navbar from './Navbar'
 import PageErrorBoundary from './PageErrorBoundary'
 import PageLoading from './PageLoading'
 import ScrollToTop from './ScrollToTop'
+import UpdateBar from './UpdateBar'
 import VisitTracker from './VisitTracker'
 
 // The frame shared by every page: menu on top, footer at the bottom,
@@ -36,6 +38,8 @@ export default function Layout() {
       <main className={`relative mx-auto w-full max-w-5xl flex-1 px-6 py-12 ${tracker ? 'max-sm:px-4 max-sm:pt-6' : ''}`}>
         {/* The page that matches the current URL appears here. Suspense shows "Loading…" while a page
             that downloads on first use is on its way; the boundary catches one that fails. */}
+        {/* "You're offline" while there's no connection, then "Back online" */}
+        <ConnectionBar tracker={tracker} />
         {!tracker && <AppBackLink />}
         <PageErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoading />}>
@@ -44,6 +48,8 @@ export default function Layout() {
         </PageErrorBoundary>
       </main>
       <Footer hideOnPhones={tracker} />
+      {/* "New version ready", in the installed app after a deploy */}
+      <UpdateBar />
     </div>
   )
 }

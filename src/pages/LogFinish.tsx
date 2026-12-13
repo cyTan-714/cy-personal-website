@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { accentButton, secondaryButton } from '../components/buttonStyles'
@@ -9,7 +9,7 @@ import LogHeader from '../components/tracker/LogHeader'
 import SavedView from '../components/tracker/SavedView'
 import { bigAccentButton } from '../components/tracker/trackerStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { ApiError, isWakingUp } from '../lib/api'
+import { ApiError, isOffline, isWakingUp } from '../lib/api'
 import {
   boulderTotals,
   clearPending,
@@ -44,6 +44,13 @@ import {
 } from '../lib/tracker'
 import { weekLine } from '../lib/weekLine'
 
+// The "not saved yet: you're offline" box sits under the form, often below the screen's edge on a
+// phone, so it scrolls into sight when it appears. Outside the component, so it's the same function on
+// every render and React only calls it when the box appears (a callback ref).
+function scrollIntoSight(node: HTMLElement | null) {
+  node?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+}
+
 // review: checking it over · saving: the first try · waking: trying again while the server
 // wakes up · stuck: it didn't wake up in time · saved: done
 type Phase = 'review' | 'saving' | 'waking' | 'stuck' | 'saved'
@@ -74,6 +81,9 @@ export default function LogFinish() {
   const [phase, setPhase] = useState<Phase>('review')
   const [tries, setTries] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  // The last Save failed because the device is offline: the session waits here, and saves by itself
+  // when the connection is back (the effect below)
+  const [offline, setOffline] = useState(false)
   const [saved, setSaved] = useState<SavedSession | null>(null)
   const [weekText, setWeekText] = useState<string | null>(null) // your week after saving, once the dashboard answers
   const [defaultVisibility, setDefaultVisibility] = useState<Visibility | null>(null) // for the "Your default" badge
@@ -86,6 +96,17 @@ export default function LogFinish() {
       open.current = false
     }
   }, [])
+
+  // Back online after a Save that failed offline: try again, with the session as it is now
+  const saveWhenOnline = useEffectEvent(() => {
+    const current = loadPending()
+    if (current && open.current) void save(current)
+  })
+  useEffect(() => {
+    if (!offline) return
+    window.addEventListener('online', saveWhenOnline)
+    return () => window.removeEventListener('online', saveWhenOnline)
+  }, [offline])
 
   // Your default from the settings, to mark it among the choices. Without it they just have no badge.
   useEffect(() => {
@@ -142,6 +163,7 @@ export default function LogFinish() {
   // Sending it twice is safe: the clientId tells the API it's the same session.
   async function save(current: PendingSession) {
     setError(null)
+    setOffline(false)
     setPhase('saving')
     const request = toSaveRequest(current)
     for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
@@ -160,6 +182,11 @@ export default function LogFinish() {
           .catch(() => {})
         return
       } catch (err) {
+        if (isOffline(err)) {
+          setOffline(true)
+          setPhase('review')
+          return
+        }
         if (!isWakingUp(err)) {
           setError(
             err instanceof ApiError && err.status === 401
@@ -363,6 +390,12 @@ export default function LogFinish() {
           <p role="alert" className={`${formError} mt-3`}>
             {error}
           </p>
+        )}
+        {offline && (
+          <div ref={scrollIntoSight} role="alert" className="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">
+            <p className="font-semibold">{t('tracker.log.offlineTitle')}</p>
+            <p className="mt-1">{t('tracker.log.offlineText')}</p>
+          </div>
         )}
       </div>
 

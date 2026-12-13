@@ -66,8 +66,9 @@ export async function apiFetch<T>(path: string, { method = 'GET', body, file }: 
       body: file ?? (body === undefined ? undefined : JSON.stringify(body)),
     })
   } catch {
-    // fetch only throws when no reply came back: offline, or the server can't be reached
-    throw new ApiError(0, i18n.t('errors.unreachable'))
+    // fetch only throws when no reply came back: offline, or the server can't be reached. With no
+    // connection at all, say so, rather than blaming the server.
+    throw new ApiError(0, i18n.t(navigator.onLine ? 'errors.unreachable' : 'errors.offline'))
   }
 
   if (!response.ok) {
@@ -95,9 +96,15 @@ async function readProblem(response: Response): Promise<Problem | null> {
 
 // True when no reply came back (status 0) or the host answered for the API (502, 503, 504).
 // On the free plan that usually means the server is asleep and still waking up, so trying
-// again in a few seconds is the right move.
+// again in a few seconds is the right move. Not when the device itself is offline: then waiting for the
+// server would only hide the real reason.
 export function isWakingUp(error: unknown) {
-  return error instanceof ApiError && [0, 502, 503, 504].includes(error.status)
+  return error instanceof ApiError && [0, 502, 503, 504].includes(error.status) && navigator.onLine
+}
+
+// True when no reply came back because the device has no connection
+export function isOffline(error: unknown) {
+  return error instanceof ApiError && error.status === 0 && !navigator.onLine
 }
 
 // Picks out a message people can read

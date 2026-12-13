@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation } from 'react-router'
+import OfflineCard from '../components/OfflineCard'
 import WaitingForApproval from '../components/WaitingForApproval'
 import { isApproved, useAuth } from './authContext'
 
@@ -12,10 +13,12 @@ type Props = {
 // Signed in: shows the page. Signed out: sends you to the sign-in page and remembers
 // where you were going. Still checking: shows a short message. Signed in but still waiting for the
 // owner's approval: the waiting screen instead of the page, so the tracker doesn't even download.
+// Opened with no connection (the installed app in airplane mode): a "you're offline" card, and the page
+// appears by itself once the device is back online.
 // The API turns a waiting account away too (403), so this is for the screen, not for safety.
 export default function RequireAuth({ children }: Props) {
   const { t } = useTranslation()
-  const { auth } = useAuth()
+  const { auth, refreshUser } = useAuth()
   const location = useLocation()
 
   if (auth.status === 'checking') {
@@ -25,6 +28,11 @@ export default function RequireAuth({ children }: Props) {
         <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
       </div>
     )
+  }
+
+  if (auth.status === 'offline') {
+    // Try again asks the API once more; still no reply leaves the card where it is
+    return <OfflineCard onRetry={() => void refreshUser().catch(() => {})} />
   }
 
   if (auth.status === 'signedOut') {

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
+import OfflineCard from '../components/OfflineCard'
 import PageHeader from '../components/PageHeader'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import NoSessionsCard from '../components/tracker/NoSessionsCard'
 import SessionRow from '../components/tracker/SessionRow'
+import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { SESSION_TYPES, getSessions, localDay, type SessionListItem, type SessionType } from '../lib/tracker'
@@ -95,11 +97,14 @@ function SessionList({ filter }: { filter: Filter }) {
   const [error, setError] = useState<string | null>(null)
   // Goes up when you come back after a while, which makes the effect below load the list again
   const [round, setRound] = useState(0)
+  const online = useOnline()
 
-  useRefreshOnReturn(() => {
+  function reload() {
     setError(null)
     setRound((count) => count + 1)
-  })
+  }
+
+  useRefreshOnReturn(reload)
 
   useEffect(() => {
     let cancelled = false
@@ -172,7 +177,9 @@ function SessionList({ filter }: { filter: Filter }) {
         )
       })}
 
-      {error && (
+      {/* Nothing shown yet and no connection: say so, and it loads again once the connection is back */}
+      {error && !sessions && !online && <OfflineCard onRetry={reload} />}
+      {error && (sessions || online) && (
         <p role="alert" className={formError}>
           {error}
         </p>
