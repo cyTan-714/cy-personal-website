@@ -1302,7 +1302,12 @@
       "noSessions": "No sessions yet. Log your first one and it shows up here.",
       "noWorkouts": "No workouts yet",
       "noWorkoutsLine": "Make one and it shows up here.",
-      "makeWorkout": "Make one"
+      "makeWorkout": "Make one",
+      "join": {
+        "space": "{{first}} {{second}}",
+        "comma": "{{first}}, {{second}}",
+        "stop": "{{first}}. {{second}}"
+      }
     },
     "weight": {
       "title": "Body weight",
