@@ -180,7 +180,7 @@ Version numbers are names, not the order we build in.
 
 **Now: v4, the site in 中文** (Simplified Chinese) as well as English: the website, the tracker, emails and the API's messages (mockups in the design canvas, row "v4 · 中文"; branches cn-lang-api and cn-lang).
 - Part 71, site, done: the plumbing. A 中 / EN button next to the light and dark switch, on every page and at every width, and Language at the top of tracker Settings. A link with `?lang=zh` opens the site in Chinese and remembers it on that device. Chinese text uses the device's own Chinese font, nothing to download. The button stays hidden, and Chinese browsers still get English, until the translations are finished, so each part can go live on its own.
-- Part 72, site: the website pages in Chinese (Home, About, Projects, Resume, Contact).
+- Part 72, site, done: the website pages in Chinese: Home, About, Projects and each project's page, Resume, Contact, the footer and the page-not-found page. Names, links, company names and tech stay as they are.
 - Parts 73 and 74, site: the tracker in Chinese, including the built-in exercises and templates.
 - Part 75, API: error codes the site can show in Chinese, and each member's language, so emails come in Chinese.
 - Part 76, site: uses Part 75. Part 77, site: the screenshot gallery in Chinese, a check of every screen, and the switch turned on.

@@ -17,8 +17,10 @@ export default function LocationTile({ className = '' }: Props) {
       <div className="min-w-0 flex-1">
         <SectionHeading>{t('home.basedIn')}</SectionHeading>
         <p className="mt-1.5 font-display text-2xl font-semibold text-slate-900 dark:text-white">{profile.city}</p>
-        {/* text-balance: if this wraps, both lines get a similar length instead of one lonely word */}
-        <p className="mt-1 text-sm text-balance text-slate-500 dark:text-slate-400">{profile.workPreference}</p>
+        {/* text-balance: if this wraps, both lines get a similar length instead of one lonely word.
+            break-keep: Chinese can break between any two characters, so this keeps place names whole
+            and wraps only at the punctuation (English wraps at spaces as before). */}
+        <p className="mt-1 text-sm text-balance break-keep text-slate-500 dark:text-slate-400">{profile.workPreference}</p>
       </div>
 
       {/* Just decoration: the dot pattern with smaller gaps, and a marker on top */}

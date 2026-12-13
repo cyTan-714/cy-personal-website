@@ -184,3 +184,10 @@
     }
   }
 }
+
+/* Chinese has no capital letters, and the wide letter spacing of the small uppercase headings
+   (SectionHeading and the like) pulls its characters apart. Outside the layers, so it wins over
+   the tracking-[…] utilities. */
+.uppercase:lang(zh) {
+  letter-spacing: 0.02em;
+}

@@ -1,7 +1,155 @@
 {
+  "nav": {
+    "about": "关于",
+    "projects": "项目",
+    "resume": "简历",
+    "contact": "联系",
+    "dashboard": "我的训练",
+    "tracker": "训练记录",
+    "back": "返回",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单"
+  },
+  "theme": {
+    "toDark": "切换到深色模式",
+    "toLight": "切换到浅色模式"
+  },
   "language": {
     "switch": "Switch to English",
     "short": "EN"
+  },
+  "home": {
+    "viewWork": "查看作品",
+    "downloadResume": "下载简历",
+    "contactMe": "联系我",
+    "liveApi": "在线 API",
+    "apiNotChecked": "未检查",
+    "apiChecking": "检查中…",
+    "apiOnline": "在线",
+    "apiNoReply": "无响应",
+    "apiIdleLine": "还没有发出请求",
+    "apiReplyLine": "{{code}} OK · {{seconds}} 秒内响应",
+    "apiCountLine": "第 {{number}} 次 ping，已存入数据库",
+    "apiErrorLine": "{{reason}}。请稍后再试。",
+    "pingApi": "Ping 一下 .NET API",
+    "pingNote": "免费服务器：第一次 ping 可能要等一分钟左右。",
+    "basedIn": "所在地",
+    "currentlyBuilding": "正在开发",
+    "career": "职业经历",
+    "stack": "技术栈",
+    "inProduction": "生产环境经验",
+    "buildingWith": "正在使用",
+    "copyFailed": "复制失败",
+    "featured": "精选项目",
+    "allProjects": "全部项目",
+    "training": {
+      "title": "最近的训练",
+      "loading": "加载中…",
+      "waking": "唤醒中…",
+      "live": "实时",
+      "noReply": "无响应",
+      "notShared": "尚未分享",
+      "wakingText": "免费服务器正在唤醒，可能需要一分钟左右，卡片会自动更新。",
+      "errorText": "服务器刚才没有响应，可能还在唤醒中。",
+      "tryAgain": "重试",
+      "notSharedText": "我的训练记录还没有公开，请稍后再来看看。",
+      "streak_other": "周没有间断",
+      "thisWeek": "本周：{{target}} 次中完成 {{done}} 次",
+      "gridLabel_other": "最近 {{weeks}} 周的训练：{{count}} 次",
+      "lastShared": "最近分享",
+      "today": "今天",
+      "yesterday": "昨天",
+      "daysAgo_other": "{{count}} 天前",
+      "lifted": "举起 {{value}} 吨",
+      "sends_other": "{{count}} 条完攀",
+      "pr": "PR",
+      "prLabel": "创下个人纪录",
+      "nothingYet": "还没有分享的训练。",
+      "seeAll": "查看我的训练",
+      "run": "跑了 {{value}} km",
+      "hike": "徒步 {{value}} km"
+    }
+  },
+  "about": {
+    "title": "关于",
+    "lookingFor": "我在找的工作",
+    "skillsProduction": "技能：生产环境经验",
+    "skillsBuilding": "技能：正在学习使用",
+    "outsideWork": "工作之外"
+  },
+  "projects": {
+    "title": "项目",
+    "intro": "工作项目只做概括介绍，省略了客户和内部细节。",
+    "work": "工作",
+    "personal": "个人",
+    "inProgress": "进行中",
+    "overview": "概述",
+    "role": "我的角色",
+    "tech": "技术",
+    "learned": "我学到的",
+    "links": "链接",
+    "back": "返回项目",
+    "ping": "Ping 一下 API",
+    "pinging": "等待响应…",
+    "tryApi": "试试 API",
+    "pingIntro": "这个网站的 API 是一个独立的 ASP.NET Core 应用，用 Docker 运行在 Render 上。下面的按钮会直接从你的浏览器调用它，API 会把每次 ping 存进它的 Postgres 数据库。",
+    "pingNote": "它用的是 Render 的免费方案，没人使用时会休眠，所以安静一段时间后的第一次 ping 可能要等一分钟左右。",
+    "pingReply": "{{seconds}} 秒内响应 · 第 {{number}} 次 ping",
+    "pingError": "连不上 API（{{reason}}）。它可能还在唤醒中，请稍后再试。",
+    "gallery": {
+      "eyebrow": "界面",
+      "carousel": "轮播",
+      "previous": "上一张",
+      "next": "下一张",
+      "show": "显示“{{title}}”",
+      "position": "第 {{number}} 张，共 {{total}} 张"
+    }
+  },
+  "resume": {
+    "title": "简历",
+    "download": "下载 PDF",
+    "experience": "工作经历",
+    "education": "教育背景",
+    "languages": "语言",
+    "skills": "技能",
+    "buildingWith": "正在学习使用",
+    "progression": "职业晋升"
+  },
+  "contact": {
+    "title": "聊聊吧",
+    "email": "电子邮件",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "location": "所在地",
+    "emailMe": "给我发邮件",
+    "copyEmail": "复制邮箱",
+    "copied": "已复制！",
+    "copyFailed": "复制失败，请手动复制下面的地址。"
+  },
+  "footer": {
+    "builtWith": "用 React 和 .NET 构建",
+    "privacy": "访问统计不使用 cookie。IP 地址会被截短，并在 60 天后删除。"
+  },
+  "notFound": {
+    "title": "找不到页面",
+    "message": "这个页面不存在。",
+    "backHome": "返回首页",
+    "viewProjects": "查看我的项目"
+  },
+  "errors": {
+    "unreachable": "连不上服务器，它可能还在唤醒中，请稍后再试。",
+    "tooManyAttempts": "尝试次数太多，请等一分钟再试。",
+    "http": "出了点问题（HTTP {{status}}），请稍后再试。"
+  },
+  "app": {
+    "loading": "加载中…",
+    "pageFailed": "这个页面没能加载",
+    "pageFailedHint": "重试通常就能解决。你正在记录的内容都保存在这台设备上。",
+    "offline": "你现在离线，这个页面还不能加载。你正在记录的内容都保存在这台设备上。",
+    "tryAgain": "重试"
+  },
+  "dialog": {
+    "close": "关闭"
   },
   "tracker": {
     "settings": {
