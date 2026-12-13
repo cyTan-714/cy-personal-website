@@ -6,9 +6,12 @@
 
 /* Design tokens: values Tailwind turns into utility classes */
 @theme {
-  /* Body text in Inter, headings in Space Grotesk (installed from npm, see main.tsx) */
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Body text in Inter, headings in Space Grotesk (installed from npm, see main.tsx). Neither has
+     Chinese characters, so for those the browser moves down the list to the device's own Chinese
+     font: PingFang SC (Apple), Microsoft YaHei (Windows), Noto Sans SC / CJK SC (Android, Linux).
+     Nothing extra to download; a Chinese web font would be several MB. */
+  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
 
   /* One accent colour for the whole site, used as bg-accent-50, text-accent-700 and so on.
      These are Tailwind's emerald values. To try another accent, swap them for another

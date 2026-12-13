@@ -7,6 +7,7 @@ import SectionHeading from '../components/SectionHeading'
 import AvatarSetting from '../components/tracker/AvatarSetting'
 import DisplayNameSetting from '../components/tracker/DisplayNameSetting'
 import HandleSetting from '../components/tracker/HandleSetting'
+import { choiceButton, choiceChosen, choiceIdle } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
 import RestTimerSetting from '../components/tracker/RestTimerSetting'
@@ -14,6 +15,7 @@ import StepStepper from '../components/tracker/StepStepper'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import WeeklyTargetSetting from '../components/tracker/WeeklyTargetSetting'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { CHINESE_READY, LANGUAGES, LANGUAGE_NAMES, htmlLang, switchLanguage } from '../lib/language'
 import { getSettings, saveSettings, type TrackerSettings } from '../lib/tracker'
 
 type StepKey = 'barbellStep' | 'dumbbellStep' | 'machineStep'
@@ -34,7 +36,7 @@ function withStep(settings: TrackerSettings, key: StepKey, value: number): Track
 
 // Your tracker settings. Each change is saved straight away, like most settings screens on a phone.
 export default function Settings() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   usePageMeta({ title: t('tracker.settings.title') })
   const [settings, setSettings] = useState<TrackerSettings | null>(null)
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
@@ -137,6 +139,31 @@ export default function Settings() {
 
       {settings && (
         <div className="max-w-2xl space-y-4">
+          {/* First, because someone looking for it may not be able to read the rest. It only changes
+              this device for now (no API call), so it's saved straight away like the bar's button. */}
+          {(CHINESE_READY || i18n.language === 'zh') && (
+            <section className={`${tile} p-6`}>
+              <SectionHeading>{t('tracker.settings.language')}</SectionHeading>
+              <div role="group" aria-label={t('tracker.settings.language')} aria-describedby="language-hint" className="mt-4 flex flex-wrap gap-2">
+                {LANGUAGES.map((language) => (
+                  <button
+                    key={language}
+                    type="button"
+                    lang={htmlLang(language)}
+                    aria-pressed={i18n.language === language}
+                    onClick={() => switchLanguage(language)}
+                    className={`${choiceButton} ${i18n.language === language ? choiceChosen : choiceIdle}`}
+                  >
+                    {LANGUAGE_NAMES[language]}
+                  </button>
+                ))}
+              </div>
+              <p id="language-hint" className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+                {t('tracker.settings.languageHint')}
+              </p>
+            </section>
+          )}
+
           <section className={`${tile} p-6`}>
             <SectionHeading>{t('tracker.settings.weeklyTargetTitle')}</SectionHeading>
             <div className="mt-4">

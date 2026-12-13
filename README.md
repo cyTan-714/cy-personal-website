@@ -178,9 +178,14 @@ Version numbers are names, not the order we build in.
 - v3 (runs and hikes) is complete.
 - Website text after v3, done (branch runs-hikes-content): the Exercise tracker and This website projects, About, the public Tracker page and the phone app's description now say what the tracker does today: runs and hikes with maps and privacy zones, the Community feed, member pictures and the phone app. "A look inside" has two more screens from the demo account: Runs and hikes (a hike's GPX file read on the phone) and Community (a shared run's route and a new fastest 5K).
 
-**Next: nothing planned yet.** Ideas for later: the phone app opening offline with an update prompt, then notifications; comments from other members on a session.
+**Now: v4, the site in 中文** (Simplified Chinese) as well as English: the website, the tracker, emails and the API's messages (mockups in the design canvas, row "v4 · 中文"; branches cn-lang-api and cn-lang).
+- Part 71, site, done: the plumbing. A 中 / EN button next to the light and dark switch, on every page and at every width, and Language at the top of tracker Settings. A link with `?lang=zh` opens the site in Chinese and remembers it on that device. Chinese text uses the device's own Chinese font, nothing to download. The button stays hidden, and Chinese browsers still get English, until the translations are finished, so each part can go live on its own.
+- Part 72, site: the website pages in Chinese (Home, About, Projects, Resume, Contact).
+- Parts 73 and 74, site: the tracker in Chinese, including the built-in exercises and templates.
+- Part 75, API: error codes the site can show in Chinese, and each member's language, so emails come in Chinese.
+- Part 76, site: uses Part 75. Part 77, site: the screenshot gallery in Chinese, a check of every screen, and the switch turned on.
 
-**Undecided: v4.** If there is one, probably the site in 中文 as well as English.
+**Next: nothing else planned yet.** Ideas for later: the phone app opening offline with an update prompt, then notifications; comments from other members on a session.
 
 ## Copyright
 

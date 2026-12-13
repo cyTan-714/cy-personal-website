@@ -1,0 +1,12 @@
+{
+  "language": {
+    "switch": "Switch to English",
+    "short": "EN"
+  },
+  "tracker": {
+    "settings": {
+      "language": "语言",
+      "languageHint": "这台设备上网站使用的语言。深浅色开关旁边的按钮也能切换。"
+    }
+  }
+}
