@@ -183,8 +183,8 @@ Version numbers are names, not the order we build in.
 - Part 72, site, done: the website pages in Chinese: Home, About, Projects and each project's page, Resume, Contact, the footer and the page-not-found page. Names, links, company names and tech stay as they are.
 - Part 73, site, done: the tracker's own screens in Chinese: Home, starting and logging gym, bouldering, runs and hikes, History, each session's page, the share card, Settings, places and reviews, weight and its goal, workouts, privacy zones and the first-visit tour. The sentences on Home that join two parts now join them the Chinese way, without a space.
 - Part 74, site, done: the rest of the tracker in Chinese: signing in and up, password resets, Members, visitor stats, installing the app, the public tracker, pictures, Community, members' pages and place pages. The 80 built-in exercises and the Push, Pull and Leg day templates show in Chinese too, and the exercise search finds them by their English or Chinese name. Exercises, workouts and session titles that members typed stay as they wrote them. A GPX file named in Chinese (跑步, 徒步, 登山) is recognised as a run or a hike.
-- Part 75, API: error codes the site can show in Chinese, and each member's language, so emails come in Chinese.
-- Part 76, site: uses Part 75. Part 77, site: the screenshot gallery in Chinese, a check of every screen, and the switch turned on.
+- Part 75, API, done: every error comes with a code next to its English text, so the site can show it in Chinese, and each member has a language (English unless they choose Chinese), so their emails come in Chinese. PUT /api/auth/language chooses it, /api/auth/me says it, and sign-up takes the site's language at the time.
+- Part 76, site: uses Part 75. Done: API errors show in the reader's language from their codes, sign-up sends the language, and the account and device languages are kept in step. Part 77, site: the screenshot gallery in Chinese, a check of every screen, and the switch turned on.
 
 **Next: nothing else planned yet.** Ideas for later: the phone app opening offline with an update prompt, then notifications; comments from other members on a session.
 

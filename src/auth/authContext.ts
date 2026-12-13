@@ -16,6 +16,9 @@ export type User = {
   // The photo you uploaded ("photo-<code>"), even while your picture is an icon, so you can go back to
   // it; null when you have none. Missing from an older API.
   photo?: string | null
+  // The site's language for this account, "en" or "zh": the emails come in it. Missing from an API from
+  // before Part 75.
+  language?: string
 }
 
 // Whether this account is let in. Only an explicit false keeps it out, so the site keeps working with

@@ -16,7 +16,7 @@ export const CHINESE_READY = false
 // localStorage key for a language someone chose (the button, Settings or ?lang=)
 const STORAGE_KEY = 'language'
 
-function isLanguage(value: unknown): value is Language {
+export function isLanguage(value: unknown): value is Language {
   return typeof value === 'string' && (LANGUAGES as readonly string[]).includes(value)
 }
 
@@ -68,6 +68,9 @@ export function startLanguage(): Language {
 export function htmlLang(language: string) {
   return language === 'zh' ? 'zh-Hans' : 'en'
 }
+
+// Whether someone chose a language on this device (the button, Settings or ?lang=)
+export const hasChosenLanguage = () => readSaved() !== null
 
 // Switches the whole site and remembers the choice on this device. i18n.ts keeps <html lang> in step.
 export function switchLanguage(language: Language) {
