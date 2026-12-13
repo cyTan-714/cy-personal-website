@@ -25,8 +25,6 @@ export type Visibility = (typeof VISIBILITIES)[number]
 export type Exercise = {
   id: number
   name: string
-  // A built-in exercise's English name, when name is in another language (lib/builtInNames)
-  nameEn?: string
   muscle: Muscle | null
   equipment: Equipment
   isOwn: boolean
@@ -79,7 +77,7 @@ export type StarterTemplate = {
 // Whether the workout form still holds exactly this template: same name, same exercises, same order
 export function matchesStarter(template: StarterTemplate, name: string, exerciseIds: number[]) {
   return (
-    name.trim() === template.name &&
+    (name.trim() === template.name || name.trim() === starterName(template.name)) &&
     exerciseIds.length === template.exercises.length &&
     template.exercises.every((exercise, index) => exercise.exerciseId === exerciseIds[index])
   )
@@ -122,10 +120,9 @@ export const createWorkout = (workout: SaveWorkout) =>
 export const updateWorkout = (id: number, workout: SaveWorkout) =>
   apiFetch<Workout>(`/api/workouts/${id}`, { method: 'PUT', body: workout })
 
-// The template names come in English, like the built-in exercises; a workout started from one is named
-// in the reader's language
-export const getStarterWorkouts = async () =>
-  (await apiFetch<StarterTemplate[]>('/api/workouts/starters')).map((template) => ({ ...template, name: starterName(template.name) }))
+// The template names come in English, like the built-in exercises, and are shown with starterName; a
+// workout started from one is named in the reader's language (WorkoutEdit)
+export const getStarterWorkouts = () => apiFetch<StarterTemplate[]>('/api/workouts/starters')
 
 export const deleteWorkout = (id: number) => apiFetch<void>(`/api/workouts/${id}`, { method: 'DELETE' })
 

@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import i18n from '../i18n'
+import { exerciseName } from './builtInNames'
 import {
   formatDate,
   formatDistance,
@@ -113,7 +114,7 @@ export function describeShareCard(
   } else {
     badges = session.records.slice(0, MAX_BADGES).map((record) => ({
       text: t('tracker.share.card.newPr', {
-        name: record.name,
+        name: exerciseName(record.exerciseId, record.name),
         value: t('tracker.dashboard.setValue', { weight: formatKg(record.weightKg), reps: record.reps }),
       }),
       record: true,

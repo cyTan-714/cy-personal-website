@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { authorPage, describeSetValues, shownInFull, type PublicSession, type SessionAuthor, type Viewer } from '../../lib/publicTracker'
+import { exerciseName } from '../../lib/builtInNames'
 import {
   formatDay,
   formatKm,
@@ -195,7 +196,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
               {session.exercises.map((exercise, index) => (
                 <tr key={`${exercise.exerciseId}-${index}`} className="border-t border-slate-100 dark:border-slate-800">
                   <th scope="row" className="py-2.5 pr-3 text-left align-top font-medium break-keep text-slate-900 dark:text-white">
-                    {exercise.name}
+                    {exerciseName(exercise.exerciseId, exercise.name)}
                   </th>
                   <td className="py-2.5 text-right align-top text-slate-700 dark:text-slate-300">
                     {describeSetValues(exercise.sets)}

@@ -12,6 +12,7 @@ import DragGrip from '../components/tracker/DragGrip'
 import ExercisePicker from '../components/tracker/ExercisePicker'
 import { useDragReorder } from '../hooks/useDragReorder'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { exerciseName, starterName } from '../lib/builtInNames'
 import { moveItem } from '../lib/dragOrder'
 import { ApiError } from '../lib/api'
 import {
@@ -103,7 +104,7 @@ function WorkoutForm({ workoutId }: FormProps) {
   const showStarters = starters.length > 0 && (formIsBlank || starters.some((template) => matchesStarter(template, name, exerciseIds)))
 
   function startFrom(template: StarterTemplate) {
-    setName(template.name)
+    setName(starterName(template.name))
     setExerciseIds(template.exercises.map((exercise) => exercise.exerciseId))
   }
 
@@ -201,7 +202,7 @@ function WorkoutForm({ workoutId }: FormProps) {
                       onClick={() => startFrom(template)}
                       className={`${choiceButton} ${chosen ? choiceChosen : choiceIdle}`}
                     >
-                      {template.name}
+                      {starterName(template.name)}
                     </button>
                   )
                 })}
@@ -267,18 +268,18 @@ function WorkoutForm({ workoutId }: FormProps) {
                       {/* Tapping the name opens the exercise's details and weight step */}
                       <button
                         type="button"
-                        aria-label={t('tracker.edit.details', { name: exercise.name })}
+                        aria-label={t('tracker.edit.details', { name: exerciseName(exercise.id, exercise.name) })}
                         onClick={() => setDetails(exercise)}
                         className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800"
                       >
-                        <span className="block font-medium text-slate-900 dark:text-white">{exercise.name}</span>
+                        <span className="block font-medium text-slate-900 dark:text-white">{exerciseName(exercise.id, exercise.name)}</span>
                         <span className="block text-xs text-slate-500 dark:text-slate-400">
                           {describeExercise(t, exercise)} · {t('tracker.stepValue', { value: formatKg(exercise.weightStep) })}
                         </span>
                       </button>
                       <button
                         type="button"
-                        aria-label={t('tracker.edit.moveUp', { name: exercise.name })}
+                        aria-label={t('tracker.edit.moveUp', { name: exerciseName(exercise.id, exercise.name) })}
                         disabled={index === 0}
                         onClick={() => move(index, index - 1)}
                         className={rowIconButton}
@@ -290,7 +291,7 @@ function WorkoutForm({ workoutId }: FormProps) {
                       </button>
                       <button
                         type="button"
-                        aria-label={t('tracker.edit.moveDown', { name: exercise.name })}
+                        aria-label={t('tracker.edit.moveDown', { name: exerciseName(exercise.id, exercise.name) })}
                         disabled={index === exerciseIds.length - 1}
                         onClick={() => move(index, index + 1)}
                         className={rowIconButton}
@@ -302,7 +303,7 @@ function WorkoutForm({ workoutId }: FormProps) {
                       </button>
                       <button
                         type="button"
-                        aria-label={t('tracker.edit.remove', { name: exercise.name })}
+                        aria-label={t('tracker.edit.remove', { name: exerciseName(exercise.id, exercise.name) })}
                         onClick={() => remove(index)}
                         className={rowIconButton}
                       >

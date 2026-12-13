@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { exerciseName } from '../../lib/builtInNames'
 import { exerciseSummary } from '../../lib/liveLog'
 import {
   MAX_SETS,
@@ -99,7 +100,7 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
       >
         {numberBadge}
         <span className="min-w-0 flex-1">
-          <span className="block font-medium text-slate-900 dark:text-white">{exercise.name}</span>
+          <span className="block font-medium text-slate-900 dark:text-white">{exerciseName(exercise.exerciseId, exercise.name)}</span>
           <span className="block truncate text-sm text-slate-500 dark:text-slate-400">{exerciseSummary(t, mode, exercise)}</span>
         </span>
         {record !== -1 && (
@@ -128,7 +129,7 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
             tabIndex={-1}
             className="mt-1 scroll-mt-44 text-xl leading-snug font-semibold text-slate-900 dark:text-white"
           >
-            {exercise.name}
+            {exerciseName(exercise.exerciseId, exercise.name)}
           </h2>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-xs text-slate-500 dark:text-slate-400">{describeExercise(t, exercise)}</span>
@@ -143,7 +144,7 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
         </div>
         <button
           type="button"
-          aria-label={t('tracker.log.removeExercise', { name: exercise.name })}
+          aria-label={t('tracker.log.removeExercise', { name: exerciseName(exercise.exerciseId, exercise.name) })}
           onClick={() => setConfirmRemove(true)}
           className={`${rowIconButton} -mt-1 -mr-2`}
         >
@@ -157,7 +158,7 @@ export default function ExerciseCard({ exercise, number, total, mode, open, onOp
 
       {confirmRemove && (
         <div className="mt-3 rounded-xl bg-red-50 p-3 dark:bg-red-950/40">
-          <p className="text-sm text-slate-900 dark:text-white">{t('tracker.log.removeConfirm', { name: exercise.name })}</p>
+          <p className="text-sm text-slate-900 dark:text-white">{t('tracker.log.removeConfirm', { name: exerciseName(exercise.exerciseId, exercise.name) })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={onRemove} className={secondaryButton}>
               {t('tracker.log.removeYes')}

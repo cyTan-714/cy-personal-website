@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { exerciseName } from '../../lib/builtInNames'
 import { MAX_SETS, counts, isValidReps, isValidWeight, type PendingExercise, type PendingSet } from '../../lib/pendingSession'
 import { secondaryButton } from '../buttonStyles'
 import { textInput } from '../formStyles'
@@ -56,7 +57,7 @@ export default function PastExercise({ exercise, number, focusOnOpen, onChange, 
           tabIndex={-1}
           className="scroll-mt-24 font-display text-lg leading-snug font-semibold text-slate-900 dark:text-white"
         >
-          {t('tracker.log.numberedName', { number, name: exercise.name })}
+          {t('tracker.log.numberedName', { number, name: exerciseName(exercise.exerciseId, exercise.name) })}
         </h2>
         <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{t(`tracker.equipment.${exercise.equipment}`)}</span>
       </div>
@@ -133,7 +134,7 @@ export default function PastExercise({ exercise, number, focusOnOpen, onChange, 
 
       {confirmRemove && (
         <div className="mt-2 rounded-xl bg-red-50 p-3 dark:bg-red-950/40">
-          <p className="text-sm text-slate-900 dark:text-white">{t('tracker.log.removeConfirm', { name: exercise.name })}</p>
+          <p className="text-sm text-slate-900 dark:text-white">{t('tracker.log.removeConfirm', { name: exerciseName(exercise.exerciseId, exercise.name) })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={onRemove} className={secondaryButton}>
               {t('tracker.log.removeYes')}
