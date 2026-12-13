@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import i18n from '../i18n'
 import { apiFetch } from './api'
+import { starterName } from './builtInNames'
 import { parseDay } from './stats'
 import type { KudosGiver } from './feed'
 
@@ -24,6 +25,8 @@ export type Visibility = (typeof VISIBILITIES)[number]
 export type Exercise = {
   id: number
   name: string
+  // A built-in exercise's English name, when name is in another language (lib/builtInNames)
+  nameEn?: string
   muscle: Muscle | null
   equipment: Equipment
   isOwn: boolean
@@ -119,7 +122,10 @@ export const createWorkout = (workout: SaveWorkout) =>
 export const updateWorkout = (id: number, workout: SaveWorkout) =>
   apiFetch<Workout>(`/api/workouts/${id}`, { method: 'PUT', body: workout })
 
-export const getStarterWorkouts = () => apiFetch<StarterTemplate[]>('/api/workouts/starters')
+// The template names come in English, like the built-in exercises; a workout started from one is named
+// in the reader's language
+export const getStarterWorkouts = async () =>
+  (await apiFetch<StarterTemplate[]>('/api/workouts/starters')).map((template) => ({ ...template, name: starterName(template.name) }))
 
 export const deleteWorkout = (id: number) => apiFetch<void>(`/api/workouts/${id}`, { method: 'DELETE' })
 

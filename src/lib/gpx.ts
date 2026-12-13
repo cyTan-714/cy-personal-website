@@ -87,8 +87,10 @@ function namedType(doc: Document): 'run' | 'hike' | null {
   ]
     .map((element) => element.textContent?.toLowerCase() ?? '')
     .join(' ')
-  if (/\bhik|\bwalk|climbing|\btrek/.test(words)) return 'hike'
-  if (/\brun|\bjog/.test(words)) return 'run'
+  // English, as most apps name them, and Chinese (徒步 hike, 健走 or 步行 walk, 登山 or 爬山 mountain climb,
+  // 远足 outing; 跑 run, 慢跑 jog)
+  if (/\bhik|\bwalk|climbing|\btrek|徒步|健走|步行|登山|爬山|远足/.test(words)) return 'hike'
+  if (/\brun|\bjog|跑/.test(words)) return 'run'
   return null
 }
 
