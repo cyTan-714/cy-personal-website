@@ -17,6 +17,9 @@ type Props = {
 
 type Filter = 'all' | 'yours' | Muscle
 
+// An exercise's names to search, lower case: a built-in one is found by its English name too
+const names = (exercise: Exercise) => [exercise.name, exercise.nameEn ?? ''].filter(Boolean).map((name) => name.toLowerCase())
+
 // Picks exercises to add to a workout: search, filter by muscle group, tick some, add them.
 // When what you type isn't in the list, you can add it as your own exercise.
 export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, onAdd, onCreated, onClose }: Props) {
@@ -34,10 +37,10 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
   const filters: Filter[] = ['all', ...(hasOwn ? (['yours'] as const) : []), ...MUSCLES]
   const matches = exercises.filter((exercise) => {
     const inFilter = filter === 'all' || (filter === 'yours' ? exercise.isOwn : exercise.muscle === filter)
-    return inFilter && exercise.name.toLowerCase().includes(search)
+    return inFilter && names(exercise).some((name) => name.includes(search))
   })
-  // Offer to add it as your own unless that exact name is already in the list
-  const canAddOwn = typed !== '' && !exercises.some((exercise) => exercise.name.toLowerCase() === search)
+  // Offer to add it as your own unless that exact name is already in the list (in either language)
+  const canAddOwn = typed !== '' && !exercises.some((exercise) => names(exercise).includes(search))
 
   function toggle(exerciseId: number) {
     setPicked((current) =>

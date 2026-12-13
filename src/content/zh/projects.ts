@@ -1,0 +1,157 @@
+import { projects as en } from '../en/projects'
+import type { Project, Screenshot } from '../types'
+
+// The Chinese text for each project. Slugs, covers, tech names and links come from the English
+// file (bySlug), so only the words are written here and the two stay in step.
+const bySlug = (slug: string) => {
+  const project = en.find((item) => item.slug === slug)
+  if (!project) throw new Error(`No English project ${slug}`)
+  return project
+}
+
+// The tracker's screens in Chinese: the same made-up member and sessions, shot with the site in Chinese
+// (tracker-screens.mjs --lang zh), in public/images/tracker/zh
+const trackerScreens: Record<'live' | 'bouldering' | 'import' | 'community' | 'home' | 'history' | 'saved', Screenshot> = {
+  live: {
+    src: '/images/tracker/zh/live',
+    title: '实时记录',
+    caption: '一次一组：自动填好上次的数字，用 − 和 + 调整，按完成后开始休息计时。',
+    alt: '手机上的健身训练：罗马尼亚硬拉，第 2/4 组，67.5 kg 做 8 次，休息计时 1:24。',
+  },
+  bouldering: {
+    src: '/images/tracker/zh/bouldering',
+    title: '抱石',
+    caption: '选难度、数尝试次数，再点闪攀或完攀。每条线路都会带着岩点颜色进入列表。',
+    alt: '手机上的抱石训练：6 条完攀，最难 V4，以及目前记录的线路。',
+  },
+  import: {
+    src: '/images/tracker/zh/import',
+    title: '跑步和徒步',
+    caption: '导入手表或应用里的 GPX 文件。文件在手机上读取：路线、距离、时间和爬升自动填好，只有路线会上传。',
+    alt: '从 GPX 文件添加徒步：路线轮廓，2 小时 21 分走了 7.84 km，爬升 486 m，选为徒步。',
+  },
+  community: {
+    src: '/images/tracker/zh/community',
+    title: '社区',
+    caption: '成员分享的训练，最新的在前，可以点赞。跑步会显示路线，起点、终点和隐私区域都会被剪掉。',
+    alt: '社区动态：一位成员 5.63 km 的傍晚跑步和路线轮廓，新的最快 5K 纪录和 4 个赞。',
+  },
+  home: {
+    src: '/images/tracker/zh/home',
+    title: '首页',
+    caption: '下一步练什么、本周对比目标、连续周数和体重，都在一个屏幕上。',
+    alt: '训练记录首页：下一个是腿日，本周 4 次中完成 3 次，举起 9.6 吨。',
+  },
+  history: {
+    src: '/images/tracker/zh/history',
+    title: '历史',
+    caption: '每次训练按时间倒序排列，并显示谁能看到。创下纪录的训练会有 PR 标记。',
+    alt: '历史页面：按月份排列的健身和抱石训练，其中两次标有 PR。',
+  },
+  saved: {
+    src: '/images/tracker/zh/saved',
+    title: '已保存',
+    caption: '新纪录会单独庆祝一下，这次训练也能直接发到 Instagram 快拍。',
+    alt: '保存页面：两项新的个人纪录，深蹲 82.5 kg 做 5 次，罗马尼亚硬拉 67.5 kg 做 8 次。',
+  },
+}
+
+// The English link labels in Chinese; the addresses stay the same
+const linkLabels: Record<string, string> = {
+  'Live site': '在线网站',
+  'Frontend repo': '前端代码库',
+  'API repo': 'API 代码库',
+  'Public tracker page': '公开训练记录页面',
+}
+const links = (slug: string) => bySlug(slug).links?.map((link) => ({ ...link, label: linkLabels[link.label] ?? link.label }))
+
+export const projects: Project[] = [
+  {
+    ...bySlug('repossession-platform'),
+    title: '车辆收回平台',
+    context: 'DCAP Digital · 金融科技',
+    cover: { kind: 'flow', steps: ['收回前', '发出收回令', '收回', '拍卖'] },
+    summary: '一个内部平台，管理车辆收回的完整流程，从收回前到拍卖或以旧换新。',
+    overview:
+      '一个内部平台，为分期付款业务管理车辆收回的完整流程，涵盖从收回前到拍卖或以旧换新的每个阶段。它由两个共用同一个 MySQL 数据库的 Laravel 应用组成：管理平台（Laravel 8）和较新的监控平台（Laravel 12）。',
+    role: '唯一的开发者，从零设计和搭建。',
+    highlights: {
+      heading: '我做了什么',
+      items: [
+        '整个收回生命周期的数据库架构',
+        '每个阶段的业务逻辑和工作流：收回前、发出收回令、收回、赎回、拍卖和以旧换新',
+        '配套手机应用约 70% 的 REST API，收车人员用它查看信息和执行业务操作',
+      ],
+    },
+    tech: ['Laravel 8（管理）', 'Laravel 12（监控）', 'MySQL（共用数据库）', 'Pusher', 'REST API'],
+    learned:
+      '把多阶段的业务流程建模成清晰的状态和转换，为外勤使用的手机应用设计 API，端到端负责一个系统，以及让两个独立的代码库安全地共用一个数据库。',
+  },
+  {
+    ...bySlug('e-invoice-module'),
+    title: '电子发票模块',
+    context: 'DCAP Digital · 金融科技',
+    cover: { kind: 'flow', steps: ['利息与收入', '分类', '报表'] },
+    summary: '一个把利息和其他收入分类并生成报表的模块。',
+    overview: '一个把利息和其他收入分类并生成报表的模块。',
+    role: '唯一的开发者，从零开始，包括完整的数据库设计。',
+    learned: '设计财务数据，让报表保持准确、容易追溯。',
+  },
+  {
+    ...bySlug('this-website'),
+    title: '这个网站',
+    summary: '我的个人网站，为了通过做出真正上线的东西来学习现代 .NET。现在它有成员账号和训练记录。',
+    overview:
+      '我的个人网站，为了通过做出真正上线的东西来学习现代 .NET。它从几个页面开始，慢慢长成一个小应用，有成员账号、邮件和训练记录，全部跑在免费方案上。',
+    highlights: {
+      heading: '怎么做的',
+      items: [
+        'React + TypeScript（Vite）前端，部署在 Cloudflare Workers',
+        'ASP.NET Core（.NET 10）API，用 Docker 运行在 Render',
+        'Neon 上的 Postgres 数据库，通过 Entity Framework Core 使用',
+        '用 ASP.NET Core Identity 和安全的登录 cookie 实现账号：邮箱确认、由我审核的注册，以及重设密码',
+        '通过 Resend 从我自己的域名发送邮件',
+        '不用 cookie 的访问统计，放在私人页面上',
+        '训练记录只在第一次打开时才下载，所以首页保持轻量',
+        '跑步和徒步地图来自 OpenFreeMap，通过 MapLibre 显示：免费、不需要密钥，而且只在显示路线的页面才下载',
+        '训练记录可以通过 Web 应用清单安装到手机主屏幕，像应用一样使用',
+        '每次推送到 GitHub 都会自动部署',
+      ],
+    },
+    learned:
+      '多阶段 Docker 构建、从 GitHub 自动部署、CORS、构建时与运行时配置、用 EF Core 做数据库迁移、不把密钥放进代码库、网站和 API 之间的 cookie 登录、确认邮箱和重设密码的一次性链接、从已验证的域名发送邮件、拆分 JavaScript 下载，以及免费方案的取舍，比如冷启动。',
+    links: links('this-website'),
+  },
+  {
+    ...bySlug('exercise-tracker'),
+    title: '训练记录',
+    cover: { kind: 'phones', screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.saved] },
+    gallery: {
+      title: '看看里面',
+      intro: '训练记录是给成员用的，所以这里用一个示范账号展示。滑动或用箭头切换。',
+      screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.import, trackerScreens.community, trackerScreens.home, trackerScreens.history, trackerScreens.saved],
+    },
+    summary: '记录健身、抱石、跑步和徒步的工具，成员在手机上记录，并为每次训练选择谁能看到。',
+    overview:
+      '我大多数星期都会去健身或抱石，也会跑步和徒步，所以做了一个自己每天真的会用的训练记录。它一开始只是我自己的记录，现在有了成员账号：每位成员在手机上有自己的训练记录，为每次训练选择谁能看到，也能在社区动态里看到其他成员分享的内容。跑步和徒步可以从手表的 GPX 文件导入并显示在地图上，隐私区域会隐藏你出发和结束的地方。不需要账号，也能在我的公开训练记录页面上看到我分享的训练。',
+    highlights: {
+      heading: '它能做什么',
+      items: [
+        '一次一组地记录健身：用 − 和 + 调整重量和次数，有休息计时，并自动填好上次的数字',
+        '可以从训练计划开始，从 80 个动作或你自己的动作中挑选，拖动就能调整顺序',
+        '抱石训练记录难度（BUMP 点数、V 级或 Font 级）和尝试次数，每个攀岩馆都有公开页面，附评分和评价',
+        '从 GPX 文件（Zepp、Strava、AllTrails）导入或手动输入跑步和徒步：地图上的路线、海拔图和每公里用时',
+        '隐私区域：路线经过家这类地方时，别人只会看到一段空白，起点和终点的 200 m 也会隐藏',
+        '个人纪录（举重、最快 1K、5K 和 10K、最长的跑步和徒步）、每周目标和连续周数、一整年的活动、难度金字塔，以及带目标的体重记录',
+        '每次训练四种分享级别（仅自己、社区、公开摘要或公开），还能把训练做成图片发到快拍',
+        '社区动态显示成员分享的训练并可以点赞，每位成员有自己的页面，以及自选的头像或照片',
+        '像应用一样安装到手机主屏幕，不用从应用商店下载',
+        '进行中的训练会留在手机上，直到服务器保存成功，所以信号弱也不会丢失任何一组',
+        '成员账号：注册时确认邮箱、由我审核，并可以重设密码',
+      ],
+    },
+    learned:
+      '以手机优先来设计、在服务器响应之前把训练安全地保存在设备上、建模四个级别的可见范围并在 API 里强制执行、带邮箱确认和审核的账号、不用任何库、用指针事件实现拖动排序、只在有人打开时才加载训练记录的代码、在浏览器里读取 GPX 文件，以及隐藏路线的起点和终点又不暴露它们在哪里。',
+    links: links('exercise-tracker'),
+  },
+]

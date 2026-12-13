@@ -128,11 +128,11 @@ function WeeksGrid({ weeks, label, loading = false }: { weeks: DayLevel[][]; lab
 }
 
 function LastShared({ last }: { last: LastSession }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const when =
     last.daysAgo === 0 ? t('home.training.today') : last.daysAgo === 1 ? t('home.training.yesterday') : t('home.training.daysAgo', { count: last.daysAgo })
-  const tonnes = (last.volumeKg / 1000).toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  const km = (last.distanceM / 1000).toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  const tonnes = (last.volumeKg / 1000).toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  const km = (last.distanceM / 1000).toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const number =
     last.type === 'gym'
       ? t('home.training.lifted', { value: tonnes })

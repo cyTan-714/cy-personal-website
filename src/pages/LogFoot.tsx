@@ -55,7 +55,7 @@ const SAME_START_MS = 2 * 60_000
 // or app saved, read on this phone, or typed in by hand. Then the usual wrap-up (LogFinish) saves it.
 // Like every logging screen, it's kept on this device as you go.
 export default function LogFoot() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const id = useId()
   usePageMeta({ title: t('tracker.foot.addTitle') })
@@ -281,7 +281,7 @@ export default function LogFoot() {
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-[15px] font-semibold text-slate-900 dark:text-white">{foot.fileName}</p>
               <p className="text-[13px] text-slate-500 dark:text-slate-400">
-                {t('tracker.foot.readPoints', { count: foot.route?.length ?? 0, points: (foot.route?.length ?? 0).toLocaleString() })}
+                {t('tracker.foot.readPoints', { count: foot.route?.length ?? 0, points: (foot.route?.length ?? 0).toLocaleString(i18n.language) })}
               </p>
             </div>
             <button
@@ -295,7 +295,7 @@ export default function LogFoot() {
           </section>
         )}
         {read && thinnedFrom !== null && (
-          <p className="text-[13px] text-slate-500 dark:text-slate-400">{t('tracker.foot.thinned', { count: thinnedFrom, points: thinnedFrom.toLocaleString() })}</p>
+          <p className="text-[13px] text-slate-500 dark:text-slate-400">{t('tracker.foot.thinned', { count: thinnedFrom, points: thinnedFrom.toLocaleString(i18n.language) })}</p>
         )}
         {duplicate && (
           <p role="status" className="rounded-xl bg-amber-50 p-3.5 text-sm text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">

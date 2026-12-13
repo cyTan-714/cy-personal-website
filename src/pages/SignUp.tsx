@@ -14,7 +14,7 @@ import { apiFetch } from '../lib/api'
 type Registration = 'checking' | 'open' | 'closed' | 'unreachable'
 
 export default function SignUp() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { auth } = useAuth()
   usePageMeta({ title: t('auth.signUpTitle') })
 
@@ -55,7 +55,8 @@ export default function SignUp() {
     try {
       await apiFetch('/api/auth/register', {
         method: 'POST',
-        body: { email, password, displayName: displayName.trim() || null, howYouKnowMe: howYouKnowMe.trim() },
+        // language: the site's language now, so the confirmation email comes in it
+        body: { email, password, displayName: displayName.trim() || null, howYouKnowMe: howYouKnowMe.trim(), language: i18n.language },
       })
       // No signing in yet: the email has to be confirmed first, so show where the link went
       setSentTo(email)

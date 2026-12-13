@@ -1,4 +1,6 @@
 import i18n from '../i18n'
+import { localizeProblem } from './apiErrors'
+import { localizeBuiltIns } from './builtInNames'
 
 // Where the API lives: http://localhost:5016 on your computer (from .env.development)
 // and https://api.tancheeyang.com on the live site (from the Cloudflare build variable).
@@ -70,7 +72,8 @@ export async function apiFetch<T>(path: string, { method = 'GET', body, file }: 
   }
 
   if (!response.ok) {
-    const problem = await readProblem(response)
+    // The API's messages in the reader's language, from the codes next to them (lib/apiErrors)
+    const problem = localizeProblem(await readProblem(response))
     throw new ApiError(response.status, errorMessage(response.status, problem), problem)
   }
 
@@ -78,7 +81,8 @@ export async function apiFetch<T>(path: string, { method = 'GET', body, file }: 
   if (response.status === 204) {
     return undefined as T
   }
-  return (await response.json()) as T
+  // Built-in exercise names come in English; this shows them in the reader's language
+  return localizeBuiltIns(await response.json()) as T
 }
 
 // The problem details in an error reply, or null when there's no JSON in it.
@@ -101,7 +105,10 @@ export function isWakingUp(error: unknown) {
 // Picks out a message people can read
 function errorMessage(status: number, problem: Problem | null): string {
   if (problem?.errors) {
-    return Object.values(problem.errors).flat().join(' ')
+    // A space between sentences, but none after a Chinese full stop (。), like Chinese writing
+    return Object.values(problem.errors)
+      .flat()
+      .reduce((text, message) => (text === '' || /[。！？]$/.test(text) ? text + message : `${text} ${message}`), '')
   }
   if (problem?.detail) {
     return problem.detail

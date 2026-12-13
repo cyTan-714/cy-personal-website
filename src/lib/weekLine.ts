@@ -15,11 +15,16 @@ export function weekLine(t: TFunction, numbers: Pick<Dashboard, 'thisWeek' | 'st
 
   if (style === 'home') {
     const sessions = t('tracker.dashboard.sessionsThisWeek', { count: thisWeek.sessions })
-    if (streak.includesThisWeek) return `${sessions} ${t('tracker.dashboard.targetReached', { count: streak.weeks })}`
-    return `${sessions} ${next}`
+    if (streak.includesThisWeek) {
+      return t('tracker.dashboard.join.space', { first: sessions, second: t('tracker.dashboard.targetReached', { count: streak.weeks }) })
+    }
+    return t('tracker.dashboard.join.space', { first: sessions, second: next })
   }
 
   const sessions = t('tracker.dashboard.thatsSessions', { count: thisWeek.sessions })
-  if (streak.includesThisWeek) return `${sessions}, ${t('tracker.dashboard.streakNow', { count: streak.weeks })}`
-  return `${sessions}. ${next}`
+  // Joining sentences is a translated pattern too: Chinese has no space between them, and uses ，and 。
+  if (streak.includesThisWeek) {
+    return t('tracker.dashboard.join.comma', { first: sessions, second: t('tracker.dashboard.streakNow', { count: streak.weeks }) })
+  }
+  return t('tracker.dashboard.join.stop', { first: sessions, second: next })
 }

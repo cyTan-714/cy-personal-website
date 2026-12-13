@@ -23,7 +23,9 @@ export function handleProblem(handle: string) {
 
 // Whether a handle could be yours (GET /api/auth/handle/check): the handle as the API would save it,
 // whether it's free, and the API's message when it breaks one of its rules
-export type HandleCheck = { handle: string | null; available: boolean; error: string | null }
+// code and args: the error's code, to show it in the reader's language (lib/apiErrors). Missing from an
+// API from before Part 75.
+export type HandleCheck = { handle: string | null; available: boolean; error: string | null; code?: string | null; args?: Record<string, string> | null }
 
 export function checkHandle(handle: string) {
   return apiFetch<HandleCheck>(`/api/auth/handle/check?handle=${encodeURIComponent(handle)}`)

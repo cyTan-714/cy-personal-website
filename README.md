@@ -178,9 +178,16 @@ Version numbers are names, not the order we build in.
 - v3 (runs and hikes) is complete.
 - Website text after v3, done (branch runs-hikes-content): the Exercise tracker and This website projects, About, the public Tracker page and the phone app's description now say what the tracker does today: runs and hikes with maps and privacy zones, the Community feed, member pictures and the phone app. "A look inside" has two more screens from the demo account: Runs and hikes (a hike's GPX file read on the phone) and Community (a shared run's route and a new fastest 5K).
 
-**Next: nothing planned yet.** Ideas for later: the phone app opening offline with an update prompt, then notifications; comments from other members on a session.
+**Done: v4, the site in 中文** (Simplified Chinese) as well as English: the website, the tracker, emails and the API's messages (mockups in the design canvas, row "v4 · 中文"; branches cn-lang-api and cn-lang).
+- Part 71, site, done: the plumbing. A CN / EN button next to the light and dark switch, on every page and at every width, and Language at the top of tracker Settings. A link with `?lang=zh` opens the site in Chinese and remembers it on that device. Chinese text uses the device's own Chinese font, nothing to download. The button stays hidden, and Chinese browsers still get English, until the translations are finished, so each part can go live on its own.
+- Part 72, site, done: the website pages in Chinese: Home, About, Projects and each project's page, Resume, Contact, the footer and the page-not-found page. Names, links, company names and tech stay as they are.
+- Part 73, site, done: the tracker's own screens in Chinese: Home, starting and logging gym, bouldering, runs and hikes, History, each session's page, the share card, Settings, places and reviews, weight and its goal, workouts, privacy zones and the first-visit tour. The sentences on Home that join two parts now join them the Chinese way, without a space.
+- Part 74, site, done: the rest of the tracker in Chinese: signing in and up, password resets, Members, visitor stats, installing the app, the public tracker, pictures, Community, members' pages and place pages. The 80 built-in exercises and the Push, Pull and Leg day templates show in Chinese too, and the exercise search finds them by their English or Chinese name. Exercises, workouts and session titles that members typed stay as they wrote them. A GPX file named in Chinese (跑步, 徒步, 登山) is recognised as a run or a hike.
+- Part 75, API, done: every error comes with a code next to its English text, so the site can show it in Chinese, and each member has a language (English unless they choose Chinese), so their emails come in Chinese. PUT /api/auth/language chooses it, /api/auth/me says it, and sign-up takes the site's language at the time.
+- Part 76, site: uses Part 75. Done: API errors show in the reader's language from their codes, sign-up sends the language, and the account and device languages are kept in step.
+- Part 77, site, done: the switch is on. A Chinese browser opens the site in Chinese, everyone else gets English, and the CN / EN button shows on every page. The Chinese project page shows the tracker's screenshots in Chinese (the English ones were re-shot so they show the new button), and every website and tracker page was checked in Chinese at phone and desktop width, light and dark.
 
-**Undecided: v4.** If there is one, probably the site in 中文 as well as English.
+**Next: nothing else planned yet.** Ideas for later: the phone app opening offline with an update prompt, then notifications; comments from other members on a session.
 
 ## Copyright
 

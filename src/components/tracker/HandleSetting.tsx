@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/authContext'
 import { HANDLE_MAX, checkHandle, handleProblem, saveHandle } from '../../lib/accounts'
+import { errorText } from '../../lib/apiErrors'
 import { secondaryButton } from '../buttonStyles'
 import { formError } from '../formStyles'
 
@@ -41,7 +42,7 @@ export default function HandleSetting() {
         .then((check) => {
           if (stale) return
           if (check.available) setStatus({ kind: 'free' })
-          else setStatus({ kind: 'problem', message: check.error ?? t('tracker.settings.handleTaken') })
+          else setStatus({ kind: 'problem', message: check.error ? errorText({ code: check.code, args: check.args }, check.error) : t('tracker.settings.handleTaken') })
         })
         // The check is only a help: if it fails, Save still finds out
         .catch(() => {

@@ -5,6 +5,7 @@ import { useAuth } from '../auth/authContext'
 import { useContent } from '../content'
 import { siteLinks } from '../lib/siteLinks'
 import { isFocusPath, isTrackerPath } from '../lib/trackerRoutes'
+import LanguageToggle from './LanguageToggle'
 import ThemeToggle from './ThemeToggle'
 import { iconButton } from './buttonStyles'
 
@@ -129,6 +130,7 @@ export default function Navbar() {
             ))}
           </ul>
 
+          <LanguageToggle />
           <ThemeToggle />
 
           {/* Phones only, and not in the tracker. (open) => !open flips the previous value. */}

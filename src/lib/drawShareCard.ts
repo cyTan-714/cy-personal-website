@@ -42,9 +42,11 @@ const COLOURS = {
   greySoft: 'rgba(144, 161, 185, 0.16)',
 }
 
-// The site's fonts, installed with the site (see main.tsx)
-const display = (weight: number, size: number) => `${weight} ${size}px "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif`
-const sans = (weight: number, size: number) => `${weight} ${size}px "Inter Variable", ui-sans-serif, system-ui, sans-serif`
+// The site's fonts, installed with the site (see main.tsx), then the device's Chinese font for
+// Chinese text, as in index.css
+const CHINESE = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC"'
+const display = (weight: number, size: number) => `${weight} ${size}px "Space Grotesk Variable", ${CHINESE}, ui-sans-serif, system-ui, sans-serif`
+const sans = (weight: number, size: number) => `${weight} ${size}px "Inter Variable", ${CHINESE}, ui-sans-serif, system-ui, sans-serif`
 
 // Icons as SVG paths on a 24 x 24 grid, the same as the site's other icons
 const ICONS = {

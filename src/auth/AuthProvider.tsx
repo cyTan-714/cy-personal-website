@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import i18n from '../i18n'
 import { ApiError, apiFetch } from '../lib/api'
+import { hasChosenLanguage, isLanguage } from '../lib/language'
 import { AuthContext, type AuthState, type User } from './authContext'
 
 // This browser remembers that it signed in before, so the site only asks the API
@@ -43,6 +44,16 @@ async function fetchCurrentUser(): Promise<User | null> {
   }
 }
 
+// Saves the site's language to your account, so your emails come in it (PUT /api/auth/language).
+// Answers like /me. Null when it couldn't be saved: the site carries on in the language either way.
+async function saveAccountLanguage(language: string): Promise<User | null> {
+  try {
+    return await apiFetch<User>('/api/auth/language', { method: 'PUT', body: { language } })
+  } catch {
+    return null
+  }
+}
+
 function toAuthState(user: User | null): AuthState {
   return user ? { status: 'signedIn', user } : { status: 'signedOut' }
 }
@@ -66,6 +77,43 @@ export default function AuthProvider({ children }: Props) {
       // No reply: show the site signed out for now. The hint stays, so the next visit asks again.
       .catch(() => setAuth({ status: 'signedOut' }))
   }, [])
+
+  // Your account's language and this device's, kept in step once you're signed in (Part 76):
+  // - a language chosen on this device wins, and is saved to the account;
+  // - a device that hasn't chosen takes the account's Chinese, so a new phone opens in it;
+  // - otherwise the device's language (a Chinese browser, say) is saved to an English account.
+  // After that, every switch (the button or Settings) is saved to the account too.
+  const followedFor = useRef<string | null>(null)
+  const saving = useRef<string | null>(null) // the language on its way to the API, so it's sent once
+  useEffect(() => {
+    if (auth.status !== 'signedIn' || !auth.user.language) return // signed out, or an API from before Part 75
+    const account = auth.user.language
+
+    const save = (language: string) => {
+      if (saving.current === language) return
+      saving.current = language
+      void saveAccountLanguage(language).then((user) => {
+        saving.current = null
+        if (user) setAuth(toAuthState(user))
+      })
+    }
+
+    let adopted = false
+    if (followedFor.current !== auth.user.email) {
+      followedFor.current = auth.user.email
+      if (!hasChosenLanguage() && account !== 'en' && isLanguage(account)) {
+        adopted = true
+        if (i18n.language !== account) void i18n.changeLanguage(account)
+      }
+    }
+    if (!adopted && i18n.language !== account) save(i18n.language)
+
+    const onSwitch = (language: string) => {
+      if (language !== account) save(language)
+    }
+    i18n.on('languageChanged', onSwitch)
+    return () => i18n.off('languageChanged', onSwitch)
+  }, [auth])
 
   // useCallback keeps the same function between renders (see useMemo below)
   const signIn = useCallback(async (email: string, password: string) => {
