@@ -9,46 +9,47 @@ const bySlug = (slug: string) => {
   return project
 }
 
-// The tracker's screens, with Chinese captions. The pictures are still the English ones for now.
+// The tracker's screens in Chinese: the same made-up member and sessions, shot with the site in Chinese
+// (tracker-screens.mjs --lang zh), in public/images/tracker/zh
 const trackerScreens: Record<'live' | 'bouldering' | 'import' | 'community' | 'home' | 'history' | 'saved', Screenshot> = {
   live: {
-    src: '/images/tracker/live',
+    src: '/images/tracker/zh/live',
     title: '实时记录',
     caption: '一次一组：自动填好上次的数字，用 − 和 + 调整，按完成后开始休息计时。',
     alt: '手机上的健身训练：罗马尼亚硬拉，第 2/4 组，67.5 kg 做 8 次，休息计时 1:24。',
   },
   bouldering: {
-    src: '/images/tracker/bouldering',
+    src: '/images/tracker/zh/bouldering',
     title: '抱石',
     caption: '选难度、数尝试次数，再点闪攀或完攀。每条线路都会带着岩点颜色进入列表。',
     alt: '手机上的抱石训练：6 条完攀，最难 V4，以及目前记录的线路。',
   },
   import: {
-    src: '/images/tracker/import',
+    src: '/images/tracker/zh/import',
     title: '跑步和徒步',
     caption: '导入手表或应用里的 GPX 文件。文件在手机上读取：路线、距离、时间和爬升自动填好，只有路线会上传。',
     alt: '从 GPX 文件添加徒步：路线轮廓，2 小时 21 分走了 7.84 km，爬升 486 m，选为徒步。',
   },
   community: {
-    src: '/images/tracker/community',
+    src: '/images/tracker/zh/community',
     title: '社区',
     caption: '成员分享的训练，最新的在前，可以点赞。跑步会显示路线，起点、终点和隐私区域都会被剪掉。',
     alt: '社区动态：一位成员 5.63 km 的傍晚跑步和路线轮廓，新的最快 5K 纪录和 4 个赞。',
   },
   home: {
-    src: '/images/tracker/home',
+    src: '/images/tracker/zh/home',
     title: '首页',
     caption: '下一步练什么、本周对比目标、连续周数和体重，都在一个屏幕上。',
     alt: '训练记录首页：下一个是腿日，本周 4 次中完成 3 次，举起 9.6 吨。',
   },
   history: {
-    src: '/images/tracker/history',
+    src: '/images/tracker/zh/history',
     title: '历史',
     caption: '每次训练按时间倒序排列，并显示谁能看到。创下纪录的训练会有 PR 标记。',
     alt: '历史页面：按月份排列的健身和抱石训练，其中两次标有 PR。',
   },
   saved: {
-    src: '/images/tracker/saved',
+    src: '/images/tracker/zh/saved',
     title: '已保存',
     caption: '新纪录会单独庆祝一下，这次训练也能直接发到 Instagram 快拍。',
     alt: '保存页面：两项新的个人纪录，深蹲 82.5 kg 做 5 次，罗马尼亚硬拉 67.5 kg 做 8 次。',

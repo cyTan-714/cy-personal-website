@@ -8,10 +8,10 @@ export type Language = (typeof LANGUAGES)[number]
 // who can't read the current language still finds their own.
 export const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', zh: '中文' }
 
-// False while v4 is being built. Until it's true, a Chinese browser still gets English and the 中
-// button is hidden, so each part can go live before the translations are finished. ?lang=zh in the
-// address still opens the site in Chinese for checking, and then the button shows to switch back.
-export const CHINESE_READY = false
+// True since Part 77, when every screen was translated and checked: a Chinese browser opens the site
+// in Chinese, and the CN / EN button shows. Set it to false to hide Chinese again (a Chinese browser
+// then gets English and the button hides, but ?lang=zh still opens the site in Chinese for checking).
+export const CHINESE_READY = true
 
 // localStorage key for a language someone chose (the button, Settings or ?lang=)
 const STORAGE_KEY = 'language'
