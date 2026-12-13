@@ -404,7 +404,9 @@
     "joinText": "Members get their own tracker for the gym, bouldering, runs and hikes, and see the sessions I share with members. I look at each new account myself before letting it in.",
     "joinSignUp": "Create an account",
     "joinSignIn": "Already a member? Sign in",
-    "aMember": "A member"
+    "aMember": "A member",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details"
   },
   "avatar": {
     "title": "Your picture",
