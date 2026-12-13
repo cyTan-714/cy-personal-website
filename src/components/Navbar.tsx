@@ -77,8 +77,9 @@ export default function Navbar() {
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // The Dashboard link joins the menu once you're signed in
-  const navLinks = auth.status === 'signedIn' ? [...siteLinks, dashboardLink] : siteLinks
+  // The Dashboard link joins the menu once you're signed in, and stays while the app was opened offline
+  // (a member's device, the site just can't ask yet)
+  const navLinks = auth.status === 'signedIn' || auth.status === 'offline' ? [...siteLinks, dashboardLink] : siteLinks
   // On phones, the tracker's pages have their own tabs at the bottom, so the bar keeps just your name
   // and the theme switch (More links to the site's pages). The screens you log a session on hide it.
   const tracker = isTrackerPath(pathname)

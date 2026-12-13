@@ -8,6 +8,7 @@ import './index.css'
 // Set up translations before the app renders
 import './i18n'
 import App from './App.tsx'
+import { registerAppWorker } from './lib/appWorker'
 import { holdInstallPrompt } from './lib/install'
 import { openOnHome } from './lib/installedApp'
 
@@ -15,6 +16,8 @@ import { openOnHome } from './lib/installedApp'
 openOnHome()
 // Chrome's own install offer waits for the Install button on More (Android)
 holdInstallPrompt()
+// The installed app keeps its own files on the phone, so it opens without signal (src/sw.ts)
+registerAppWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

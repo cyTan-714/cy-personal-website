@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import i18n from '../i18n'
-import { ApiError, apiFetch } from '../lib/api'
+import { ApiError, apiFetch, isOffline } from '../lib/api'
 import { hasChosenLanguage, isLanguage } from '../lib/language'
 import { AuthContext, type AuthState, type User } from './authContext'
 
@@ -58,6 +58,13 @@ function toAuthState(user: User | null): AuthState {
   return user ? { status: 'signedIn', user } : { status: 'signedOut' }
 }
 
+// No reply from /me. With no connection, 'offline': nothing is known yet, and it asks again once the
+// device is back online. Any other failure (the API is down) shows the site signed out for now; the hint
+// stays, so the next visit asks again.
+function noReply(error: unknown): AuthState {
+  return isOffline(error) ? { status: 'offline' } : { status: 'signedOut' }
+}
+
 type Props = {
   children: ReactNode
 }
@@ -74,9 +81,20 @@ export default function AuthProvider({ children }: Props) {
     }
     fetchCurrentUser()
       .then((user) => setAuth(toAuthState(user)))
-      // No reply: show the site signed out for now. The hint stays, so the next visit asks again.
-      .catch(() => setAuth({ status: 'signedOut' }))
+      .catch((error: unknown) => setAuth(noReply(error)))
   }, [])
+
+  // Opened with no connection: ask again as soon as the device is back online
+  useEffect(() => {
+    if (auth.status !== 'offline') return
+    const askAgain = () => {
+      fetchCurrentUser()
+        .then((user) => setAuth(toAuthState(user)))
+        .catch((error: unknown) => setAuth(noReply(error)))
+    }
+    window.addEventListener('online', askAgain)
+    return () => window.removeEventListener('online', askAgain)
+  }, [auth.status])
 
   // Your account's language and this device's, kept in step once you're signed in (Part 76):
   // - a language chosen on this device wins, and is saved to the account;

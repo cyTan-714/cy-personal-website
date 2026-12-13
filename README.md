@@ -13,6 +13,7 @@ I built this site to learn modern .NET by shipping something real. The backend l
 - i18next for interface text (English for now, ready for more languages without a rewrite)
 - Hosted on Cloudflare Workers, deployed automatically on every push to `main`
 - Split into downloads: the site's own pages load at once, while the tracker (`src/pages/trackerPages.ts`, every `/dashboard` page in one file, so it keeps working offline once open) and the public tracker pages (`publicTrackerPages.ts`) download the first time one opens. If a download is gone after a deploy, the page reloads once to fetch the new one (`src/lib/lazyPage.ts`); offline, or if that didn't help, it says so (`PageErrorBoundary`)
+- A service worker in the installed phone app only (`src/sw.ts`, built by vite-plugin-pwa in injectManifest mode): it keeps the app's own files on the phone so the app opens without signal, and shows "New version ready" after a deploy instead of switching mid-workout. Member data is never kept by it, and browser tabs don't get it
 - Cloudflare Web Analytics for visitor stats (no cookies)
 - My own visitor stats as well: page views and a few clicks sent to the API with `navigator.sendBeacon`, shown on a private `/dashboard/stats` page that only the owner account can open. No cookies; each visit keeps a shortened IP address (the last part becomes 0), deleted after 60 days
 
@@ -162,7 +163,11 @@ Version numbers are names, not the order we build in.
 **Done: the tracker as a phone app.** Members can add the tracker to their phone's Home Screen and open it full screen like an app, on iPhone and Android, free and with nothing to download from a store (mockups in the design canvas, row "Phone app"; branch pwa). Site only: nothing new in the API.
 - Part 59, done: installable. The app is called Tracker, has a dumbbell icon and always opens on Home, whichever page you added it from. The phone's status bar follows light and dark. Home, History and Community load again when you come back to the app after a minute away, and the site's own pages (a member's page, a place page) get a Back button inside the app, which has no browser Back button. In a browser tab nothing looks different.
 - Part 60, done: "Install the app" on More, for approved members on an iPhone or Android phone (not on a computer, and not once it's installed). It opens "Before you install" first: an honest list of what the app can and can't do on that phone (sign in once on iPhone, links open in the browser, no notifications yet, needs internet...). "Got it, show me how" then shows the steps: Share, then Add to Home Screen on iPhone (the name it suggests is Tracker), or an Install button on Android. Chrome's own install bar is kept back so visitors never see it. The confirm-email and reset-password pages remind phone users to go back to the app and sign in there.
-- Later, maybe: opening offline with an update prompt, then notifications.
+
+**Now: the phone app, Step 2** (opening offline and notifications; plan in the project's pwa/step2-plan.md, mockups in the design canvas, row "Phone app, Step 2"; branches offline-push-api and offline-push). Notifications only come to the installed app, on iPhone and Android: computers and browser tabs get none.
+- Part 80, site, done: the installed app opens without signal. Its own files (pages, styles, fonts, icons; not the map or pictures) are kept on the phone, so it opens straight away. Offline, a "You're offline" bar shows, and Home, History and Community say they can't load until you're back, then load by themselves. A session you save offline stays on the phone and saves by itself when the signal returns, with a note saying so. After a deploy, "New version ready" with Later and Refresh shows above the tab bar (never while you're logging), instead of the app switching by itself. "Before you install" now says the app opens without signal and updates itself.
+- Part 81, API: push notifications (kudos, grouped when several come close together; new sign-ups for the owner).
+- Part 82, site: Settings > Notifications in the installed app, and both "Before you install" lists say what notifications do.
 
 **Done: v3, runs and hikes.** Runs and hikes count in the tracker like the gym and bouldering: in your week, streak and History. Import a GPX file from Zepp, Strava or AllTrails (or add one by hand), see it on a map, and hide where you start and finish with privacy zones (plan in the project's v3/v3-plan.md, mockups in the design canvas, row "v3 · Runs and hikes"; branches runs-hikes-api and runs-hikes).
 - Part 61, API, done: runs and hikes as two new kinds of session, with a distance, a time and the climb if you know it. They count toward your weekly target and streak, and the dashboard adds up this week's runs, hikes and climb.
@@ -191,7 +196,7 @@ Version numbers are names, not the order we build in.
 **Done: shorter session lists** (branch session-expand, site only).
 - Part 78, done: a shared session that shows everything (Public, or Public summary and Community to signed-in members) starts closed, looking like a summary: its totals, distance and pace, and any New PR badge. "Show details" opens the sets, problems, run records and route outline, and "Hide details" closes them again. Who sees what is unchanged. On the tracker page, members' pages, place pages and the Community feed; your own session's page stays as it was.
 
-**Next: nothing else planned yet.** Ideas for later: the phone app opening offline with an update prompt, then notifications; comments from other members on a session.
+**Next: Parts 81 and 82** (notifications). Ideas for later: comments from other members on a session.
 
 ## Copyright
 

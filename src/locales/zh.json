@@ -283,14 +283,31 @@
   "errors": {
     "unreachable": "连不上服务器，它可能还在唤醒中，请稍后再试。",
     "tooManyAttempts": "尝试次数太多，请等一分钟再试。",
-    "http": "出了点问题（HTTP {{status}}），请稍后再试。"
+    "http": "出了点问题（HTTP {{status}}），请稍后再试。",
+    "offline": "你现在离线。恢复网络后再试一次。"
   },
   "app": {
     "loading": "加载中…",
     "pageFailed": "这个页面没能加载",
     "pageFailedHint": "重试通常就能解决。你正在记录的内容都保存在这台设备上。",
     "offline": "你现在离线，这个页面还不能加载。你正在记录的内容都保存在这台设备上。",
-    "tryAgain": "重试"
+    "tryAgain": "重试",
+    "offlineBar": {
+      "title": "你现在离线",
+      "tracker": "你记录的内容都保存在这台设备上。"
+    },
+    "backOnline": "已恢复网络",
+    "offlineCard": {
+      "title": "离线时无法加载",
+      "text": "恢复网络后会自动加载。"
+    },
+    "update": {
+      "title": "新版本已就绪",
+      "text": "只需一秒，不会丢失任何内容。",
+      "later": "稍后",
+      "refresh": "刷新",
+      "refreshing": "正在刷新…"
+    }
   },
   "install": {
     "appName": "Tracker",
@@ -313,8 +330,8 @@
         "text": "点赞或其他事情都不会提醒你。"
       },
       "offline": {
-        "title": "需要联网",
-        "text": "和网站一样，离线时不能用。"
+        "title": "没有信号也能打开，但训练数据需要联网",
+        "text": "训练在线加载和保存。正在记录的训练会留在手机上，直到可以保存。"
       },
       "noBack": {
         "title": "没有返回按钮，也不能下拉刷新",
@@ -330,7 +347,7 @@
       },
       "upToDateIos": {
         "title": "永远是最新版",
-        "text": "它不在 App Store 里，它就是这个网站，所以不需要更新。"
+        "text": "它不在 App Store 里。它会自己更新，有新版本时会告诉你。"
       },
       "staySignedIn": {
         "title": "保持登录",
@@ -346,7 +363,7 @@
       },
       "upToDateAndroid": {
         "title": "永远是最新版",
-        "text": "它不在 Play 商店里，它就是这个网站，所以不需要更新。"
+        "text": "它不在 Play 商店里。它会自己更新，有新版本时会告诉你。"
       }
     },
     "notNow": "以后再说",
@@ -1033,6 +1050,8 @@
       "backToSession": "回到训练",
       "signedOut": "你已经退出登录。重新登录后回到这里保存：训练会留在这台设备上。",
       "safeOnDevice": "你的训练安全地保存在这台设备上，服务器一响应就会保存。",
+      "offlineTitle": "还没保存：你现在离线",
+      "offlineText": "这次训练保存在这台设备上，关掉应用也不会丢。只要这个页面开着，恢复网络后会自动保存，你也可以再点一次“保存训练”。",
       "tryingAgain": "正在重试…（第 {{attempt}} 次）",
       "stuckTitle": "服务器没有响应",
       "stuckText": "它可能会停一阵子。过几分钟再试，或者先放着，之后在首页保存。",

@@ -7,9 +7,11 @@ import DashboardTiles from '../components/dashboard/DashboardTiles'
 import NoWorkoutsCard from '../components/dashboard/NoWorkoutsCard'
 import UpNextCard from '../components/dashboard/UpNextCard'
 import WelcomeCard from '../components/dashboard/WelcomeCard'
+import OfflineCard from '../components/OfflineCard'
 import TrackerTour from '../components/tracker/TrackerTour'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
+import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { usePendingSession } from '../hooks/usePendingSession'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
@@ -52,6 +54,7 @@ export default function Dashboard() {
   // ?tour=1 opens it again on purpose (Take the tour on More or the welcome card), for anyone
   const [searchParams, setSearchParams] = useSearchParams()
   const tourAsked = searchParams.get('tour') === '1'
+  const online = useOnline()
   usePageMeta({ title: t('nav.dashboard') })
   // Back after a while (the installed app keeps Home paused in memory): load everything again. The old
   // numbers stay on screen until the new ones arrive.
@@ -159,7 +162,8 @@ export default function Dashboard() {
           <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
         </div>
       )}
-      {!data && loadError && (
+      {!data && loadError && !online && <OfflineCard onRetry={retry} />}
+      {!data && loadError && online && (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert" className={formError}>
             {loadError}

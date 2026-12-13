@@ -27,9 +27,12 @@ export function isApproved(user: User) {
   return user.approved !== false
 }
 
-// Where sign-in stands. 'checking' while the site waits for the API's answer.
+// Where sign-in stands. 'checking' while the site waits for the API's answer. 'offline' when this
+// browser signed in before but the device had no connection to ask: you aren't signed out, the site
+// just can't tell yet, so member pages say you're offline instead of sending you to sign in (Part 80).
 export type AuthState =
   | { status: 'checking' }
+  | { status: 'offline' }
   | { status: 'signedIn'; user: User }
   | { status: 'signedOut' }
 
