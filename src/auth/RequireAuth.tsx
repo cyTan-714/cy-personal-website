@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation } from 'react-router'
 import OfflineCard from '../components/OfflineCard'
+import { useOnline } from '../hooks/useOnline'
 import WaitingForApproval from '../components/WaitingForApproval'
 import { isApproved, useAuth } from './authContext'
 
@@ -19,6 +20,7 @@ type Props = {
 export default function RequireAuth({ children }: Props) {
   const { t } = useTranslation()
   const { auth, refreshUser } = useAuth()
+  const online = useOnline()
   const location = useLocation()
 
   if (auth.status === 'checking') {
@@ -31,8 +33,9 @@ export default function RequireAuth({ children }: Props) {
   }
 
   if (auth.status === 'offline') {
-    // Try again asks the API once more; still no reply leaves the card where it is
-    return <OfflineCard onRetry={() => void refreshUser().catch(() => {})} />
+    // Try again asks the API once more; still no reply leaves the card where it is. While the device
+    // says it's online, the card says the server couldn't be reached instead.
+    return <OfflineCard unreachable={online} onRetry={() => void refreshUser().catch(() => {})} />
   }
 
   if (auth.status === 'signedOut') {
