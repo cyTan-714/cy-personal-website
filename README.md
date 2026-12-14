@@ -203,6 +203,9 @@ Version numbers are names, not the order we build in.
 - Part 84, site, done: the new Workouts page: All / Yours / Starters, cover cards with a round Start button, a sheet with the exercises, Edit and Start workout, and an "Edit order" mode.
 - Part 85, site, done: choose a cover when you make or edit a workout; starting from a template keeps its cover.
 
+**Done: the wake-up screen.** While the free server wakes up, members see Pip, our own penguin, squatting a barbell, with "Waking up the server" and a warm-up card that counts Pip's reps (branch wake-up-screen-enhance).
+- Part 86, site, done: Pip is drawn and moved in code, seen from 45 degrees; no images and no packages. A quick sign-in check never shows it, and phones set to reduce motion get a still Pip.
+
 **Next:** nothing else planned. Ideas for later: comments from other members on a session.
 
 ## Copyright
