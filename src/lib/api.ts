@@ -77,8 +77,9 @@ export async function apiFetch<T>(path: string, { method = 'GET', body, file }: 
     throw new ApiError(response.status, errorMessage(response.status, problem), problem)
   }
 
-  // 204 No Content (signing in or out, deleting, reordering) has no body to read
-  if (response.status === 204) {
+  // 204 No Content (signing in or out, deleting, reordering) and 202 Accepted (a test notification, sent
+  // a moment later) have no body to read
+  if (response.status === 204 || response.status === 202) {
     return undefined as T
   }
   return (await response.json()) as T

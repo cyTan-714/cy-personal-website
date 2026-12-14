@@ -7,6 +7,7 @@ import SectionHeading from '../components/SectionHeading'
 import AvatarSetting from '../components/tracker/AvatarSetting'
 import DisplayNameSetting from '../components/tracker/DisplayNameSetting'
 import HandleSetting from '../components/tracker/HandleSetting'
+import NotificationSetting from '../components/tracker/NotificationSetting'
 import { choiceButton, choiceChosen, choiceIdle } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
@@ -163,6 +164,10 @@ export default function Settings() {
               </p>
             </section>
           )}
+
+          {/* Second, after Language: this phone's notifications and the account's switches. It loads
+              its own data and stays hidden until the API has its keys. */}
+          <NotificationSetting />
 
           <section className={`${tile} p-6`}>
             <SectionHeading>{t('tracker.settings.weeklyTargetTitle')}</SectionHeading>

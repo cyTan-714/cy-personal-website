@@ -1,6 +1,7 @@
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { usePendingSession } from '../../hooks/usePendingSession'
+import { syncPush } from '../../lib/push'
 import { isFocusPath, tabFor } from '../../lib/trackerRoutes'
 import PageLoading from '../PageLoading'
 import ResumeBar from './ResumeBar'
@@ -22,6 +23,10 @@ export default function TrackerLayout() {
   const [sheetFor, setSheetFor] = useState<string | null>(null)
   const sheetOpen = sheetFor === location.key
   const openSheet = () => setSheetFor(location.key)
+  // Once per open of the app: tells the API about this phone's notifications again (lib/push.ts)
+  useEffect(() => {
+    void syncPush()
+  }, [])
 
   // The pages come in the same download as this frame, so this only waits a moment. It's here so the
   // tabs stay put meanwhile, instead of the whole frame giving way to "Loading…" (see App.tsx).

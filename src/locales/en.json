@@ -332,7 +332,8 @@
     "limits": {
       "signInOnce": { "title": "You'll sign in once inside the app", "text": "It keeps its own sign-in, separate from Safari." },
       "linksSafari": { "title": "Links open in Safari, not the app", "text": "Email links (confirm your email, reset your password) and shared sessions." },
-      "notifications": { "title": "No notifications yet", "text": "You won't get alerts, for kudos or anything else." },
+      "notificationsIos": { "title": "Notifications, when you turn them on", "text": "For kudos, in Settings. Only in the installed app, not in Safari." },
+      "notificationsAndroid": { "title": "Notifications, when you turn them on", "text": "For kudos, in Settings." },
       "offline": { "title": "Opens without signal, but your training needs internet", "text": "It loads and saves online. A session you're logging stays on the phone until it can be saved." },
       "noBack": { "title": "No back button or pull-to-refresh", "text": "Use the app's own back links. It refreshes itself when you come back to it." },
       "iosExtras": { "title": "No widgets, Siri, Shortcuts or Health app", "text": "Those need an App Store app." },
@@ -837,6 +838,43 @@
       "save": "Save",
       "stepsNote": "Weight steps for each kind of equipment are in Settings.",
       "openSettings": "Open Settings"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "thisPhone": "On this phone",
+      "thisComputer": "On this computer",
+      "computerTitle": "Only in the app on your phone",
+      "computerText": "Notifications come to Tracker installed on an iPhone or Android phone, not to computers or browser tabs. On your phone, open More, install the app, then turn them on in its Settings.",
+      "browserTitle": "Only in the installed app",
+      "browserText": {
+        "ios": "iPhone sends notifications to apps on your Home Screen, not to Safari. Install Tracker, then turn them on there.",
+        "android": "Notifications come to Tracker installed on your phone, not to browser tabs. Install it, then turn them on there."
+      },
+      "install": "Install the app",
+      "unsupportedTitle": "Not on this phone",
+      "unsupportedText": "This phone's system can't show notifications from web apps. iPhone needs iOS 16.4 or later.",
+      "offTitle": "Off",
+      "offText": "Your phone will ask you to allow them.",
+      "turnOn": "Turn on notifications",
+      "turningOn": "Turning on…",
+      "onTitle": "On",
+      "onText": "This phone gets the ones switched on below.",
+      "test": "Send a test",
+      "testSent": "Sent. Check your phone",
+      "turnOff": "Turn off on this phone",
+      "blockedTitle": "Blocked",
+      "blockedText": {
+        "ios": "Notifications were turned down on this phone, so Tracker can't ask again. To allow them: iPhone Settings, Notifications, Tracker, then Allow Notifications.",
+        "android": "Notifications were turned down on this phone, so Tracker can't ask again. To allow them: touch and hold the Tracker icon, tap App info, then Notifications."
+      },
+      "kudos": "Kudos on your sessions",
+      "kudosHint": "Several close together come as one.",
+      "signUps": "New sign-ups waiting",
+      "signUpsHint": "Only you get this, as the site's owner.",
+      "accountNote": "These two follow your account, to every phone where the app has notifications on.",
+      "accountNoteOne": "This follows your account, to every phone where the app has notifications on.",
+      "notSaved": "Couldn't save that: {{message}}",
+      "phoneFailed": "Your phone couldn't set up notifications. Try again in a moment."
     },
     "settings": {
       "title": "Tracker settings",
@@ -1834,6 +1872,8 @@
     "leg": "Leg day"
   },
   "apiErrors": {
+    "pushEndpointInvalid": "That isn't a notification address this site can use.",
+    "pushKeysInvalid": "The phone's notification keys are missing or not valid.",
     "signUpClosed": "Sign-up is closed.",
     "howYouKnowMeMissing": "Say how you know me, so I can let you in.",
     "howYouKnowMeLength": "Keep it under {{max}} characters.",
