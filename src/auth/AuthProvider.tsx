@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import i18n from '../i18n'
 import { ApiError, apiFetch } from '../lib/api'
 import { hasChosenLanguage, isLanguage } from '../lib/language'
+import { forgetThisPhone } from '../lib/push'
 import { AuthContext, type AuthState, type User } from './authContext'
 
 // This browser remembers that it signed in before, so the site only asks the API
@@ -149,6 +150,9 @@ export default function AuthProvider({ children }: Props) {
   }, [])
 
   const signOut = useCallback(async () => {
+    // This phone stops getting the account's notifications, told to the API while still signed in
+    // (lib/push.ts). Never waits more than a few seconds.
+    await forgetThisPhone()
     // Throws if the API can't be reached, so you're never told you're signed out when you aren't
     await apiFetch('/api/auth/logout', { method: 'POST' })
     saveHint(false)

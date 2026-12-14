@@ -18,7 +18,8 @@ export function phonePlatform(): PhonePlatform | null {
 type LimitKey =
   | 'signInOnce'
   | 'linksSafari'
-  | 'notifications'
+  | 'notificationsIos'
+  | 'notificationsAndroid'
   | 'offline'
   | 'noBack'
   | 'iosExtras'
@@ -30,12 +31,12 @@ type LimitKey =
   | 'upToDateAndroid'
 export type Limit = { key: LimitKey; good: boolean }
 
-// What the app can and can't do. Keep these true: when notifications or offline arrive, change them.
+// What the app can and can't do. Keep these true: change them whenever the app gains or loses something.
 export const limits: Record<PhonePlatform, Limit[]> = {
   ios: [
     { key: 'signInOnce', good: false },
     { key: 'linksSafari', good: false },
-    { key: 'notifications', good: false },
+    { key: 'notificationsIos', good: true },
     { key: 'offline', good: false },
     { key: 'noBack', good: false },
     { key: 'iosExtras', good: false },
@@ -45,7 +46,7 @@ export const limits: Record<PhonePlatform, Limit[]> = {
   android: [
     { key: 'staySignedIn', good: true },
     { key: 'linksBrowser', good: false },
-    { key: 'notifications', good: false },
+    { key: 'notificationsAndroid', good: true },
     { key: 'offline', good: false },
     { key: 'androidExtras', good: false },
     { key: 'upToDateAndroid', good: true },

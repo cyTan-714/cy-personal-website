@@ -3,6 +3,7 @@ import AuthProvider from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
 import RequireOwner from './auth/RequireOwner'
 import Layout from './components/Layout'
+import { useNotificationTaps } from './hooks/useNotificationTaps'
 import { lazyPage } from './lib/lazyPage'
 import About from './pages/About'
 import ConfirmEmail from './pages/ConfirmEmail'
@@ -53,6 +54,8 @@ const PlaceDetail = lazyPage(() => publicTracker().then((pages) => pages.PlaceDe
 const MemberPage = lazyPage(() => publicTracker().then((pages) => pages.MemberPage))
 
 export default function App() {
+  // A notification tapped while the app is open goes to its page
+  useNotificationTaps()
   // AuthProvider shares the sign-in state with every page and the navbar
   return (
     <AuthProvider>

@@ -127,3 +127,57 @@ async function fromCache(key: string, request: Request) {
   const cache = await caches.open(VERSION)
   return (await cache.match(key)) ?? fetch(request)
 }
+
+// A notification from the API (Services/PushSender.cs): { title, body, url, tag }. It's always shown,
+// even while the app is open, because iPhone stops sending to an app that receives one without
+// showing it. A newer one with the same tag (more kudos on the same session) replaces the older one.
+type PushMessage = { title?: string; body?: string; url?: string; tag?: string }
+
+self.addEventListener('push', (event) => {
+  let message: PushMessage
+  try {
+    message = (event.data?.json() ?? {}) as PushMessage
+  } catch {
+    message = { body: event.data?.text() }
+  }
+  event.waitUntil(
+    self.registration.showNotification(message.title || 'Tracker', {
+      body: message.body ?? '',
+      tag: message.tag,
+      icon: '/icon-192.png',
+      // Android's status bar shows this small white shape; iPhone uses the app's icon
+      badge: '/badge-96.png',
+      data: { url: safeUrl(message.url) },
+    }),
+  )
+})
+
+// Only a page of this site, never another one, whatever a message says
+function safeUrl(url: string | undefined) {
+  if (!url) return '/dashboard'
+  const target = new URL(url, self.location.origin)
+  return target.origin === self.location.origin ? target.pathname + target.search : '/dashboard'
+}
+
+// Marks a page the app was started at by a notification, so lib/installedApp.ts keeps it instead of Home
+const FROM_NOTIFICATION = 'from=notification'
+
+// Tapping a notification opens its page: in the app if it's open (lib/appWorker.ts moves it there, like a
+// tap on a link), or by starting the app at that page
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = (event.notification.data as { url?: string } | null)?.url ?? '/dashboard'
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      const client = open.find((each) => new URL(each.url).origin === self.location.origin)
+      if (client) {
+        await client.focus().catch(() => client)
+        client.postMessage({ type: 'OPEN', url })
+        return
+      }
+      // FROM_NOTIFICATION keeps lib/installedApp.ts from sending a fresh start to Home
+      await self.clients.openWindow(`${url}${url.includes('?') ? '&' : '?'}${FROM_NOTIFICATION}`)
+    })(),
+  )
+})

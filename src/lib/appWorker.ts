@@ -29,12 +29,33 @@ export function updateReady() {
   return waiting !== null
 }
 
+// Where a notification tapped while the app is open should go (src/sw.ts sends the page here).
+// useNotificationTaps sets it, so the move is a normal in-app one.
+let openPage: ((url: string) => void) | null = null
+
+export function onNotificationTap(handler: (url: string) => void) {
+  openPage = handler
+  return () => {
+    if (openPage === handler) openPage = null
+  }
+}
+
 // main.tsx calls this once. Only the installed app gets a service worker, so the website in a browser
 // tab works as before (and visitors don't download the whole tracker in the background). A browser tab
 // the worker already looks after (Android shares it between Chrome and the app) also watches for new
 // versions, so it never stays on an old one.
 export function registerAppWorker() {
   if (import.meta.env.DEV || !('serviceWorker' in navigator)) return
+
+  // A tapped notification: only a page of this site, never an address from elsewhere
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    const data = event.data as { type?: string; url?: unknown } | null
+    if (data?.type !== 'OPEN' || typeof data.url !== 'string') return
+    if (!data.url.startsWith('/') || data.url.startsWith('//')) return
+    if (openPage) openPage(data.url)
+    else window.location.assign(data.url)
+  })
+
   if (!isInstalledApp() && !navigator.serviceWorker.controller) return
 
   // After the page has loaded, so the first open isn't slowed by the downloads
