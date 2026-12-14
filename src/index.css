@@ -112,6 +112,101 @@
   animation: tour-back 0.3s ease-out;
 }
 
+/* The wake-up screen (WakeScreen), shown while the free API server wakes. wake-colors sets the
+   screen's colours for light and dark, and the classes below use them.
+   wake-title: green letters with a darker edge underneath, so they look raised, and a shine that
+   sweeps across them. wake-dot: the three dots after it bounce one after another. wake-pop: the
+   rep number grows for a moment when it changes. wake-card: the warm-up card's tinted background
+   and glowing edge. wake-segment: a done rep's bar on the card. wake-halo: the soft glow behind Pip.
+   wake-accent: text in the screen's green. Members who asked for less motion get everything still. */
+@utility wake-colors {
+  --wake-a: var(--color-accent-600);
+  --wake-b: var(--color-accent-300);
+  --wake-bg: var(--color-white);
+  --wake-glow: color-mix(in oklab, var(--color-accent-600) 30%, transparent);
+  @variant dark {
+    --wake-a: var(--color-accent-200);
+    --wake-b: var(--color-accent-400);
+    --wake-bg: var(--color-slate-900);
+    --wake-glow: color-mix(in oklab, var(--color-accent-400) 35%, transparent);
+  }
+}
+
+@utility wake-accent {
+  color: var(--wake-a);
+}
+
+@utility wake-halo {
+  background: radial-gradient(closest-side, var(--wake-glow), transparent);
+}
+
+@utility wake-segment {
+  background: linear-gradient(90deg, var(--wake-a), var(--wake-b));
+  box-shadow: 0 0 8px -1px var(--wake-glow);
+}
+
+@keyframes wake-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+@utility wake-title {
+  background-image: linear-gradient(100deg, var(--wake-a) 35%, var(--wake-b) 50%, var(--wake-a) 65%);
+  background-size: 250% 100%;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 var(--color-accent-900)) drop-shadow(0 1.5px 0 var(--color-accent-900)) drop-shadow(0 6px 8px var(--wake-glow));
+  @media (prefers-reduced-motion: no-preference) {
+    animation: wake-shine 2.8s linear infinite;
+  }
+}
+
+@keyframes wake-dot {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 0 -6px;
+  }
+}
+
+@utility wake-dot {
+  display: inline-block;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: wake-dot 1.3s ease-in-out infinite;
+  }
+}
+
+@keyframes wake-pop {
+  40% {
+    scale: 1.35;
+  }
+}
+
+@utility wake-pop {
+  display: inline-block;
+  background-image: linear-gradient(180deg, var(--wake-b), var(--wake-a));
+  background-clip: text;
+  color: transparent;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: wake-pop 0.4s ease-out;
+  }
+}
+
+@utility wake-card {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(160deg, color-mix(in oklab, var(--wake-b) 14%, var(--wake-bg)), var(--wake-bg) 60%) padding-box,
+    linear-gradient(140deg, color-mix(in oklab, var(--wake-b) 70%, transparent), transparent 55%, color-mix(in oklab, var(--wake-a) 40%, transparent)) border-box;
+  box-shadow: 0 10px 24px -14px var(--wake-glow);
+}
+
 /* The phone in front of the screenshot gallery bobs gently, so the showcase feels alive. It uses the
    translate property, so it never clashes with the transform that places the phone. Only used with
    motion-safe:, so visitors who asked for less motion see it still. */
