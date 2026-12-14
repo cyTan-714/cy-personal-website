@@ -33,6 +33,7 @@ My personal site (React 19, TypeScript, Vite, Tailwind v4, React Router, i18next
 - Every text is a key in src/locales/en.json, with _one/_other plurals. Remove keys that become unused. Chinese goes in src/locales/zh.json (only _other plurals; words from the project's v4 glossary); a key it doesn't have shows in English. `node scripts/check-zh.mjs` says what's missing and checks every {{value}} is kept.
 - Comments are plain English and say why, not what.
 - Match the existing look: the accent-* colours (emerald), slate greys, dark: variants, 44px touch targets.
+- A file input for a type iPhone doesn't know (like .gpx) gets no accept filter on iPhone and iPad, or the file shows greyed out and can't be picked: see gpxAccept in lib/gpx.ts. Check the file's contents instead.
 
 ## Where we are: v2, v3, v4 (the site in 中文), v5 and v6 are finished, with avatars, the tour and the phone app
 - Done: Part 31 (tracker tabs, resume bar, focus mode, More page), Part 32 (start sheet, Up next, History filters), Part 33 (gym logging one set at a time on /dashboard/log/live: LiveExercise, SetStepper, ExerciseList, RestBar, LogHeader) and Part 34 (ProblemLogger on the bouldering page, WhenCard and PastExercise for sessions added afterwards, LogFooter, SessionEnd, the new wrap-up and SavedView with the week line from lib/weekLine.ts). ExerciseCard and PastWhen are now only used by the edit page (SessionEdit), ProblemDialog only for changing a problem.

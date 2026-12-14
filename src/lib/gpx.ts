@@ -1,3 +1,4 @@
+import { phonePlatform } from './install'
 import type { RoutePoint } from './tracker'
 
 // Reads a GPX file in the browser, with its built-in XML reader (no package). GPX is the file
@@ -26,6 +27,13 @@ export type GpxRoute = {
   climbM: number | null // null when the file has no heights
   guess: 'run' | 'hike' // from what the file calls it, or else from the pace and the climb
   thinnedFrom: number | null // a file with more points than the API takes keeps every few: how many it had
+}
+
+// What the file picker lists. iPhone and iPad turn this into their own file types, and have none for
+// .gpx, so a GPX file from Zepp shows greyed out and can't be picked: there the picker lists every
+// file, and readGpx says when the one picked isn't a GPX file. Undefined means no filter.
+export function gpxAccept(): string | undefined {
+  return phonePlatform() === 'ios' ? undefined : '.gpx,application/gpx+xml'
 }
 
 // Why a file can't be used, for its own message
