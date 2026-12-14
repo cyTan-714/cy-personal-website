@@ -14,7 +14,7 @@ import { accentLink, bigAccentButton, statLabel } from '../components/tracker/tr
 import { useFootGuide } from '../hooks/useFootGuide'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { guideSteps, sampleFoot } from '../lib/footGuide'
-import { GpxError, readGpx, type GpxProblem } from '../lib/gpx'
+import { GpxError, gpxAccept, readGpx, type GpxProblem } from '../lib/gpx'
 import {
   clearPending,
   findProblems,
@@ -238,7 +238,7 @@ export default function LogFoot() {
         </div>
 
         {/* The file picker itself stays out of sight: the buttons below open it */}
-        <input ref={fileInput} id={`${id}-file`} type="file" accept=".gpx,application/gpx+xml" onChange={pickFile} className="sr-only" tabIndex={-1} />
+        <input ref={fileInput} id={`${id}-file`} type="file" accept={gpxAccept()} onChange={pickFile} className="sr-only" tabIndex={-1} />
 
         {fromFile && !read && (
           <section aria-labelledby={`${id}-pick`} className="rounded-2xl border-2 border-dashed border-slate-300 px-4 py-5 text-center dark:border-slate-700">
