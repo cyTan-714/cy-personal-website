@@ -684,7 +684,17 @@
       "moveDown": "Move {{name}} down",
       "start": "Start",
       "starting": "Starting…",
-      "startLabel": "Start {{name}} now"
+      "startLabel": "Start {{name}} now",
+      "startWorkout": "Start workout",
+      "edit": "Edit",
+      "exercises": "Exercises",
+      "filterLabel": "Show",
+      "filterAll": "All",
+      "filterYours": "Yours",
+      "filterStarters": "Starters",
+      "editOrder": "Edit order",
+      "doneOrder": "Done",
+      "orderHint": "Drag a workout by its dots, or use the arrows, to move it."
     },
     "edit": {
       "newTitle": "New workout",
@@ -1906,6 +1916,7 @@
     "weightStep": "Use a step from 0.25 to 50 kg, with up to 2 decimal places.",
     "workoutOrder": "List each of your workouts exactly once.",
     "workoutName": "Give the workout a name of up to 60 characters.",
+    "workoutCover": "Pick one of the covers shown.",
     "workoutExerciseCount": "Add between 1 and 30 exercises.",
     "workoutExerciseTwice": "Each exercise can only be in a workout once.",
     "exerciseMissing": "One of the exercises doesn't exist.",

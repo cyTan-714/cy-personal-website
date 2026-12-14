@@ -703,7 +703,17 @@
       "moveDown": "把{{name}}下移",
       "start": "开始",
       "starting": "开始中…",
-      "startLabel": "现在开始{{name}}"
+      "startLabel": "现在开始{{name}}",
+      "startWorkout": "开始训练",
+      "edit": "编辑",
+      "exercises": "动作",
+      "filterLabel": "显示",
+      "filterAll": "全部",
+      "filterYours": "你的",
+      "filterStarters": "模板",
+      "editOrder": "调整顺序",
+      "doneOrder": "完成",
+      "orderHint": "按住圆点拖动训练计划，或用箭头移动。"
     },
     "edit": {
       "newTitle": "新的训练计划",
@@ -1881,6 +1891,7 @@
     "weightStep": "幅度请填 0.25 到 50 kg，最多两位小数。",
     "workoutOrder": "每个训练计划都要列出一次，而且只能一次。",
     "workoutName": "训练计划名称请在 60 个字符以内。",
+    "workoutCover": "请从显示的封面中选择。",
     "workoutExerciseCount": "请添加 1 到 30 个动作。",
     "workoutExerciseTwice": "每个动作在一个训练计划里只能出现一次。",
     "exerciseMissing": "有一个动作不存在。",

@@ -39,13 +39,15 @@ export type SaveExercise = {
   equipment: Equipment
 }
 
-// A workout in your list. lastDoneAt is when its latest session started (UTC), or null.
+// A workout in your list. lastDoneAt is when its latest session started (UTC), or null. cover is
+// its picture's key (lib/workoutCovers.ts), null for none; an API from before covers leaves it out.
 export type WorkoutListItem = {
   id: number
   name: string
   isStarter: boolean
   exerciseNames: string[]
   lastDoneAt: string | null
+  cover?: string | null
 }
 
 export type WorkoutExercise = {
@@ -60,18 +62,22 @@ export type Workout = {
   name: string
   isStarter: boolean
   exercises: WorkoutExercise[]
+  cover?: string | null
 }
 
-// What you send to create a workout or save one: its name and exercises in order
+// What you send to create a workout or save one: its name and exercises in order, and its cover.
+// Leaving cover out keeps the one it has; '' takes it away.
 export type SaveWorkout = {
   name: string
   exerciseIds: number[]
+  cover?: string
 }
 
 // Push, Pull or Leg day as a template, to start a new workout from (GET /api/workouts/starters)
 export type StarterTemplate = {
   name: string
   exercises: WorkoutExercise[]
+  cover?: string
 }
 
 // Whether the workout form still holds exactly this template: same name, same exercises, same order
