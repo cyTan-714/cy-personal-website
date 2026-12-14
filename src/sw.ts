@@ -14,8 +14,10 @@ const ENTRIES = self.__WB_MANIFEST
 const PREFIX = 'tracker-app-'
 
 // One cache per build, named after its list of files: a deploy makes a new cache, and the old one goes
-// once the new version takes over
-const VERSION = PREFIX + hash(ENTRIES.map((entry) => `${entry.url} ${entry.revision ?? ''}`).join('\n'))
+// once the new version takes over. KEEPING changes when the way files are kept changes (2: no
+// redirects), so even a deploy with the same files gets a fresh cache then.
+const KEEPING = 2
+const VERSION = PREFIX + hash(`${KEEPING}\n` + ENTRIES.map((entry) => `${entry.url} ${entry.revision ?? ''}`).join('\n'))
 const KEPT = new Set(ENTRIES.map((entry) => new URL(entry.url, self.location.origin).href))
 const INDEX = new URL('index.html', self.location.origin).href
 
@@ -42,12 +44,39 @@ self.addEventListener('install', (event) => {
           }
           const response = await fetch(url, { cache: 'no-cache' })
           if (!response.ok) throw new Error(`${url}: ${response.status}`)
-          await cache.put(url, response)
+          await cache.put(url, await withoutRedirect(response))
         }),
       )
+      // The first version of this file kept index.html as a redirect (Cloudflare answers /index.html
+      // with a redirect to /), and iPhone and Chrome refuse a redirect as a page, so that app couldn't
+      // open at all, online or not. Replacing a version like that can't wait for its Refresh button,
+      // which it never shows, so this one takes over at once.
+      if (await brokenVersionKept()) await self.skipWaiting()
     })(),
   )
 })
+
+// A copy of an answer that came through a redirect, as if it hadn't. The browser won't show a page
+// from a redirected answer the service worker hands it ("Response served by service worker has
+// redirections"), so nothing is kept that way.
+async function withoutRedirect(response: Response) {
+  if (!response.redirected) return response
+  return new Response(await response.blob(), {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  })
+}
+
+// True when an older version kept index.html as a redirect (see install above)
+async function brokenVersionKept() {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(PREFIX) || name === VERSION) continue
+    const index = await (await caches.open(name)).match(INDEX)
+    if (index?.redirected) return true
+  }
+  return false
+}
 
 // Taking over: older versions' caches go, and pages open now are looked after at once
 self.addEventListener('activate', (event) => {
@@ -78,12 +107,20 @@ self.addEventListener('fetch', (event) => {
     // A file like /resume.pdf goes to the network. Every page of the site is the same index.html,
     // which React Router fills in, so it comes from the cache.
     if (/\.[a-z0-9]+$/i.test(url.pathname)) return
-    event.respondWith(fromCache(INDEX, request))
+    event.respondWith(page(request))
     return
   }
   const key = url.origin + url.pathname
   if (KEPT.has(key)) event.respondWith(fromCache(key, request))
 })
+
+// The kept index.html for any page of the site. If it's missing, or somehow a redirect, the network
+// answers instead, so the app can always open while there's signal.
+async function page(request: Request) {
+  const cache = await caches.open(VERSION)
+  const kept = await cache.match(INDEX)
+  return kept && !kept.redirected ? kept : fetch(request)
+}
 
 // The kept copy, or the network if it's missing (storage cleared by the phone, say)
 async function fromCache(key: string, request: Request) {
