@@ -703,7 +703,17 @@
       "moveDown": "把{{name}}下移",
       "start": "开始",
       "starting": "开始中…",
-      "startLabel": "现在开始{{name}}"
+      "startLabel": "现在开始{{name}}",
+      "startWorkout": "开始训练",
+      "edit": "编辑",
+      "exercises": "动作",
+      "filterLabel": "显示",
+      "filterAll": "全部",
+      "filterYours": "你的",
+      "filterStarters": "模板",
+      "editOrder": "调整顺序",
+      "doneOrder": "完成",
+      "orderHint": "按住圆点拖动训练计划，或用箭头移动。"
     },
     "edit": {
       "newTitle": "新的训练计划",
@@ -729,7 +739,25 @@
       "deleteConfirm": "删除{{name}}？用它记录过的训练会保留在历史里。",
       "deleteYes": "删除",
       "deleteNo": "保留",
-      "deleting": "删除中…"
+      "deleting": "删除中…",
+      "cover": "封面",
+      "coverHint": "显示在“你的训练计划”里这个计划的卡片上。",
+      "coverChoose": "选择封面",
+      "coverChange": "更换",
+      "coverPickTitle": "选择封面",
+      "coverPickHint": "显示在训练计划的卡片上，随时可以更换。",
+      "coverUse": "使用这个封面"
+    },
+    "covers": {
+      "chest": "胸",
+      "back": "背",
+      "legs": "腿",
+      "glutes": "臀部和腘绳肌",
+      "arms": "手臂",
+      "core": "核心",
+      "shoulders": "肩",
+      "fullbody": "全身",
+      "none": "无封面"
     },
     "picker": {
       "title": "添加动作",
@@ -1881,6 +1909,7 @@
     "weightStep": "幅度请填 0.25 到 50 kg，最多两位小数。",
     "workoutOrder": "每个训练计划都要列出一次，而且只能一次。",
     "workoutName": "训练计划名称请在 60 个字符以内。",
+    "workoutCover": "请从显示的封面中选择。",
     "workoutExerciseCount": "请添加 1 到 30 个动作。",
     "workoutExerciseTwice": "每个动作在一个训练计划里只能出现一次。",
     "exerciseMissing": "有一个动作不存在。",

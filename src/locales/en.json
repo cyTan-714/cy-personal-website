@@ -684,7 +684,17 @@
       "moveDown": "Move {{name}} down",
       "start": "Start",
       "starting": "Starting…",
-      "startLabel": "Start {{name}} now"
+      "startLabel": "Start {{name}} now",
+      "startWorkout": "Start workout",
+      "edit": "Edit",
+      "exercises": "Exercises",
+      "filterLabel": "Show",
+      "filterAll": "All",
+      "filterYours": "Yours",
+      "filterStarters": "Starters",
+      "editOrder": "Edit order",
+      "doneOrder": "Done",
+      "orderHint": "Drag a workout by its dots, or use the arrows, to move it."
     },
     "edit": {
       "newTitle": "New workout",
@@ -710,7 +720,25 @@
       "deleteConfirm": "Delete {{name}}? Sessions you logged from it stay in your history.",
       "deleteYes": "Delete it",
       "deleteNo": "Keep it",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "cover": "Cover",
+      "coverHint": "Shown on the workout's card on Your workouts.",
+      "coverChoose": "Choose a cover",
+      "coverChange": "Change",
+      "coverPickTitle": "Choose a cover",
+      "coverPickHint": "Shown on the workout's card. You can change it any time.",
+      "coverUse": "Use this cover"
+    },
+    "covers": {
+      "chest": "Chest",
+      "back": "Back",
+      "legs": "Legs",
+      "glutes": "Glutes & hamstrings",
+      "arms": "Arms",
+      "core": "Core",
+      "shoulders": "Shoulders",
+      "fullbody": "Full body",
+      "none": "No cover"
     },
     "picker": {
       "title": "Add exercises",
@@ -1906,6 +1934,7 @@
     "weightStep": "Use a step from 0.25 to 50 kg, with up to 2 decimal places.",
     "workoutOrder": "List each of your workouts exactly once.",
     "workoutName": "Give the workout a name of up to 60 characters.",
+    "workoutCover": "Pick one of the covers shown.",
     "workoutExerciseCount": "Add between 1 and 30 exercises.",
     "workoutExerciseTwice": "Each exercise can only be in a workout once.",
     "exerciseMissing": "One of the exercises doesn't exist.",
