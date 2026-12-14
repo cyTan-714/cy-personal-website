@@ -720,7 +720,25 @@
       "deleteConfirm": "Delete {{name}}? Sessions you logged from it stay in your history.",
       "deleteYes": "Delete it",
       "deleteNo": "Keep it",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "cover": "Cover",
+      "coverHint": "Shown on the workout's card on Your workouts.",
+      "coverChoose": "Choose a cover",
+      "coverChange": "Change",
+      "coverPickTitle": "Choose a cover",
+      "coverPickHint": "Shown on the workout's card. You can change it any time.",
+      "coverUse": "Use this cover"
+    },
+    "covers": {
+      "chest": "Chest",
+      "back": "Back",
+      "legs": "Legs",
+      "glutes": "Glutes & hamstrings",
+      "arms": "Arms",
+      "core": "Core",
+      "shoulders": "Shoulders",
+      "fullbody": "Full body",
+      "none": "No cover"
     },
     "picker": {
       "title": "Add exercises",

@@ -7,12 +7,15 @@ import SectionHeading from '../components/SectionHeading'
 import { accentButton, choiceButton, choiceChosen, choiceIdle, rowIconButton, secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
+import CoverArt from '../components/tracker/CoverArt'
+import CoverPicker from '../components/tracker/CoverPicker'
 import ExerciseDialog from '../components/tracker/ExerciseDialog'
 import DragGrip from '../components/tracker/DragGrip'
 import ExercisePicker from '../components/tracker/ExercisePicker'
 import { useDragReorder } from '../hooks/useDragReorder'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { exerciseName, starterName } from '../lib/builtInNames'
+import { isWorkoutCover } from '../lib/workoutCovers'
 import { moveItem } from '../lib/dragOrder'
 import { ApiError } from '../lib/api'
 import {
@@ -56,6 +59,8 @@ function WorkoutForm({ workoutId }: FormProps) {
   const [workout, setWorkout] = useState<Workout | null>(null)
   const [name, setName] = useState('')
   const [exerciseIds, setExerciseIds] = useState<number[]>([])
+  // The cover's key (lib/workoutCovers.ts), or null for none
+  const [cover, setCover] = useState<string | null>(null)
   // Push, Pull and Leg day, to start a new workout from. Empty when editing, or if they didn't load.
   const [starters, setStarters] = useState<StarterTemplate[]>([])
 
@@ -65,6 +70,7 @@ function WorkoutForm({ workoutId }: FormProps) {
   const [picking, setPicking] = useState(false)
   const [details, setDetails] = useState<Exercise | null>(null) // the exercise whose dialog is open
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [choosingCover, setChoosingCover] = useState(false)
 
   // Load the exercises, and the workout when editing one (or the starter templates for a new one), all
   // at the same time. The templates are only a shortcut, so the form works without them.
@@ -83,6 +89,7 @@ function WorkoutForm({ workoutId }: FormProps) {
           setWorkout(loaded)
           setName(loaded.name)
           setExerciseIds(loaded.exercises.map((exercise) => exercise.exerciseId))
+          setCover(loaded.cover ?? null)
         }
       })
       .catch((err: unknown) => {
@@ -106,6 +113,8 @@ function WorkoutForm({ workoutId }: FormProps) {
   function startFrom(template: StarterTemplate) {
     setName(starterName(template.name))
     setExerciseIds(template.exercises.map((exercise) => exercise.exerciseId))
+    // The template's cover comes too, unless you've already picked one of your own
+    setCover((current) => (current === null || starters.some((other) => other.cover === current) ? (template.cover ?? current) : current))
   }
 
   // Moves an exercise to another place, by dragging its grip or with the arrows. It's saved with the form.
@@ -138,7 +147,8 @@ function WorkoutForm({ workoutId }: FormProps) {
     setError(null)
     setBusy('saving')
     try {
-      const input = { name: name.trim(), exerciseIds }
+      // A new workout sends a cover only if it has one; an edit sends '' to take one away
+      const input = { name: name.trim(), exerciseIds, cover: cover ?? (workoutId === null ? undefined : '') }
       if (workoutId === null) {
         await createWorkout(input)
       } else {
@@ -228,6 +238,32 @@ function WorkoutForm({ workoutId }: FormProps) {
               placeholder={t('tracker.edit.namePlaceholder')}
               className={textInput}
             />
+          </div>
+
+          <div>
+            <p id="workout-cover" className={fieldLabel}>
+              {t('tracker.edit.cover')}
+            </p>
+            <button
+              type="button"
+              aria-labelledby="workout-cover workout-cover-name"
+              aria-describedby="workout-cover-hint"
+              onClick={() => setChoosingCover(true)}
+              className="mt-2 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-slate-200 bg-white p-2 pr-4 text-left transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800"
+            >
+              <CoverArt cover={cover} className="h-16 w-24 shrink-0 rounded-xl" />
+              <span className="min-w-0 flex-1">
+                <span id="workout-cover-name" className="block font-medium text-slate-900 dark:text-white">
+                  {isWorkoutCover(cover) ? t(`tracker.covers.${cover}`) : cover === null ? t('tracker.covers.none') : cover}
+                </span>
+                <span className="block text-sm text-accent-700 dark:text-accent-400">
+                  {cover === null ? t('tracker.edit.coverChoose') : t('tracker.edit.coverChange')}
+                </span>
+              </span>
+            </button>
+            <p id="workout-cover-hint" className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+              {t('tracker.edit.coverHint')}
+            </p>
           </div>
 
           <div>
@@ -381,6 +417,16 @@ function WorkoutForm({ workoutId }: FormProps) {
           onAdd={addExercises}
           onCreated={handleCreated}
           onClose={() => setPicking(false)}
+        />
+      )}
+      {choosingCover && (
+        <CoverPicker
+          cover={cover}
+          onPick={(picked) => {
+            setCover(picked)
+            setChoosingCover(false)
+          }}
+          onClose={() => setChoosingCover(false)}
         />
       )}
       {details && (

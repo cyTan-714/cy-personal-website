@@ -198,10 +198,10 @@ Version numbers are names, not the order we build in.
 **Done: shorter session lists** (branch session-expand, site only).
 - Part 78, done: a shared session that shows everything (Public, or Public summary and Community to signed-in members) starts closed, looking like a summary: its totals, distance and pace, and any New PR badge. "Show details" opens the sets, problems, run records and route outline, and "Hide details" closes them again. Who sees what is unchanged. On the tracker page, members' pages, place pages and the Community feed; your own session's page stays as it was.
 
-**In progress: workout covers.** The Workouts page gets big picture cards: each workout has a cover, an anatomy picture of the muscles it trains (branches workout-covers-api and workout-covers).
+**Done: workout covers.** The Workouts page gets big picture cards: each workout has a cover, an anatomy picture of the muscles it trains (branches workout-covers-api and workout-covers).
 - Part 83, API, done: a workout's `cover`, one of 8 keys (chest, back, legs, glutes, arms, core, shoulders, full body). Push, Pull and Leg day come with theirs, and existing workouts with those names get them too. Members pick their own.
 - Part 84, site, done: the new Workouts page: All / Yours / Starters, cover cards with a round Start button, a sheet with the exercises, Edit and Start workout, and an "Edit order" mode.
-- Part 85, site: choose a cover when you make or edit a workout; starting from a template keeps its cover.
+- Part 85, site, done: choose a cover when you make or edit a workout; starting from a template keeps its cover.
 
 **Next:** nothing else planned. Ideas for later: comments from other members on a session.
 

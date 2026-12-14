@@ -739,7 +739,25 @@
       "deleteConfirm": "删除{{name}}？用它记录过的训练会保留在历史里。",
       "deleteYes": "删除",
       "deleteNo": "保留",
-      "deleting": "删除中…"
+      "deleting": "删除中…",
+      "cover": "封面",
+      "coverHint": "显示在“你的训练计划”里这个计划的卡片上。",
+      "coverChoose": "选择封面",
+      "coverChange": "更换",
+      "coverPickTitle": "选择封面",
+      "coverPickHint": "显示在训练计划的卡片上，随时可以更换。",
+      "coverUse": "使用这个封面"
+    },
+    "covers": {
+      "chest": "胸",
+      "back": "背",
+      "legs": "腿",
+      "glutes": "臀部和腘绳肌",
+      "arms": "手臂",
+      "core": "核心",
+      "shoulders": "肩",
+      "fullbody": "全身",
+      "none": "无封面"
     },
     "picker": {
       "title": "添加动作",
