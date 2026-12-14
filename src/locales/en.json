@@ -310,6 +310,10 @@
       "title": "This can't load while you're offline",
       "text": "It loads by itself as soon as you're back online."
     },
+    "unreachableCard": {
+      "title": "Couldn't reach the server",
+      "text": "It may still be waking up. Try again in a moment."
+    },
     "update": {
       "title": "New version ready",
       "text": "Takes a second. Nothing is lost.",

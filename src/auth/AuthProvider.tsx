@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import i18n from '../i18n'
-import { ApiError, apiFetch, isOffline } from '../lib/api'
+import { ApiError, apiFetch } from '../lib/api'
 import { hasChosenLanguage, isLanguage } from '../lib/language'
 import { AuthContext, type AuthState, type User } from './authContext'
 
@@ -58,11 +58,13 @@ function toAuthState(user: User | null): AuthState {
   return user ? { status: 'signedIn', user } : { status: 'signedOut' }
 }
 
-// No reply from /me. With no connection, 'offline': nothing is known yet, and it asks again once the
-// device is back online. Any other failure (the API is down) shows the site signed out for now; the hint
-// stays, so the next visit asks again.
+// No answer from /me. When no reply came back at all (status 0), 'offline': this device signed in
+// before, nothing says it isn't any more, and it asks again once the device is back online. This
+// doesn't look at navigator.onLine: an iPhone app opened in airplane mode can still say it's online for
+// a moment, and then it was sent to Sign in. A reply that's an error (the API is down) shows the site
+// signed out for now; the hint stays, so the next visit asks again.
 function noReply(error: unknown): AuthState {
-  return isOffline(error) ? { status: 'offline' } : { status: 'signedOut' }
+  return error instanceof ApiError && error.status === 0 ? { status: 'offline' } : { status: 'signedOut' }
 }
 
 type Props = {
