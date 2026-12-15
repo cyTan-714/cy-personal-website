@@ -67,11 +67,11 @@ export default function Sessions() {
       <PageHeader title={t('tracker.sessions.title')} intro={t('tracker.sessions.intro')} />
 
       {/* One row that scrolls sideways on a narrow phone, rather than wrapping onto a second line */}
-      {/* In the dark phone look (Part 94) the row is pressed into the page, and the chosen kind glows */}
+      {/* On phones (dark and light) the row is pressed into the page, and the chosen kind glows */}
       <div
         role="group"
         aria-label={t('tracker.sessions.show')}
-        className="phone-inset -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0 max-sm:dark:mx-0 max-sm:dark:gap-0.5 max-sm:dark:rounded-full max-sm:dark:p-1"
+        className="phone-inset -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0 max-sm:mx-0 max-sm:gap-0.5 max-sm:rounded-full max-sm:p-1"
       >
         {FILTERS.map((option) => (
           <button
@@ -81,8 +81,8 @@ export default function Sessions() {
             onClick={() => choose(option)}
             className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm whitespace-nowrap transition ${
               filter === option
-                ? 'border-slate-900 bg-slate-900 font-semibold text-white dark:border-white dark:bg-white dark:text-slate-900 max-sm:dark:border-transparent max-sm:dark:bg-accent-400 max-sm:dark:text-slate-950 phone-glow'
-                : 'border-slate-200 bg-white font-medium text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 max-sm:dark:border-transparent max-sm:dark:bg-transparent max-sm:dark:text-slate-400'
+                ? 'border-slate-900 bg-slate-900 font-semibold text-white dark:border-white dark:bg-white dark:text-slate-900 max-sm:border-transparent max-sm:bg-accent-600 max-sm:dark:bg-accent-400 max-sm:dark:text-slate-950 phone-glow'
+                : 'border-slate-200 bg-white font-medium text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 max-sm:border-transparent max-sm:bg-transparent max-sm:dark:border-transparent max-sm:dark:bg-transparent max-sm:dark:text-slate-400'
             }`}
           >
             {t(`tracker.sessions.filter.${option}`)}
@@ -167,17 +167,17 @@ function SessionList({ filter }: { filter: Filter }) {
           <section key={month.key} aria-labelledby={`month-${month.key}`} className="max-w-2xl">
             <h2
               id={`month-${month.key}`}
-              className="flex justify-between gap-3 font-sans text-xs font-semibold tracking-[0.06em] text-slate-500 uppercase dark:text-slate-400 max-sm:dark:mb-3"
+              className="flex justify-between gap-3 font-sans text-xs font-semibold tracking-[0.06em] text-slate-500 uppercase dark:text-slate-400 max-sm:mb-3"
             >
               <span className="phone-eyebrow">{month.label}</span>
               {complete && (
                 <span className="font-medium tracking-normal normal-case">{t('tracker.sessions.monthCount', { count: month.sessions.length })}</span>
               )}
             </h2>
-            {/* In the dark phone look each session is its own floating tile (Part 94) */}
-            <ul className="mt-1.5 divide-y divide-slate-100 rounded-[18px] border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900 max-sm:dark:space-y-3 max-sm:dark:divide-y-0 max-sm:dark:border-0 max-sm:dark:bg-transparent max-sm:dark:px-0">
+            {/* On phones (dark and light) each session is its own floating tile (Part 94) */}
+            <ul className="mt-1.5 divide-y divide-slate-100 rounded-[18px] border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900 max-sm:space-y-3 max-sm:divide-y-0 max-sm:border-0 max-sm:bg-transparent max-sm:px-0">
               {month.sessions.map((session) => (
-                <li key={session.id} className="phone-slab max-sm:dark:border max-sm:dark:px-3">
+                <li key={session.id} className="phone-slab max-sm:border max-sm:px-3">
                   <SessionRow session={session} />
                 </li>
               ))}

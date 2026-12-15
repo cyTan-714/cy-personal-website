@@ -91,7 +91,7 @@ export default function BodyWeightTile({ weight, className }: Props) {
           })}
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="mt-3 h-14 w-full overflow-visible max-sm:hidden max-sm:dark:block"
+          className="mt-3 h-14 w-full overflow-visible max-sm:hidden"
         >
           <path d={area} className="fill-accent-600/10 dark:fill-accent-400/10" />
           <path

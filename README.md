@@ -215,7 +215,8 @@ Version numbers are names, not the order we build in.
 - Part 92, site, done: the six accent colours swap the site's accent shades, and the one from your account follows you to every device (remembered on the device, so there's no flash of green). The site now starts in dark mode unless you chose light. In dark mode on phones: slab tiles, glowing accent buttons, a floating tab bar with a round Log button, the accent glowing at the top of the page, and workout covers tinted to your colour.
 - Part 93, site, done: the round colour button at the end of Home's greeting opens a sheet of the six colours. A tap recolours the site with a short fade and saves it to your account; if saving fails, the colour goes back. In the dark phone look, Up next shows the workout's cover, This week is a big glowing dial with the numbers pressed in under it, and the streak bar and weight line glow.
 - Part 94, site, done: in the dark phone look, History shows each session as its own floating tile (same icons and route pictures as before), the number in the accent, the filter pressed in with the chosen kind glowing, and month names with a glowing bar. Home's Recent sessions use the same rows.
-- Next: light mode and desktop in the new style, still to design.
+- Part 95, site, done: the porcelain light look on phones. The same tiles in soft warm white: a warm off-white page with the accent washed in at the top, raised tiles with a bright edge and a warm shadow, pressed-in boxes (This week's numbers, History's filter), coloured shadows instead of glow, the floating tab bar, and the workout cover on Up next. Desktop is unchanged.
+- Next: the desktop look, still to design.
 
 **Next:** nothing else planned. Ideas for later: comments from other members on a session.
 
