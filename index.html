@@ -43,17 +43,21 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Runs before the page is drawn, so dark-mode visitors never see a white flash.
-         It uses the saved choice, or the device setting if nothing is saved yet. -->
+         Dark unless light was chosen with the theme button (Part 92: the site starts dark for everyone).
+         It also puts on the accent colour this device remembers (lib/accent.ts), so a member who
+         picked violet never sees a flash of green. -->
     <script>
       try {
-        const saved = localStorage.getItem('theme')
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-        if (saved === 'dark' || (!saved && prefersDark)) {
+        if (localStorage.getItem('theme') !== 'light') {
           document.documentElement.classList.add('dark')
           document.querySelector('meta[name="theme-color"]').setAttribute('content', '#020618')
         }
+        const accent = localStorage.getItem('accent')
+        if (accent) document.documentElement.dataset.accent = accent
       } catch {
-        // Storage blocked: stay on the light theme
+        // Storage blocked: dark, with the site's own green
+        document.documentElement.classList.add('dark')
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#020618')
       }
     </script>
   </head>

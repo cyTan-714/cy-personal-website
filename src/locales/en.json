@@ -1313,6 +1313,18 @@
       "deleteNo": "Keep it"
     },
     "dashboard": {
+      "accentButton": "Change your accent colour",
+      "accentTitle": "Accent colour",
+      "accentIntro": "Colours your whole tracker, on every device you sign in on.",
+      "accentSaveError": "Couldn't save your colour. Check your connection and try again.",
+      "accentColours": {
+        "green": "Green",
+        "blue": "Blue",
+        "violet": "Violet",
+        "pink": "Pink",
+        "coral": "Coral",
+        "orange": "Orange"
+      },
       "weekEyebrow": "Week {{week}} · {{weekday}}",
       "sessionsThisWeek_one": "{{count}} session this week.",
       "sessionsThisWeek_other": "{{count}} sessions this week.",
@@ -1941,6 +1953,7 @@
     "photoTooBig": "Keep the photo under {{kb}} KB.",
     "photoType": "Use a WebP, JPEG or PNG picture.",
     "languageInvalid": "Use en or zh.",
+    "accentColourInvalid": "Pick one of the colours shown.",
     "approveFailed": "Couldn't approve this account. Try again.",
     "alreadyApproved": "This account is already approved.",
     "deleteAccountFailed": "Couldn't delete this account. Try again.",

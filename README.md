@@ -210,6 +210,13 @@ Version numbers are names, not the order we build in.
 - Part 89, site, done: Body weight waits with Pip hopping onto a scale ("Loading your weigh-ins", the reading races, then settles on Pip's own 23.4 kg). The goal page keeps its plain text.
 - Part 90, site, done: the wake-up screen is now Pip's home. Tap the cup, the paper or the plant (or the buttons on the card) and Pip waddles over and drinks, reads or waters it; the card ticks off Pip's morning. With nothing to do, Pip wonders "What should I do now?" and points at things. If the server answers mid-chore, Pip finishes first (2 seconds at most).
 
+**Done: the dark phone look.** On phones in dark mode, member pages get dark slab tiles, a glowing accent and a floating tab bar, and each member picks their own accent colour, saved on their account. Desktop and phones in light mode stay as they are for now (branches accent-colour-api / phone-dark-look).
+- Part 91, API, done: each account has an accent colour (green, blue, violet, pink, coral or orange; green for every account from before), saved with PUT /api/auth/accent-colour and sent with /me.
+- Part 92, site, done: the six accent colours swap the site's accent shades, and the one from your account follows you to every device (remembered on the device, so there's no flash of green). The site now starts in dark mode unless you chose light. In dark mode on phones: slab tiles, glowing accent buttons, a floating tab bar with a round Log button, the accent glowing at the top of the page, and workout covers tinted to your colour.
+- Part 93, site, done: the round colour button at the end of Home's greeting opens a sheet of the six colours. A tap recolours the site with a short fade and saves it to your account; if saving fails, the colour goes back. In the dark phone look, Up next shows the workout's cover, This week is a big glowing dial with the numbers pressed in under it, and the streak bar and weight line glow.
+- Part 94, site, done: in the dark phone look, History shows each session as its own floating tile (same icons and route pictures as before), the number in the accent, the filter pressed in with the chosen kind glowing, and month names with a glowing bar. Home's Recent sessions use the same rows.
+- Next: light mode and desktop in the new style, still to design.
+
 **Next:** nothing else planned. Ideas for later: comments from other members on a session.
 
 ## Copyright

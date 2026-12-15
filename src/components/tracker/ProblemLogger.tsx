@@ -7,6 +7,7 @@ import { textInput } from '../formStyles'
 import { plainTile } from '../layoutStyles'
 import { holdSwatch } from './holdColours'
 import { accentLink } from './trackerStyles'
+import { newId } from '../../lib/newId'
 
 type Props = {
   system: GradeSystem
@@ -48,7 +49,7 @@ export default function ProblemLogger({ system, grades, defaultGrade, live, onLo
 
   function log(sent: boolean) {
     onLog({
-      id: crypto.randomUUID(),
+      id: newId(),
       grade,
       attempts,
       sent,

@@ -295,3 +295,274 @@
 .uppercase:lang(zh) {
   letter-spacing: 0.02em;
 }
+
+/* ---------- The member's accent colour and the dark phone look (Part 92) ----------
+   Each member picks an accent colour (saved on their account, lib/accent.ts puts it on <html> as
+   data-accent). Green is today's emerald from @theme above, so it needs no block; each other colour
+   swaps the eleven accent shades for one of Tailwind's palettes, and every bg-accent-*, text-accent-*
+   on the site follows, like changing one config value. --cover-hue turns the red anatomy covers to the
+   accent's colour (only in the dark phone look, see cover-tint). */
+:root {
+  --cover-hue: 125deg;
+  --accent-glow: color-mix(in oklab, var(--color-accent-400) 50%, transparent);
+}
+
+:root[data-accent='blue'] {
+  --color-accent-50: oklch(97% 0.014 254.604);
+  --color-accent-100: oklch(93.2% 0.032 255.585);
+  --color-accent-200: oklch(88.2% 0.059 254.128);
+  --color-accent-300: oklch(80.9% 0.105 251.813);
+  --color-accent-400: oklch(70.7% 0.165 254.624);
+  --color-accent-500: oklch(62.3% 0.214 259.815);
+  --color-accent-600: oklch(54.6% 0.245 262.881);
+  --color-accent-700: oklch(48.8% 0.243 264.376);
+  --color-accent-800: oklch(42.4% 0.199 265.638);
+  --color-accent-900: oklch(37.9% 0.146 265.522);
+  --color-accent-950: oklch(28.2% 0.091 267.935);
+  --cover-hue: 215deg;
+}
+
+:root[data-accent='violet'] {
+  --color-accent-50: oklch(96.9% 0.016 293.756);
+  --color-accent-100: oklch(94.3% 0.029 294.588);
+  --color-accent-200: oklch(89.4% 0.057 293.283);
+  --color-accent-300: oklch(81.1% 0.111 293.571);
+  --color-accent-400: oklch(70.2% 0.183 293.541);
+  --color-accent-500: oklch(60.6% 0.25 292.717);
+  --color-accent-600: oklch(54.1% 0.281 293.009);
+  --color-accent-700: oklch(49.1% 0.27 292.581);
+  --color-accent-800: oklch(43.2% 0.232 292.759);
+  --color-accent-900: oklch(38% 0.189 293.745);
+  --color-accent-950: oklch(28.3% 0.141 291.089);
+  --cover-hue: 265deg;
+}
+
+:root[data-accent='pink'] {
+  --color-accent-50: oklch(97.1% 0.014 343.198);
+  --color-accent-100: oklch(94.8% 0.028 342.258);
+  --color-accent-200: oklch(89.9% 0.061 343.231);
+  --color-accent-300: oklch(82.3% 0.12 346.018);
+  --color-accent-400: oklch(71.8% 0.202 349.761);
+  --color-accent-500: oklch(65.6% 0.241 354.308);
+  --color-accent-600: oklch(59.2% 0.249 0.584);
+  --color-accent-700: oklch(52.5% 0.223 3.958);
+  --color-accent-800: oklch(45.9% 0.187 3.815);
+  --color-accent-900: oklch(40.8% 0.153 2.432);
+  --color-accent-950: oklch(28.4% 0.109 3.907);
+  --cover-hue: 310deg;
+}
+
+:root[data-accent='coral'] {
+  --color-accent-50: oklch(97.1% 0.013 17.38);
+  --color-accent-100: oklch(93.6% 0.032 17.717);
+  --color-accent-200: oklch(88.5% 0.062 18.334);
+  --color-accent-300: oklch(80.8% 0.114 19.571);
+  --color-accent-400: oklch(70.4% 0.191 22.216);
+  --color-accent-500: oklch(63.7% 0.237 25.331);
+  --color-accent-600: oklch(57.7% 0.245 27.325);
+  --color-accent-700: oklch(50.5% 0.213 27.518);
+  --color-accent-800: oklch(44.4% 0.177 26.899);
+  --color-accent-900: oklch(39.6% 0.141 25.723);
+  --color-accent-950: oklch(25.8% 0.092 26.042);
+  --cover-hue: 0deg;
+}
+
+:root[data-accent='orange'] {
+  --color-accent-50: oklch(98% 0.016 73.684);
+  --color-accent-100: oklch(95.4% 0.038 75.164);
+  --color-accent-200: oklch(90.1% 0.076 70.697);
+  --color-accent-300: oklch(83.7% 0.128 66.29);
+  --color-accent-400: oklch(75% 0.183 55.934);
+  --color-accent-500: oklch(70.5% 0.213 47.604);
+  --color-accent-600: oklch(64.6% 0.222 41.116);
+  --color-accent-700: oklch(55.3% 0.195 38.402);
+  --color-accent-800: oklch(47% 0.157 37.304);
+  --color-accent-900: oklch(40.8% 0.123 38.172);
+  --color-accent-950: oklch(26.6% 0.079 36.259);
+  --cover-hue: 25deg;
+}
+
+/* The dark phone look: only in dark mode and below 640px (max-sm), so desktop and light mode stay as
+   they were. phone-slab: a tile becomes a dark slab with big round corners, a faint light top-left edge
+   and a deep soft shadow. phone-inset: a box pressed into its tile. phone-glow: an accent button or
+   number glows softly. phone-page: the tracker's darker page with the accent glowing at the top.
+   !important because the tiles also carry Tailwind's own dark:bg- and border classes, and these must
+   win over them without depending on the order Tailwind writes its rules in. */
+@utility phone-slab {
+  @media (width < 40rem) {
+    &:where(.dark, .dark *) {
+      border-color: rgb(255 255 255 / 0.06) !important;
+      border-radius: 1.625rem !important;
+      background: linear-gradient(150deg, #1c1f27 0%, #14161c 55%, #101217 100%) !important;
+      box-shadow:
+        inset 1px 1px 0 rgb(255 255 255 / 0.07),
+        inset -1px -1px 0 rgb(0 0 0 / 0.4),
+        0 14px 30px -6px rgb(0 0 0 / 0.6) !important;
+    }
+  }
+}
+
+@utility phone-inset {
+  @media (width < 40rem) {
+    &:where(.dark, .dark *) {
+      border-color: transparent !important;
+      background: #0e1015 !important;
+      box-shadow:
+        inset 3px 4px 9px rgb(0 0 0 / 0.65),
+        inset -2px -2px 6px rgb(255 255 255 / 0.035) !important;
+    }
+  }
+}
+
+@utility phone-glow {
+  @media (width < 40rem) {
+    &:where(.dark, .dark *) {
+      box-shadow:
+        0 0 18px var(--accent-glow),
+        inset 1px 1px 0 rgb(255 255 255 / 0.35) !important;
+    }
+  }
+}
+
+@utility phone-glow-text {
+  @media (width < 40rem) {
+    &:where(.dark, .dark *) {
+      text-shadow: 0 0 10px var(--accent-glow), 0 0 26px var(--accent-glow);
+    }
+  }
+}
+
+@utility phone-page {
+  @media (width < 40rem) {
+    &:where(.dark, .dark *) {
+      background:
+        radial-gradient(120% 22rem at 85% -4rem, color-mix(in oklab, var(--color-accent-400) 16%, transparent), transparent 70%),
+        #0b0d12;
+    }
+  }
+}
+
+/* The anatomy covers take the accent's colour in the dark phone look */
+@utility cover-tint {
+  @media (width < 40rem) {
+    &:where(.dark, .dark *) {
+      filter: hue-rotate(var(--cover-hue)) saturate(1.1);
+    }
+  }
+}
+
+/* The tab bar in the dark phone look: a floating rounded bar above the bottom edge (the safe-area
+   inset keeps it clear of the iPhone's home bar), Log as a round glowing button, and the current tab
+   in the accent with a small glowing dot under it */
+@utility phone-tabbar {
+  &:where(.dark, .dark *) {
+    left: 0.875rem;
+    right: 0.875rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    padding-bottom: 0;
+    border: 0;
+    border-radius: 1.875rem;
+    background: linear-gradient(150deg, rgb(29 32 40 / 0.96), rgb(18 20 25 / 0.96));
+    box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.08), 0 18px 40px rgb(0 0 0 / 0.7);
+  }
+}
+
+@utility phone-tabbar-log {
+  &:where(.dark, .dark *) {
+    border-radius: 9999px;
+    background: linear-gradient(150deg, var(--color-accent-300), var(--color-accent-400) 45%, var(--color-accent-600));
+    box-shadow: 0 0 22px var(--accent-glow), inset 1px 1px 0 rgb(255 255 255 / 0.35), 0 6px 12px rgb(0 0 0 / 0.5);
+  }
+}
+
+@utility phone-tab-on {
+  &:where(.dark, .dark *) {
+    text-shadow: 0 0 10px var(--accent-glow);
+    & svg {
+      filter: drop-shadow(0 0 4px var(--color-accent-400)) drop-shadow(0 0 10px var(--accent-glow));
+    }
+    &::after {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: var(--color-accent-400);
+      box-shadow: 0 0 8px var(--color-accent-400);
+    }
+  }
+}
+
+/* The tracker's bottom padding on phones, so the end of the page clears the floating tab bar (and the
+   resume bar above it, phone-pad-resume). Light mode keeps the padding it had. */
+@utility phone-pad {
+  @media (width < 40rem) {
+    padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+    &:where(.dark, .dark *) {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+  }
+}
+
+@utility phone-pad-resume {
+  @media (width < 40rem) {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+    &:where(.dark, .dark *) {
+      padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+    }
+  }
+}
+
+/* Home's accent colour button (Part 93): a ring of the six colours with a gap, and the current accent
+   as a dot in the middle (a span inside). Glows a little in the dark phone look. */
+@utility accent-orb {
+  background: conic-gradient(
+    var(--color-emerald-400),
+    var(--color-blue-400),
+    var(--color-violet-400),
+    var(--color-pink-400),
+    var(--color-red-400),
+    var(--color-orange-400),
+    var(--color-emerald-400)
+  );
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.15);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 9999px;
+    background: var(--color-white);
+  }
+  &:where(.dark, .dark *) {
+    box-shadow: 0 0 14px var(--accent-glow), 0 6px 14px rgb(0 0 0 / 0.5);
+    &::before {
+      background: linear-gradient(150deg, #262a34, #14161c);
+    }
+  }
+}
+
+/* An accent line or ring glowing in the dark phone look (the This-week ring, the weight line) */
+@utility phone-arc {
+  @media (width < 40rem) {
+    &:where(.dark, .dark *) {
+      filter: drop-shadow(0 0 3px var(--color-accent-400)) drop-shadow(0 0 9px var(--accent-glow));
+    }
+  }
+}
+
+/* History in the dark phone look (Part 94). phone-eyebrow: a short glowing accent bar before a small
+   heading, like the month names. */
+@utility phone-eyebrow {
+  @media (width < 40rem) {
+    &:where(.dark, .dark *)::before {
+      content: '';
+      display: inline-block;
+      width: 1.375rem;
+      height: 3px;
+      margin-right: 0.625rem;
+      border-radius: 3px;
+      vertical-align: middle;
+      background: var(--color-accent-400);
+      box-shadow: 0 0 8px var(--color-accent-400), 0 0 18px var(--accent-glow);
+    }
+  }
+}

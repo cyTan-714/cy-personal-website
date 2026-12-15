@@ -11,7 +11,25 @@ type Props = {
 const RADIUS = 56
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-const trainedDot = 'bg-accent-600 text-white dark:bg-accent-400 dark:text-slate-950'
+// The dial's 60 tick marks around the ring (dark phone look only), a longer one every 5
+const TICKS = Array.from({ length: 60 }, (_, index) => {
+  const angle = (index / 60) * 2 * Math.PI
+  const major = index % 5 === 0
+  const inner = major ? 60.5 : 62
+  return {
+    key: index,
+    major,
+    x1: 66 + inner * Math.cos(angle),
+    y1: 66 + inner * Math.sin(angle),
+    x2: 66 + 65 * Math.cos(angle),
+    y2: 66 + 65 * Math.sin(angle),
+  }
+})
+
+// Each number pressed into the tile in the dark phone look
+const statBox = 'phone-inset max-sm:dark:rounded-2xl max-sm:dark:px-3.5 max-sm:dark:py-3'
+
+const trainedDot = 'bg-accent-600 text-white dark:bg-accent-400 dark:text-slate-950 phone-glow'
 const restDot = 'bg-slate-100 dark:bg-slate-800'
 const laterDot = 'border border-slate-200 dark:border-slate-700'
 const todayRing = 'ring-2 ring-slate-900 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-slate-900'
@@ -49,10 +67,17 @@ export default function ThisWeekTile({ week, today, className }: Props) {
       compact
     >
       {/* Below sm the ring is smaller and the gaps tighter, so the numbers stay beside it, as on desktop */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-5 sm:gap-x-7">
-        <div className="relative size-24 shrink-0 sm:size-33">
+      {/* In the dark phone look (Part 93) the ring becomes a bigger glowing dial with tick marks,
+          centred, with the numbers in pressed-in boxes under it */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-5 sm:gap-x-7 max-sm:dark:flex-col max-sm:dark:items-stretch">
+        <div className="relative size-24 shrink-0 sm:size-33 max-sm:dark:mx-auto max-sm:dark:size-44">
           <svg role="img" aria-label={t('tracker.dashboard.ringLabel', { done: week.sessions, target: week.target })} viewBox="0 0 132 132" className="size-full -rotate-90">
-            <circle cx="66" cy="66" r={RADIUS} fill="none" strokeWidth="12" className="stroke-accent-100 dark:stroke-accent-400/15" />
+            <g aria-hidden="true" className="hidden max-sm:dark:inline">
+              {TICKS.map((tick) => (
+                <line key={tick.key} x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} strokeWidth="1" className={tick.major ? 'stroke-white/30' : 'stroke-white/12'} />
+              ))}
+            </g>
+            <circle cx="66" cy="66" r={RADIUS} fill="none" strokeWidth="12" className="stroke-accent-100 dark:stroke-accent-400/15 max-sm:dark:stroke-black/70 max-sm:dark:[stroke-width:8]" />
             {share > 0 && (
               <circle
                 cx="66"
@@ -63,20 +88,20 @@ export default function ThisWeekTile({ week, today, className }: Props) {
                 strokeLinecap="round"
                 strokeDasharray={CIRCUMFERENCE}
                 strokeDashoffset={CIRCUMFERENCE * (1 - share)}
-                className="stroke-accent-600 dark:stroke-accent-400"
+                className="phone-arc stroke-accent-600 dark:stroke-accent-400 max-sm:dark:[stroke-width:5]"
               />
             )}
           </svg>
           <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-display text-3xl leading-none font-bold text-slate-900 sm:text-4xl dark:text-white">
+            <span className="font-display text-3xl leading-none font-bold text-slate-900 sm:text-4xl dark:text-white max-sm:dark:text-[2.6rem]">
               {week.sessions}
               <span className="text-slate-400 dark:text-slate-500">/{week.target}</span>
             </span>
             <span className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('tracker.dashboard.sessionsWord', { count: week.target })}</span>
           </div>
         </div>
-        <dl className="flex min-w-0 flex-[1_1_8rem] flex-col gap-3 sm:flex-[1_1_11rem] sm:gap-4">
-          <div>
+        <dl className="flex min-w-0 flex-[1_1_8rem] flex-col gap-3 sm:flex-[1_1_11rem] sm:gap-4 max-sm:dark:grid max-sm:dark:grid-cols-2 max-sm:dark:gap-2.5">
+          <div className={statBox}>
             <dt className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.dashboard.lifted')}</dt>
             <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
               <span className="font-display text-xl font-semibold text-slate-900 sm:text-2xl dark:text-white">{formatVolume(week.liftedKg)}</span>
@@ -86,7 +111,7 @@ export default function ThisWeekTile({ week, today, className }: Props) {
           {/* Runs and hikes only show once you've done one this week, so the tile stays as it was for
               members who only lift or climb */}
           {(week.runM ?? 0) + (week.hikeM ?? 0) > 0 && (
-            <div>
+            <div className={`${statBox} max-sm:dark:col-span-2 max-sm:dark:order-last`}>
               <dt className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.dashboard.onFoot')}</dt>
               <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-3">
                 {(week.runM ?? 0) > 0 && (
@@ -107,7 +132,7 @@ export default function ThisWeekTile({ week, today, className }: Props) {
               </dd>
             </div>
           )}
-          <div>
+          <div className={statBox}>
             <dt className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.dashboard.bouldersSent')}</dt>
             <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
               <span className="font-display text-xl font-semibold text-slate-900 sm:text-2xl dark:text-white">{week.sends}</span>

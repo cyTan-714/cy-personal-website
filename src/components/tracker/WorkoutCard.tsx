@@ -28,7 +28,7 @@ export default function WorkoutCard({ workout, starting, disabled, onOpen, onSta
           alt=""
           loading="lazy"
           decoding="async"
-          className={`pointer-events-none absolute inset-y-0 right-0 h-full w-[62%] object-cover mix-blend-lighten [mask-image:linear-gradient(90deg,transparent,black_40%)] ${coverFocus[cover]}`}
+          className={`cover-tint pointer-events-none absolute inset-y-0 right-0 h-full w-[62%] object-cover mix-blend-lighten [mask-image:linear-gradient(90deg,transparent,black_40%)] ${coverFocus[cover]}`}
         />
       ) : (
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="pointer-events-none absolute -right-4 top-1/2 size-40 -translate-y-1/2 -rotate-12 text-white/8">

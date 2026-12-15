@@ -1312,6 +1312,18 @@
       "deleteNo": "保留"
     },
     "dashboard": {
+      "accentButton": "更换主题色",
+      "accentTitle": "主题色",
+      "accentIntro": "整个记录器都会换成这个颜色，在你登录的每台设备上都一样。",
+      "accentSaveError": "颜色没能保存。请检查网络后再试一次。",
+      "accentColours": {
+        "green": "绿色",
+        "blue": "蓝色",
+        "violet": "紫色",
+        "pink": "粉色",
+        "coral": "珊瑚红",
+        "orange": "橙色"
+      },
       "weekEyebrow": "第 {{week}} 周 · {{weekday}}",
       "sessionsThisWeek_other": "本周 {{count}} 次训练。",
       "targetReached_other": "目标达成：已经连续 {{count}} 周。",
@@ -1916,6 +1928,7 @@
     "photoTooBig": "照片请小于 {{kb}} KB。",
     "photoType": "请用 WebP、JPEG 或 PNG 图片。",
     "languageInvalid": "请用 en 或 zh。",
+    "accentColourInvalid": "请从显示的颜色中选一个。",
     "approveFailed": "无法通过这个账号，请再试一次。",
     "alreadyApproved": "这个账号已经通过了。",
     "deleteAccountFailed": "无法删除这个账号，请再试一次。",

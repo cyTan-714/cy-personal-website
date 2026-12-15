@@ -13,7 +13,7 @@ export const iconButton = 'inline-flex size-11 items-center justify-center round
 // The main action on a tracker screen, like Save or Add exercises, in the site's accent colour.
 // accent-700 keeps white text readable on it (accent-600 would be too light).
 export const accentButton =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-700 px-4.5 text-sm font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-700 px-4.5 text-sm font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300 phone-glow'
 
 // Buttons you choose from, like the stats date ranges or the muscle groups: choiceButton
 // on all of them, plus choiceChosen on the chosen ones and choiceIdle on the rest

@@ -25,11 +25,14 @@ export default function Layout() {
   // The env() paddings keep the page clear of a phone's notch when it's turned sideways
   // (index.html's viewport-fit=cover lets the page use the whole screen)
   return (
-    <div className="relative flex min-h-screen flex-col bg-slate-50 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-700 dark:bg-slate-950 dark:text-slate-300">
-      {/* Decoration: a dot pattern behind the top of every page, fading out downwards */}
+    <div
+      className={`relative flex min-h-screen flex-col bg-slate-50 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-700 dark:bg-slate-950 dark:text-slate-300 ${tracker ? 'phone-page' : ''}`}
+    >
+      {/* Decoration: a dot pattern behind the top of every page, fading out downwards. Tracker pages in
+          the dark phone look have the accent glowing there instead (phone-page in index.css). */}
       <div
         aria-hidden="true"
-        className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[28rem] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        className={`dot-grid pointer-events-none absolute inset-x-0 top-0 h-[28rem] [mask-image:linear-gradient(to_bottom,black,transparent)] ${tracker ? 'max-sm:dark:hidden' : ''}`}
       />
       <ScrollToTop />
       <VisitTracker />

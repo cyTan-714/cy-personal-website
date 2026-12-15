@@ -91,13 +91,13 @@ export default function BodyWeightTile({ weight, className }: Props) {
           })}
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="mt-3 h-14 w-full overflow-visible max-sm:hidden"
+          className="mt-3 h-14 w-full overflow-visible max-sm:hidden max-sm:dark:block"
         >
           <path d={area} className="fill-accent-600/10 dark:fill-accent-400/10" />
           <path
             d={line}
             fill="none"
-            className="stroke-accent-600 dark:stroke-accent-400"
+            className="phone-arc stroke-accent-600 dark:stroke-accent-400"
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"

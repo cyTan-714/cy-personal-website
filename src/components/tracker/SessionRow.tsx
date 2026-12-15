@@ -13,6 +13,7 @@ type Props = {
 // bouldering, the title with the day, length or place and who can see it under it, a PR badge when it
 // set a personal record, a run's or hike's route as a small picture, and the session's number on the
 // right (weight lifted, sends, or distance). History and Home's recent sessions share it.
+// In the dark phone look (Part 94) the number is in the accent, glowing.
 export default function SessionRow({ session }: Props) {
   const { t } = useTranslation()
   const records = session.recordCount ?? 0
@@ -53,7 +54,9 @@ export default function SessionRow({ session }: Props) {
           <RouteOutline pieces={session.routeOutline} type={session.type === 'hike' ? 'hike' : 'run'} width={40} height={32} strokeWidth={2.5} className="h-full w-full" />
         </span>
       )}
-      <span className="shrink-0 font-display font-semibold whitespace-nowrap text-slate-900 dark:text-white">{sessionNumber(session)}</span>
+      <span className="phone-glow-text shrink-0 font-display font-semibold whitespace-nowrap text-slate-900 dark:text-white max-sm:dark:text-lg max-sm:dark:text-accent-400">
+        {sessionNumber(session)}
+      </span>
     </Link>
   )
 }

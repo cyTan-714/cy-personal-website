@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import i18n from '../i18n'
 import { ApiError, apiFetch } from '../lib/api'
+import { applyAccent, forgetAccent } from '../lib/accent'
 import { hasChosenLanguage, isLanguage } from '../lib/language'
 import { forgetThisPhone } from '../lib/push'
 import { AuthContext, type AuthState, type User } from './authContext'
@@ -136,6 +137,13 @@ export default function AuthProvider({ children }: Props) {
     return () => i18n.off('languageChanged', onSwitch)
   }, [auth])
 
+  // Your accent colour, from your account, on every device you sign in on (Part 92). Signed out, the
+  // site goes back to green. While checking or offline it keeps what this device remembered.
+  useEffect(() => {
+    if (auth.status === 'signedIn') applyAccent(auth.user.accentColour)
+    else if (auth.status === 'signedOut') forgetAccent()
+  }, [auth])
+
   // useCallback keeps the same function between renders (see useMemo below)
   const signIn = useCallback(async (email: string, password: string) => {
     // A right password gets the login cookie back, and the browser keeps it
@@ -170,7 +178,10 @@ export default function AuthProvider({ children }: Props) {
 
   // useMemo keeps the same object between renders unless something in it changed,
   // so the components that use it don't re-render for nothing
-  const value = useMemo(() => ({ auth, signIn, signOut, refreshUser }), [auth, signIn, signOut, refreshUser])
+  // A PUT that answers like /me (the accent colour) hands its answer here, so nothing asks /me again
+  const updateUser = useCallback((user: User) => setAuth({ status: 'signedIn', user }), [])
+
+  const value = useMemo(() => ({ auth, signIn, signOut, refreshUser, updateUser }), [auth, signIn, signOut, refreshUser, updateUser])
 
   // In React 19 a context can be used directly as its own provider
   return <AuthContext value={value}>{children}</AuthContext>

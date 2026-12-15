@@ -105,7 +105,7 @@ export default function StreakTile({ streak, target, days, thisWeek, className }
           {counts.map((count, index) => (
             <span
               key={index}
-              className={`min-h-0.5 flex-1 rounded-t-[3px] ${index === counts.length - 1 ? 'bg-accent-600 dark:bg-accent-400' : 'bg-slate-300 dark:bg-slate-700'}`}
+              className={`min-h-0.5 flex-1 rounded-t-[3px] ${index === counts.length - 1 ? 'phone-glow bg-accent-600 dark:bg-accent-400' : 'bg-slate-300 dark:bg-slate-700'}`}
               style={{ height: `${(count / highest) * 100}%` }}
             />
           ))}
