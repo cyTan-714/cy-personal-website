@@ -205,6 +205,10 @@ Version numbers are names, not the order we build in.
 
 **Done: the wake-up screen.** While the free server wakes up, members see Pip, our own penguin, squatting a barbell, with "Waking up the server" and a warm-up card that counts Pip's reps (branch wake-up-screen-enhance).
 - Part 86, site, done: Pip is drawn and moved in code, seen from 45 degrees; no images and no packages. A quick sign-in check never shows it, and phones set to reduce motion get a still Pip.
+- Part 87, site, done: the screens share one Pip loader. Home now waits behind the squatting Pip ("Getting your Home ready") until your numbers, weight, workouts and the Community have all answered, then shows everything at once. If the Community or your workouts can't load, Home still shows without them.
+- Part 88, site, done: History waits with Pip scrolling a phone ("Loading your sessions", a card counting pages). Pip can now take any pose, so each screen only says what Pip does.
+- Part 89, site, done: Body weight waits with Pip hopping onto a scale ("Loading your weigh-ins", the reading races, then settles on Pip's own 23.4 kg). The goal page keeps its plain text.
+- Part 90, site, done: the wake-up screen is now Pip's home. Tap the cup, the paper or the plant (or the buttons on the card) and Pip waddles over and drinks, reads or waters it; the card ticks off Pip's morning. With nothing to do, Pip wonders "What should I do now?" and points at things. If the server answers mid-chore, Pip finishes first (2 seconds at most).
 
 **Next:** nothing else planned. Ideas for later: comments from other members on a session.
 

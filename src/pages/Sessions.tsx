@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import OfflineCard from '../components/OfflineCard'
+import PhoneCard from '../components/pip/PhoneCard'
+import PipLoader from '../components/pip/PipLoader'
 import PageHeader from '../components/PageHeader'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
@@ -10,6 +12,7 @@ import SessionRow from '../components/tracker/SessionRow'
 import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
+import { phoneScene } from '../lib/pip/phone'
 import { SESSION_TYPES, getSessions, localDay, type SessionListItem, type SessionType } from '../lib/tracker'
 
 // The API sends this many sessions at a time
@@ -143,11 +146,11 @@ function SessionList({ filter }: { filter: Filter }) {
 
   return (
     <>
+      {/* Pip scrolling a phone until the first sessions arrive */}
       {!sessions && !error && (
-        <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
-          <p>{t('tracker.sessions.loading')}</p>
-          <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
-        </div>
+        <PipLoader scene={phoneScene} viewBox="-40 -58 80 70" title={t('tracker.sessions.loadingTitle')}>
+          <PhoneCard />
+        </PipLoader>
       )}
 
       {sessions?.length === 0 && <NoSessionsCard type={type} />}

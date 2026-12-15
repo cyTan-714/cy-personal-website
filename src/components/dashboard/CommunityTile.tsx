@@ -1,15 +1,10 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { useRefreshOnReturn } from '../../hooks/useRefreshOnReturn'
-import { getFeed, type FeedItem } from '../../lib/feed'
+import { type FeedItem } from '../../lib/feed'
 import { authorPage } from '../../lib/publicTracker'
 import { formatDay, placeName, sessionNumber } from '../../lib/tracker'
 import MemberAvatar from '../publicTracker/MemberAvatar'
 import DashTile from './DashTile'
-
-// How many of the newest shared sessions Home shows
-const SHOWN = 3
 
 const nameLink = 'font-semibold text-slate-900 hover:text-accent-700 hover:underline dark:text-white dark:hover:text-accent-400'
 
@@ -52,34 +47,10 @@ function CommunityRow({ item }: { item: FeedItem }) {
   )
 }
 
-// Home's Community section: the newest sessions anyone shared, and See all for the feed. It loads on its
-// own, so Home still works if it doesn't; then it simply isn't there.
-export default function CommunityTile() {
+// Home's Community section: the newest sessions anyone shared, and See all for the feed. Home loads
+// them (along with everything else) before it shows; if they couldn't load, Home leaves this out.
+export default function CommunityTile({ items }: { items: FeedItem[] }) {
   const { t } = useTranslation()
-  const [items, setItems] = useState<FeedItem[] | null>(null)
-  const [failed, setFailed] = useState(false)
-  // Goes up when you come back to Home after a while, which loads the newest sessions again
-  const [round, setRound] = useState(0)
-
-  useRefreshOnReturn(() => setRound((count) => count + 1))
-
-  useEffect(() => {
-    let cancelled = false
-    getFeed(undefined, SHOWN)
-      .then((page) => {
-        if (cancelled) return
-        setItems(page.sessions)
-        setFailed(false)
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [round])
-
-  if (failed) return null
 
   return (
     <DashTile
@@ -90,9 +61,8 @@ export default function CommunityTile() {
         </Link>
       }
     >
-      {!items && <p className="text-sm text-slate-500 dark:text-slate-400">{t('community.loading')}</p>}
-      {items?.length === 0 && <p className="text-sm leading-relaxed">{t('community.homeEmpty')}</p>}
-      {items && items.length > 0 && (
+      {items.length === 0 && <p className="text-sm leading-relaxed">{t('community.homeEmpty')}</p>}
+      {items.length > 0 && (
         <ul className="-my-3 divide-y divide-slate-100 dark:divide-slate-800">
           {items.map((item) => (
             <CommunityRow key={item.session.id} item={item} />

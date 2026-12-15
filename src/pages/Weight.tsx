@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
+import PipLoader from '../components/pip/PipLoader'
+import ScaleCard from '../components/pip/ScaleCard'
 import { accentButton, rowIconButton, secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
@@ -11,6 +13,7 @@ import PastDayPicker from '../components/tracker/PastDayPicker'
 import WeightChart from '../components/tracker/WeightChart'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { today } from '../lib/pendingSession'
+import { scaleScene } from '../lib/pip/scale'
 import {
   dayLabel,
   daysBetween,
@@ -177,11 +180,11 @@ export default function Weight() {
           {loadError}
         </p>
       )}
+      {/* Pip weighing in until your weigh-ins arrive */}
       {!overview && !loadError && (
-        <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
-          <p>{t('tracker.weight.loading')}</p>
-          <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
-        </div>
+        <PipLoader scene={scaleScene} stillAt={3200} viewBox="-40 -58 80 70" title={t('tracker.weight.loadingTitle')}>
+          <ScaleCard />
+        </PipLoader>
       )}
 
       {overview && (

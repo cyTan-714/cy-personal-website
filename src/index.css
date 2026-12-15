@@ -136,6 +136,15 @@
   color: var(--wake-a);
 }
 
+@utility pip-glow {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--wake-b) 55%, transparent), transparent);
+}
+
+@utility wake-icon {
+  color: var(--wake-a);
+  background: color-mix(in oklab, var(--wake-b) 18%, transparent);
+}
+
 @utility wake-halo {
   background: radial-gradient(closest-side, var(--wake-glow), transparent);
 }

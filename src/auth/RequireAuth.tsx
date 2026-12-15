@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import OfflineCard from '../components/OfflineCard'
 import WakeScreen from '../components/WakeScreen'
@@ -12,8 +12,9 @@ type Props = {
 
 // Wraps pages only you can open, a bit like Laravel's auth middleware on a route.
 // Signed in: shows the page. Signed out: sends you to the sign-in page and remembers
-// where you were going. Still checking (the free server may be waking up): the wake-up screen, Pip the
-// penguin squatting (WakeScreen). Signed in but still waiting for the
+// where you were going. Still checking (the free server may be waking up): the wake-up screen, Pip's
+// home (WakeScreen), and if you set Pip off doing something, Pip finishes it (2 seconds at most) before
+// the page opens. Signed in but still waiting for the
 // owner's approval: the waiting screen instead of the page, so the tracker doesn't even download.
 // Opened with no connection (the installed app in airplane mode): a "you're offline" card, and the page
 // appears by itself once the device is back online.
@@ -22,11 +23,19 @@ export default function RequireAuth({ children }: Props) {
   const { auth, refreshUser } = useAuth()
   const online = useOnline()
   const location = useLocation()
+  const checking = auth.status === 'checking'
+  // Pip is walking to something or doing it on the wake-up screen
+  const [pipBusy, setPipBusy] = useState(false)
 
-  if (auth.status === 'checking') {
-    return (
-      <WakeScreen />
-    )
+  // The check is over but Pip is still busy: wait for Pip, but never more than 2 seconds
+  useEffect(() => {
+    if (checking || !pipBusy) return
+    const timer = setTimeout(() => setPipBusy(false), 2000)
+    return () => clearTimeout(timer)
+  }, [checking, pipBusy])
+
+  if (checking || pipBusy) {
+    return <WakeScreen closing={!checking} onBusyChange={setPipBusy} />
   }
 
   if (auth.status === 'offline') {

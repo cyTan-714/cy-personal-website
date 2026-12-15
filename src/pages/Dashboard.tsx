@@ -8,6 +8,8 @@ import NoWorkoutsCard from '../components/dashboard/NoWorkoutsCard'
 import UpNextCard from '../components/dashboard/UpNextCard'
 import WelcomeCard from '../components/dashboard/WelcomeCard'
 import OfflineCard from '../components/OfflineCard'
+import PipLoader from '../components/pip/PipLoader'
+import RepCard from '../components/pip/RepCard'
 import TrackerTour from '../components/tracker/TrackerTour'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
@@ -15,6 +17,8 @@ import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { usePendingSession } from '../hooks/usePendingSession'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
+import { getFeed, type FeedItem } from '../lib/feed'
+import { penguinScene } from '../lib/penguinRig'
 import {
   dismissWelcome,
   formatDate,
@@ -29,9 +33,14 @@ import { markTourSeen, tourSeen } from '../lib/tour'
 import { upNextWorkout } from '../lib/upNext'
 import { weekLine } from '../lib/weekLine'
 
+// How many of the newest shared sessions the Community tile shows
+const COMMUNITY_SHOWN = 3
+
 // The Home tab: a welcome card for a new member, the workout that's up next (or a way to make one), then your week, streak, body weight, a year of activity,
 // the grade pyramid, records and recent sessions, then the newest sessions from the Community. Your account, the visitor stats and the other
 // tracker pages are under More; the Log tab starts anything else.
+// Home waits for all of it (squatting Pip) and then shows everything at once, instead of filling in
+// piece by piece. Only the numbers must load; workouts and Community just leave their part out if they fail.
 // RequireAuth (in App.tsx) only lets a signed-in user in.
 export default function Dashboard() {
   const { t } = useTranslation()
@@ -39,8 +48,12 @@ export default function Dashboard() {
   // A session still in progress on this device (not saved yet): the resume bar offers it instead of
   // Up next
   const pending = usePendingSession()
-  // Your workouts, for Up next. They load on their own, so Home still works if they don't.
+  // Your workouts, for Up next. If they don't load, Home still works, just without Up next.
   const [workouts, setWorkouts] = useState<WorkoutListItem[] | null>(null)
+  const [workoutsDone, setWorkoutsDone] = useState(false)
+  // The Community tile's sessions; null if they couldn't load (then the tile isn't there)
+  const [community, setCommunity] = useState<FeedItem[] | null>(null)
+  const [communityDone, setCommunityDone] = useState(false)
   // The dashboard's numbers, and the body-weight page's data for the small weight chart
   const [data, setData] = useState<{ dashboard: DashboardData; weight: WeightOverview } | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -87,6 +100,27 @@ export default function Dashboard() {
       .catch(() => {
         // Without them Home just has no Up next; the start sheet says what went wrong
       })
+      .finally(() => {
+        if (!cancelled) setWorkoutsDone(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [attempt])
+
+  useEffect(() => {
+    let cancelled = false
+    getFeed(undefined, COMMUNITY_SHOWN)
+      .then((page) => {
+        if (!cancelled) setCommunity(page.sessions)
+      })
+      .catch(() => {
+        // Home doesn't wait on the Community or show an error for it: the tile is simply left out
+        if (!cancelled) setCommunity(null)
+      })
+      .finally(() => {
+        if (!cancelled) setCommunityDone(true)
+      })
     return () => {
       cancelled = true
     }
@@ -120,6 +154,20 @@ export default function Dashboard() {
 
   function openTour() {
     setSearchParams({ tour: '1' })
+  }
+
+  // Everything has answered once. Coming back later loads it all again in the background, while the
+  // old Home stays on screen; only a first load (or Try again) shows Pip.
+  const ready = data !== null && workoutsDone && communityDone
+  if (!ready && !loadError) {
+    return (
+      <>
+        <meta name="robots" content="noindex" />
+        <PipLoader scene={penguinScene} title={t('tracker.dashboard.loadingTitle')}>
+          <RepCard />
+        </PipLoader>
+      </>
+    )
   }
 
   const dashboard = data?.dashboard ?? null
@@ -156,12 +204,6 @@ export default function Dashboard() {
       {upNext && <UpNextCard workout={upNext} />}
       {!pending && workouts?.length === 0 && <NoWorkoutsCard />}
 
-      {!data && !loadError && (
-        <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
-          <p>{t('tracker.dashboard.loading')}</p>
-          <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
-        </div>
-      )}
       {!data && loadError && !online && <OfflineCard onRetry={retry} />}
       {!data && loadError && online && (
         <div className="flex flex-wrap items-center gap-3">
@@ -177,7 +219,7 @@ export default function Dashboard() {
       {data && <DashboardTiles dashboard={data.dashboard} weight={data.weight} />}
 
       {/* The newest sessions everyone shared, with See all for the Community page */}
-      <CommunityTile />
+      {data && community && <CommunityTile items={community} />}
     </div>
   )
 }
