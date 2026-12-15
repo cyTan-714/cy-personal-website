@@ -41,15 +41,10 @@ export default function TrackerLayout() {
   // The start page (the Log tab) offers to continue or discard the session itself
   const showResume = pending !== null && active !== 'log'
 
-  // On phones the bottom padding keeps the end of the page clear of the fixed bars
+  // On phones the bottom padding keeps the end of the page clear of the fixed bars (phone-pad in
+  // index.css: a little more in dark mode, where the tab bar floats)
   return (
-    <div
-      className={
-        showResume
-          ? 'max-sm:pb-[calc(7.5rem+env(safe-area-inset-bottom))]'
-          : 'max-sm:pb-[calc(3rem+env(safe-area-inset-bottom))]'
-      }
-    >
+    <div className={showResume ? 'phone-pad-resume' : 'phone-pad'}>
       <TabRow active={active} pending={pending} onStart={openSheet} />
       {showResume && <ResumeBar session={pending} />}
       {page}

@@ -4,6 +4,8 @@ import type { WorkoutListItem } from '../../lib/tracker'
 import { workoutLine } from '../../lib/upNext'
 import { accentButton } from '../buttonStyles'
 import { formError } from '../formStyles'
+import CoverArt from '../tracker/CoverArt'
+import { isWorkoutCover } from '../../lib/workoutCovers'
 
 type Props = {
   workout: WorkoutListItem // the one you did longest ago (upNextWorkout)
@@ -14,16 +16,19 @@ export default function UpNextCard({ workout }: Props) {
   const { t } = useTranslation()
   const { start, startingId, error } = useStartSession()
   const starting = startingId !== null
+  const hasCover = isWorkoutCover(workout.cover)
 
   return (
     <div className="max-w-2xl">
       <section
         aria-labelledby="up-next"
-        className="flex items-center gap-3 rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
+        className="phone-slab flex items-center gap-3 rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
       >
+        {/* In the dark phone look a workout with a cover shows it instead of the dumbbell (Part 93) */}
+        {hasCover && <CoverArt cover={workout.cover} className="hidden size-20 shrink-0 rounded-[18px] max-sm:dark:block" />}
         <span
           aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-accent-50 text-accent-700 dark:bg-accent-400/10 dark:text-accent-400"
+          className={`flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-accent-50 text-accent-700 dark:bg-accent-400/10 dark:text-accent-400 ${hasCover ? 'max-sm:dark:hidden' : ''}`}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" />

@@ -19,6 +19,9 @@ export type User = {
   // The site's language for this account, "en" or "zh": the emails come in it. Missing from an API from
   // before Part 75.
   language?: string
+  // The accent colour you picked for the tracker, one of lib/accent's ACCENT_COLOURS. Missing from an
+  // API from before Part 91, which counts as green.
+  accentColour?: string
 }
 
 // Whether this account is let in. Only an explicit false keeps it out, so the site keeps working with
@@ -42,6 +45,8 @@ export type AuthContextValue = {
   signOut: () => Promise<void>
   // Asks the API again who is signed in, for "Check again" on the waiting screen
   refreshUser: () => Promise<void>
+  // Puts an answer that's shaped like /me in place, after a change saved elsewhere (the accent colour)
+  updateUser: (user: User) => void
 }
 
 // A context shares one value with every component inside its provider, without

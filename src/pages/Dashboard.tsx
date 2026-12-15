@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import CommunityTile from '../components/dashboard/CommunityTile'
+import AccentButton from '../components/dashboard/AccentButton'
 import DashboardTiles from '../components/dashboard/DashboardTiles'
 import NoWorkoutsCard from '../components/dashboard/NoWorkoutsCard'
 import UpNextCard from '../components/dashboard/UpNextCard'
@@ -126,6 +127,7 @@ export default function Dashboard() {
     }
   }, [attempt])
 
+
   // RequireAuth already checked this, but TypeScript can't know that, so check
   // again. After this line TypeScript knows auth.user exists.
   if (auth.status !== 'signedIn') {
@@ -187,9 +189,15 @@ export default function Dashboard() {
               })}
             </p>
           )}
-          <h1 className="text-4xl leading-tight font-semibold tracking-tight text-slate-900 md:text-5xl dark:text-white">
-            {t('auth.dashboardTitle', { name: user.displayName ?? user.email })}
-          </h1>
+          {/* The accent colour button sits at the end of the greeting (Part 93) */}
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="min-w-0 text-4xl leading-tight font-semibold tracking-tight text-slate-900 md:text-5xl dark:text-white">
+              {t('auth.dashboardTitle', { name: user.displayName ?? user.email })}
+            </h1>
+            <span className="mt-0.5 md:mt-1.5">
+              <AccentButton />
+            </span>
+          </div>
           <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
             {dashboard ? weekLine(t, dashboard, 'home') : t('auth.dashboardIntro')}
           </p>

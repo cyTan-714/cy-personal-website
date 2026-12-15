@@ -6,6 +6,7 @@ import Dialog from '../Dialog'
 import { accentButton, choiceChosen, choiceIdle, iconButton } from '../buttonStyles'
 import { fieldLabel, textInput } from '../formStyles'
 import { holdSwatch } from './holdColours'
+import { newId } from '../../lib/newId'
 
 type Props = {
   system: GradeSystem
@@ -44,7 +45,7 @@ export default function ProblemDialog({ system, grades, climb, defaultGrade, onS
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     // A new problem gets an id here, when it's logged
-    onSave({ id: climb?.id ?? crypto.randomUUID(), grade, attempts, sent, holdColour, note })
+    onSave({ id: climb?.id ?? newId(), grade, attempts, sent, holdColour, note })
   }
 
   function saveLabel() {

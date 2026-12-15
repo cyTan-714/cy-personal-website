@@ -93,7 +93,8 @@ function useTab(pending: PendingSession | null) {
   }
 }
 
-// Phones: fixed to the bottom of the screen, with Log raised in the middle. The bottom padding of the
+// Phones: fixed to the bottom of the screen, with Log raised in the middle. In dark mode it floats as a
+// rounded bar with a round glowing Log (phone-tabbar in index.css, Part 92). The bottom padding of the
 // safe-area inset keeps the labels clear of the iPhone's home bar (index.html's viewport-fit=cover makes
 // that value work). The comment doesn't spell the class out: Tailwind reads comments too, and a class
 // written with "..." in it becomes a CSS rule the build warns about.
@@ -103,7 +104,7 @@ export function TabBar({ active, pending, onStart }: Props) {
   return (
     <nav
       aria-label={t('tracker.tabs.label')}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden dark:border-slate-800 dark:bg-slate-900/95"
+      className="phone-tabbar fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden dark:border-slate-800 dark:bg-slate-900/95"
     >
       <ul className="grid grid-cols-5 items-end px-1.5 pt-1.5 pb-2">
         {TRACKER_TABS.map((tab) => {
@@ -114,7 +115,7 @@ export function TabBar({ active, pending, onStart }: Props) {
               'flex min-h-13 w-full flex-col items-center justify-end gap-0.5 text-[11px] font-semibold text-slate-900 dark:text-white'
             const content = (
               <>
-                <span className="relative -mt-6.5 flex size-13.5 items-center justify-center rounded-[18px] bg-accent-700 text-white shadow-lg shadow-accent-700/30 dark:bg-accent-400 dark:text-slate-950 dark:shadow-accent-400/20">
+                <span className="phone-tabbar-log relative -mt-6.5 flex size-13.5 items-center justify-center rounded-[18px] bg-accent-700 text-white shadow-lg shadow-accent-700/30 dark:bg-accent-400 dark:text-slate-950 dark:shadow-accent-400/20">
                   <LogIcon size={pending ? 24 : 26} pending={pending} />
                   {pending && (
                     <span className="absolute -top-0.75 -right-0.75 size-3.5 rounded-full border-3 border-white bg-accent-400 dark:border-slate-900 dark:bg-accent-200" />
@@ -144,7 +145,7 @@ export function TabBar({ active, pending, onStart }: Props) {
                 to={to ?? TAB_PATHS[tab]}
                 aria-current={current ? 'page' : undefined}
                 className={`flex min-h-13 flex-col items-center justify-center gap-0.5 text-[11px] ${
-                  current ? 'font-semibold text-accent-700 dark:text-accent-400' : 'font-medium text-slate-500 dark:text-slate-400'
+                  current ? 'phone-tab-on font-semibold text-accent-700 dark:text-accent-400' : 'font-medium text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <TabIcon tab={tab} size={22} pending={pending} />

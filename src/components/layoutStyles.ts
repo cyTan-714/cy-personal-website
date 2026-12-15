@@ -5,7 +5,8 @@ export const labelRow = 'grid gap-2 sm:grid-cols-[11rem_1fr] sm:gap-6'
 
 // The white card ("tile") that boxes and cards use, on the page's soft grey background,
 // without any effect. The screens you type into while you train use it as it is.
-export const plainTile = 'rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+// phone-slab (index.css) turns it into a dark slab in the dark phone look (Part 92).
+export const plainTile = 'rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 phone-slab'
 
 // The same card with reveal, which makes it fade in as it scrolls into view (see @utility
 // reveal in index.css). Fine for reading; on a screen you type into, a card still fading

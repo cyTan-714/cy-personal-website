@@ -26,6 +26,7 @@ import {
   type SetValues,
   type Visibility,
 } from './tracker'
+import { newId } from './newId'
 
 // The session you're logging, kept on this device (in localStorage) until the server has
 // saved it. Closing the page, losing signal or the server being asleep can't lose it.
@@ -268,12 +269,12 @@ export function fromExercise(exercise: Exercise): PendingExercise {
 // The fields a gym session leaves empty
 const noBouldering = { place: null, gradeSystem: null, grading: [], climbs: [], foot: null } satisfies Partial<PendingSession>
 
-// A live session, starting now. crypto.randomUUID() makes the clientId.
+// A live session, starting now. newId() makes the clientId.
 export function startLive(draft: SessionDraft): PendingSession {
   return {
     mode: 'live',
     type: 'gym',
-    clientId: crypto.randomUUID(),
+    clientId: newId(),
     workoutId: draft.workoutId,
     title: draft.title,
     startedAt: new Date().toISOString(),
@@ -318,7 +319,7 @@ export function startPast(workout: { id: number; name: string }): PendingSession
   return {
     mode: 'past',
     type: 'gym',
-    clientId: crypto.randomUUID(),
+    clientId: newId(),
     workoutId: workout.id,
     title: workout.name,
     startedAt: null,
@@ -347,7 +348,7 @@ export function boulderingSession(
   return {
     mode,
     type: 'bouldering',
-    clientId: crypto.randomUUID(),
+    clientId: newId(),
     workoutId: null,
     title: i18n.t('tracker.bouldering.title'),
     startedAt: mode === 'live' ? new Date().toISOString() : null,
@@ -390,7 +391,7 @@ export function footSession(how: PendingFoot['how'], visibility: Visibility): Pe
   return {
     mode: 'past',
     type: 'run',
-    clientId: crypto.randomUUID(),
+    clientId: newId(),
     workoutId: null,
     title: footTitle('run', ''),
     startedAt: null,
