@@ -183,17 +183,11 @@ export default function Dashboard() {
   return (
     <div className="desk-home space-y-8">
       <meta name="robots" content="noindex" />
-      {/* The scene only downloads on wide screens (the picture element picks it by width); otherwise
-          it's an empty transparent pixel. It's decoration, so screen readers skip it. */}
-      <picture>
-        <source media="(min-width: 64rem)" srcSet="/images/home/gym-diorama.webp" />
-        <img
-          src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-          alt=""
-          aria-hidden="true"
-          className="desk-dio hidden"
-        />
-      </picture>
+      {/* The gym scene: a background picture set in index.css (desk-home), the day gym in light mode and
+          the night gym in dark (Part 101). A CSS background only downloads when it's shown, so phones
+          and smaller screens fetch neither, and each theme fetches only its own. It's decoration, so
+          screen readers skip it. */}
+      <div aria-hidden="true" className="desk-dio hidden" />
       <header className="desk-greet flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
           {dashboard && (

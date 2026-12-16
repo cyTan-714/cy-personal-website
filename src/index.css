@@ -868,15 +868,18 @@
       /* small enough that the whole scene fits on the screen under the header, with room around it */
       width: min(48rem, calc((100vh - 8rem) * 1.08));
       max-width: none;
+      aspect-ratio: 1201 / 1110;
       transform: translate(-50%, -50%);
+      background: url('/images/home/gym-diorama.webp') center / contain no-repeat;
       pointer-events: none;
       mask-image:
         linear-gradient(to right, transparent 0, #000 6%, #000 93%, transparent 100%),
         linear-gradient(to bottom, #000 88%, transparent 100%);
       mask-composite: intersect;
     }
+    /* the night gym (Part 101), lit by its own lamps */
     &:where(.dark, .dark *) .desk-dio {
-      filter: brightness(0.82) saturate(0.9);
+      background-image: url('/images/home/gym-diorama-night.webp');
     }
     /* like the generated image: empty space above and below the tiles around the scene */
     & .desk-greet {
