@@ -15,11 +15,12 @@ type Props = {
   onRemove: () => void
 }
 
-// The set number, kg, × and reps columns, shared by the column names and the rows so they line up
-const columns = 'grid grid-cols-[1.75rem_minmax(0,1fr)_1rem_minmax(0,1fr)] items-center gap-1.5'
+// The set number, kg, × and reps columns, shared by the column names and the rows so they line up. On
+// phones (Part 103) a fifth column ticks each set that's filled in.
+const columns = 'log-cols'
 
 const numberField =
-  'h-11 w-full min-w-0 rounded-xl border-0 bg-slate-100 text-center font-display text-lg font-semibold text-slate-900 tabular-nums placeholder:text-slate-400 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:aria-[invalid=true]:ring-red-400'
+  'h-11 w-full min-w-0 rounded-xl border-0 bg-slate-100 phone-inset text-center font-display text-lg font-semibold text-slate-900 tabular-nums placeholder:text-slate-400 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:aria-[invalid=true]:ring-red-400'
 
 // The exercise that's open in a session you're adding afterwards: its sets as kg × reps fields,
 // already filled in from last time, so you only change what was different. Every set you fill in
@@ -68,11 +69,13 @@ export default function PastExercise({ exercise, number, focusOnOpen, onChange, 
         <span>{t('tracker.log.kg')}</span>
         <span />
         <span>{t('tracker.log.reps')}</span>
+        <span className="sm:hidden" />
       </div>
       <ol className="mt-1 space-y-1.5">
         {exercise.sets.map((set, index) => {
           // A set that's filled in must be filled in properly; the wrong field gets a red ring
           const filled = counts('past', set)
+          const ticked = filled && isValidWeight(set.weight) && isValidReps(set.reps)
           return (
             <li key={index} className={columns}>
               <span className="text-center text-sm font-semibold text-slate-500 dark:text-slate-400">{index + 1}</span>
@@ -101,6 +104,18 @@ export default function PastExercise({ exercise, number, focusOnOpen, onChange, 
                 onChange={(event) => changeSet(index, { reps: event.target.value })}
                 className={numberField}
               />
+              {/* Phones: a tick once the set is filled in properly, an empty circle until then */}
+              <span aria-hidden="true" className="flex justify-center sm:hidden">
+                {ticked ? (
+                  <span className="phone-glow flex size-5.5 items-center justify-center rounded-full bg-accent-600 text-white dark:bg-accent-400 dark:text-slate-950">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  </span>
+                ) : (
+                  <span className="size-5.5 rounded-full border-2 border-slate-300 dark:border-slate-600" />
+                )}
+              </span>
             </li>
           )
         })}
@@ -120,13 +135,13 @@ export default function PastExercise({ exercise, number, focusOnOpen, onChange, 
         )}
       </div>
       {/* The quiet links on a row of their own, so the four never wrap into an odd shape on a phone */}
-      <div className="-mt-2 flex flex-wrap items-center gap-x-4">
+      <div className="-mt-2 flex flex-wrap items-center gap-x-4 max-sm:mt-1 max-sm:border-t max-sm:border-slate-900/8 max-sm:dark:border-white/8">
         {exercise.sets.length > 1 && (
           <button type="button" onClick={() => onChange({ ...exercise, sets: exercise.sets.slice(0, -1) })} className={quietLink}>
             {t('tracker.log.removeLastSet')}
           </button>
         )}
-        <button type="button" onClick={() => setConfirmRemove(true)} className={`${quietLink} ml-auto`}>
+        <button type="button" onClick={() => setConfirmRemove(true)} className={`${quietLink} ml-auto max-sm:text-red-700/80 max-sm:dark:text-red-400/80`}>
           {t('tracker.log.removeExerciseShort')}
         </button>
       </div>

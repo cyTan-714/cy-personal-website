@@ -223,6 +223,8 @@ Version numbers are names, not the order we build in.
 - Part 100, site, done: a nicer Activity tile everywhere (Home and public pages, phones to desktop, light and dark). Round dots: rest days pressed in, trained days in the accent (darker for longer, the longest glowing), days without a length outlined, today ringed. Month names sit on each month's first week, weekday names in their own column, no scrollbar (round arrows and a left-edge fade instead), a bold session count, and the day you point at or tap shows in place of the legend.
 - Part 101, site, done: the gym Home has a night gym in dark mode (lamps on, deep shadows) instead of a dimmed day picture. The scene is now a CSS background, so each theme downloads only its own picture and phones download neither.
 - Part 102, site, done: the accent colour picker also closes when you click or tap outside it (the X and Esc still work).
+- Part 103, site, done: a nicer gym log on phones (live and done earlier): solid top and bottom bars, each exercise its own tile, pressed-in kg and reps fields with a tick for each filled-in set, and quieter remove links under a divider. Computers are unchanged.
+- Part 104, site, done: on phones the live log's up-next set is a clay tile edged in the accent (no green box), with pressed-in kg/reps steppers and done sets, like the done-earlier log.
 - Next: the desktop look, still to design.
 
 **Next:** nothing else planned. Ideas for later: comments from other members on a session.

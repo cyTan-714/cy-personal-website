@@ -107,7 +107,7 @@ export default function LiveExercise({ exercise, nextName, focusOnOpen, onChange
     return (
       <div
         onAnimationEnd={clearGlow}
-        className={`rounded-2xl border-[1.5px] border-accent-500 bg-accent-50 p-3 dark:border-accent-400/70 dark:bg-accent-400/10 ${glow}`}
+        className={`phone-current rounded-2xl border-[1.5px] border-accent-500 bg-accent-50 p-3 dark:border-accent-400/70 dark:bg-accent-400/10 ${glow}`}
       >
         <p className="flex items-baseline justify-between gap-2 text-[13px]">
           <span className="font-semibold text-accent-800 dark:text-accent-300">
@@ -269,7 +269,7 @@ export default function LiveExercise({ exercise, nextName, focusOnOpen, onChange
                   aria-pressed={index === changingIndex}
                   aria-label={index === record ? `${label} ${t('tracker.log.record')}` : label}
                   onClick={() => setChanging(index === changingIndex ? null : index)}
-                  className="flex min-h-11 w-full items-center gap-2.5 rounded-xl bg-slate-50 px-3 text-left transition hover:bg-slate-100 aria-pressed:ring-2 aria-pressed:ring-accent-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:aria-pressed:ring-accent-400"
+                  className="phone-inset flex min-h-11 w-full items-center gap-2.5 rounded-xl bg-slate-50 px-3 text-left transition hover:bg-slate-100 aria-pressed:ring-2 aria-pressed:ring-accent-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:aria-pressed:ring-accent-400"
                 >
                   <span className="w-5 shrink-0 text-[15px] font-semibold text-slate-500 dark:text-slate-400">{index + 1}</span>
                   <span className="shrink-0 font-display text-[15px] font-semibold text-slate-900 tabular-nums dark:text-white">
@@ -304,7 +304,7 @@ export default function LiveExercise({ exercise, nextName, focusOnOpen, onChange
         </div>
       )}
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-4">
+      <div className="mt-1 flex flex-wrap items-center gap-x-4 max-sm:mt-3 max-sm:border-t max-sm:border-slate-900/8 max-sm:dark:border-white/8">
         {exercise.sets.length < MAX_SETS && (
           <button type="button" onClick={addSet} className={accentLink}>
             <span aria-hidden="true">+&nbsp;</span>
@@ -316,7 +316,7 @@ export default function LiveExercise({ exercise, nextName, focusOnOpen, onChange
             {t('tracker.log.addNote')}
           </button>
         )}
-        <button type="button" onClick={() => setConfirmRemove(true)} className={`${quietLink} ml-auto`}>
+        <button type="button" onClick={() => setConfirmRemove(true)} className={`${quietLink} ml-auto max-sm:text-red-700/80 max-sm:dark:text-red-400/80`}>
           {t('tracker.log.removeExerciseShort')}
         </button>
       </div>
