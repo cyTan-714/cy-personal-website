@@ -631,19 +631,19 @@
 
 /* The desktop look (Part 96): the private tracker pages from 640px wide get the warm page, thick
    "clay" tiles that float on a ledge and a long soft shadow, and boxes pressed into them, in the
-   porcelain (light) and obsidian (dark) looks. From 1280px the tabs become a rail down the left side.
+   porcelain (light) and obsidian (dark) looks. From 1024px the tabs become a rail down the left side.
    Each rule waits for .phone-page (Layout puts it on tracker pages only), so the website's own pages
    keep their look. */
 @utility desk-page {
   @media (width >= 40rem) {
     :root:not(.dark) & {
       background:
-        radial-gradient(50rem 34rem at 72% 18rem, #fbf6ef, transparent 70%),
-        radial-gradient(40rem 30rem at 10% 90%, #e9e1d6, transparent 70%),
-        #f1ebe3;
+        radial-gradient(50rem 34rem at 72% 18rem, #f7ecdd, transparent 70%),
+        radial-gradient(40rem 30rem at 10% 90%, #e4d4bf, transparent 70%),
+        #efe2d0;
       & > header {
-        border-color: rgb(110 90 70 / 0.1);
-        background: rgb(242 238 232 / 0.8);
+        border-color: rgb(120 86 50 / 0.1);
+        background: rgb(239 226 208 / 0.82);
       }
     }
     &:where(.dark, .dark *) {
@@ -662,12 +662,12 @@
     :root:not(.dark) .phone-page & {
       border-color: rgb(255 255 255 / 0.8) !important;
       border-radius: 1.75rem !important;
-      background: linear-gradient(150deg, #fdfcfa, #f6f3ee 60%, #f0ece5) !important;
+      background: linear-gradient(150deg, #f8eee0, #f2e6d4 60%, #ecdcc6) !important;
       box-shadow:
-        -8px -8px 20px rgb(255 255 255 / 0.85),
-        0 2px 0 #e6e0d7,
-        0 6px 0 #ddd6cb,
-        18px 30px 50px -12px rgb(110 90 70 / 0.3) !important;
+        -8px -8px 20px rgb(255 250 240 / 0.8),
+        0 2px 0 #e2d1b9,
+        0 6px 0 #d6c3a8,
+        18px 30px 50px -12px rgb(120 86 50 / 0.3) !important;
     }
     .phone-page &:where(.dark, .dark *) {
       border-color: rgb(255 255 255 / 0.06) !important;
@@ -687,10 +687,10 @@
     :root:not(.dark) .phone-page & {
       border-color: transparent !important;
       border-radius: 0.9rem;
-      background: #ebe6df !important;
+      background: #e8d9c4 !important;
       box-shadow:
-        inset 3px 4px 8px rgb(110 90 70 / 0.22),
-        inset -3px -3px 7px rgb(255 255 255 / 0.9) !important;
+        inset 3px 4px 8px rgb(120 86 50 / 0.22),
+        inset -3px -3px 7px rgb(255 250 240 / 0.85) !important;
     }
     .phone-page &:where(.dark, .dark *) {
       border-color: transparent !important;
@@ -712,15 +712,21 @@
   }
 }
 
-/* The page's width on tracker pages from 1280px: wider, and clear of the rail on the left */
+/* The page's width on tracker pages from 1024px: wider, and clear of the rail on the left */
 @utility desk-main {
-  @media (width >= 80rem) {
-    max-width: 76rem;
+  @media (width >= 64rem) {
+    max-width: 82rem;
     padding-left: 8.5rem;
+  }
+  /* 1024-1279px (Part 99): full width, a slimmer gutter for the smaller rail */
+  @media (64rem <= width < 80rem) {
+    max-width: none !important;
+    padding-left: 7.25rem !important;
+    padding-right: 1.25rem !important;
   }
 }
 
-/* The tabs (TabRow): a clay pill from 640px, and from 1280px a rail fixed down the left side, each tab
+/* The tabs (TabRow): a clay pill from 640px, and from 1024px a rail fixed down the left side, each tab
    a round raised button with its label under it, the current one pressed in, and Log a round accent
    button (desk-rail-log) */
 @utility desk-rail {
@@ -731,8 +737,8 @@
     }
     :root:not(.dark) & > ul {
       border-color: rgb(255 255 255 / 0.8) !important;
-      background: linear-gradient(150deg, #fdfcfa, #f6f3ee 60%, #f0ece5) !important;
-      box-shadow: -6px -6px 16px rgb(255 255 255 / 0.8), 12px 18px 34px -10px rgb(110 90 70 / 0.28);
+      background: linear-gradient(150deg, #f8eee0, #f2e6d4 60%, #ecdcc6) !important;
+      box-shadow: -6px -6px 16px rgb(255 255 255 / 0.8), 12px 18px 34px -10px rgb(120 86 50 / 0.28);
     }
     &:where(.dark, .dark *) > ul {
       border-color: rgb(255 255 255 / 0.06) !important;
@@ -740,18 +746,19 @@
       box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.07), 0 22px 44px -12px rgb(0 0 0 / 0.7);
     }
     :root:not(.dark) & [aria-current='page'] {
-      background: #ebe6df;
-      box-shadow: inset 3px 4px 8px rgb(110 90 70 / 0.22), inset -3px -3px 7px rgb(255 255 255 / 0.9);
+      background: #e8d9c4;
+      box-shadow: inset 3px 4px 8px rgb(120 86 50 / 0.22), inset -3px -3px 7px rgb(255 250 240 / 0.85);
     }
     &:where(.dark, .dark *) [aria-current='page'] {
       background: #0e1015;
       box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65);
     }
   }
-  @media (width >= 80rem) {
+  @media (width >= 64rem) {
     position: fixed;
     top: 50%;
-    left: 1.75rem;
+    /* beside the content (main is 82rem wide, centred, with an 8.5rem left gutter), next to the gym */
+    left: max(1.5rem, calc(50% - 41rem));
     z-index: 30;
     margin: 0 !important;
     transform: translateY(-50%);
@@ -772,13 +779,22 @@
       font-size: 0.72rem;
     }
   }
+  @media (64rem <= width < 80rem) {
+    left: 1rem;
+    & li > * {
+      width: 4.25rem;
+      min-height: 4rem;
+    }
+  }
 }
 
 @utility desk-rail-log {
-  @media (width >= 80rem) {
+  @media (width >= 64rem) {
+    /* a block-level flex box, so the auto margins centre it in the rail */
+    display: flex !important;
     width: 4rem !important;
     min-height: 4rem !important;
-    margin: 0.2rem auto;
+    margin: 0.2rem auto !important;
     border-radius: 9999px !important;
     color: #fff !important;
     background: linear-gradient(150deg, var(--color-accent-400), var(--color-accent-500) 45%, var(--color-accent-700)) !important;
@@ -792,4 +808,412 @@
       display: none;
     }
   }
+  @media (64rem <= width < 80rem) {
+    width: 3.5rem !important;
+    min-height: 3.5rem !important;
+  }
+}
+
+@utility desk-rest {
+  @media (width >= 40rem) {
+    :root:not(.dark) .phone-page & {
+      background: #e6d6c0;
+      box-shadow: inset 2px 2px 4px rgb(120 86 50 / 0.18), inset -2px -2px 4px rgb(255 255 255 / 0.8);
+    }
+  }
+}
+
+/* Home from 1024px (Part 97): a 12-column grid. The gym scene (desk-dio) stays fixed in the middle of
+   the screen behind the tiles that float around it; the rest of Home follows below. Pieces
+   are placed by their desk-* names (Dashboard and DashboardTiles), and some details step aside on
+   this layout (desk-hide, the second line of Recent sessions, its route pictures) so the scene shows. */
+@utility desk-home {
+  @media (width >= 64rem) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      'w w w w w w w w w w w w'
+      'g g g g d d d d t t t t'
+      'u u u u d d d d t t t t'
+      'u u u u d d d d s s s s'
+      'r r r r d d d d b b b b'
+      'a a a a a a a a p p p p'
+      '. y y y y y . . p p p p'
+      '. . . c c c c c c c c .';
+    column-gap: 1.5rem;
+    row-gap: 2.25rem;
+    & > * {
+      position: relative;
+      z-index: 1;
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+    & > picture {
+      display: contents;
+    }
+    /* the tiles inside DashboardTiles' rows (xl:contents) aren't direct children, so they're lifted
+       above the scene by name too */
+    & :is(.desk-up, .desk-tw, .desk-st, .desk-bw, .desk-rc, .desk-act, .desk-gp, .desk-pr, .desk-com) {
+      position: relative;
+      z-index: 1;
+    }
+    /* Fixed to the screen, so the tiles scroll over it and it's always there behind them. Centred on
+       the page's content (desk-main's left padding is 7rem more than its right). */
+    & .desk-dio {
+      display: block;
+      position: fixed;
+      top: calc(50% + 2.25rem);
+      left: calc(50% + 3.5rem - 57px);
+      z-index: 0;
+      /* small enough that the whole scene fits on the screen under the header, with room around it */
+      width: min(48rem, calc((100vh - 8rem) * 1.08));
+      max-width: none;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      mask-image:
+        linear-gradient(to right, transparent 0, #000 6%, #000 93%, transparent 100%),
+        linear-gradient(to bottom, #000 88%, transparent 100%);
+      mask-composite: intersect;
+    }
+    &:where(.dark, .dark *) .desk-dio {
+      filter: brightness(0.82) saturate(0.9);
+    }
+    /* like the generated image: empty space above and below the tiles around the scene */
+    & .desk-greet {
+      grid-area: g;
+      align-self: start;
+      /* wider and shorter, higher up over the gym's top edge (CY's marked spot) */
+      margin-top: -2.5rem;
+      margin-right: -7.5rem;
+      border: 1px solid rgb(255 255 255 / 0.8);
+      border-radius: 1.75rem;
+      padding: 0.85rem 1.4rem;
+      background: linear-gradient(150deg, #f8eee0, #f2e6d4 60%, #ecdcc6);
+      box-shadow: -8px -8px 20px rgb(255 250 240 / 0.8), 0 2px 0 #e2d1b9, 0 6px 0 #d6c3a8, 18px 30px 50px -12px rgb(120 86 50 / 0.3);
+      & h1 {
+        font-size: 1.9rem;
+      }
+      & p {
+        margin-top: 0.35rem;
+        font-size: 0.9rem;
+      }
+      & p:first-child {
+        margin: 0 0 0.5rem;
+        font-size: 0.72rem;
+      }
+    }
+    &:where(.dark, .dark *) .desk-greet {
+      border-color: rgb(255 255 255 / 0.06);
+      background: linear-gradient(150deg, #1e222b, #15181e 55%, #101217);
+      box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.07), 0 2px 0 #0b0c10, 0 6px 0 #07080b, 0 30px 60px -14px rgb(0 0 0 / 0.75);
+    }
+    & .desk-up {
+      grid-area: u;
+      align-self: center;
+      & > div {
+        max-width: none;
+      }
+      & .desk-cover {
+        display: block;
+        order: 9;
+        width: 5rem;
+        height: 5rem;
+      }
+      & .desk-cover-icon {
+        display: none;
+      }
+    }
+    & .desk-tw {
+      grid-area: t;
+      /* just a little lower than the greeting */
+      margin-top: -1.25rem;
+    }
+    /* Up next, This week and Streak laid out like the generated image (gym-3D-2) */
+    & .desk-up section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 5.5rem;
+      align-items: start;
+      column-gap: 0.75rem;
+      overflow: hidden;
+      padding: 1.4rem 1.5rem;
+      & > div {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      & > div p:nth-child(2) {
+        font-size: 1.6rem;
+        line-height: 1.2;
+      }
+      & > button {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: start;
+        margin-top: 1rem;
+        padding-inline: 1.5rem;
+      }
+      & .desk-cover {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        align-self: center;
+        width: 5.5rem;
+        height: 7rem;
+        margin-right: -0.5rem;
+        border-radius: 1rem;
+        object-fit: cover;
+        mask-image: linear-gradient(to left, #000 55%, transparent);
+      }
+    }
+    & .desk-tw {
+      position: relative;
+      margin-left: -2.5rem;
+      & > div:first-child {
+        min-height: 2.5rem;
+        padding-right: 7.5rem;
+      }
+      /* the ring moves to the top right corner; the numbers sit side by side under the title */
+      & > div:last-child > div:first-child {
+        display: block;
+      }
+      & > div:last-child > div:first-child > div:first-child {
+        position: absolute;
+        top: 1.1rem;
+        right: 1.1rem;
+        width: 6.75rem;
+        height: 6.75rem;
+      }
+      & > div:last-child > div:first-child > div:first-child span.font-display {
+        font-size: 1.6rem;
+      }
+      & > div:last-child > div:first-child > div:first-child span.text-xs {
+        display: none;
+      }
+      & dl {
+        flex-direction: row;
+        gap: 0.6rem;
+        max-width: calc(100% - 7.5rem);
+        & > div {
+          flex: 1 1 0;
+          min-width: 0;
+          padding: 0.55rem 0.75rem;
+        }
+        & dt {
+          font-size: 0.75rem;
+        }
+        & dd > :not(:first-child) {
+          display: none;
+        }
+        & dd > span:first-child {
+          font-size: 1.25rem;
+          white-space: nowrap;
+        }
+      }
+      & ol {
+        margin-top: 1.25rem;
+      }
+    }
+    & .desk-st {
+      justify-self: end;
+      width: 17rem;
+      padding: 1rem 1.25rem !important;
+      & > div:first-child > span {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+      & > div:last-child {
+        margin-top: 0.4rem;
+      }
+      & > div:last-child > div:first-child p span.font-display:first-child {
+        font-size: 1.9rem;
+      }
+      & > div:last-child > div:first-child p span.font-display:not(:first-child) {
+        font-size: 1rem;
+      }
+      & > div:last-child > div:last-child {
+        padding-top: 0.6rem;
+        & > div {
+          height: 1.9rem;
+        }
+      }
+    }
+    & .desk-st {
+      grid-area: s;
+    }
+    & .desk-bw {
+      grid-area: b;
+      justify-self: end;
+      align-self: end;
+      width: 18rem;
+      margin-bottom: 5rem;
+    }
+    & .desk-rc {
+      grid-area: r;
+      align-self: end;
+      margin-bottom: 5rem;
+      & li:nth-child(n + 4),
+      & .desk-row-meta,
+      & .desk-row-route {
+        display: none;
+      }
+      & li a {
+        min-height: 3rem;
+        padding-block: 0.35rem;
+      }
+    }
+    /* Below the scene (Part 98): narrower tiles, staggered like cards on a table */
+    & .desk-act {
+      grid-area: a;
+      /* narrower still (CY): the grid scrolls, starting at the latest weeks, like on phones */
+      width: 76.5%;
+      & .desk-hint {
+        display: none;
+      }
+      & [role='img'] .flex {
+        gap: 2px;
+      }
+      & [role='img'] .w-3 {
+        width: 0.45rem;
+      }
+      & [role='img'] .size-3 {
+        width: 0.45rem;
+        height: 0.45rem;
+      }
+      & [role='img'] .h-3 {
+        height: 0.45rem;
+      }
+    }
+    & .desk-gp {
+      grid-area: y;
+      align-self: start;
+      margin-top: 3rem;
+      & .flex-1 {
+        flex: none;
+      }
+      & [role='img'] {
+        gap: 0.45rem;
+      }
+      & [role='img'] > div {
+        grid-template-columns: 3.25rem minmax(0, 1fr) 1.25rem;
+      }
+      & [role='img'] .h-5 {
+        height: 0.9rem;
+      }
+    }
+    & .desk-pr {
+      grid-area: p;
+      align-self: start;
+      margin-top: 4.5rem;
+    }
+    & .desk-com {
+      grid-area: c;
+      width: 85%;
+      margin-top: -1rem;
+      margin-left: 5rem;
+    }
+    & .desk-list {
+      display: none;
+    }
+    & .desk-postcards {
+      position: relative;
+      display: block;
+      height: 12.5rem;
+      margin-top: 0.5rem;
+    }
+    & .desk-hide {
+      display: none;
+    }
+  }
+  /* 1024-1279px (Part 99): a smaller gym and slimmer side tiles, so the scene still shows */
+  @media (64rem <= width < 80rem) {
+    column-gap: 1rem;
+    & .desk-dio {
+      width: min(38rem, calc((100vh - 8rem) * 1.08));
+      left: calc(50% + 2.9rem - 57px);
+    }
+    & .desk-greet {
+      margin-right: -4rem;
+      & h1 {
+        font-size: 1.6rem;
+      }
+    }
+    & .desk-tw,
+    & .desk-st {
+      margin-left: -1.5rem;
+    }
+    & .desk-tw > div:first-child {
+      padding-right: 6rem;
+    }
+    & .desk-tw > div:last-child > div:first-child > div:first-child {
+      width: 5.5rem;
+      height: 5.5rem;
+    }
+    & .desk-tw dl {
+      max-width: calc(100% - 6rem);
+    }
+    & .desk-st {
+      width: 14.5rem;
+    }
+    & .desk-bw {
+      width: 15rem;
+    }
+    & .desk-up section {
+      grid-template-columns: minmax(0, 1fr) 4.5rem;
+    }
+    & .desk-up .desk-cover {
+      width: 4.5rem;
+      height: 5.75rem;
+    }
+  }
+}
+
+@utility desk-card {
+  position: absolute;
+  top: 0.5rem;
+  width: 32%;
+  border: 1px solid rgb(255 250 240 / 0.85);
+  border-radius: 1.25rem;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(160deg, #f9efe2, #efe2cf);
+  box-shadow: 0 2px 0 #e2d1b9, 14px 22px 34px -10px rgb(120 86 50 / 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  &:nth-child(1) {
+    left: 0;
+    z-index: 1;
+    transform: rotate(-5deg);
+  }
+  &:nth-child(2) {
+    top: 1.4rem;
+    left: 34%;
+    z-index: 3;
+    transform: rotate(2.5deg);
+  }
+  &:nth-child(3) {
+    right: 0;
+    z-index: 2;
+    transform: rotate(-1.5deg);
+  }
+  &:hover,
+  &:focus-within {
+    z-index: 4;
+    transform: translateY(-0.5rem) scale(1.03);
+    box-shadow: 0 2px 0 #e2d1b9, 18px 30px 44px -10px rgb(120 86 50 / 0.45);
+  }
+  &:where(.dark, .dark *) {
+    border-color: rgb(255 255 255 / 0.07);
+    background: linear-gradient(160deg, #242933, #171a21);
+    box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.06), 0 22px 40px -10px rgb(0 0 0 / 0.8);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility desk-tape {
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  width: 3.5rem;
+  height: 1.1rem;
+  border-radius: 0.2rem;
+  background: color-mix(in oklab, var(--color-accent-300) 45%, transparent);
+  transform: translateX(-50%) rotate(-3deg);
 }

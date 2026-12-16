@@ -7,6 +7,7 @@ type Props = {
   activity: Dashboard['activity']
   today: string // today in Malaysia, like "2026-12-03"
   aside?: ReactNode // beside the title instead of the session count, as on the public tracker page
+  className?: string // where it sits on Home
 }
 
 const WEEKS = 52
@@ -33,7 +34,7 @@ function levelOf(day: ActivityDay | undefined) {
 
 // A year of training: one square a day, 52 weeks of columns from Monday to Sunday, darker for
 // longer sessions. Point at a square to read its day above the grid.
-export default function ActivityTile({ activity, today, aside }: Props) {
+export default function ActivityTile({ activity, today, aside, className }: Props) {
   const { t } = useTranslation()
   const [active, setActive] = useState<string | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -77,6 +78,7 @@ export default function ActivityTile({ activity, today, aside }: Props) {
 
   return (
     <DashTile
+      className={className}
       title={t('tracker.dashboard.activity')}
       aside={
         aside ?? (
@@ -87,7 +89,7 @@ export default function ActivityTile({ activity, today, aside }: Props) {
         )
       }
     >
-      <p aria-live="polite" className="min-h-5 text-sm">
+      <p aria-live="polite" className="desk-hint min-h-5 text-sm">
         {active ? describe(active) : <span className="text-slate-500 dark:text-slate-400">{t('tracker.dashboard.activityHint')}</span>}
       </p>
       <div ref={scroller} className="mt-3 overflow-x-auto pb-1">

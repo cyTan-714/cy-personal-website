@@ -91,7 +91,7 @@ export default function BodyWeightTile({ weight, className }: Props) {
           })}
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="mt-3 h-14 w-full overflow-visible max-sm:hidden"
+          className="desk-hide mt-3 h-14 w-full overflow-visible max-sm:hidden"
         >
           <path d={area} className="fill-accent-600/10 dark:fill-accent-400/10" />
           <path
@@ -137,7 +137,7 @@ export default function BodyWeightTile({ weight, className }: Props) {
         <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{t('tracker.dashboard.keepAround', { weight: formatWeight(goal.targetKg) })}</p>
       )}
 
-      <Link to="/dashboard/weight" className={tileLink}>
+      <Link to="/dashboard/weight" className={`${tileLink} desk-hide`}>
         <span className="max-sm:sr-only">
           {t('tracker.dashboard.openWeight')} <span aria-hidden="true">→</span>
         </span>

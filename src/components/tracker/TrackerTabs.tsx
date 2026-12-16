@@ -159,7 +159,7 @@ export function TabBar({ active, pending, onStart }: Props) {
   )
 }
 
-// From 640px wide: a row of tabs at the top of each tracker page, under the site's menu. From 1280px
+// From 640px wide: a row of tabs at the top of each tracker page, under the site's menu. From 1024px
 // it's a rail down the left side of the screen instead, with Log as a round accent button (desk-rail and
 // desk-rail-log in index.css, Part 96).
 export function TabRow({ active, pending, onStart }: Props) {

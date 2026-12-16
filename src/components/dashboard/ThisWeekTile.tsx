@@ -30,7 +30,8 @@ const TICKS = Array.from({ length: 60 }, (_, index) => {
 const statBox = 'phone-inset desk-inset max-sm:rounded-xl max-sm:px-3 max-sm:py-1.5 sm:px-3.5 sm:py-2'
 
 const trainedDot = 'bg-accent-600 text-white dark:bg-accent-400 dark:text-slate-950 phone-glow'
-const restDot = 'bg-slate-100 dark:bg-slate-800'
+// desk-rest: beige, pressed in, on tracker pages from 640px (Part 97)
+const restDot = 'bg-slate-100 dark:bg-slate-800 desk-rest'
 const laterDot = 'border border-slate-200 dark:border-slate-700'
 const todayRing = 'ring-2 ring-slate-900 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-slate-900'
 
@@ -62,7 +63,7 @@ export default function ThisWeekTile({ week, today, className }: Props) {
   return (
     <DashTile
       title={t('tracker.dashboard.thisWeek')}
-      aside={<span className="text-sm text-slate-500 dark:text-slate-400">{range}</span>}
+      aside={<span className="desk-hide text-sm text-slate-500 dark:text-slate-400">{range}</span>}
       className={className}
       compact
     >
