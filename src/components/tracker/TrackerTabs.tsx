@@ -159,12 +159,14 @@ export function TabBar({ active, pending, onStart }: Props) {
   )
 }
 
-// From 640px wide: a row of tabs at the top of each tracker page, under the site's menu
+// From 640px wide: a row of tabs at the top of each tracker page, under the site's menu. From 1024px
+// it's a rail down the left side of the screen instead, with Log as a round accent button (desk-rail and
+// desk-rail-log in index.css, Part 96).
 export function TabRow({ active, pending, onStart }: Props) {
   const { t } = useTranslation()
   const tabOf = useTab(pending)
   return (
-    <nav aria-label={t('tracker.tabs.label')} className="mb-8 hidden sm:block">
+    <nav aria-label={t('tracker.tabs.label')} className="desk-rail mb-8 hidden sm:block">
       <ul className="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
         {TRACKER_TABS.map((tab) => {
           const { to, label } = tabOf(tab)
@@ -174,7 +176,7 @@ export function TabRow({ active, pending, onStart }: Props) {
             : tab === 'log'
               ? 'text-accent-700 hover:bg-accent-50 dark:text-accent-400 dark:hover:bg-accent-400/10'
               : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
-          const tabClass = `inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-medium transition ${colour}`
+          const tabClass = `inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-medium transition ${colour} ${tab === 'log' ? 'desk-rail-log' : ''}`
           const content = (
             <>
               <TabIcon tab={tab} size={18} pending={tab === 'log' ? pending : null} />

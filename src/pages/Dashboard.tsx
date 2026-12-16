@@ -176,10 +176,19 @@ export default function Dashboard() {
   const upNext = !pending && workouts ? upNextWorkout(workouts) : null
   const showWelcome = Boolean(data?.dashboard.showWelcome) && !welcomeClosed
 
+  // From 1024px (desk-home in index.css, Part 97) Home is a grid: the gym scene fixed in the middle with the
+  // greeting, Up next and Recent sessions floating on its left and This week, Streak and Body weight on
+  // its right, then the rest below. The desk-* names on the pieces say where each goes; below 1024px
+  // they mean nothing and Home stays a column.
   return (
-    <div className="space-y-8">
+    <div className="desk-home space-y-8">
       <meta name="robots" content="noindex" />
-      <header className="flex flex-wrap items-end justify-between gap-6">
+      {/* The gym scene: a background picture set in index.css (desk-home), the day gym in light mode and
+          the night gym in dark (Part 101). A CSS background only downloads when it's shown, so phones
+          and smaller screens fetch neither, and each theme fetches only its own. It's decoration, so
+          screen readers skip it. */}
+      <div aria-hidden="true" className="desk-dio hidden" />
+      <header className="desk-greet flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
           {dashboard && (
             <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-accent-700 uppercase dark:text-accent-400">
@@ -209,7 +218,11 @@ export default function Dashboard() {
       )}
       {/* Asked for, it opens at once; Set up my week shows once Home knows you haven't set up */}
       {(tourAsked || (data && showWelcome && tourOpen)) && <TrackerTour setUp={data?.dashboard.setUp ?? true} onClose={closeTour} />}
-      {upNext && <UpNextCard workout={upNext} />}
+      {upNext && (
+        <div className="desk-up">
+          <UpNextCard workout={upNext} />
+        </div>
+      )}
       {!pending && workouts?.length === 0 && <NoWorkoutsCard />}
 
       {!data && loadError && !online && <OfflineCard onRetry={retry} />}
@@ -227,7 +240,7 @@ export default function Dashboard() {
       {data && <DashboardTiles dashboard={data.dashboard} weight={data.weight} />}
 
       {/* The newest sessions everyone shared, with See all for the Community page */}
-      {data && community && <CommunityTile items={community} />}
+      {data && community && <CommunityTile items={community} className="desk-com" />}
     </div>
   )
 }

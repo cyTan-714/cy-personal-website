@@ -22,13 +22,13 @@ export default function UpNextCard({ workout }: Props) {
     <div className="max-w-2xl">
       <section
         aria-labelledby="up-next"
-        className="phone-slab flex items-center gap-3 rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
+        className="phone-slab desk-slab flex items-center gap-3 rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
       >
         {/* On phones (dark and light) a workout with a cover shows it instead of the dumbbell (Part 93) */}
-        {hasCover && <CoverArt cover={workout.cover} className="hidden size-20 shrink-0 rounded-[18px] max-sm:block" />}
+        {hasCover && <CoverArt cover={workout.cover} className="desk-cover hidden size-20 shrink-0 rounded-[18px] max-sm:block" />}
         <span
           aria-hidden="true"
-          className={`flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-accent-50 text-accent-700 dark:bg-accent-400/10 dark:text-accent-400 ${hasCover ? 'max-sm:hidden' : ''}`}
+          className={`flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-accent-50 text-accent-700 dark:bg-accent-400/10 dark:text-accent-400 ${hasCover ? 'desk-cover-icon max-sm:hidden' : ''}`}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" />

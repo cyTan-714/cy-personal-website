@@ -19,7 +19,11 @@ type Props = {
 }
 
 const box =
-  'divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900'
+  'divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900 max-sm:space-y-2.5 max-sm:divide-y-0 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:px-0 max-sm:dark:bg-transparent'
+
+// On phones (Part 103) each exercise is a small tile of its own, in the same clay look as the open one
+const rowTile =
+  'phone-slab max-sm:rounded-[22px] max-sm:border max-sm:border-slate-200 max-sm:bg-white max-sm:px-4 max-sm:py-2.5 max-sm:dark:border-slate-800 max-sm:dark:bg-slate-900'
 
 // The session's other exercises under the open one, to jump between. Live: each one's number (or a
 // tick once every set is done), its name, how far its sets have got, and a PR badge when it beats your
@@ -39,7 +43,7 @@ export default function ExerciseList({ exercises, mode, openIndex, onOpen, addLa
     const record = live && recordSetIndex(mode, exercise) !== -1
     return (
       <li key={exercise.exerciseId}>
-        <button type="button" onClick={() => onOpen(index)} className="flex min-h-14 w-full items-center gap-3 py-1.5 text-left">
+        <button type="button" onClick={() => onOpen(index)} className={`flex min-h-14 w-full items-center gap-3 py-1.5 text-left ${rowTile}`}>
           {!live ? null : done ? (
             <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-700 text-white dark:bg-accent-400 dark:text-slate-950">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">

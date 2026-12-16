@@ -24,7 +24,7 @@ export default function LogHeader({ backTo, onBack, backLabel, title, subtitle, 
   )
 
   return (
-    <header className="sticky top-0 z-30 -mx-4 -mt-6 flex items-center gap-2 border-b border-slate-200 bg-white px-3 pt-2 pb-1.5 sm:static sm:mx-0 sm:mt-0 sm:max-w-2xl sm:rounded-2xl sm:border sm:p-2 dark:border-slate-800 dark:bg-slate-900">
+    <header className="phone-bar sticky top-0 z-30 -mx-4 -mt-6 flex items-center gap-2 border-b border-slate-200 bg-white px-3 pt-2 pb-1.5 sm:static sm:mx-0 sm:mt-0 sm:max-w-2xl sm:rounded-2xl sm:border sm:p-2 dark:border-slate-800 dark:bg-slate-900">
       {onBack ? (
         <button type="button" aria-label={backLabel} onClick={onBack} className={backClass}>
           {arrow}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { rowIconButton } from './buttonStyles'
 
@@ -10,16 +10,26 @@ type Props = {
   sheet?: boolean // on phones, a sheet up from the bottom (as tall as it needs) instead of the whole screen
   bare?: boolean // no title bar: the content draws its own heading and way out (the tour); title still names it
   rise?: boolean // fades and slides up as it opens, unless the visitor asked for less motion
+  closeOnBackdrop?: boolean // a click on the dimmed page around it closes it too (for pickers with nothing to lose)
 }
 
 // A pop-up window over the page, built on the browser's own <dialog> element. Opening it
 // with showModal() gives a lot for free: the page behind can't be clicked or tabbed to,
 // Esc closes it, and focus moves into it. On phones it fills the screen, or slides up from the
 // bottom as a sheet. The parent shows it by rendering it, and closes it by not rendering it any more.
-export default function Dialog({ title, onClose, children, footer, sheet = false, bare = false, rise = false }: Props) {
+export default function Dialog({ title, onClose, children, footer, sheet = false, bare = false, rise = false, closeOnBackdrop = false }: Props) {
   const { t } = useTranslation()
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  // Where the press started: a click only counts as outside when it started and ended outside, so
+  // selecting text inside and letting go outside doesn't close it
+  const pressedOutside = useRef(false)
+
+  // The dialog has no padding and its content fills it, so a press that lands on the <dialog> element
+  // itself is on the dimmed backdrop around it
+  function outside(event: MouseEvent<HTMLDialogElement>) {
+    return event.target === event.currentTarget
+  }
 
   // Open it as soon as it's on the page. Talking to the browser's dialog is outside
   // React, so it happens in an effect.
@@ -37,6 +47,8 @@ export default function Dialog({ title, onClose, children, footer, sheet = false
       aria-label={bare ? title : undefined}
       // After Esc the browser closes the dialog itself, then tells us here
       onClose={onClose}
+      onPointerDown={closeOnBackdrop ? (event) => (pressedOutside.current = outside(event)) : undefined}
+      onClick={closeOnBackdrop ? (event) => pressedOutside.current && outside(event) && onClose() : undefined}
       // open:flex rather than flex: a closed <dialog> has to stay hidden
       className={`m-auto w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-700 shadow-xl backdrop:bg-slate-950/60 open:flex open:flex-col max-sm:max-w-none sm:max-h-[calc(100dvh-4rem)] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 ${
         sheet

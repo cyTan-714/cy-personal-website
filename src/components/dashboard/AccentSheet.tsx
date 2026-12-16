@@ -46,7 +46,7 @@ export default function AccentSheet({ onClose }: Props) {
   }
 
   return (
-    <Dialog sheet title={t('tracker.dashboard.accentTitle')} onClose={onClose}>
+    <Dialog sheet closeOnBackdrop title={t('tracker.dashboard.accentTitle')} onClose={onClose}>
       <p className="text-sm">{t('tracker.dashboard.accentIntro')}</p>
       <div role="radiogroup" aria-label={t('tracker.dashboard.accentTitle')} className="mt-5 mb-2 grid grid-cols-6 gap-1">
         {ACCENT_COLOURS.map((colour) => {

@@ -95,7 +95,7 @@ export default function StreakTile({ streak, target, days, thisWeek, className }
           </p>
         )}
       </div>
-      <p className="mt-3 text-sm leading-relaxed max-sm:hidden">{rule}</p>
+      <p className="desk-hide mt-3 text-sm leading-relaxed max-sm:hidden">{rule}</p>
       <div className="mt-auto pt-4">
         <div
           role="img"
