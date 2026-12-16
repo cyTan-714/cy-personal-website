@@ -628,3 +628,168 @@
     }
   }
 }
+
+/* The desktop look (Part 96): the private tracker pages from 640px wide get the warm page, thick
+   "clay" tiles that float on a ledge and a long soft shadow, and boxes pressed into them, in the
+   porcelain (light) and obsidian (dark) looks. From 1280px the tabs become a rail down the left side.
+   Each rule waits for .phone-page (Layout puts it on tracker pages only), so the website's own pages
+   keep their look. */
+@utility desk-page {
+  @media (width >= 40rem) {
+    :root:not(.dark) & {
+      background:
+        radial-gradient(50rem 34rem at 72% 18rem, #fbf6ef, transparent 70%),
+        radial-gradient(40rem 30rem at 10% 90%, #e9e1d6, transparent 70%),
+        #f1ebe3;
+      & > header {
+        border-color: rgb(110 90 70 / 0.1);
+        background: rgb(242 238 232 / 0.8);
+      }
+    }
+    &:where(.dark, .dark *) {
+      background:
+        radial-gradient(60rem 30rem at 75% 8rem, color-mix(in oklab, var(--color-accent-400) 14%, transparent), transparent 70%),
+        #0b0d12;
+      & > header {
+        background: rgb(11 13 18 / 0.8);
+      }
+    }
+  }
+}
+
+@utility desk-slab {
+  @media (width >= 40rem) {
+    :root:not(.dark) .phone-page & {
+      border-color: rgb(255 255 255 / 0.8) !important;
+      border-radius: 1.75rem !important;
+      background: linear-gradient(150deg, #fdfcfa, #f6f3ee 60%, #f0ece5) !important;
+      box-shadow:
+        -8px -8px 20px rgb(255 255 255 / 0.85),
+        0 2px 0 #e6e0d7,
+        0 6px 0 #ddd6cb,
+        18px 30px 50px -12px rgb(110 90 70 / 0.3) !important;
+    }
+    .phone-page &:where(.dark, .dark *) {
+      border-color: rgb(255 255 255 / 0.06) !important;
+      border-radius: 1.75rem !important;
+      background: linear-gradient(150deg, #1e222b, #15181e 55%, #101217) !important;
+      box-shadow:
+        inset 1px 1px 0 rgb(255 255 255 / 0.07),
+        0 2px 0 #0b0c10,
+        0 6px 0 #07080b,
+        0 30px 60px -14px rgb(0 0 0 / 0.75) !important;
+    }
+  }
+}
+
+@utility desk-inset {
+  @media (width >= 40rem) {
+    :root:not(.dark) .phone-page & {
+      border-color: transparent !important;
+      border-radius: 0.9rem;
+      background: #ebe6df !important;
+      box-shadow:
+        inset 3px 4px 8px rgb(110 90 70 / 0.22),
+        inset -3px -3px 7px rgb(255 255 255 / 0.9) !important;
+    }
+    .phone-page &:where(.dark, .dark *) {
+      border-color: transparent !important;
+      border-radius: 0.9rem;
+      background: #0e1015 !important;
+      box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65) !important;
+    }
+  }
+}
+
+@utility desk-glow {
+  @media (width >= 40rem) {
+    :root:not(.dark) .phone-page & {
+      box-shadow: 0 10px 22px -6px color-mix(in oklab, var(--color-accent-500) 60%, transparent) !important;
+    }
+    .phone-page &:where(.dark, .dark *) {
+      box-shadow: 0 0 18px var(--accent-glow) !important;
+    }
+  }
+}
+
+/* The page's width on tracker pages from 1280px: wider, and clear of the rail on the left */
+@utility desk-main {
+  @media (width >= 80rem) {
+    max-width: 76rem;
+    padding-left: 8.5rem;
+  }
+}
+
+/* The tabs (TabRow): a clay pill from 640px, and from 1280px a rail fixed down the left side, each tab
+   a round raised button with its label under it, the current one pressed in, and Log a round accent
+   button (desk-rail-log) */
+@utility desk-rail {
+  @media (width >= 40rem) {
+    & > ul {
+      border-radius: 1.5rem !important;
+      padding: 0.4rem !important;
+    }
+    :root:not(.dark) & > ul {
+      border-color: rgb(255 255 255 / 0.8) !important;
+      background: linear-gradient(150deg, #fdfcfa, #f6f3ee 60%, #f0ece5) !important;
+      box-shadow: -6px -6px 16px rgb(255 255 255 / 0.8), 12px 18px 34px -10px rgb(110 90 70 / 0.28);
+    }
+    &:where(.dark, .dark *) > ul {
+      border-color: rgb(255 255 255 / 0.06) !important;
+      background: linear-gradient(150deg, #1e222b, #15181e 55%, #101217) !important;
+      box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.07), 0 22px 44px -12px rgb(0 0 0 / 0.7);
+    }
+    :root:not(.dark) & [aria-current='page'] {
+      background: #ebe6df;
+      box-shadow: inset 3px 4px 8px rgb(110 90 70 / 0.22), inset -3px -3px 7px rgb(255 255 255 / 0.9);
+    }
+    &:where(.dark, .dark *) [aria-current='page'] {
+      background: #0e1015;
+      box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65);
+    }
+  }
+  @media (width >= 80rem) {
+    position: fixed;
+    top: 50%;
+    left: 1.75rem;
+    z-index: 30;
+    margin: 0 !important;
+    transform: translateY(-50%);
+    & > ul {
+      flex-direction: column;
+      gap: 0.5rem;
+      border-radius: 1.75rem !important;
+      padding: 0.6rem !important;
+    }
+    & li > * {
+      width: 4.75rem;
+      min-height: 4.5rem;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.3rem;
+      border-radius: 1.1rem;
+      padding: 0.5rem;
+      font-size: 0.72rem;
+    }
+  }
+}
+
+@utility desk-rail-log {
+  @media (width >= 80rem) {
+    width: 4rem !important;
+    min-height: 4rem !important;
+    margin: 0.2rem auto;
+    border-radius: 9999px !important;
+    color: #fff !important;
+    background: linear-gradient(150deg, var(--color-accent-400), var(--color-accent-500) 45%, var(--color-accent-700)) !important;
+    box-shadow: 0 12px 26px -6px color-mix(in oklab, var(--color-accent-500) 65%, transparent) !important;
+    &:where(.dark, .dark *) {
+      color: var(--color-slate-950) !important;
+      background: linear-gradient(150deg, var(--color-accent-300), var(--color-accent-400) 45%, var(--color-accent-600)) !important;
+      box-shadow: 0 0 22px var(--accent-glow), inset 1px 1px 0 rgb(255 255 255 / 0.35) !important;
+    }
+    & > span[aria-hidden] {
+      display: none;
+    }
+  }
+}

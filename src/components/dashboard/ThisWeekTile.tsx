@@ -27,7 +27,7 @@ const TICKS = Array.from({ length: 60 }, (_, index) => {
 })
 
 // Each number pressed into the tile in the phone look (dark and light), compact so the tile keeps its light-mode height
-const statBox = 'phone-inset max-sm:rounded-xl max-sm:px-3 max-sm:py-1.5'
+const statBox = 'phone-inset desk-inset max-sm:rounded-xl max-sm:px-3 max-sm:py-1.5 sm:px-3.5 sm:py-2'
 
 const trainedDot = 'bg-accent-600 text-white dark:bg-accent-400 dark:text-slate-950 phone-glow'
 const restDot = 'bg-slate-100 dark:bg-slate-800'

@@ -26,19 +26,20 @@ export default function Layout() {
   // (index.html's viewport-fit=cover lets the page use the whole screen)
   return (
     <div
-      className={`relative flex min-h-screen flex-col bg-slate-50 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-700 dark:bg-slate-950 dark:text-slate-300 ${tracker ? 'phone-page' : ''}`}
+      className={`relative flex min-h-screen flex-col bg-slate-50 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-700 dark:bg-slate-950 dark:text-slate-300 ${tracker ? 'phone-page desk-page' : ''}`}
     >
-      {/* Decoration: a dot pattern behind the top of every page, fading out downwards. Tracker pages on
-          phones have the accent glowing there instead (phone-page in index.css). */}
+      {/* Decoration: a dot pattern behind the top of every page, fading out downwards. Tracker pages
+          have the accent glowing there on phones (phone-page in index.css) and a warm page from 640px
+          (desk-page) instead. */}
       <div
         aria-hidden="true"
-        className={`dot-grid pointer-events-none absolute inset-x-0 top-0 h-[28rem] [mask-image:linear-gradient(to_bottom,black,transparent)] ${tracker ? 'max-sm:hidden' : ''}`}
+        className={`dot-grid pointer-events-none absolute inset-x-0 top-0 h-[28rem] [mask-image:linear-gradient(to_bottom,black,transparent)] ${tracker ? 'hidden' : ''}`}
       />
       <ScrollToTop />
       <VisitTracker />
       <Navbar />
       {/* relative lifts the page above the dot pattern */}
-      <main className={`relative mx-auto w-full max-w-5xl flex-1 px-6 py-12 ${tracker ? 'max-sm:px-4 max-sm:pt-6' : ''}`}>
+      <main className={`relative mx-auto w-full max-w-5xl flex-1 px-6 py-12 ${tracker ? 'desk-main max-sm:px-4 max-sm:pt-6' : ''}`}>
         {/* The page that matches the current URL appears here. Suspense shows "Loading…" while a page
             that downloads on first use is on its way; the boundary catches one that fails. */}
         {/* "You're offline" while there's no connection, then "Back online" */}

@@ -156,7 +156,7 @@ export default function Members() {
             <h2 id="members-approved" className={sectionHeading}>
               {t('accounts.members.approved', { count: list.approved.length })}
             </h2>
-            <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-4 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+            <ul className="desk-slab divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-4 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
               {list.approved.map((member) => (
                 <li key={member.id} className="flex min-h-15 items-center gap-3 py-2.5">
                   <MemberAvatar name={member.displayName} avatar={member.avatar} />

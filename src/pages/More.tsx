@@ -41,7 +41,7 @@ function Icon({ children }: { children: ReactNode }) {
 // One white card of links, each a row with an icon, a title, a line about it and an arrow
 function LinkList({ rows }: { rows: Row[] }) {
   return (
-    <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+    <ul className="desk-slab divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
       {rows.map((row) => (
         <li key={row.to ?? row.title}>
           <RowLink row={row} />
@@ -379,7 +379,7 @@ export default function More() {
         <h2 id="more-site" className={sectionHeading}>
           {t('tracker.more.site')}
         </h2>
-        <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+        <ul className="desk-slab divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
           {siteLinks.map((link) => (
             <li key={link.to}>
               <Link

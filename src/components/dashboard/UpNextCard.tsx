@@ -22,7 +22,7 @@ export default function UpNextCard({ workout }: Props) {
     <div className="max-w-2xl">
       <section
         aria-labelledby="up-next"
-        className="phone-slab flex items-center gap-3 rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
+        className="phone-slab desk-slab flex items-center gap-3 rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
       >
         {/* On phones (dark and light) a workout with a cover shows it instead of the dumbbell (Part 93) */}
         {hasCover && <CoverArt cover={workout.cover} className="hidden size-20 shrink-0 rounded-[18px] max-sm:block" />}

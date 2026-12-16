@@ -175,7 +175,7 @@ function SessionList({ filter }: { filter: Filter }) {
               )}
             </h2>
             {/* On phones (dark and light) each session is its own floating tile (Part 94) */}
-            <ul className="mt-1.5 divide-y divide-slate-100 rounded-[18px] border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900 max-sm:space-y-3 max-sm:divide-y-0 max-sm:border-0 max-sm:bg-transparent max-sm:px-0">
+            <ul className="desk-slab mt-1.5 divide-y divide-slate-100 rounded-[18px] border border-slate-200 bg-white px-3 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900 max-sm:space-y-3 max-sm:divide-y-0 max-sm:border-0 max-sm:bg-transparent max-sm:px-0">
               {month.sessions.map((session) => (
                 <li key={session.id} className="phone-slab max-sm:border max-sm:px-3">
                   <SessionRow session={session} />
