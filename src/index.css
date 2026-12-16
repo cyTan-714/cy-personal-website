@@ -1064,22 +1064,6 @@
       grid-area: a;
       /* narrower still (CY): the grid scrolls, starting at the latest weeks, like on phones */
       width: 76.5%;
-      & .desk-hint {
-        display: none;
-      }
-      & [role='img'] .flex {
-        gap: 2px;
-      }
-      & [role='img'] .w-3 {
-        width: 0.45rem;
-      }
-      & [role='img'] .size-3 {
-        width: 0.45rem;
-        height: 0.45rem;
-      }
-      & [role='img'] .h-3 {
-        height: 0.45rem;
-      }
     }
     & .desk-gp {
       grid-area: y;
@@ -1216,4 +1200,47 @@
   border-radius: 0.2rem;
   background: color-mix(in oklab, var(--color-accent-300) 45%, transparent);
   transform: translateX(-50%) rotate(-3deg);
+}
+
+/* The Activity tile's dots (Part 100), every size: rest days pressed in, trained days slightly raised,
+   the longest with a soft glow; the grid's scrollbar hidden and its left edge fading while there's
+   more to the left; round clay arrows beside it */
+@utility act-rest {
+  background: #e5d4bc;
+  box-shadow: inset 1.5px 1.5px 2.5px rgb(120 86 50 / 0.25), inset -1px -1px 2px rgb(255 255 255 / 0.6);
+  &:where(.dark, .dark *) {
+    background: #151820;
+    box-shadow: inset 1.5px 1.5px 2.5px rgb(0 0 0 / 0.7), inset -1px -1px 1.5px rgb(255 255 255 / 0.04);
+  }
+}
+
+@utility act-on {
+  box-shadow: inset 1px 1px 1.5px rgb(255 255 255 / 0.45), 0 2px 4px rgb(120 86 50 / 0.22);
+  &:where(.dark, .dark *) {
+    box-shadow: inset 1px 1px 1.5px rgb(255 255 255 / 0.25), 0 0 8px color-mix(in oklab, var(--color-accent-500) 45%, transparent);
+  }
+}
+
+@utility act-max {
+  box-shadow: inset 1px 1px 1.5px rgb(255 255 255 / 0.4), 0 0 10px color-mix(in oklab, var(--color-accent-500) 65%, transparent);
+}
+
+@utility act-scroll {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility act-fade {
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+}
+
+@utility act-arrow {
+  background: #efe0cb;
+  box-shadow: inset 1px 1px 2px #fff, 0 2px 4px rgb(120 86 50 / 0.2);
+  &:where(.dark, .dark *) {
+    background: #222733;
+    box-shadow: inset 1px 1px 1px rgb(255 255 255 / 0.08), 0 2px 5px rgb(0 0 0 / 0.5);
+  }
 }
