@@ -222,6 +222,7 @@ Version numbers are names, not the order we build in.
 - Part 99, site, done: the gym Home and the side rail now start at 1024px instead of 1280px. Between 1024 and 1279px the gym is smaller, the rail slimmer and the side tiles narrower, so the scene still shows. Also tuned to the generated reference: warm beige tiles, the rail beside the tiles, more space around them, and Up next, This week, Streak and the greeting laid out like it.
 - Part 100, site, done: a nicer Activity tile everywhere (Home and public pages, phones to desktop, light and dark). Round dots: rest days pressed in, trained days in the accent (darker for longer, the longest glowing), days without a length outlined, today ringed. Month names sit on each month's first week, weekday names in their own column, no scrollbar (round arrows and a left-edge fade instead), a bold session count, and the day you point at or tap shows in place of the legend.
 - Part 101, site, done: the gym Home has a night gym in dark mode (lamps on, deep shadows) instead of a dimmed day picture. The scene is now a CSS background, so each theme downloads only its own picture and phones download neither.
+- Part 102, site, done: the accent colour picker also closes when you click or tap outside it (the X and Esc still work).
 - Next: the desktop look, still to design.
 
 **Next:** nothing else planned. Ideas for later: comments from other members on a session.
