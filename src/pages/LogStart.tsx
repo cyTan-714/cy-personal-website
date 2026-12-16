@@ -34,17 +34,22 @@ export default function LogStart() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="relative space-y-8 max-sm:space-y-6">
       <meta name="robots" content="noindex" />
+      {/* Phones (Part 105): the gym scene peeks in behind the heading, day or night with the theme */}
+      <div aria-hidden="true" className="start-hero hidden" />
+      {/* ...so on phones the heading wraps beside it */}
+      <div className="start-head relative">
       <PageHeader
         eyebrow={
-          <p className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
+          <p className="relative font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase max-sm:text-sm max-sm:text-accent-700 dark:text-slate-400 max-sm:dark:text-accent-400">
             {t('tracker.log.newSession')}
           </p>
         }
         title={t('tracker.log.startTitle')}
         intro={t('tracker.log.startIntro')}
       />
+      </div>
 
       {pending ? (
         <section aria-labelledby="pending-title" className={`${tile} max-w-2xl p-6`}>
@@ -78,7 +83,7 @@ export default function LogStart() {
           )}
         </section>
       ) : (
-        <div className="max-w-xl rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="max-w-xl rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:dark:bg-transparent">
           <StartChoices headingLevel={2} />
         </div>
       )}

@@ -1296,3 +1296,138 @@
     }
   }
 }
+
+/* "What are we logging?" and the Start a session sheet on phones (Part 105) */
+@utility start-seg {
+  @media (width < 40rem) {
+    gap: 0.4rem;
+    padding: 0.35rem;
+    border-radius: 999px;
+    :root:not(.dark) & {
+      background: linear-gradient(150deg, #fdfcfa, #f2eee8);
+      box-shadow:
+        -5px -5px 12px rgb(255 255 255 / 0.85),
+        8px 10px 22px -6px rgb(110 90 70 / 0.22),
+        inset 1px 1px 0 #fff;
+    }
+    &:where(.dark, .dark *) {
+      background: linear-gradient(150deg, #1c1f27, #101217);
+      box-shadow:
+        inset 1px 1px 0 rgb(255 255 255 / 0.07),
+        0 12px 26px -8px rgb(0 0 0 / 0.6);
+    }
+  }
+}
+@utility start-seg-btn {
+  @media (width < 40rem) {
+    min-height: 3.25rem !important;
+    border-radius: 999px !important;
+    font-size: 1.0625rem !important;
+    &[aria-pressed='true'] {
+      background: var(--color-accent-600) !important;
+      color: #fff !important;
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.25),
+        0 8px 18px -6px color-mix(in srgb, var(--color-accent-600) 70%, transparent) !important;
+    }
+    &[aria-pressed='true']:where(.dark, .dark *) {
+      background: var(--color-accent-500) !important;
+      color: #fff !important;
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.25),
+        0 0 20px -4px color-mix(in srgb, var(--color-accent-400) 60%, transparent) !important;
+    }
+    &[aria-pressed='false'] {
+      color: rgb(30 41 59);
+    }
+    &[aria-pressed='false']:where(.dark, .dark *) {
+      color: rgb(226 232 240);
+    }
+  }
+}
+@utility start-tile {
+  @media (width < 40rem) {
+    min-height: 4.75rem;
+    padding: 0.7rem 0.8rem;
+    border-width: 1px;
+    border-style: solid;
+  }
+}
+/* the workout up next: edged and lit in the accent */
+@utility start-next {
+  @media (width < 40rem) {
+    :root:not(.dark) & {
+      border: 2px solid var(--color-accent-500) !important;
+      background: linear-gradient(150deg, color-mix(in srgb, var(--color-accent-50) 70%, #fdfcfa), #f4f1ec) !important;
+      box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-accent-600) 55%, transparent) !important;
+    }
+    &:where(.dark, .dark *) {
+      border: 2px solid var(--color-accent-500) !important;
+      background: linear-gradient(150deg, color-mix(in srgb, var(--color-accent-400) 12%, #1c1f27), #101217) !important;
+      box-shadow: 0 0 22px -6px color-mix(in srgb, var(--color-accent-400) 55%, transparent) !important;
+    }
+  }
+}
+/* runs and hikes: one tile on phones holding its heading, hint and two ways in; plain from sm up */
+@utility start-group {
+  @media (width >= 40rem) {
+    display: contents;
+  }
+  @media (width < 40rem) {
+    display: block;
+    margin-top: 1.5rem;
+    padding: 0.8rem 0.8rem 0.85rem;
+    border-width: 1px;
+    border-style: solid;
+  }
+}
+@utility start-info {
+  @media (width >= 40rem) {
+    display: contents;
+  }
+  @media (width < 40rem) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+@utility start-sub {
+  @media (width < 40rem) {
+    min-height: 4rem;
+    padding: 0.55rem 0.6rem 0.55rem 0.95rem;
+    border-radius: 1.125rem;
+  }
+}
+/* on the start page, only the title makes room for the gym beside it */
+@utility start-head {
+  @media (width < 40rem) {
+    & h1 {
+      padding-right: 7.5rem;
+    }
+    /* the phone page look tints every header for the app's top bar; this one is the page title */
+    & header {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      box-shadow: none !important;
+      border: 0 !important;
+    }
+  }
+}
+/* the gym scene behind the start page's heading */
+@utility start-hero {
+  @media (width < 40rem) {
+    display: block !important;
+    position: absolute;
+    top: 2rem;
+    right: -0.75rem;
+    width: 7.75rem;
+    aspect-ratio: 1201 / 1110;
+    margin: 0 !important;
+    pointer-events: none;
+    background: url('/images/home/gym-diorama.webp') center / contain no-repeat;
+    z-index: 1;
+    &:where(.dark, .dark *) {
+      background-image: url('/images/home/gym-diorama-night.webp');
+    }
+  }
+}

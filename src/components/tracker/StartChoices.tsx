@@ -5,6 +5,7 @@ import { useStartSession } from '../../hooks/useStartSession'
 import { getPlaces, getWorkouts, placeName, type PlaceListItem, type WorkoutListItem } from '../../lib/tracker'
 import { placeLine, recentPlaces, startOrder, workoutLine } from '../../lib/upNext'
 import { formError } from '../formStyles'
+import CoverArt from './CoverArt'
 import PlaceChooser from './PlaceChooser'
 import WorkoutChooser from './WorkoutChooser'
 
@@ -22,7 +23,12 @@ const PLACES_SHOWN = 2
 
 const groupHeading =
   'mt-5 mb-1 flex items-center gap-2 font-sans text-xs font-semibold tracking-[0.06em] text-slate-500 uppercase dark:text-slate-400'
-const row = 'flex min-h-15 w-full items-center gap-3 py-2 text-left text-slate-900 disabled:cursor-wait dark:text-white'
+// On phones (Part 105) each choice is a clay tile of its own with a picture on the left (start-tile)
+const row =
+  'start-tile phone-slab flex min-h-15 w-full items-center gap-3 py-2 text-left text-slate-900 disabled:cursor-wait dark:text-white'
+// A run or hike's two ways in: on phones, rows pressed into the runs and hikes tile
+const subRow =
+  'start-sub phone-inset flex min-h-15 w-full items-center gap-3 py-2 text-left text-slate-900 disabled:cursor-wait dark:text-white'
 const moreRow =
   'flex min-h-13 w-full items-center gap-3 text-left text-[15px] font-semibold text-accent-700 hover:text-accent-800 dark:text-accent-400 dark:hover:text-accent-300'
 
@@ -48,6 +54,22 @@ function WhenIcon({ when }: { when: When }) {
   )
 }
 
+// Phones only: the square picture at the start of a row, pressed into the tile
+function RowIcon({ tone, children }: { tone: 'place' | 'foot'; children: ReactNode }) {
+  const colour = tone === 'place' ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-400'
+  return (
+    <span aria-hidden="true" className={`phone-inset hidden size-13 shrink-0 items-center justify-center rounded-2xl max-sm:flex ${colour}`}>
+      {children}
+    </span>
+  )
+}
+
+const mountain = (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+  </svg>
+)
+
 // The round button at the end of a row: solid green for the workout up next, pale for the rest,
 // amber for a place
 function RowAction({ kind, when }: { kind: 'next' | 'gym' | 'place'; when: When }) {
@@ -57,7 +79,7 @@ function RowAction({ kind, when }: { kind: 'next' | 'gym' | 'place'; when: When 
     place: 'bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300',
   }[kind]
   return (
-    <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-full ${colour}`}>
+    <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-full max-sm:size-10 ${kind === 'next' ? 'phone-glow' : ''} ${colour}`}>
       <WhenIcon when={when} />
     </span>
   )
@@ -134,7 +156,7 @@ export default function StartChoices({ headingLevel }: Props) {
 
   function item(key: string | number, children: ReactNode) {
     return (
-      <li key={key} className="border-t border-slate-100 dark:border-slate-800">
+      <li key={key} className="border-t border-slate-100 dark:border-slate-800 max-sm:border-0">
         {children}
       </li>
     )
@@ -142,14 +164,14 @@ export default function StartChoices({ headingLevel }: Props) {
 
   return (
     <div>
-      <div role="group" aria-label={t('tracker.start.when')} className="grid grid-cols-2 gap-1 rounded-[14px] bg-slate-100 p-1 dark:bg-slate-800">
+      <div role="group" aria-label={t('tracker.start.when')} className="start-seg grid grid-cols-2 gap-1 rounded-[14px] bg-slate-100 p-1 dark:bg-slate-800">
         {(['now', 'earlier'] as const).map((option) => (
           <button
             key={option}
             type="button"
             aria-pressed={when === option}
             onClick={() => setWhen(option)}
-            className={`min-h-10 rounded-[10px] text-sm transition ${
+            className={`start-seg-btn min-h-10 rounded-[10px] text-sm transition ${
               when === option
                 ? 'bg-white font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white'
                 : 'font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -159,8 +181,12 @@ export default function StartChoices({ headingLevel }: Props) {
           </button>
         ))}
       </div>
-      <p className="mt-1.5 px-0.5 text-[13px] text-slate-500 dark:text-slate-400">
-        {when === 'now' ? t('tracker.start.nowHint') : t('tracker.start.earlierHint')}
+      <p className="mt-1.5 flex gap-2 px-0.5 text-[13px] text-slate-500 max-sm:mt-3 max-sm:px-1.5 max-sm:text-sm dark:text-slate-400">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-px hidden shrink-0 max-sm:block">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>{when === 'now' ? t('tracker.start.nowHint') : t('tracker.start.earlierHint')}</span>
       </p>
 
       {(loadError || startError) && (
@@ -193,11 +219,14 @@ export default function StartChoices({ headingLevel }: Props) {
           </Link>
         </p>
       ) : (
-        <ul>
+        <ul className="max-sm:space-y-2.5">
           {shownWorkouts.map((workout) =>
             item(
               workout.id,
-              <button type="button" disabled={busy} onClick={() => start(mode, workout)} className={row}>
+              <button type="button" disabled={busy} onClick={() => start(mode, workout)} className={`${row} ${workout.id === upNextId ? 'start-next' : ''}`}>
+                <span aria-hidden="true" className="hidden shrink-0 max-sm:block">
+                  <CoverArt cover={workout.cover} className="size-13 rounded-2xl" />
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-2 font-semibold">
                     {workout.name}
@@ -242,11 +271,12 @@ export default function StartChoices({ headingLevel }: Props) {
       {!places ? (
         !loadError && <p className="py-3 text-sm text-slate-500 dark:text-slate-400">{t('tracker.places.loading')}</p>
       ) : (
-        <ul>
+        <ul className="max-sm:space-y-2.5">
           {climbed.map((place) =>
             item(
               place.id,
               <button type="button" disabled={busy} onClick={() => startBouldering(mode, place)} className={row}>
+                <RowIcon tone="place">{mountain}</RowIcon>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{placeName(place)}</span>
                   <span className="block text-[13px] text-slate-500 dark:text-slate-400">
@@ -269,21 +299,36 @@ export default function StartChoices({ headingLevel }: Props) {
 
       {/* The tracker doesn't record GPS, so a run or hike is added afterwards, whichever of Now and
           Done earlier is chosen: only the hint changes */}
-      <Heading className={groupHeading}>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-sky-700 dark:text-sky-400">
-          <circle cx="6" cy="19" r="3" />
-          <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
-          <circle cx="18" cy="5" r="3" />
-        </svg>
-        {t('tracker.foot.startHeading')}
-      </Heading>
-      <p className="mb-1 text-[13px] leading-snug text-slate-600 dark:text-slate-400">
-        {when === 'now' ? t('tracker.foot.startHintNow') : t('tracker.foot.startHintEarlier')}
-      </p>
-      <ul>
+      {/* On phones runs and hikes is one tile: the heading and its hint, then its two ways in, pressed
+          into it (start-group), so they read as parts of it rather than more choices */}
+      <div className="start-group phone-slab">
+      <div className="start-info">
+        <RowIcon tone="foot">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="14.5" cy="4" r="1.8" />
+            <path d="m6 21 3-5 3 2 1-6-3-1-3 3" />
+            <path d="m13 12 3 3h3.5" />
+            <path d="M10 11 13 8l3 1 1 3" />
+          </svg>
+        </RowIcon>
+        <div className="min-w-0">
+          <Heading className={`${groupHeading} max-sm:mt-0 max-sm:mb-0.5 max-sm:text-[15px] max-sm:tracking-normal max-sm:text-slate-900 max-sm:normal-case max-sm:dark:text-white`}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-sky-700 max-sm:hidden dark:text-sky-400">
+              <circle cx="6" cy="19" r="3" />
+              <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+              <circle cx="18" cy="5" r="3" />
+            </svg>
+            {t('tracker.foot.startHeading')}
+          </Heading>
+          <p className="mb-1 text-[13px] leading-snug text-slate-600 max-sm:mb-0 dark:text-slate-400">
+            {when === 'now' ? t('tracker.foot.startHintNow') : t('tracker.foot.startHintEarlier')}
+          </p>
+        </div>
+      </div>
+      <ul className="max-sm:mt-3 max-sm:space-y-2">
         {item(
           'file',
-          <button type="button" disabled={busy} onClick={() => startFoot('file')} className={row}>
+          <button type="button" disabled={busy} onClick={() => startFoot('file')} className={subRow}>
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-x-2 font-semibold">
                 {t('tracker.foot.importFile')}
@@ -300,7 +345,7 @@ export default function StartChoices({ headingLevel }: Props) {
         )}
         {item(
           'hand',
-          <button type="button" disabled={busy} onClick={() => startFoot('hand')} className={row}>
+          <button type="button" disabled={busy} onClick={() => startFoot('hand')} className={subRow}>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{t('tracker.foot.byHand')}</span>
               <span className="block text-[13px] text-slate-500 dark:text-slate-400">
@@ -311,10 +356,11 @@ export default function StartChoices({ headingLevel }: Props) {
           </button>,
         )}
       </ul>
+      </div>
 
       <Link
         to="/dashboard/weight"
-        className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-slate-100 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        className="phone-slab mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-slate-100 max-sm:mt-5 max-sm:border text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
       >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="5" r="3" />

@@ -225,6 +225,7 @@ Version numbers are names, not the order we build in.
 - Part 102, site, done: the accent colour picker also closes when you click or tap outside it (the X and Esc still work).
 - Part 103, site, done: a nicer gym log on phones (live and done earlier): solid top and bottom bars, each exercise its own tile, pressed-in kg and reps fields with a tick for each filled-in set, and quieter remove links under a divider. Computers are unchanged.
 - Part 104, site, done: on phones the live log's up-next set is a clay tile edged in the accent (no green box), with pressed-in kg/reps steppers and done sets, like the done-earlier log.
+- Part 105, site, done: a livelier "What are we logging?" page and Start a session sheet on phones: the gym scene beside the heading, a big Now / Done earlier switch, each choice its own tile with a picture (workout covers, place and run icons), Up next edged in the accent, and runs and hikes as one tile with its two ways in inside it. Computers are unchanged.
 - Next: the desktop look, still to design.
 
 **Next:** nothing else planned. Ideas for later: comments from other members on a session.
