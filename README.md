@@ -229,6 +229,11 @@ Version numbers are names, not the order we build in.
 - Part 106, site, done: More has a look of its own on phones: frosted glass panels over a climbing wall, coloured section pills, glossy 3D-style icons, a two-column top and no descriptions. Computers are unchanged.
 - Next: the desktop look, still to design.
 
+**Done: the weekly coach's note**, our AI feature (plan in the project's Claude Doc "Plan: weekly coach's note", mockups in the project files coach-note/mockups and coach-note/popup-mock; branches coach-note-api and coach-note). Members who turn it on get a short note in a pop-up on Home each week about their last finished week, with one suggestion, written by an AI model on Groq's free plan. Only numbers and exercise names are sent, never names, email, places or routes.
+- Part 108, API, done: the AI client. The API asks an `ILlmClient`: Groq when its key is set, and a stand-in that answers a sample on your computer and nothing on Render when it isn't. No package.
+- Part 109, API, done: the note itself (`GET /api/coach-note`), written the first time a member asks in a week and then saved; the opt-in switch (`PUT /api/settings/coach-note`, off deletes the notes); a daily limit of 80 under Groq's free 100; 30 minutes' wait after a failed try; and "Write it again" for the owner, 3 times a day.
+- Part 110, site, done: no extra tile. The note pops up on Home once per new week (remembered on each browser), then a sparkle button beside the accent colour button opens it again. It has a "Written by AI" label and a line saying what's sent. Members who haven't chosen get the offer (Turn on / Not now) as a pop-up once, and never over the first-time tour. A week with nothing logged gets a kind line, the owner gets "Write it again", and Coach's note is in Settings. In English and 中文.
+
 **Next:** nothing else planned. Ideas for later: comments from other members on a session.
 
 ## Copyright

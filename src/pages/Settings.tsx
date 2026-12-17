@@ -8,6 +8,7 @@ import AvatarSetting from '../components/tracker/AvatarSetting'
 import DisplayNameSetting from '../components/tracker/DisplayNameSetting'
 import HandleSetting from '../components/tracker/HandleSetting'
 import NotificationSetting from '../components/tracker/NotificationSetting'
+import CoachNoteSetting from '../components/tracker/CoachNoteSetting'
 import { choiceButton, choiceChosen, choiceIdle } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { tile } from '../components/layoutStyles'
@@ -168,6 +169,9 @@ export default function Settings() {
           {/* Second, after Language: this phone's notifications and the account's switches. It loads
               its own data and stays hidden until the API has its keys. */}
           <NotificationSetting />
+
+          {/* The weekly coach's note on Home (Part 110), when the API knows about it */}
+          {settings.coachNoteOn !== undefined && <CoachNoteSetting initialOn={settings.coachNoteOn} />}
 
           <section className={`${tile} p-6`}>
             <SectionHeading>{t('tracker.settings.weeklyTargetTitle')}</SectionHeading>
