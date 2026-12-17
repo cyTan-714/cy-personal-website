@@ -1463,9 +1463,13 @@
     }
   }
 }
+/* From sm up the sections follow one another, 2rem apart like the page's other sections (space-y-8).
+   Not display: contents, which drops the wrapper's own margin and leaves its sections no gap. */
 @utility more-top {
   @media (width >= 40rem) {
-    display: contents;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
   }
   @media (width < 40rem) {
     display: grid;
@@ -1476,7 +1480,9 @@
 }
 @utility more-stack {
   @media (width >= 40rem) {
-    display: contents;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
   }
   @media (width < 40rem) {
     display: grid;
