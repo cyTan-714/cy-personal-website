@@ -101,6 +101,9 @@ export type TrackerSettings = {
   machineStep: number
   weeklyTarget: number
   setUp?: boolean
+  // Whether the weekly coach's note is on (Part 110). Only GET sends it; it's saved on its own endpoint
+  // (lib/coachNote). Missing from an API older than Part 109, and then Settings leaves the switch out.
+  coachNoteOn?: boolean
 }
 
 export const getExercises = () => apiFetch<Exercise[]>('/api/exercises')

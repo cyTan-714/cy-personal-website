@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth/authContext'
+import CoachNoteButton from '../components/dashboard/CoachNoteButton'
 import CommunityTile from '../components/dashboard/CommunityTile'
 import AccentButton from '../components/dashboard/AccentButton'
 import DashboardTiles from '../components/dashboard/DashboardTiles'
@@ -175,6 +176,8 @@ export default function Dashboard() {
   const dashboard = data?.dashboard ?? null
   const upNext = !pending && workouts ? upNextWorkout(workouts) : null
   const showWelcome = Boolean(data?.dashboard.showWelcome) && !welcomeClosed
+  // The tour, asked for or a new member's first visit. The coach's note doesn't pop up over it.
+  const tourShowing = tourAsked || Boolean(data && showWelcome && tourOpen)
 
   // From 1024px (desk-home in index.css, Part 97) Home is a grid: the gym scene fixed in the middle with the
   // greeting, Up next and Recent sessions floating on its left and This week, Streak and Body weight on
@@ -198,12 +201,14 @@ export default function Dashboard() {
               })}
             </p>
           )}
-          {/* The accent colour button sits at the end of the greeting (Part 93) */}
+          {/* The accent colour button sits at the end of the greeting (Part 93), with the coach's note's
+              sparkle just before it (Part 110) */}
           <div className="flex items-start justify-between gap-4">
             <h1 className="min-w-0 text-4xl leading-tight font-semibold tracking-tight text-slate-900 md:text-5xl dark:text-white">
               {t('auth.dashboardTitle', { name: user.displayName ?? user.email })}
             </h1>
-            <span className="mt-0.5 md:mt-1.5">
+            <span className="mt-0.5 flex shrink-0 gap-2 md:mt-1.5">
+              {data && <CoachNoteButton owner={auth.user.isOwner} hold={tourShowing} />}
               <AccentButton />
             </span>
           </div>
@@ -217,7 +222,7 @@ export default function Dashboard() {
         <WelcomeCard setUp={data.dashboard.setUp ?? false} weighedIn={data.weight.latest !== null} onClose={closeWelcome} onTour={openTour} />
       )}
       {/* Asked for, it opens at once; Set up my week shows once Home knows you haven't set up */}
-      {(tourAsked || (data && showWelcome && tourOpen)) && <TrackerTour setUp={data?.dashboard.setUp ?? true} onClose={closeTour} />}
+      {tourShowing && <TrackerTour setUp={data?.dashboard.setUp ?? true} onClose={closeTour} />}
       {upNext && (
         <div className="desk-up">
           <UpNextCard workout={upNext} />
