@@ -358,7 +358,7 @@ export default function More() {
       </h1>
 
       {/* Phones: Your training on the left, Community, Owner privileges and Account stacked on the
-          right (more-top). From sm up the wrappers drop away and the sections follow one another. */}
+          right (more-top). From sm up they're plain columns that keep the sections 2rem apart. */}
       <div className="more-top">
       <section aria-labelledby="more-training">
         <h2 id="more-training" className={sectionHeading} style={pill(colours.training)}>
