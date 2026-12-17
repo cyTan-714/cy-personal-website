@@ -5,15 +5,19 @@
 
 export const SCREEN_WIDTH = 780
 export const SCREEN_HEIGHT = 1688
+// A desktop screenshot: 1440 x 900 CSS pixels, saved at that size
+export const DESKTOP_WIDTH = 1440
+export const DESKTOP_HEIGHT = 900
 
 export const screenFile = (src: string, theme: 'light' | 'dark') => `${src}-${theme}.webp`
 
 // Where a phone sits in the gallery, from how far it is from the one in front (offset 0).
-// Neighbours slide out to the side, turn away and shrink; two away they fade out.
+// Neighbours slide out to the side, turn away and shrink; two away they fade out. When the one in
+// front is a wide desktop screen, its neighbours move a further --wide-shift out so they still peek out.
 export function coverflowStyle(offset: number) {
   const distance = Math.abs(offset)
   return {
-    transform: `translateX(${offset * 58}%) translateZ(${-distance * 120}px) rotateY(${-Math.sign(offset) * Math.min(distance, 2) * 22}deg) scale(${1 - Math.min(distance, 2) * 0.1})`,
+    transform: `translateX(calc(${offset * 58}% + ${Math.sign(offset)} * var(--wide-shift, 0px))) translateZ(${-distance * 120}px) rotateY(${-Math.sign(offset) * Math.min(distance, 2) * 22}deg) scale(${1 - Math.min(distance, 2) * 0.1})`,
     opacity: distance > 2 ? 0 : 1 - distance * 0.18,
     zIndex: 10 - distance,
   }
