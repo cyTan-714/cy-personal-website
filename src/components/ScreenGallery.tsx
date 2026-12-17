@@ -2,6 +2,7 @@ import { useId, useRef, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Screenshot } from '../content/types'
 import { coverflowStyle, loopOffset, wrapIndex } from '../lib/screenshots'
+import DesktopFrame from './DesktopFrame'
 import PhoneFrame from './PhoneFrame'
 import SectionHeading from './SectionHeading'
 import { tile } from './layoutStyles'
@@ -15,7 +16,7 @@ type Props = {
 // How far a finger or mouse has to move sideways (in px) to count as a swipe rather than a tap
 const SWIPE = 40
 
-// Phone screenshots in a loop, the active one in front and its neighbours turned away to each
+// Phone screenshots (and the odd wider desktop one) in a loop, the active one in front and its neighbours turned away to each
 // side in 3D ("coverflow"). Swipe, tap a side phone, use the arrows or the dots. Only the
 // front phone is read out by screen readers; the caption under it changes with it (aria-live).
 export default function ScreenGallery({ title, intro, screens }: Props) {
@@ -69,20 +70,24 @@ export default function ScreenGallery({ title, intro, screens }: Props) {
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (pressX.current = null)}
-        className="relative mt-6 h-[33rem] touch-pan-y select-none [perspective:1400px] sm:h-[38rem]"
+        className={`relative mt-6 h-[33rem] touch-pan-y select-none [perspective:1400px] sm:h-[38rem] ${shown.device === 'desktop' ? 'gallery-wide' : ''}`}
       >
         {screens.map((screen, index) => {
           const offset = loopOffset(index, active, screens.length)
           const front = offset === 0
+          const desktop = screen.device === 'desktop'
+          const Frame = desktop ? DesktopFrame : PhoneFrame
           return (
             <div
               key={screen.src}
               aria-hidden={!front}
               style={coverflowStyle(offset)}
-              className="absolute top-2 left-1/2 -ml-27 w-54 motion-safe:transition-[transform,opacity] motion-safe:duration-500 motion-safe:ease-out sm:-ml-31 sm:w-62"
+              className={`absolute left-1/2 motion-safe:transition-[transform,opacity] motion-safe:duration-500 motion-safe:ease-out ${
+                desktop ? 'top-[28%] -ml-[10.5rem] w-[21rem] sm:top-[22%] sm:-ml-[17rem] sm:w-[34rem]' : 'top-2 -ml-27 w-54 sm:-ml-31 sm:w-62'
+              }`}
             >
               {front ? (
-                <PhoneFrame screen={screen} className="motion-safe:animate-[float_6s_ease-in-out_infinite]" />
+                <Frame screen={screen} className="motion-safe:animate-[float_6s_ease-in-out_infinite]" />
               ) : (
                 <button
                   type="button"
@@ -90,7 +95,7 @@ export default function ScreenGallery({ title, intro, screens }: Props) {
                   onClick={() => !swiped.current && setActive(index)}
                   className="block w-full cursor-pointer"
                 >
-                  <PhoneFrame screen={screen} decorative />
+                  <Frame screen={screen} decorative />
                 </button>
               )}
             </div>

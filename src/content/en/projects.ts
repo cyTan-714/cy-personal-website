@@ -1,48 +1,68 @@
 import type { Project, Screenshot } from '../types'
 
 // The tracker's screens, made with a demo account: the member, the gym and the sessions are made up
-const trackerScreens: Record<'live' | 'bouldering' | 'import' | 'community' | 'home' | 'history' | 'saved', Screenshot> = {
+// (Part 107 shot them from the bundled app in a real browser). 'desktop' is a computer-size shot.
+const trackerScreens: Record<'home' | 'start' | 'live' | 'workouts' | 'bouldering' | 'import' | 'history' | 'community' | 'saved' | 'desktop', Screenshot> = {
+  home: {
+    src: '/images/tracker/home',
+    title: 'Home',
+    caption: 'What to do next, the week against your target, the streak and body weight. The colour dot by your name picks the accent for the whole tracker.',
+    alt: 'The tracker home screen: Hi, Alex, Up next is Leg day, and this week shows 3 of 4 sessions with 9.6 t lifted.',
+  },
+  start: {
+    src: '/images/tracker/start',
+    title: 'Start a session',
+    caption: 'Start now or add one you\'ve already done. Your workouts come first with the next one marked, then places you climb, runs and hikes.',
+    alt: 'The start screen: Now or Done earlier, Leg day marked Up next, then Push day, Pull day and Arms and core.',
+  },
   live: {
     src: '/images/tracker/live',
     title: 'Live logging',
-    caption: "One set at a time: last time's numbers are filled in, − and + change them, and the rest timer starts on Done.",
-    alt: 'A gym session on a phone: Romanian deadlift, set 2 of 4 at 67.5 kg for 8 reps, with a rest timer at 1:24.',
+    caption: 'One set at a time: last time\'s numbers are filled in, − and + change them, and the rest timer starts on Done.',
+    alt: 'A gym session on a phone: Romanian deadlift, set 2 of 4 up next at 67.5 kg for 8 reps, with the squat already done and marked PR.',
+  },
+  workouts: {
+    src: '/images/tracker/workouts',
+    title: 'Workouts',
+    caption: 'Each workout gets a cover showing the muscles it trains. Starters come ready-made, and your own go in any order.',
+    alt: 'The workouts screen: Push day, Pull day and Leg day as cards with green muscle covers, each with a start button.',
   },
   bouldering: {
     src: '/images/tracker/bouldering',
     title: 'Bouldering',
-    caption: 'Pick a grade, count the attempts and tap Flash or Sent. Every problem lands in the list with its hold colour.',
+    caption: 'Pick a grade, count the attempts and tap Flash or Sent. Every problem lands in the list with its hold colour. This one uses the coral accent.',
     alt: 'A bouldering session on a phone: 6 sends, hardest V4, and the problems logged so far.',
   },
   import: {
     src: '/images/tracker/import',
     title: 'Runs and hikes',
-    caption: "Bring in the GPX file from your watch or app. It's read on the phone: the route, distance, time and climb fill in, and only the route is sent.",
+    caption: 'Bring in the GPX file from your watch or app. It\'s read on the phone: the route, distance, time and climb fill in, and only the route is sent.',
     alt: 'Adding a hike from a GPX file: the route drawn as an outline, 7.84 km in 2 h 21 min with 486 m of climb, chosen as a hike.',
-  },
-  community: {
-    src: '/images/tracker/community',
-    title: 'Community',
-    caption: "Members' shared sessions, newest first, with kudos. A run shows its route with the start, the finish and any privacy zones cut out.",
-    alt: "The Community feed: a member's evening run of 5.63 km with its route outline, a new fastest 5K and 4 kudos.",
-  },
-  home: {
-    src: '/images/tracker/home',
-    title: 'Home',
-    caption: 'What to do next, the week against your target, the streak and body weight, all on one screen.',
-    alt: 'The tracker home screen: Up next is Leg day, and this week shows 3 of 4 sessions with 9.6 t lifted.',
   },
   history: {
     src: '/images/tracker/history',
     title: 'History',
-    caption: 'Every session, newest first, with who can see it. A PR badge marks the ones that set a record.',
-    alt: 'The history screen: gym and bouldering sessions by month, two of them marked PR.',
+    caption: 'Every session, newest first, with who can see it. Runs and hikes show their route, and a PR badge marks the ones that set a record.',
+    alt: 'The history screen: gym, bouldering and run sessions by month, with PR badges on the ones that set records.',
+  },
+  community: {
+    src: '/images/tracker/community',
+    title: 'Community',
+    caption: 'Members\' shared sessions, newest first, with kudos. A run shows its route with the start, the finish and any privacy zones cut out. This one uses the violet accent.',
+    alt: 'The Community feed: a member\'s evening run of 5.63 km with its route outline, a new fastest 5K and 4 kudos.',
   },
   saved: {
     src: '/images/tracker/saved',
     title: 'Saved',
     caption: 'New records get a moment of their own, and the session can go straight to an Instagram Story.',
     alt: 'The saved screen: two new personal records, a squat of 82.5 kg for 5 and a Romanian deadlift of 67.5 kg for 8.',
+  },
+  desktop: {
+    src: '/images/tracker/home-desktop',
+    device: 'desktop',
+    title: 'On a computer',
+    caption: 'On a big screen, Home floats its tiles around a little 3D gym, which turns to night in dark mode.',
+    alt: 'The tracker home on a computer: tiles for Up next, This week, Streak, Recent sessions and Body weight around a 3D model of a small gym.',
   },
 }
 
@@ -148,11 +168,11 @@ export const projects: Project[] = [
     title: 'Exercise tracker',
     kind: 'personal',
     inProgress: true,
-    cover: { kind: 'phones', screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.saved] },
+    cover: { kind: 'phones', screens: [trackerScreens.home, trackerScreens.live, trackerScreens.workouts] },
     gallery: {
       title: 'A look inside',
       intro: 'The tracker is for members, so here it is with a demo account. Swipe or use the arrows.',
-      screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.import, trackerScreens.community, trackerScreens.home, trackerScreens.history, trackerScreens.saved],
+      screens: [trackerScreens.home, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.import, trackerScreens.history, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
     },
     summary: 'A tracker for the gym, bouldering, runs and hikes that members log on their phones, choosing who sees each session.',
     overview:

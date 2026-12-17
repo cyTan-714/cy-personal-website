@@ -58,10 +58,11 @@ export type Profile = {
   }
 }
 
-// A phone screenshot of one of my own projects. src is the start of the file names:
-// '/images/tracker/live' means live-light.webp and live-dark.webp in public/images/tracker.
+// A screenshot of one of my own projects, a phone screen unless device says 'desktop'. src is the start
+// of the file names: '/images/tracker/live' means live-light.webp and live-dark.webp in public/images/tracker.
 export type Screenshot = {
   src: string
+  device?: 'desktop' // a computer screen (1440 x 900), shown in a browser window instead of a phone
   title: string // a few words, e.g. "Live logging"
   caption: string // one sentence on what the screen shows
   alt: string // what a screen reader says instead of the picture

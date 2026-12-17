@@ -1549,3 +1549,12 @@
     }
   }
 }
+
+/* The project gallery with a wide desktop screen in front (Part 107): the phones either side move
+   further out, by --wide-shift (read by coverflowStyle), so they still peek out from behind it */
+@utility gallery-wide {
+  --wide-shift: 4.5rem;
+  @media (width >= 40rem) {
+    --wide-shift: 9rem;
+  }
+}

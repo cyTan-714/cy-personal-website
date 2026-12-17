@@ -10,18 +10,36 @@ const bySlug = (slug: string) => {
 }
 
 // The tracker's screens in Chinese: the same made-up member and sessions, shot with the site in Chinese
-// (tracker-screens.mjs --lang zh), in public/images/tracker/zh
-const trackerScreens: Record<'live' | 'bouldering' | 'import' | 'community' | 'home' | 'history' | 'saved', Screenshot> = {
+// (the bundled app in a real browser, Part 107), in public/images/tracker/zh
+const trackerScreens: Record<'home' | 'start' | 'live' | 'workouts' | 'bouldering' | 'import' | 'history' | 'community' | 'saved' | 'desktop', Screenshot> = {
+  home: {
+    src: '/images/tracker/zh/home',
+    title: '首页',
+    caption: '下一步练什么、本周对比目标、连续周数和体重。名字旁边的彩色圆点可以为整个训练记录换主题色。',
+    alt: '训练记录首页：你好，Alex，下一个是腿日，本周 4 次中完成 3 次，举起 9.6 吨。',
+  },
+  start: {
+    src: '/images/tracker/zh/start',
+    title: '开始训练',
+    caption: '现在开始，或者补记之前做的。先列出你的训练计划并标出下一个，然后是你去攀岩的地方、跑步和徒步。',
+    alt: '开始页面：现在或之前做的，腿日标为下一个，接着是推日、拉日和手臂和核心。',
+  },
   live: {
     src: '/images/tracker/zh/live',
     title: '实时记录',
     caption: '一次一组：自动填好上次的数字，用 − 和 + 调整，按完成后开始休息计时。',
-    alt: '手机上的健身训练：罗马尼亚硬拉，第 2/4 组，67.5 kg 做 8 次，休息计时 1:24。',
+    alt: '手机上的健身训练：罗马尼亚硬拉，下一组是第 2/4 组，67.5 kg 做 8 次，深蹲已完成并标有 PR。',
+  },
+  workouts: {
+    src: '/images/tracker/zh/workouts',
+    title: '训练计划',
+    caption: '每个训练计划都有一张显示所练肌肉的封面。模板现成可用，你自己的计划可以随意排序。',
+    alt: '训练计划页面：推日、拉日和腿日的卡片，配有绿色肌肉封面，每张都有开始按钮。',
   },
   bouldering: {
     src: '/images/tracker/zh/bouldering',
     title: '抱石',
-    caption: '选难度、数尝试次数，再点闪攀或完攀。每条线路都会带着岩点颜色进入列表。',
+    caption: '选难度、数尝试次数，再点闪攀或完攀。每条线路都会带着岩点颜色进入列表。这张用的是珊瑚色主题。',
     alt: '手机上的抱石训练：6 条完攀，最难 V4，以及目前记录的线路。',
   },
   import: {
@@ -30,29 +48,30 @@ const trackerScreens: Record<'live' | 'bouldering' | 'import' | 'community' | 'h
     caption: '导入手表或应用里的 GPX 文件。文件在手机上读取：路线、距离、时间和爬升自动填好，只有路线会上传。',
     alt: '从 GPX 文件添加徒步：路线轮廓，2 小时 21 分走了 7.84 km，爬升 486 m，选为徒步。',
   },
-  community: {
-    src: '/images/tracker/zh/community',
-    title: '社区',
-    caption: '成员分享的训练，最新的在前，可以点赞。跑步会显示路线，起点、终点和隐私区域都会被剪掉。',
-    alt: '社区动态：一位成员 5.63 km 的傍晚跑步和路线轮廓，新的最快 5K 纪录和 4 个赞。',
-  },
-  home: {
-    src: '/images/tracker/zh/home',
-    title: '首页',
-    caption: '下一步练什么、本周对比目标、连续周数和体重，都在一个屏幕上。',
-    alt: '训练记录首页：下一个是腿日，本周 4 次中完成 3 次，举起 9.6 吨。',
-  },
   history: {
     src: '/images/tracker/zh/history',
     title: '历史',
-    caption: '每次训练按时间倒序排列，并显示谁能看到。创下纪录的训练会有 PR 标记。',
-    alt: '历史页面：按月份排列的健身和抱石训练，其中两次标有 PR。',
+    caption: '每次训练按时间倒序排列，并显示谁能看到。跑步和徒步会显示路线，创下纪录的训练会有 PR 标记。',
+    alt: '历史页面：按月份排列的健身、抱石和跑步训练，创下纪录的标有 PR。',
+  },
+  community: {
+    src: '/images/tracker/zh/community',
+    title: '社区',
+    caption: '成员分享的训练，最新的在前，可以点赞。跑步会显示路线，起点、终点和隐私区域都会被剪掉。这张用的是紫色主题。',
+    alt: '社区动态：一位成员 5.63 km 的傍晚跑步和路线轮廓，新的最快 5K 纪录和 4 个赞。',
   },
   saved: {
     src: '/images/tracker/zh/saved',
     title: '已保存',
     caption: '新纪录会单独庆祝一下，这次训练也能直接发到 Instagram 快拍。',
     alt: '保存页面：两项新的个人纪录，深蹲 82.5 kg 做 5 次，罗马尼亚硬拉 67.5 kg 做 8 次。',
+  },
+  desktop: {
+    src: '/images/tracker/zh/home-desktop',
+    device: 'desktop',
+    title: '在电脑上',
+    caption: '在大屏幕上，首页的卡片浮在一个小小的 3D 健身房周围，深色模式下它会变成夜晚。',
+    alt: '电脑上的训练记录首页：下一个、本周、连续周数、最近训练和体重的卡片，围绕着一个小健身房的 3D 模型。',
   },
 }
 
@@ -125,11 +144,11 @@ export const projects: Project[] = [
   {
     ...bySlug('exercise-tracker'),
     title: '训练记录',
-    cover: { kind: 'phones', screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.saved] },
+    cover: { kind: 'phones', screens: [trackerScreens.home, trackerScreens.live, trackerScreens.workouts] },
     gallery: {
       title: '看看里面',
       intro: '训练记录是给成员用的，所以这里用一个示范账号展示。滑动或用箭头切换。',
-      screens: [trackerScreens.live, trackerScreens.bouldering, trackerScreens.import, trackerScreens.community, trackerScreens.home, trackerScreens.history, trackerScreens.saved],
+      screens: [trackerScreens.home, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.import, trackerScreens.history, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
     },
     summary: '记录健身、抱石、跑步和徒步的工具，成员在手机上记录，并为每次训练选择谁能看到。',
     overview:
