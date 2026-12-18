@@ -51,6 +51,9 @@ const COLOURS = {
   leaf: ['#bbf7d0', '#16a34a', '#14532d'],
   cup: ['#a7f3d0', '#10b981', '#065f46'],
   can: ['#bae6fd', '#0ea5e9', '#075985'],
+  // Pip's backpack on the public pages (lib/pip/guide)
+  pack: ['#f3e3c3', '#c49a64', '#6e4c2a'],
+  pocket: ['#fbefd8', '#d8b37e', '#8a6438'],
 } as const
 export type Colour = keyof typeof COLOURS
 

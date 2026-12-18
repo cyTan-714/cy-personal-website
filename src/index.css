@@ -12,6 +12,8 @@
      Nothing extra to download; a Chinese web font would be several MB. */
   --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
+  /* The public pages' headings (CY's World, Part 111): Bricolage Grotesque from public/fonts */
+  --font-world: 'Bricolage Grotesque', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
 
   /* One accent colour for the whole site, used as bg-accent-50, text-accent-700 and so on.
      These are Tailwind's emerald values. To try another accent, swap them for another
@@ -1562,5 +1564,907 @@
   --wide-shift: 4.5rem;
   @media (width >= 40rem) {
     --wide-shift: 9rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   CY's World (Part 111): the look of the website's public pages (everything outside the tracker).
+   A warm peach sky by day and an indigo night with stars in dark mode, cream clay cards, chunky
+   Bricolage Grotesque headings and one orange accent. Layout puts world-page on the frame of every
+   public page; the tracker keeps its own look (phone-* and desk-* above).
+   The colours are CSS variables (--w-…) set by world-page, so everything inside can use them and
+   dark mode only has to swap the variables. Like a Blade layout's @section values, set once at the top. */
+
+/* Bricolage Grotesque, one variable font file (weights 400 to 800) in public/fonts. It has no
+   Chinese characters, so Chinese text falls back to the device's own font, like --font-display. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@utility world-page {
+  --w-ink: #2a1d12;
+  --w-ink2: #6b5644;
+  --w-muted: #8f7864;
+  --w-card: #fff8ef;
+  --w-edge: #ffffff;
+  --w-shadow: 176 112 63;
+  --w-chip: #fffdf9;
+  --w-chip-edge: #ecd3b6;
+  --w-accent: #ff7a3d;
+  --w-accent-deep: #d9581f;
+  --w-accent-text: #b4461a;
+  --w-sky: #ffd7b5;
+  --w-good: #1f9d5c;
+  background: linear-gradient(180deg, #ffd7b5 0, #ffe9d3 34rem, #fbf3e8 64rem) no-repeat #fbf3e8;
+  :root.dark & {
+    --w-ink: #f6ead9;
+    --w-ink2: #cbb8a3;
+    --w-muted: #a597b4;
+    --w-card: #27213a;
+    --w-edge: rgb(255 255 255 / 0.09);
+    --w-shadow: 0 0 0;
+    --w-chip: rgb(255 255 255 / 0.07);
+    --w-chip-edge: rgb(0 0 0 / 0.45);
+    --w-accent-text: #ffa877;
+    --w-sky: #16142e;
+    --w-good: #4ade80;
+    background: linear-gradient(180deg, #16142e 0, #231d3d 34rem, #1a1626 64rem) no-repeat #1a1626;
+  }
+}
+
+/* A few stars at the top of the night sky; nothing by day */
+@utility world-stars {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 36rem;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 28% 8%, rgb(255 255 255 / 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 44% 26%, rgb(255 255 255 / 0.45), transparent),
+    radial-gradient(1px 1px at 63% 12%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 81% 22%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(1px 1px at 92% 6%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 6% 40%, rgb(255 255 255 / 0.4), transparent),
+    radial-gradient(1px 1px at 71% 44%, rgb(255 255 255 / 0.35), transparent);
+  :root.dark & {
+    opacity: 1;
+  }
+}
+
+/* The bar at the top: the sky shows through, blurred, as you scroll */
+@utility world-header {
+  background: color-mix(in srgb, var(--w-sky) 72%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* The CY badge in front of the name */
+@utility world-badge {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background: var(--w-accent);
+  color: #fff;
+  font-family: var(--font-world);
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--w-accent-deep);
+}
+
+/* The floating pill that holds the menu's links, and each link in it */
+@utility world-pill {
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--w-card) 82%, transparent);
+  box-shadow: 0 10px 26px -16px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+}
+
+@utility world-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  color: var(--w-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+  &:hover {
+    background: color-mix(in srgb, var(--w-ink) 8%, transparent);
+  }
+}
+
+@utility world-link-on {
+  background: var(--w-ink);
+  color: var(--w-card);
+  &:hover {
+    background: var(--w-ink);
+  }
+  :root.dark & {
+    background: var(--w-accent);
+    color: #fff;
+  }
+}
+
+/* Round chip buttons in the bar (CN / EN, the phone menu) */
+@utility world-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.9rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  box-shadow: 0 3px 0 var(--w-chip-edge);
+  transition: transform 0.15s;
+  /* a little smaller on phones, so the name still fits on one line beside them */
+  @media (width < 40rem) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  &:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--w-chip-edge);
+  }
+}
+
+/* The sun | moon switch: the side that's showing is filled in */
+@utility world-switch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--w-card) 82%, transparent);
+  box-shadow: 0 8px 20px -14px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+  & > span {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: var(--w-muted);
+    transition: background-color 0.4s, color 0.4s;
+    @media (width < 40rem) {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+}
+
+@utility world-switch-on {
+  background: var(--w-ink);
+  color: var(--w-card) !important;
+  :root.dark & {
+    background: var(--w-accent);
+    color: #fff !important;
+  }
+}
+
+/* The phone menu: a cream card under the bar */
+@utility world-menu {
+  margin: 0 1rem 0.75rem;
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+  background: var(--w-card);
+  box-shadow: 0 18px 34px -18px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+}
+
+@utility world-menu-link {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.8rem;
+  color: var(--w-ink);
+  font-weight: 500;
+  &:hover {
+    background: color-mix(in srgb, var(--w-ink) 7%, transparent);
+  }
+}
+
+@utility world-menu-on {
+  background: color-mix(in srgb, var(--w-accent) 16%, transparent);
+  color: var(--w-accent-text);
+  font-weight: 600;
+}
+
+/* The footer's text on the sky */
+@utility world-footer {
+  color: var(--w-ink2);
+  & a:hover {
+    color: var(--w-ink);
+  }
+}
+
+/* Day to night: the theme switch adds world-dusk to <html> for a moment, which lays a dusky tint
+   over the page while the colours change underneath (ThemeToggle). Not with reduced motion. */
+@keyframes world-dusk {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.55;
+  }
+}
+
+@utility world-dusk {
+  &::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background: linear-gradient(180deg, #5b3a7a, #e2775a);
+    mix-blend-mode: multiply;
+    animation: world-dusk 0.75s ease both;
+  }
+}
+
+/* ── CY's World Home (Part 112): the welcome text, the room, its pins and Pip ──────────────────── */
+
+/* Small colour helpers, for text that takes the world's colours */
+@utility world-ink {
+  color: var(--w-ink);
+}
+@utility world-ink2 {
+  color: var(--w-ink2);
+}
+@utility world-muted {
+  color: var(--w-muted);
+}
+@utility world-accent-text {
+  color: var(--w-accent-text);
+}
+
+/* The welcome on the left and the room on the right from 1024px; one column below that */
+@utility world-hero {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(22rem, 38%) 1fr;
+    gap: 0.75rem;
+    min-height: 34rem;
+  }
+}
+
+@utility world-hello {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.95rem 0.45rem 0.75rem;
+  border-radius: 999px;
+  background: var(--w-chip);
+  box-shadow: 0 3px 0 var(--w-chip-edge);
+  color: var(--w-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@utility world-title {
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: clamp(3rem, 6vw, 5.25rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+/* The name in a slightly tilted orange pill */
+@utility world-name {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0 0.22em 0.04em;
+  border-radius: 0.26em;
+  background: linear-gradient(180deg, #ff9a5c, var(--w-accent));
+  color: #fff;
+  box-shadow: 0 0.08em 0 var(--w-accent-deep), 0 18px 30px -16px var(--w-accent);
+  transform: rotate(-1.5deg);
+}
+
+/* Chunky clay buttons that press down: the orange main one, and a cream one */
+@utility world-btn-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(180deg, #ff8f50, var(--w-accent));
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--w-accent-deep), 0 16px 26px -14px var(--w-accent);
+  transition: transform 0.15s;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--w-accent-deep);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 3px;
+  }
+}
+
+@utility world-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 1.1rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--w-chip-edge);
+  transition: transform 0.15s;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--w-chip-edge);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 3px;
+  }
+}
+
+@utility world-tag {
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 2px 0 var(--w-chip-edge);
+}
+
+/* The room keeps the pictures' shape (1400 x 870), and everything on it is placed in % of it.
+   On phones it runs edge to edge, with room under it for Pip's speech bubble. */
+@utility world-room {
+  position: relative;
+  aspect-ratio: 1400 / 870;
+  @media (width < 40rem) {
+    margin-inline: -1.5rem;
+    margin-bottom: 4.75rem;
+  }
+  @media (width >= 64rem) {
+    width: 106%;
+    margin-left: -5%;
+  }
+  & > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.7s ease;
+    filter: drop-shadow(0 30px 36px rgb(var(--w-shadow) / 0.35));
+  }
+  & > img[data-night] {
+    opacity: 0;
+  }
+  :root.dark & > img {
+    opacity: 0;
+    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.65));
+  }
+  :root.dark & > img[data-night] {
+    opacity: 1;
+  }
+}
+
+/* The monitors' and the lamp's glow, at night only */
+@utility world-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  filter: blur(10px);
+  transition: opacity 0.8s;
+  :root.dark & {
+    opacity: 1;
+    animation: world-flicker 4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
+
+@keyframes world-flicker {
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* A pin: a cream tag with a point at the bottom, standing on its spot (--x, --y; --px on phones).
+   It lifts when hovered, focused, or while Pip is there. */
+@utility world-pin {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--w-card);
+  color: var(--w-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  box-shadow: 0 12px 24px -12px rgb(var(--w-shadow) / 0.9), inset 0 0 0 1px var(--w-edge);
+  transition: transform 0.2s, box-shadow 0.2s;
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    z-index: -1;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: var(--w-card);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  &:hover,
+  &:focus-visible,
+  &[data-on] {
+    transform: translate(-50%, -100%) translateY(-5px) scale(1.06);
+    box-shadow: 0 18px 30px -12px rgb(var(--w-shadow)), inset 0 0 0 2px var(--w-accent);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 3px;
+  }
+  @media (width < 40rem) {
+    left: var(--px, var(--x));
+    gap: 0.3rem;
+    padding: 0.3rem 0.55rem 0.3rem 0.3rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    &::after {
+      bottom: -4px;
+      width: 10px;
+      height: 10px;
+    }
+  }
+}
+
+@utility world-pin-icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.55rem;
+  background: var(--tint);
+  color: var(--tint-ink);
+  @media (width < 40rem) {
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 0.45rem;
+    & > svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+}
+
+/* A beacon on the first pin, so visitors see the pins can be tapped */
+@utility world-pin-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--w-accent);
+  animation: world-beacon 2.2s infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes world-beacon {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--w-accent) 70%, transparent);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* The one-line preview under a pin, on hover or keyboard focus (not on phones: they get a sheet) */
+@utility world-peek {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  width: 11.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.75rem;
+  background: var(--w-card);
+  color: var(--w-ink2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-6px);
+  box-shadow: 0 12px 24px -12px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+  transition: opacity 0.2s, transform 0.2s;
+  :is(a:hover, a:focus-visible) > & {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  @media (width < 40rem) {
+    display: none;
+  }
+}
+
+/* The API ping on the left monitor: a green glow (amber while waiting, red when there's no answer),
+   and the answer in a little terminal box over the desk, below the Projects pin */
+@utility world-screen {
+  position: absolute;
+  left: 21.8%;
+  top: 24.6%;
+  width: 7.2%;
+  height: 8.4%;
+  border-radius: 3px;
+  pointer-events: none;
+  transform: skewY(-26deg);
+  transition: background 0.4s, box-shadow 0.4s;
+  &[data-state='wait'] {
+    background: radial-gradient(closest-side, #ffd27a66, transparent);
+  }
+  &[data-state='ok'] {
+    background: radial-gradient(closest-side, #7dffb766, transparent);
+    box-shadow: 0 0 30px #5dffa555;
+  }
+  &[data-state='fail'] {
+    background: radial-gradient(closest-side, #ff6b6b66, transparent);
+  }
+}
+
+@utility world-toast {
+  position: absolute;
+  left: 25%;
+  top: 38%;
+  z-index: 4;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #0f1a14;
+  color: #7dffb7;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.65);
+  transition: opacity 0.3s, transform 0.3s;
+  &[data-show] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  &[data-state='fail'] {
+    background: #2a1212;
+    color: #ffb4b4;
+  }
+  @media (width < 40rem) {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.6875rem;
+  }
+}
+
+/* Pip: a button the loop moves around (left, top in % of the room; --s smaller further back),
+   standing on its feet at that point */
+@utility world-pip {
+  position: absolute;
+  left: 47%;
+  top: 63%;
+  z-index: 2;
+  width: calc(13% * var(--s, 1));
+  cursor: pointer;
+  transform: translate(-50%, -92%);
+  -webkit-tap-highlight-color: transparent;
+  @media (width < 40rem) {
+    width: calc(15% * var(--s, 1));
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 2px;
+    border-radius: 1rem;
+  }
+}
+
+/* What Pip says: beside its head on computers, and under the room on phones */
+@utility world-bubble {
+  position: absolute;
+  left: var(--bx, 50%);
+  top: var(--by, 50%);
+  z-index: 4;
+  max-width: 15rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 1.1rem 1.1rem 1.1rem 0.25rem;
+  background: var(--w-card);
+  color: var(--w-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  pointer-events: none;
+  transform: translate(-8%, -100%);
+  box-shadow: 0 14px 26px -12px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+  &[data-left] {
+    border-radius: 1.1rem 1.1rem 0.25rem 1.1rem;
+    transform: translate(-92%, -100%);
+  }
+  & small {
+    display: block;
+    margin-top: 2px;
+    color: var(--w-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  @media (width < 40rem) {
+    top: calc(100% + 0.25rem);
+    right: 1.25rem;
+    left: 1.25rem;
+    max-width: none;
+    border-radius: 0.25rem 1.1rem 1.1rem 1.1rem;
+    font-size: 0.875rem;
+    transform: none;
+  }
+}
+
+/* ── CY's World Home (Part 113): the facts and the sections under the room ───────────────────── */
+
+/* A cream clay card, the building block of the sections */
+@utility world-card {
+  border-radius: 1.6rem;
+  background: var(--w-card);
+  box-shadow: inset 0 1px 0 var(--w-edge), inset 0 0 0 1px color-mix(in srgb, var(--w-edge) 50%, transparent), 0 18px 34px -22px rgb(var(--w-shadow));
+  @media (width < 40rem) {
+    border-radius: 1.35rem;
+  }
+}
+
+/* A card that's a link lifts a little on hover (not for visitors who asked for less motion) */
+@utility world-lift {
+  transition: transform 0.2s, box-shadow 0.2s;
+  &:hover {
+    box-shadow: inset 0 1px 0 var(--w-edge), 0 26px 40px -22px rgb(var(--w-shadow));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-4px);
+    }
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 3px;
+  }
+}
+
+/* A section heading with an orange dot in front */
+@utility world-h2 {
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-right: 0.35em;
+    border-radius: 50%;
+    background: var(--w-accent);
+    vertical-align: 0.12em;
+  }
+}
+
+/* The facts' big number and the line under it */
+@utility world-fact-value {
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  @media (width < 40rem) {
+    font-size: 1.55rem;
+  }
+}
+
+@utility world-fact-sub {
+  margin-top: 0.4rem;
+  color: var(--w-ink2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  @media (width < 40rem) {
+    font-size: 0.8rem;
+  }
+}
+
+/* A green "Live" dot in a fact's corner */
+@utility world-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--w-good);
+  font-size: 0.75rem;
+  font-weight: 600;
+  &::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--w-good);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-good) 25%, transparent);
+  }
+}
+
+/* Bars: weeks with training (and career steps) in orange, quiet weeks faint */
+@utility world-bar {
+  background: color-mix(in srgb, var(--w-accent) 22%, transparent);
+}
+@utility world-bar-on {
+  background: var(--w-accent);
+}
+
+/* A small dark button inside a fact (orange at night) */
+@utility world-mini {
+  align-self: flex-start;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.7rem;
+  background: var(--w-ink);
+  color: var(--w-card);
+  font-size: 0.8rem;
+  font-weight: 600;
+  :root.dark & {
+    background: var(--w-accent);
+    color: #fff;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Selected projects: one column on phones, two from 768px (the first across both), and from 1024px
+   three in a row with the first a little wider */
+@utility world-projects {
+  display: grid;
+  gap: 1rem;
+  @media (width >= 48rem) {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    & > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    & > :first-child {
+      grid-column: auto;
+    }
+  }
+}
+
+/* The picture at the top of a project card, on a warm tint */
+@utility world-cover {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--w-accent) 10%, var(--w-card));
+  /* the cover draws its own grey box elsewhere; here the warm tint shows through */
+  & > div {
+    background-color: transparent !important;
+  }
+}
+
+@utility world-chip {
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--w-ink) 7%, transparent);
+  color: var(--w-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@utility world-dot-ink {
+  background: var(--w-ink);
+}
+@utility world-dot-accent {
+  background: var(--w-accent);
+}
+
+/* What I work with beside Beyond coding from 1024px */
+@utility world-pair {
+  display: grid;
+  gap: 4rem;
+  @media (width >= 64rem) {
+    grid-template-columns: 7fr 5fr;
+    gap: 1.5rem;
+  }
+}
+
+/* Get in touch: an orange card with white text and buttons */
+@utility world-contact {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.75rem;
+  border-radius: 1.8rem;
+  background: linear-gradient(135deg, #ff9a5c, var(--w-accent) 55%, var(--w-accent-deep));
+  color: #fff;
+  box-shadow: 0 6px 0 var(--w-accent-deep), 0 30px 50px -28px var(--w-accent);
+  @media (width >= 40rem) {
+    padding: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+@utility world-contact-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0.7rem 1.25rem;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--w-accent-deep);
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.15);
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+}
+
+@utility world-contact-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  transition: background-color 0.2s;
+  &:hover {
+    background: rgb(255 255 255 / 0.26);
+  }
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
   }
 }

@@ -23,6 +23,12 @@ export type Profile = {
     focus: string
   }
   intro: string
+  // Home's welcome beside the room (CY's World): the name in the orange pill, one line about me, and tags
+  world: {
+    shortName: string
+    lede: string
+    tags: string[]
+  }
   location: string
   city: string // the short version, for the homepage's "Based in" tile
   workPreference: string // e.g. "Onsite or hybrid in KL or PJ"

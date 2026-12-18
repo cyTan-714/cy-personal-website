@@ -12,6 +12,11 @@ export const profile: Profile = {
   },
   intro:
     '我开发后端系统、REST API 和线上 Web 应用。过去三年，我在金融科技和企业项目中交付 Laravel 系统，从数据库设计到上线后的维护都由我负责。现在我也在用 .NET 开发。',
+  world: {
+    shortName: en.world.shortName,
+    lede: '我用 Laravel 和 .NET 开发后端系统和 API。离开键盘后，我举铁、攀岩、跑步和徒步。',
+    tags: ['Laravel', '.NET', 'React', 'PostgreSQL', '健身', '抱石'],
+  },
   location: '马来西亚吉隆坡',
   city: '吉隆坡',
   workPreference: '吉隆坡、八打灵再也，驻场或混合办公',

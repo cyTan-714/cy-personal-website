@@ -13,6 +13,9 @@ import { iconButton } from './buttonStyles'
 // visitors find the way in on the public tracker page (JoinTile), and members can bookmark /sign-in.
 const dashboardLink = { to: '/dashboard', label: 'nav.dashboard' } as const
 
+// CY's World (Part 111) lists Home first, like the rest of the site's own pages
+const homeLink = { to: '/', label: 'nav.home' } as const
+
 // Pages that belong to a menu link without sitting under its path: a place's page is part of the
 // tracker (its breadcrumb starts with Tracker), so the Tracker link stays lit there too
 const sections: Partial<Record<string, string>> = { '/tracker': '/places/' }
@@ -84,6 +87,8 @@ export default function Navbar() {
   // and the theme switch (More links to the site's pages). The screens you log a session on hide it.
   const tracker = isTrackerPath(pathname)
   const focus = isFocusPath(pathname)
+  // The public pages are CY's World (Part 111): the tracker keeps the bar below as it was
+  const world = !tracker
 
   // While the phone menu is open, pressing Escape closes it. The cleanup
   // removes the key listener again as soon as the menu closes.
@@ -98,6 +103,73 @@ export default function Navbar() {
 
   function closeMenu() {
     setMenuOpen(false)
+  }
+
+  if (world) {
+    const links = [homeLink, ...navLinks]
+    // end on Home: '/' would otherwise count as the start of every page
+    const isOn = (to: string, isActive: boolean) => isActive || inSection(to, pathname)
+    return (
+      <header className="world-header sticky top-0 z-40">
+        <nav className="mx-auto flex max-w-[82rem] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:py-4">
+          <Link to="/" onClick={closeMenu} className="flex items-center gap-2.5">
+            <span className="world-badge" aria-hidden="true">
+              {profile.initials}
+            </span>
+            <span className="font-world text-base font-extrabold tracking-tight whitespace-nowrap text-[var(--w-ink)] sm:text-xl">
+              {profile.name}
+            </span>
+          </Link>
+
+          {/* The links float in a pill from 1024px; below that the menu button opens them */}
+          <ul className="world-pill hidden lg:flex">
+            {links.map((link) => (
+              <li key={link.to}>
+                <NavLink
+                  to={link.to}
+                  end={link.to === '/'}
+                  className={({ isActive }) => `world-link ${isOn(link.to, isActive) ? 'world-link-on' : ''}`}
+                >
+                  {t(link.label)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center gap-2">
+            <LanguageToggle world />
+            <ThemeToggle world />
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+              className="world-chip-btn lg:hidden"
+            >
+              {menuOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          </div>
+        </nav>
+
+        {menuOpen && (
+          <ul id="mobile-menu" className="world-menu space-y-0.5 lg:hidden">
+            {links.map((link) => (
+              <li key={link.to}>
+                <NavLink
+                  to={link.to}
+                  end={link.to === '/'}
+                  onClick={closeMenu}
+                  className={({ isActive }) => `world-menu-link ${isOn(link.to, isActive) ? 'world-menu-on' : ''}`}
+                >
+                  {t(link.label)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        )}
+      </header>
+    )
   }
 
   // sticky keeps the bar at the top while you scroll. The background is
