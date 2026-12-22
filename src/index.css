@@ -2819,3 +2819,605 @@
   overflow-wrap: break-word;
 }
 
+/* ---- Part 116: a project's own page in CY's World ---- */
+
+@utility world-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--w-ink2);
+  font-size: 0.95rem;
+  font-weight: 500;
+  &:hover {
+    color: var(--w-ink);
+  }
+}
+
+/* The title: a little smaller than the big page titles */
+@utility world-detail-title {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+}
+
+/* The picture as a wide banner. The banner is the container for the flow's row-or-column rule. */
+@utility world-detail-banner {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  padding: 1rem;
+  overflow: hidden;
+  container-type: inline-size;
+  & > div {
+    width: 100%;
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+}
+
+/* The banner's flow: big tiles with the name inside */
+@utility world-flow-big {
+  max-width: 62rem;
+  margin-inline: auto;
+  @container (width >= 22rem) {
+    gap: 2.2rem;
+    padding: 1.5rem 1rem;
+    & .world-flow-step:not(:last-child)::after {
+      top: 50%;
+      right: -1.75rem;
+      translate: 0 -50%;
+      font-size: 1.5rem;
+    }
+    & .world-burst {
+      display: block;
+    }
+    & .world-flow-icon {
+      position: relative;
+      max-width: 7.5rem;
+      border-radius: 1.5rem;
+    }
+    & .world-flow-label {
+      font-size: clamp(0.8rem, 1.6vw, 1.05rem);
+      font-weight: 700;
+    }
+  }
+}
+@utility world-burst {
+  display: none;
+  position: absolute;
+  top: -1.4rem;
+  right: -1.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+/* Quick facts and the story: one column (facts first) on phones; story left, facts right from 1024px */
+@utility world-detail-grid {
+  display: grid;
+  gap: 1.25rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+    grid-template-areas: 'main side';
+    align-items: start;
+  }
+}
+@utility world-detail-grid-solo {
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'side';
+  }
+}
+@utility world-detail-side {
+  @media (width >= 64rem) {
+    grid-area: side;
+  }
+}
+@utility world-detail-main {
+  @media (width >= 64rem) {
+    grid-area: main;
+  }
+}
+
+/* "My role" stands out: an orange edge on the left */
+@utility world-detail-role {
+  box-shadow: inset 4px 0 0 var(--w-accent), inset 0 1px 0 var(--w-edge), 0 18px 30px -22px rgb(var(--w-shadow));
+}
+
+@utility world-chip-lg {
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.7rem;
+  font-size: 0.85rem;
+}
+
+/* A list with small accent dots */
+@utility world-list {
+  & > li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  & > li::before {
+    content: '';
+    position: absolute;
+    top: 0.65em;
+    left: 0.2rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--w-accent) 55%, var(--w-card));
+  }
+}
+
+@utility world-rule {
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--w-ink) 10%, transparent);
+}
+
+/* The screenshot gallery on a project's page (Part 116) */
+@utility world-gallery-glow {
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--w-accent) 28%, transparent), transparent 60%);
+}
+@utility world-gallery-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: var(--w-card);
+  color: var(--w-ink);
+  box-shadow: inset 0 1px 0 var(--w-edge), 0 3px 0 color-mix(in srgb, var(--w-ink) 14%, transparent), 0 10px 18px -10px rgb(var(--w-shadow));
+  transition: transform 0.15s, box-shadow 0.15s;
+  &:hover {
+    color: var(--w-accent-text);
+  }
+  &:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px 0 var(--w-edge), 0 1px 0 color-mix(in srgb, var(--w-ink) 14%, transparent);
+  }
+}
+@utility world-gallery-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--w-ink) 18%, transparent);
+  transition: width 0.3s, background-color 0.3s;
+}
+@utility world-gallery-dot-on {
+  width: 1.5rem;
+  background: var(--w-accent);
+}
+
+/* ---- CY's World, Part 117: Resume as a character sheet, Contact as Pip's mailbox ---- */
+
+/* Resume layout. Phones and tablets: one column, the two column wrappers step aside
+   (display: contents) so their cards can be put in reading order with order-*. From 1024px: two
+   columns, 42% and 58%. */
+@utility world-resume {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  @media (width >= 64rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    align-items: start;
+    gap: 1.75rem;
+  }
+}
+
+@utility world-resume-col {
+  display: contents;
+  @media (width >= 64rem) {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+}
+
+@utility world-resume-title {
+  font-size: clamp(2.4rem, 4.5vw, 3.4rem);
+}
+
+/* "Software Engineer" on the character card, like a class badge */
+@utility world-resume-class {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 0.8rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px var(--w-chip-edge), 0 3px 0 var(--w-chip-edge);
+}
+
+@utility world-companion {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border-radius: 0.7rem;
+  background: linear-gradient(180deg, #ff9a5c, var(--w-accent));
+  color: #fff;
+  font-family: var(--font-world);
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--w-accent-deep);
+  transform: rotate(-2.5deg);
+}
+
+/* A card's heading as a leather tab on its top edge (WorldRibbon) */
+@utility world-ribbon {
+  position: absolute;
+  top: -1.35rem;
+  left: 1rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 1.1rem 0.4rem 0.4rem;
+  border-radius: 0.95rem;
+  background: linear-gradient(180deg, #ad6a38, #8a4b22);
+  color: #fff4e4;
+  font-family: var(--font-world);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  box-shadow: 0 4px 0 #5f3315, 0 14px 22px -12px rgb(95 51 21 / 0.7);
+  transform: rotate(-1.5deg);
+  @media (width < 40rem) {
+    font-size: 1.2rem;
+  }
+}
+
+@utility world-ribbon-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(180deg, #ffd796, #f5a54a);
+  color: #7a3f17;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+}
+
+/* The two little leather straps on a card's top edge (CardStraps) */
+@utility world-strap {
+  position: absolute;
+  top: -0.55rem;
+  width: 1.3rem;
+  height: 1.9rem;
+  border-radius: 0.35rem 0.35rem 0.6rem 0.6rem;
+  background: linear-gradient(180deg, #c27a40, #9a5a2a);
+  box-shadow: 0 3px 0 #6e3d18;
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0.4rem;
+    left: 50%;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #ffd796;
+    transform: translateX(-50%);
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* A skill as a game inventory slot (SkillSlot) */
+@utility world-slot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 4.1rem;
+  min-height: 4.6rem;
+  padding: 0.55rem 0.25rem 0.5rem;
+  border-radius: 0.95rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  box-shadow: inset 0 0 0 1.5px var(--w-chip-edge), 0 3px 0 var(--w-chip-edge);
+  transition: transform 0.15s, box-shadow 0.15s;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--w-accent) 45%, var(--w-chip-edge)), 0 3px 0 var(--w-chip-edge), 0 10px 18px -10px var(--w-accent);
+  }
+}
+
+/* "Equipped": an orange edge */
+@utility world-slot-on {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--w-accent) 75%, transparent), 0 3px 0 color-mix(in srgb, var(--w-accent-deep) 55%, var(--w-chip-edge)), 0 10px 18px -14px var(--w-accent);
+}
+
+/* The logo's spot in a slot: plain in the light sky, a white tile at night so dark logos still show */
+@utility world-slot-icon {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  border-radius: 0.55rem;
+  :root.dark & {
+    background: #fff;
+  }
+}
+
+/* Equipped: as many slots per row as fit */
+@utility world-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.15rem, 1fr));
+  gap: 0.55rem;
+}
+
+/* Inventory: a group's name, then its slots. The name sits beside them from 640px. */
+@utility world-inventory {
+  & > div + div {
+    border-top: 1px solid color-mix(in srgb, var(--w-ink) 9%, transparent);
+  }
+}
+
+@utility world-inventory-row {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem 0;
+  &:last-child {
+    padding-bottom: 0;
+  }
+  @media (width >= 40rem) {
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+@utility world-inventory-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  & > li {
+    flex: 0 1 auto;
+    max-width: 7.5rem;
+  }
+}
+
+/* Quest log: a path down the left with a flag at each job */
+@utility world-quest-path {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-left: 2.6rem;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 0.8rem;
+    width: 4px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, #c27a40 55%, var(--w-card));
+  }
+  @media (width < 40rem) {
+    gap: 1rem;
+    padding-left: 1.5rem;
+    &::before {
+      left: 0.3rem;
+      width: 3px;
+    }
+  }
+  @media print {
+    padding-left: 0;
+    &::before {
+      display: none;
+    }
+  }
+}
+
+@utility world-quest-flag {
+  position: absolute;
+  top: 0.75rem;
+  left: -2.6rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  @media (width < 40rem) {
+    top: 0.9rem;
+    left: -1.65rem;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+@utility world-quest {
+  padding: 1.1rem 1.2rem 1.2rem;
+  border-radius: 1.2rem;
+  background: var(--w-chip);
+  box-shadow: inset 0 0 0 1px var(--w-chip-edge), 0 3px 0 var(--w-chip-edge);
+  @media (width < 40rem) {
+    padding: 0.9rem;
+  }
+}
+
+/* Contact: the words beside Pip's mailbox from 1024px; on phones the mailbox comes after the buttons */
+@utility world-contact-top {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 2.5rem;
+  }
+}
+
+/* A page title with the small orange dot in front, like the section titles */
+@utility world-dot-title {
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 0.3em;
+    height: 0.3em;
+    margin-right: 0.3em;
+    border-radius: 50%;
+    background: var(--w-accent);
+    vertical-align: 0.12em;
+  }
+}
+
+@utility world-good-text {
+  color: var(--w-good);
+}
+
+@utility world-link-line {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--w-accent) 45%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s;
+  &:hover {
+    text-decoration-color: var(--w-accent);
+  }
+}
+
+/* A contact channel as an airmail envelope: striped edge, a flap and an orange seal */
+@utility world-envelope {
+  padding: 5px;
+  border-radius: 1.15rem;
+  background: repeating-linear-gradient(135deg, var(--w-accent) 0 9px, var(--w-card) 9px 17px);
+  box-shadow: 0 4px 0 var(--w-chip-edge), 0 16px 26px -18px rgb(var(--w-shadow));
+  transition: transform 0.15s, box-shadow 0.15s;
+  &:hover,
+  &:focus-within {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 var(--w-chip-edge), 0 18px 30px -14px var(--w-accent);
+  }
+}
+
+@utility world-envelope-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 7rem;
+  padding: 2.1rem 1.1rem 1.1rem;
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--w-ink) 2%, var(--w-card));
+  /* The flap: a V from the top corners to the seal */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1.6rem;
+    border-radius: 0.85rem 0.85rem 0 0;
+    background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--w-chip-edge) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - 1px), var(--w-chip-edge) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat;
+  }
+  @media (width < 40rem) {
+    gap: 0.75rem;
+    padding: 2.5rem 0.9rem 1rem;
+  }
+}
+
+@utility world-envelope-seal {
+  position: absolute;
+  top: 0.85rem;
+  left: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--w-accent) 0 45%, #ff9a5c 46% 60%, var(--w-accent) 61%);
+  box-shadow: 0 2px 0 var(--w-accent-deep);
+  transform: translateX(-50%);
+}
+
+@utility world-envelope-line {
+  align-self: stretch;
+  width: 2px;
+  margin: 0.3rem 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, #c27a40 45%, transparent);
+}
+
+/* Pip's mailbox hops when the email is copied */
+@utility world-hop {
+  animation: world-hop 0.55s cubic-bezier(0.3, 0.7, 0.4, 1.4);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes world-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-14px) rotate(-1.5deg);
+  }
+  65% {
+    transform: translateY(0) rotate(0.5deg);
+  }
+}
+
+/* Printing (the Resume): a plain black-on-white page. The sky, menu, footer, pictures and buttons
+   go (print:hidden on the page's own parts); cards lose their shadows and skill slots become words. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  :root .world-page,
+  :root.dark .world-page {
+    --w-ink: #000;
+    --w-ink2: #222;
+    --w-muted: #555;
+    --w-card: #fff;
+    --w-chip: #fff;
+    --w-chip-edge: #ccc;
+    --w-edge: #fff;
+    --w-accent-text: #000;
+    background: #fff;
+  }
+  .world-stars,
+  .world-header,
+  .world-footer {
+    display: none !important;
+  }
+  .world-print-flat,
+  .world-print-flat * {
+    box-shadow: none !important;
+  }
+  .world-print-flat .world-card,
+  .world-print-flat .world-quest {
+    padding: 0.5rem 0;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+  .world-print-flat .world-ribbon {
+    position: static;
+    padding: 0;
+    background: none;
+    color: #000;
+    font-size: 15pt;
+    transform: none;
+  }
+  .world-print-flat .world-slots,
+  .world-print-flat .world-inventory-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9em;
+  }
+  .world-print-flat .world-slot {
+    display: inline;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    font-size: 10pt;
+    font-weight: 500;
+  }
+  .world-print-flat .world-slot-icon {
+    display: none;
+  }
+}

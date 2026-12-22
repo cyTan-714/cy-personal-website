@@ -19,8 +19,8 @@ import VisitTracker from './VisitTracker'
 export default function Layout() {
   const { pathname } = useLocation()
   const tracker = isTrackerPath(pathname)
-  // Home and About are wider, for their pictures beside the text (CY's World, Parts 112 and 114)
-  const home = pathname === '/' || pathname === '/about' || pathname === '/projects'
+  // CY's World pages are wider, for their pictures beside the text (Parts 112 to 117)
+  const home = ['/', '/about', '/resume', '/contact'].includes(pathname) || pathname.startsWith('/projects')
 
   // The icon iPhone uses when you add the page to your Home Screen: the dumbbell on tracker pages
   useEffect(() => setTouchIcon(tracker), [tracker])

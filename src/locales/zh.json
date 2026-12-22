@@ -74,7 +74,17 @@
     "projectsPage": {
       "eyebrow": "项目",
       "title": "我<pill>做</pill>过的东西",
-      "readMore": "了解更多"
+      "readMore": "了解更多",
+      "all": "所有项目"
+    },
+    "resumePage": {
+      "companion": "伙伴：Pip",
+      "equipped": "装备中",
+      "inventory": "背包",
+      "quest": "任务日志"
+    },
+    "contactPage": {
+      "channels": "联系方式"
     },
     "aboutPage": {
       "eyebrow": "关于我",

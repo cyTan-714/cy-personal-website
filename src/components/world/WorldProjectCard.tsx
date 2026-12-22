@@ -1,9 +1,7 @@
-import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import type { Cover, Project } from '../../content/types'
-import ProjectCover from '../ProjectCover'
-import FlowIcon from './FlowIcon'
+import type { Project } from '../../content/types'
+import WorldProjectPicture from './WorldProjectPicture'
 
 // Cards stay tidy with the first few technologies
 const MAX_TAGS = 4
@@ -20,7 +18,7 @@ export default function WorldProjectCard({ project }: { project: Project }) {
       <div className="world-proj-grid">
         {project.cover && (
           <div className={`world-proj-art ${work ? 'world-proj-art-work' : ''}`}>
-            <Picture cover={project.cover} />
+            <WorldProjectPicture cover={project.cover} />
           </div>
         )}
         <div className="flex flex-col px-2 pb-2 @xl:py-2 @xl:pr-3 @xl:pl-0">
@@ -61,24 +59,4 @@ export default function WorldProjectCard({ project }: { project: Project }) {
       </div>
     </Link>
   )
-}
-
-// Work flows with icons are drawn here; every other picture reuses the site's project covers.
-function Picture({ cover }: { cover: Cover }) {
-  if (cover.kind === 'flow' && cover.icons) {
-    const icons = cover.icons
-    return (
-      <ol aria-hidden="true" className="world-flow" style={{ '--steps': cover.steps.length } as CSSProperties}>
-        {cover.steps.map((step, index) => (
-          <li key={step} className="world-flow-step">
-            <span className={`world-flow-icon ${index === cover.steps.length - 1 ? 'world-flow-icon-last' : ''}`}>
-              {icons[index] && <FlowIcon name={icons[index]} />}
-            </span>
-            <span className="world-flow-label">{step}</span>
-          </li>
-        ))}
-      </ol>
-    )
-  }
-  return <ProjectCover cover={cover} />
 }

@@ -74,7 +74,17 @@
     "projectsPage": {
       "eyebrow": "Projects",
       "title": "Things I've <pill>built</pill>",
-      "readMore": "Read more"
+      "readMore": "Read more",
+      "all": "All projects"
+    },
+    "resumePage": {
+      "companion": "Companion: Pip",
+      "equipped": "Equipped",
+      "inventory": "Inventory",
+      "quest": "Quest log"
+    },
+    "contactPage": {
+      "channels": "Channels"
     },
     "aboutPage": {
       "eyebrow": "About me",
