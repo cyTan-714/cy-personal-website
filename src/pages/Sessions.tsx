@@ -12,7 +12,7 @@ import SessionRow from '../components/tracker/SessionRow'
 import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
-import { phoneScene } from '../lib/pip/phone'
+import { phoneMove } from '../lib/pip/phone'
 import { SESSION_TYPES, getSessions, localDay, type SessionListItem, type SessionType } from '../lib/tracker'
 
 // The API sends this many sessions at a time
@@ -153,7 +153,7 @@ function SessionList({ filter }: { filter: Filter }) {
     <>
       {/* Pip scrolling a phone until the first sessions arrive */}
       {!sessions && !error && (
-        <PipLoader scene={phoneScene} viewBox="-40 -58 80 70" title={t('tracker.sessions.loadingTitle')}>
+        <PipLoader move={phoneMove} title={t('tracker.sessions.loadingTitle')}>
           <PhoneCard />
         </PipLoader>
       )}

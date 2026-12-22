@@ -252,7 +252,7 @@ Version numbers are names, not the order we build in.
 
 **Doing: a new Pip, in real-time 3D** (branch pip-3d, site only). The Pip that moves (Home's room, the loading screens, the sign-in screen) now matches the soft clay Pip of the pictures: rounder, with feet that join the body and a proper back. It's drawn by the graphics card from one small program, with no package and no 3D model file.
 - Part 124, site, done: Home's room. Pip walks in any direction, points at the pins, waves, hops and holds up the CV, sharp on phones too. A still picture stands in until the 3D is ready and stays on browsers that can't draw it; visitors who asked for less motion get a Pip that doesn't move.
-- Part 125, site: the loading screens for Home (squat), History (phone) and Body weight (scale).
+- Part 125, site, done: the loading screens. Pip squats a barbell on a lifting platform while Home loads, scrolls an orange phone on a rug for History, and hops onto a bathroom scale that shows its reading for Body weight, each in step with the card below. A still picture stands in until the 3D is ready, and a quick load never starts it.
 - Part 126, site: the sign-in screen, Pip's home (drink, newspaper, plant), and the old Pip's code removed.
 
 **Next:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.

@@ -1,3 +1,4 @@
+import { LOOK_AT, TILT, VIEW } from './camera'
 import { PIP_FRAGMENT, PIP_VERTEX } from './pipShader'
 
 // Pip in real-time 3D, matching the clay Pip of CY's generated pictures. No library: one shader (pipShader)
@@ -6,16 +7,19 @@ import { PIP_FRAGMENT, PIP_VERTEX } from './pipShader'
 
 export type Vec3 = [number, number, number]
 
-// What Pip holds. The numbers are the shader's uProp.
-const PROPS = { none: 0, dumbbell: 1, barbell: 2, page: 3 }
+// What Pip holds or stands on. The numbers are the shader's uProp.
+const PROPS = { none: 0, dumbbell: 1, barbell: 2, page: 3, phone: 4, scale: 5 }
+// What's on the floor (uMat)
+const MATS = { none: 0, platform: 1, rug: 2, tile: 3 }
 
 export type Pip3dPose = {
+  at?: Vec3 // where Pip stands, seen from the middle of the mat
   heading?: number // which way Pip faces, in radians: 0 is towards us, positive turns to the right
   roll?: number // rock sideways
   lean?: number // lean forwards
   bob?: number // lifted off the floor
   squash?: number // 1 is standing, less is crouching
-  nod?: number
+  nod?: number // the head alone, down (or up, below 0)
   turn?: number // the head alone, left and right
   tilt?: number // the head alone, to one side
   leftHand?: Vec3 // where each flipper reaches; the elbow follows
@@ -30,6 +34,9 @@ export type Pip3dPose = {
   blush?: number
   backpack?: boolean
   prop?: keyof typeof PROPS
+  lit?: number // how bright the scale's display is, 0 to 1
+  mat?: keyof typeof MATS
+  view?: number // half the height of the picture; more is seen from further away
   night?: boolean // a soft light around the edge, so navy Pip stays clear of a dark page
 }
 
@@ -49,12 +56,12 @@ const COLOURS = {
   cInk: '#1a1f2b',
   cBlush: '#ffb59d',
   cPaper: '#fffaf2',
+  cWood: '#d99a5b',
+  cRubber: '#5b6272',
+  cRug: '#8fdcb4',
+  cTile: '#cfd8e3',
 }
 
-// The camera: half the height of the picture, the height it looks at, and how far above Pip it is
-const VIEW = 1.34
-const LOOK_AT = 1
-const TILT = 0.27
 const ARM = 0.29 // half a flipper, shoulder to elbow
 
 const add = (a: Vec3, b: Vec3, k = 1): Vec3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
@@ -161,13 +168,18 @@ async function start(): Promise<Pip3d | null> {
     set3('uU', turned([0, up, -down]))
     set3('uF', turned([0, -down, -up]))
     set3('uL', turned(unit([-0.5, 0.95, 0.75])))
-    set('uView', VIEW)
+    const view = pose.view ?? VIEW
+    set('uView', view)
     set('uLook', LOOK_AT)
-    set('uPx', (2 * VIEW) / size)
+    set('uPx', (2 * view) / size)
+
+    set3('uAt', turned(pose.at ?? [0, 0, 0]))
+    set('uMat', MATS[pose.mat ?? 'none'])
+    set('uLit', pose.lit ?? 0)
 
     const squash = pose.squash ?? 1
-    set4('uBody', pose.roll ?? 0, pose.lean ?? 0, pose.bob ?? 0, squash)
-    set3('uHead', [pose.nod ?? 0, pose.turn ?? 0, pose.tilt ?? 0])
+    set4('uBody', pose.roll ?? 0, -(pose.lean ?? 0), pose.bob ?? 0, squash)
+    set3('uHead', [-(pose.nod ?? 0), pose.turn ?? 0, pose.tilt ?? 0])
     const shoulder = 0.93 * squash
     const [leftElbow, leftHand] = bend([0.44, shoulder, -0.02], pose.leftHand ?? [0.66, 0.43, 0.14], pose.leftOut ?? [1, 0, -0.2])
     const [rightElbow, rightHand] = bend([-0.44, shoulder, -0.02], pose.rightHand ?? [-0.66, 0.43, 0.14], pose.rightOut ?? [-1, 0, -0.2])

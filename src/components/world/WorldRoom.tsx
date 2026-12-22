@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import type { PingState } from '../../hooks/useApiPing'
 import { useIsDark } from '../../hooks/useIsDark'
 import { guidePose, headingBeside, headingFor, turnTowards, type Spot } from '../../lib/pip/guide'
-import { createPace } from '../../lib/pip/pace'
+import { createPace, fitCanvas } from '../../lib/pip/pace'
 import type { Pip3d } from '../../lib/pip/pip3d'
 import Dialog from '../Dialog'
 import PinIcon from './PinIcon'
@@ -168,14 +168,7 @@ export default function WorldRoom({ ping }: Props) {
       pace.frame(now)
       if (pip) {
         const canvas = canvasRef.current
-        // drawn half as big again as it shows, which softens the edges between Pip's colours
-        const sharpness = Math.min(devicePixelRatio, 2) * 1.5 * pace.quality()
-        // in steps of 16, so the canvas isn't resized on every step Pip takes into the room
-        const size = Math.max(16, Math.round((canvas.clientWidth * sharpness) / 16) * 16)
-        if (canvas.width !== size) {
-          canvas.width = size
-          canvas.height = size
-        }
+        fitCanvas(canvas, pace.quality())
         const pose = guidePose({
           now: reduced ? 1000 : now,
           heading,

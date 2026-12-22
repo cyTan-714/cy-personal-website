@@ -13,7 +13,7 @@ import PastDayPicker from '../components/tracker/PastDayPicker'
 import WeightChart from '../components/tracker/WeightChart'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { today } from '../lib/pendingSession'
-import { scaleScene } from '../lib/pip/scale'
+import { scaleMove } from '../lib/pip/scale'
 import {
   dayLabel,
   daysBetween,
@@ -182,7 +182,7 @@ export default function Weight() {
       )}
       {/* Pip weighing in until your weigh-ins arrive */}
       {!overview && !loadError && (
-        <PipLoader scene={scaleScene} stillAt={3200} viewBox="-40 -58 80 70" title={t('tracker.weight.loadingTitle')}>
+        <PipLoader move={scaleMove} title={t('tracker.weight.loadingTitle')}>
           <ScaleCard />
         </PipLoader>
       )}

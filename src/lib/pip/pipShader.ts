@@ -18,9 +18,12 @@ uniform vec3 uEl,uHl,uEr,uHr;      // elbows and hands
 uniform vec4 uFl,uFr;              // feet: x, y, z, pitch
 uniform vec4 uEye;                 // closed, happy, look x, look y
 uniform float uPack,uProp,uBlush,uShade,uNight;
-uniform vec3 cNavy,cCream,cGreen,cAmber,cPack,cOrange,cGrey,cInk,cBlush,cPaper;
+uniform vec3 uAt;                  // where Pip stands: the mat and the scale stay put while Pip hops
+uniform float uMat,uLit;           // what is on the floor, and how bright the scale's display is
+uniform vec3 cNavy,cCream,cGreen,cAmber,cPack,cOrange,cGrey,cInk,cBlush,cPaper,cWood,cRubber,cRug,cTile;
 
-float gT,gM,gN,gB,gA,gP,gO,gG,gW; vec3 gBp,gHp,gWp;   // distance to each colour, and the point in body/head/paper space
+float gT,gM,gN,gB,gA,gP,gO,gG,gW,gF,gD; vec3 gBp,gHp,gWp,gFp;   // distance to each colour, and the point in body/head/paper/floor space
+float nearest(){return min(min(min(min(gN,gB),min(gA,gP)),min(min(gO,gG),gW)),min(gF,gD));}
 
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float ell(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/max(b,1e-4);}
@@ -30,6 +33,15 @@ vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c
 float foot(vec3 p,vec4 f,float s){p-=f.xyz;p.xz=rot(p.xz,.3*s);p.yz=rot(p.yz,f.w);float d=ell(p,vec3(.2,.125,.285));return max(d,-(p.y+.085))*.9;}
 
 float map(vec3 p){
+  gP=9.;gO=9.;gG=9.;gW=9.;gF=9.;gD=9.;
+  gFp=p+uAt;
+  if(uMat>.5){vec2 w=vec2(length(gFp.xz)-1.04,abs(gFp.y+.045)-.015);gF=length(max(w,0.))+min(max(w.x,w.y),0.)-.03;}
+  if(uProp>4.5){ // the scale on the floor, and its slanted display
+    gW=box(gFp-vec3(0.,.075,.12),vec3(.62,.075,.66),.07);
+    vec3 a=gFp-vec3(0.,.13,.74);a.yz=rot(a.yz,-.55);gWp=gFp;
+    gG=box(a,vec3(.4,.055,.19),.045);
+    gD=box(a-vec3(0.,.037,0.),vec3(.34,.024,.135),.02);
+  }
   gA=min(foot(p,uFl,1.),foot(p,uFr,-1.));
   // the whole body rocks over the feet
   p.y-=uBody.z; p.xy=rot(p.xy,uBody.x); p.yz=rot(p.yz,uBody.y);
@@ -55,7 +67,6 @@ float map(vec3 p){
   // beak: two soft halves
   vec3 k=h-vec3(0.,-.09,.6);
   gA=min(gA,smin(ell(k-vec3(0.,.012,0.),vec3(.165,.085,.15)),ell(k-vec3(0.,-.04,-.015),vec3(.125,.065,.125)),.015));
-  gP=9.;gO=9.;gG=9.;gW=9.;
   if(uPack>.5){
     vec3 a=vec3(p.x,p.y-.82*sq,p.z+.59);
     a.yz=rot(a.yz,-.08);a/=1.1;
@@ -73,27 +84,48 @@ float map(vec3 p){
     gG=cone(a,vec3(-.16,0.,0.),vec3(.16,0.,0.),.06,.06);
     a.x=abs(a.x)-.23; vec2 w=vec2(length(a.yz)-.12,abs(a.x)-.05);
     gO=length(max(w,0.))+min(max(w.x,w.y),0.)-.06;
-  }else if(uProp>2.5){ // a page (the CV) in the right flipper
+  }else if(uProp>3.5&&uProp<4.5){ // a phone between the flippers, its screen towards Pip
+    vec3 a=p-uHr-vec3(.2,.08,.19); a.yz=rot(a.yz,.38);
+    gWp=a; gG=box(a,vec3(.18,.27,.032),.03);
+  }else if(uProp>2.5&&uProp<3.5){ // a page (the CV) in the right flipper
     vec3 a=p-uHr-vec3(-.03,.2,.18); a.yz=rot(a.yz,.18);
     gWp=a; gW=box(a,vec3(.2,.26,.014),.013);
-  }else if(uProp>1.5){ // barbell across the shoulders
+  }else if(uProp>1.5&&uProp<2.5){ // barbell across the shoulders
     vec3 a=p-vec3(0.,1.03*sq,-.36);
     gG=max(length(a.yz)-.032,abs(a.x)-1.12);
     float x=abs(a.x);
     vec2 w=vec2(length(a.yz)-.2,abs(x-.93)-.02),z=vec2(length(a.yz)-.12,abs(x-1.05)-.012);
     gO=min(length(max(w,0.))+min(max(w.x,w.y),0.)-.045,length(max(z,0.))+min(max(z.x,z.y),0.)-.04);
   }
-  return min(min(min(gN,gB),min(gA,gP)),min(min(gO,gG),gW));
+  return nearest();
 }
 
 float disc(vec2 p,vec2 c,vec2 r){return (length((p-c)/r)-1.)*min(r.x,r.y);}
 vec3 paint(){
-  float m=min(min(min(gN,gB),min(gA,gP)),min(min(gO,gG),gW));
+  float m=nearest();
+  if(m==gF){ // the mat: a lifting platform, a rug or a bathroom tile, dimmer at night
+    float r=length(gFp.xz),w=uPx*1.5,lamp=1.-uNight*.55;
+    if(uMat<1.5){
+      vec3 wood=cWood*(1.-.09*mod(floor((gFp.x+3.)/.27),2.));
+      wood*=1.-.35*(1.-smoothstep(0.,w,abs(fract((gFp.x+3.)/.27+.5)-.5)*.27-.004));
+      return lamp*mix(wood,cRubber,smoothstep(-w,w,r-.86));
+    }
+    if(uMat<2.5)return lamp*mix(cRug,cRug*vec3(.5,.72,.62),1.-smoothstep(-w,w,abs(abs(r-.88)-.05)-.016));
+    return lamp*mix(cTile,cTile*.8,1.-smoothstep(-w,w,abs(r-.94)-.014));
+  }
+  if(m==gD)return mix(cInk*1.6,cGreen,uLit);
   if(m==gB)return cGreen;
   if(m==gA){float l=gHp.y+.111-gHp.x*gHp.x*1.1;float on=step(.45,gHp.z)*step(-.4,gHp.y);return mix(cAmber,cAmber*vec3(.8,.5,.3),on*(1.-smoothstep(.003,.003+uPx*1.3,abs(l)))*.75);}
   if(m==gP)return cPack;
   if(m==gO)return cOrange;
-  if(m==gG)return cGrey;
+  if(m==gG){
+    if(uProp<3.5)return cGrey;
+    if(uProp>4.5)return cInk*1.5;
+    // the back of the phone, with its camera
+    vec2 l=gWp.xy-vec2(-.095,.18);
+    return mix(cOrange,cInk,(1.-smoothstep(-uPx,uPx,length(l)-.042))*step(0.,gWp.z));
+  }
+  if(m==gW&&uProp>4.5)return mix(cPaper,cGrey,(1.-smoothstep(-uPx,uPx,abs(box(vec3(gWp.x,0.,gWp.z-.02),vec3(.5,1.,.46),.08))-.008))*step(.12,gWp.y)*.6);
   if(m==gW){ // three orange lines, the first one thicker like a name
     vec2 l=gWp.xy; float on=step(abs(l.x),.13);
     float d=min(abs(l.y-.14)-.022,min(abs(l.y-.02)-.012,abs(l.y+.09)-.012));
@@ -130,7 +162,7 @@ vec3 paint(){
 }
 
 void main(){
-  vec3 ro=vec3(0.,uLook,0.)+uR*v.x*uView+uU*v.y*uView-uF*3.;
+  vec3 ro=vec3(0.,uLook,0.)-uAt+uR*v.x*uView+uU*v.y*uView-uF*3.;
   // skip the empty space around Pip
   float t=1.4,near=1.4,edge=9.,hit=0.,d;
   for(int i=0;i<90;i++){
@@ -142,16 +174,19 @@ void main(){
   }
   vec4 outc=vec4(0.);
   // soft shadow on the floor
-  float g=-ro.y/uF.y; vec3 fl=ro+uF*g;
+  float g=-(ro.y+uAt.y)/uF.y; vec3 fl=ro+uF*g;
   if(uShade>0.){
-    float s=length((fl.xz-vec2(0.,.03)+uL.xz*.1)/vec2(.62,.56)/(1.-uBody.z*.9));
+    float s=uMat>.5?length((fl.xz+uAt.xz+uL.xz*.05)/1.12):length((fl.xz-vec2(0.,.03)+uL.xz*.1)/vec2(.62,.56)/(1.-uBody.z*.9));
     outc.a=uShade*(1.-smoothstep(.35,1.25,s));
   }
   float cover=hit>.5?1.:1.-smoothstep(0.,uPx*1.1,edge);
   if(cover>0.){
     // a pixel that just misses Pip is coloured from where its ray came closest, for a smooth edge
     vec3 p=ro+uF*(hit>.5?t:near);
-    map(p); vec3 base=paint();
+    float m=map(p); vec3 base=paint();
+    // the phone's screen and the scale's display shine by themselves, and the phone lights Pip up a little
+    float shine=m==gD?uLit*.55:0.;
+    vec3 glow=vec3(0.); if(uProp>3.5&&uProp<4.5&&gWp.z<-.03)glow=vec3(.35,.8,1.)*.05/(.12+dot(gWp,gWp));
     // one loop for the normal (4 samples), the soft corners (4) and the shadow (12)
     vec3 n=vec3(0.); float ao=0.,sh=1.,st=.05; 
     for(int i=0;i<20;i++){
@@ -174,6 +209,7 @@ void main(){
     vec3 light=vec3(1.,.965,.92)*key*1.08+vec3(.86,.93,1.)*sky*.36*ao+vec3(1.,.8,.62)*(1.-sky)*.3*under;
     light*=mix(vec3(.6,.46,.38),vec3(1.),ao);
     vec3 col=base*light+spec+rim*.07*(base+.12)*ao+uNight*pow(rim,.6)*vec3(.16,.17,.3);
+    col=mix(col,base,shine)+glow*base;
     col=pow(clamp(col,0.,1.),vec3(1./2.2));
     outc=vec4(col*cover,cover+outc.a*(1.-cover));
   }
