@@ -197,7 +197,7 @@ export default function TrackerTour({ setUp, onClose }: Props) {
           <Link
             to="/dashboard/setup"
             onClick={onClose}
-            className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent-700 px-5 text-[15px] font-semibold text-white transition hover:bg-accent-800 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300"
+            className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-2xl accent-fill bg-accent-700 px-5 text-[15px] font-semibold text-white transition hover:bg-accent-800 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300"
           >
             {t('tracker.tour.setUp')}
             <span className="font-medium opacity-85">· {t('tracker.tour.setUpTime')}</span>
@@ -227,7 +227,7 @@ export default function TrackerTour({ setUp, onClose }: Props) {
             className={`inline-flex min-h-12 items-center rounded-2xl px-5 text-[15px] font-semibold transition ${
               last && !setUp
                 ? 'border border-accent-200 text-accent-800 hover:bg-accent-50 dark:border-accent-400/30 dark:text-accent-300 dark:hover:bg-accent-400/10'
-                : 'bg-accent-700 text-white hover:bg-accent-800 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300'
+                : 'accent-fill bg-accent-700 text-white hover:bg-accent-800 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300'
             } ${step === 0 && !training ? 'invisible' : ''}`}
             // On the question, Next only shows once there's an answer (after coming Back to it)
           >

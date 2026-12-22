@@ -16,19 +16,19 @@
   --font-world: 'Bricolage Grotesque', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
 
   /* One accent colour for the whole site, used as bg-accent-50, text-accent-700 and so on.
-     These are Tailwind's emerald values. To try another accent, swap them for another
-     colour's values from node_modules/tailwindcss/theme.css. */
-  --color-accent-50: oklch(97.9% 0.021 166.113);
-  --color-accent-100: oklch(95% 0.052 163.051);
-  --color-accent-200: oklch(90.5% 0.093 164.15);
-  --color-accent-300: oklch(84.5% 0.143 164.978);
-  --color-accent-400: oklch(76.5% 0.177 163.223);
-  --color-accent-500: oklch(69.6% 0.17 162.48);
-  --color-accent-600: oklch(59.6% 0.145 163.225);
-  --color-accent-700: oklch(50.8% 0.118 165.612);
-  --color-accent-800: oklch(43.2% 0.095 166.913);
-  --color-accent-900: oklch(37.8% 0.077 168.94);
-  --color-accent-950: oklch(26.2% 0.051 172.552);
+     These are peach, the orange of CY's World (Part 123); 700 is dark enough to read as text on the
+     peach sky. The members' other colours are further down, by data-accent. */
+  --color-accent-50: #fff4ea;
+  --color-accent-100: #ffe6d1;
+  --color-accent-200: #ffd0ad;
+  --color-accent-300: #ffb487;
+  --color-accent-400: #ff9259;
+  --color-accent-500: #ff7a3d;
+  --color-accent-600: #ee6526;
+  --color-accent-700: #a43c10;
+  --color-accent-800: #8a340f;
+  --color-accent-900: #702e12;
+  --color-accent-950: #431707;
 }
 
 /* A dotted background pattern: add the dot-grid class to any element.
@@ -310,13 +310,53 @@
 
 /* ---------- The member's accent colour and the dark phone look (Part 92) ----------
    Each member picks an accent colour (saved on their account, lib/accent.ts puts it on <html> as
-   data-accent). Green is today's emerald from @theme above, so it needs no block; each other colour
-   swaps the eleven accent shades for one of Tailwind's palettes, and every bg-accent-*, text-accent-*
+   data-accent). Peach, the default, is in @theme above and has no data-accent; each other colour
+   swaps the eleven accent shades for one of Tailwind's palettes (green is its emerald), and every bg-accent-*, text-accent-*
    on the site follows, like changing one config value. --cover-hue turns the red anatomy covers to the
    accent's colour (only in the dark phone look, see cover-tint). */
 :root {
-  --cover-hue: 125deg;
+  --cover-hue: 20deg;
   --accent-glow: color-mix(in oklab, var(--color-accent-400) 50%, transparent);
+}
+
+/* Peach brings CY's World with it (Part 123): at night the tracker's near-black page and tiles turn into
+   the public pages' indigo. The phone-* and desk-* looks below read these --night-* colours, and fall
+   back to their own near-black for every other accent, which doesn't set them. The slate shades move too, for the
+   buttons, fields and pop-ups that use them. By day, see desk-page and phone-page. */
+:root.dark:not([data-accent]) {
+  --night-page: #16142e;
+  --night-sky: linear-gradient(180deg, #16142e 0, #231d3d 34rem, #1a1626 64rem) no-repeat #1a1626;
+  --night-bar: rgb(22 20 46 / 0.8);
+  --night-hi: #332b4c;
+  --night-mid: #29223f;
+  --night-lo: #221c35;
+  --night-well: #17132a;
+  --night-key: #40375c;
+  --night-tabs: linear-gradient(150deg, rgb(58 49 86 / 0.96), rgb(36 30 57 / 0.96));
+}
+:root:not(.dark, [data-accent]) {
+  --day-bar: #ffe6d1;
+}
+:root.dark:not([data-accent]) .phone-page {
+  --color-slate-950: #16142e;
+  --color-slate-900: #241e39;
+  --color-slate-800: #352d4e;
+  --color-slate-700: #4a4166;
+}
+
+:root[data-accent='green'] {
+  --color-accent-50: oklch(97.9% 0.021 166.113);
+  --color-accent-100: oklch(95% 0.052 163.051);
+  --color-accent-200: oklch(90.5% 0.093 164.15);
+  --color-accent-300: oklch(84.5% 0.143 164.978);
+  --color-accent-400: oklch(76.5% 0.177 163.223);
+  --color-accent-500: oklch(69.6% 0.17 162.48);
+  --color-accent-600: oklch(59.6% 0.145 163.225);
+  --color-accent-700: oklch(50.8% 0.118 165.612);
+  --color-accent-800: oklch(43.2% 0.095 166.913);
+  --color-accent-900: oklch(37.8% 0.077 168.94);
+  --color-accent-950: oklch(26.2% 0.051 172.552);
+  --cover-hue: 125deg;
 }
 
 :root[data-accent='blue'] {
@@ -379,20 +419,6 @@
   --cover-hue: 0deg;
 }
 
-:root[data-accent='orange'] {
-  --color-accent-50: oklch(98% 0.016 73.684);
-  --color-accent-100: oklch(95.4% 0.038 75.164);
-  --color-accent-200: oklch(90.1% 0.076 70.697);
-  --color-accent-300: oklch(83.7% 0.128 66.29);
-  --color-accent-400: oklch(75% 0.183 55.934);
-  --color-accent-500: oklch(70.5% 0.213 47.604);
-  --color-accent-600: oklch(64.6% 0.222 41.116);
-  --color-accent-700: oklch(55.3% 0.195 38.402);
-  --color-accent-800: oklch(47% 0.157 37.304);
-  --color-accent-900: oklch(40.8% 0.123 38.172);
-  --color-accent-950: oklch(26.6% 0.079 36.259);
-  --cover-hue: 25deg;
-}
 
 /* The dark phone look: only in dark mode and below 640px (max-sm), so desktop and light mode stay as
    they were. phone-slab: a tile becomes a dark slab with big round corners, a faint light top-left edge
@@ -415,7 +441,7 @@
     &:where(.dark, .dark *) {
       border-color: rgb(255 255 255 / 0.06) !important;
       border-radius: 1.625rem !important;
-      background: linear-gradient(150deg, #1c1f27 0%, #14161c 55%, #101217 100%) !important;
+      background: linear-gradient(150deg, var(--night-hi, #1c1f27) 0%, var(--night-mid, #14161c) 55%, var(--night-lo, #101217) 100%) !important;
       box-shadow:
         inset 1px 1px 0 rgb(255 255 255 / 0.07),
         inset -1px -1px 0 rgb(0 0 0 / 0.4),
@@ -435,11 +461,19 @@
     }
     &:where(.dark, .dark *) {
       border-color: transparent !important;
-      background: #0e1015 !important;
+      background: var(--night-well, #0e1015) !important;
       box-shadow:
         inset 3px 4px 9px rgb(0 0 0 / 0.65),
         inset -2px -2px 6px rgb(255 255 255 / 0.035) !important;
     }
+  }
+}
+
+/* The main accent button. Peach's 700 is a burnt orange made for text, so by day its buttons get a
+   brighter one that white still reads well on (4.6 to 1). */
+@utility accent-fill {
+  :root:not(.dark, [data-accent]) &:not(:hover) {
+    background-color: #cc4a0e;
   }
 }
 
@@ -473,7 +507,7 @@
       background:
         radial-gradient(120% 22rem at 85% -4rem, color-mix(in oklab, var(--color-accent-300) 22%, transparent), transparent 70%),
         #f2eee8;
-      & header {
+      & > header {
         border-color: rgb(110 90 70 / 0.1);
         background: rgb(242 238 232 / 0.85);
       }
@@ -482,6 +516,23 @@
       background:
         radial-gradient(120% 22rem at 85% -4rem, color-mix(in oklab, var(--color-accent-400) 16%, transparent), transparent 70%),
         #0b0d12;
+    }
+    /* Peach: the public pages' sky, by day and by night */
+    :root:not(.dark, [data-accent]) & {
+      background: linear-gradient(180deg, #ffd7b5 0, #ffe9d3 22rem, #f8f0e6 44rem) no-repeat #f8f0e6;
+      /* the pale blue-grey of switches and notes turns cream */
+      --color-slate-100: #fbeee0;
+      & > header {
+        border-color: transparent;
+        background: rgb(255 215 181 / 0.82);
+      }
+    }
+    :root.dark:not([data-accent]) & {
+      background: var(--night-sky);
+      & > header {
+        border-color: transparent;
+        background: var(--night-bar);
+      }
     }
   }
 }
@@ -514,7 +565,7 @@
     padding-bottom: 0;
     border: 0;
     border-radius: 1.875rem;
-    background: linear-gradient(150deg, rgb(29 32 40 / 0.96), rgb(18 20 25 / 0.96));
+    background: var(--night-tabs, linear-gradient(150deg, rgb(29 32 40 / 0.96), rgb(18 20 25 / 0.96)));
     box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.08), 0 18px 40px rgb(0 0 0 / 0.7);
   }
 }
@@ -664,12 +715,15 @@
         radial-gradient(60rem 30rem at 75% 8rem, color-mix(in oklab, var(--color-accent-400) 14%, transparent), transparent 70%),
         #0b0d12;
       & > header {
-        background: rgb(2 6 24 / 0.8); /* the page's own dark:bg-slate-950 */
+        background: var(--night-bar, rgb(2 6 24 / 0.8)); /* the page's own dark:bg-slate-950 */
       }
+    }
+    :root.dark:not([data-accent]) & {
+      background: var(--night-sky);
     }
     /* the menu bar's pill in the dark tiles' colour instead of the night sky's */
     :root.dark & > header {
-      --w-card: #1e222b;
+      --w-card: var(--night-mid, #1e222b);
     }
   }
 }
@@ -689,7 +743,7 @@
     .phone-page &:where(.dark, .dark *) {
       border-color: rgb(255 255 255 / 0.06) !important;
       border-radius: 1.75rem !important;
-      background: linear-gradient(150deg, #1e222b, #15181e 55%, #101217) !important;
+      background: linear-gradient(150deg, var(--night-hi, #1e222b), var(--night-mid, #15181e) 55%, var(--night-lo, #101217)) !important;
       box-shadow:
         inset 1px 1px 0 rgb(255 255 255 / 0.07),
         0 2px 0 #0b0c10,
@@ -712,7 +766,7 @@
     .phone-page &:where(.dark, .dark *) {
       border-color: transparent !important;
       border-radius: 0.9rem;
-      background: #0e1015 !important;
+      background: var(--night-well, #0e1015) !important;
       box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65) !important;
     }
   }
@@ -771,10 +825,10 @@
       }
     }
     :root.dark & .start-seg {
-      background: #0e1015;
+      background: var(--night-well, #0e1015);
       box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65);
       & > [aria-pressed='true'] {
-        background: #232833;
+        background: var(--night-key, #232833);
       }
     }
   }
@@ -796,7 +850,7 @@
     }
     &:where(.dark, .dark *) > ul {
       border-color: rgb(255 255 255 / 0.06) !important;
-      background: linear-gradient(150deg, #1e222b, #15181e 55%, #101217) !important;
+      background: linear-gradient(150deg, var(--night-hi, #1e222b), var(--night-mid, #15181e) 55%, var(--night-lo, #101217)) !important;
       box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.07), 0 22px 44px -12px rgb(0 0 0 / 0.7);
     }
     :root:not(.dark) & [aria-current='page'] {
@@ -804,7 +858,7 @@
       box-shadow: inset 3px 4px 8px rgb(120 86 50 / 0.22), inset -3px -3px 7px rgb(255 250 240 / 0.85);
     }
     &:where(.dark, .dark *) [aria-current='page'] {
-      background: #0e1015;
+      background: var(--night-well, #0e1015);
       box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65);
     }
   }
@@ -961,7 +1015,7 @@
     }
     &:where(.dark, .dark *) .desk-greet {
       border-color: rgb(255 255 255 / 0.06);
-      background: linear-gradient(150deg, #1e222b, #15181e 55%, #101217);
+      background: linear-gradient(150deg, var(--night-hi, #1e222b), var(--night-mid, #15181e) 55%, var(--night-lo, #101217));
       box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.07), 0 2px 0 #0b0c10, 0 6px 0 #07080b, 0 30px 60px -14px rgb(0 0 0 / 0.75);
     }
     /* "No workouts yet" stands in Up next's place */
@@ -1333,11 +1387,11 @@
   @media (width < 40rem) {
     :root:not(.dark) & {
       border-color: rgb(110 90 70 / 0.12) !important;
-      background: #f2eee8 !important;
+      background: var(--day-bar, #f2eee8) !important;
     }
     &:where(.dark, .dark *) {
       border-color: rgb(255 255 255 / 0.06) !important;
-      background: #0b0d12 !important;
+      background: var(--night-page, #0b0d12) !important;
     }
   }
 }
@@ -1368,7 +1422,7 @@
     &:where(.dark, .dark *) {
       border-width: 1px !important;
       border-color: color-mix(in srgb, var(--color-accent-400) 40%, transparent) !important;
-      background: linear-gradient(150deg, #1c1f27, #131620) !important;
+      background: linear-gradient(150deg, var(--night-hi, #1c1f27), var(--night-lo, #131620)) !important;
       box-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.05),
         0 0 18px -6px color-mix(in srgb, var(--color-accent-400) 45%, transparent) !important;
@@ -1390,7 +1444,7 @@
         inset 1px 1px 0 #fff;
     }
     &:where(.dark, .dark *) {
-      background: linear-gradient(150deg, #1c1f27, #101217);
+      background: linear-gradient(150deg, var(--night-hi, #1c1f27), var(--night-lo, #101217));
       box-shadow:
         inset 1px 1px 0 rgb(255 255 255 / 0.07),
         0 12px 26px -8px rgb(0 0 0 / 0.6);
@@ -1442,7 +1496,7 @@
     }
     &:where(.dark, .dark *) {
       border: 2px solid var(--color-accent-500) !important;
-      background: linear-gradient(150deg, color-mix(in srgb, var(--color-accent-400) 12%, #1c1f27), #101217) !important;
+      background: linear-gradient(150deg, color-mix(in srgb, var(--color-accent-400) 12%, var(--night-hi, #1c1f27)), var(--night-lo, #101217)) !important;
       box-shadow: 0 0 22px -6px color-mix(in srgb, var(--color-accent-400) 55%, transparent) !important;
     }
   }

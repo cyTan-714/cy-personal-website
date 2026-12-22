@@ -1447,12 +1447,12 @@
       "accentIntro": "Colours your whole tracker, on every device you sign in on.",
       "accentSaveError": "Couldn't save your colour. Check your connection and try again.",
       "accentColours": {
+        "peach": "Peach",
         "green": "Green",
         "blue": "Blue",
         "violet": "Violet",
         "pink": "Pink",
-        "coral": "Coral",
-        "orange": "Orange"
+        "coral": "Coral"
       },
       "weekEyebrow": "Week {{week}} · {{weekday}}",
       "sessionsThisWeek_one": "{{count}} session this week.",

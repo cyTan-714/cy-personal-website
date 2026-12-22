@@ -191,7 +191,7 @@ export default function ProblemLogger({ system, grades, defaultGrade, live, onLo
           className={`min-h-13 rounded-2xl px-3 text-[15px] font-semibold transition disabled:opacity-50 ${
             flash
               ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-              : 'bg-accent-700 text-white hover:bg-accent-800 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300'
+              : 'accent-fill bg-accent-700 text-white hover:bg-accent-800 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300'
           }`}
         >
           {flash ? t('tracker.bouldering.flashButton', { grade: label }) : t('tracker.bouldering.sentButton', { grade: label })}

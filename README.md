@@ -247,6 +247,8 @@ Version numbers are names, not the order we build in.
 - Part 119, site, done: the public Tracker in CY's World, from CY's generated design: Pip lifting a dumbbell beside the title, the four numbers as clay cards, a year of activity from peach to deep orange, the sessions as cards with a striped edge, and the records, grade pyramid and notes beside them. The numbers, texts and what each viewer may see stay as before, and members' pages keep their look.
 - Part 120, site, done: the members' pages join up with the public ones from 640px wide: the same menu bar, and in light mode the peach sky at the top fading into the tracker's beige. Also fixed: Home's "No workouts yet" card covered the greeting on a computer. Phones stay as they were.
 - Part 121, site, done: on a computer, the Account card on More and the choices on the Log page are clay tiles like the rest, and the members' pages have the public pages' footer. Phones stay as they were.
+- Part 122, API, done: a new accent colour, peach, the orange of CY's World. New accounts start with it, and everyone on green was moved to it once (migration MakePeachTheDefaultAccent). Orange is still accepted, but the site shows it as peach.
+- Part 123, site, done: peach is the site's own accent and first in the picker, in place of orange. It brings CY's World to the tracker: the orange buttons, the peach sky on phones too, and an indigo night instead of near-black in dark mode. The other five colours look as they did.
 
 **Next:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 

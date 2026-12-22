@@ -1445,12 +1445,12 @@
       "accentIntro": "整个记录器都会换成这个颜色，在你登录的每台设备上都一样。",
       "accentSaveError": "颜色没能保存。请检查网络后再试一次。",
       "accentColours": {
+        "peach": "蜜桃色",
         "green": "绿色",
         "blue": "蓝色",
         "violet": "紫色",
         "pink": "粉色",
-        "coral": "珊瑚红",
-        "orange": "橙色"
+        "coral": "珊瑚红"
       },
       "weekEyebrow": "第 {{week}} 周 · {{weekday}}",
       "sessionsThisWeek_other": "本周 {{count}} 次训练。",
