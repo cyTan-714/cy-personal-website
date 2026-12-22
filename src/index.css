@@ -2317,18 +2317,19 @@
 }
 
 /* Pip: a button the loop moves around (left, top in % of the room; --s smaller further back),
-   standing on its feet at that point */
+   standing on its feet at that point. The picture is a square with room to wave and hop. */
 @utility world-pip {
   position: absolute;
   left: 47%;
   top: 63%;
   z-index: 2;
-  width: calc(13% * var(--s, 1));
+  width: calc(16% * var(--s, 1));
+  aspect-ratio: 1;
   cursor: pointer;
-  transform: translate(-50%, -92%);
+  transform: translate(-50%, -86%);
   -webkit-tap-highlight-color: transparent;
   @media (width < 40rem) {
-    width: calc(15% * var(--s, 1));
+    width: calc(19% * var(--s, 1));
   }
   &:focus-visible {
     outline: 3px solid var(--w-accent);
