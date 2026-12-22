@@ -1,7 +1,9 @@
 import type { TFunction } from 'i18next'
 import i18n from '../i18n'
 import { exerciseName } from './builtInNames'
+import { activityIcon } from './sportIcons'
 import {
+  activityHeadline,
   formatDate,
   formatDistance,
   formatKg,
@@ -28,6 +30,7 @@ import {
 // an Instagram Story.
 export type ShareCard = {
   type: SessionType
+  icon: string | null // another sport's own picture (lib/sportIcons)
   day: string // "Thu, Dec 3, 2026"
   weight: { value: string; change: string | null; onTrack: boolean } | null // "61.4", "+1.6 kg since Sep"
   line: string // "Push day · 52 min · 4.7 t lifted"
@@ -91,9 +94,12 @@ export function describeShareCard(
   if (onFoot) {
     line.push(formatDistance(session.distanceM ?? 0))
     if (session.elevationGainM) line.push(t('tracker.foot.climbUp', { climb: formatMetres(session.elevationGainM) }))
+  } else if (session.type === 'activity') {
+    const headline = activityHeadline(session)
+    if (headline) line.push(headline)
   } else if (bouldering) line.push(t('tracker.share.card.sends', { count: session.sends }))
   else if (session.volumeKg > 0) line.push(t('tracker.share.card.lifted', { volume: formatVolume(session.volumeKg) }))
-  else line.push(t('tracker.log.setCount', { count: session.setsDone }))
+  else if (session.type === 'gym') line.push(t('tracker.log.setCount', { count: session.setsDone }))
 
   let badges: ShareCard['badges'] = []
   let more: string | null = null
@@ -125,6 +131,7 @@ export function describeShareCard(
 
   return {
     type: session.type,
+    icon: session.type === 'activity' ? activityIcon(session.sport ?? 'other', session.ownActivity) : null,
     day: new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(
       new Date(session.startedAt),
     ),

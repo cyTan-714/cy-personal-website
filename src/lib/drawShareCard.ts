@@ -1,5 +1,6 @@
 import { fitPieces } from './routeShape'
 import type { ShareCard } from './shareCard'
+import { SPORT_ICONS, TRAINED_ICON } from './sportIcons'
 
 // The share card is laid out at a phone screen's size, 360 x 640, and drawn three times as big:
 // 1080 x 1920, the size of an Instagram Story. Every number below is in the small size.
@@ -154,6 +155,8 @@ function drawPanel(ctx: CanvasRenderingContext2D, card: ShareCard, photo: HTMLIm
       bouldering: { icon: ICONS.bouldering, colour: COLOURS.amber, soft: COLOURS.amberSoft },
       run: { icon: ICONS.run, colour: COLOURS.sky, soft: COLOURS.skySoft },
       hike: { icon: ICONS.hike, colour: COLOURS.violet, soft: COLOURS.violetSoft },
+      activity: { icon: card.icon ?? SPORT_ICONS.other, colour: COLOURS.green, soft: COLOURS.greenSoft },
+      trained: { icon: TRAINED_ICON, colour: COLOURS.green, soft: COLOURS.greenSoft },
     }[card.type]
     const centreX = x + width / 2
     const centreY = y + height / 2 - 8

@@ -14,6 +14,7 @@ import SplitsTable from '../components/tracker/SplitsTable'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSessionRoute } from '../hooks/useSessionRoute'
+import { activityLine, activityStats } from '../lib/activityStats'
 import { exerciseName } from '../lib/builtInNames'
 import { ApiError } from '../lib/api'
 import {
@@ -191,11 +192,22 @@ export default function SessionDetail() {
 
   const bouldering = session.type === 'bouldering'
   const onFoot = isOnFoot(session.type)
+  const activity = session.type === 'activity'
+  const trained = session.type === 'trained' // "I trained today": no details, and nothing to edit
   const seconds = session.endedAt ? secondsBetween(session.startedAt, session.endedAt) : 0
   const footRecords = session.onFootRecords ?? []
   const system = session.gradeSystem ?? 'bumpDots'
   const title = bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : session.title
   const length = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : t('tracker.log.noLength')
+  const kind = onFoot
+    ? t(session.type === 'run' ? 'tracker.foot.run' : 'tracker.foot.hike')
+    : activity
+      ? (session.ownActivity?.name ?? t(`tracker.activity.names.${session.sport ?? 'other'}`))
+      : trained
+        ? t('tracker.activity.trained')
+        : bouldering
+          ? t('tracker.log.bouldering')
+          : t('tracker.log.gym')
   const climbs = session.climbs.map((climb, index) => ({ ...climb, id: String(index), note: climb.note ?? '' }))
 
   return (
@@ -204,10 +216,10 @@ export default function SessionDetail() {
       {back}
 
       <header className="max-w-2xl">
-        <p className={eyebrow}>{onFoot ? t(session.type === 'run' ? 'tracker.foot.run' : 'tracker.foot.hike') : bouldering ? t('tracker.log.bouldering') : t('tracker.log.gym')}</p>
+        <p className={eyebrow}>{kind}</p>
         <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-tight text-slate-900 md:text-4xl dark:text-white">{title}</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
-          {dayLabel(session.startedAt)} · {formatTime(session.startedAt)} · {length}
+          {trained ? dayLabel(session.startedAt) : `${dayLabel(session.startedAt)} · ${formatTime(session.startedAt)} · ${length}`}
         </p>
         <Link to={`/dashboard/sessions/${session.id}/share`} className={`${secondaryButton} mt-4`}>
           <ShareIcon />
@@ -230,7 +242,19 @@ export default function SessionDetail() {
         </div>
       )}
 
-      {onFoot ? (
+      {trained ? null : activity ? (
+        <div className="max-w-2xl">
+          <dl className="grid grid-cols-3 gap-3">
+            {activityStats(t, session).map((stat) => (
+              <div key={stat.label} className={statBox}>
+                <dt className={statLabel}>{stat.label}</dt>
+                <dd className={`${statValue} whitespace-nowrap max-sm:text-lg`}>{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {activityLine(t, session) && <p className="mt-3 text-slate-900 dark:text-white">{activityLine(t, session)}</p>}
+        </div>
+      ) : onFoot ? (
         <dl className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
           <div className={statBox}>
             <dt className={statLabel}>{t('tracker.foot.distanceKm')}</dt>
@@ -329,7 +353,7 @@ export default function SessionDetail() {
         </>
       )}
 
-      {onFoot ? null : bouldering ? (
+      {onFoot || activity || trained ? null : bouldering ? (
         <section aria-labelledby="problems-title" className="max-w-2xl">
           <h2 id="problems-title" className={sectionTitle}>
             {t('tracker.session.problems', { count: climbs.length })}
@@ -481,9 +505,11 @@ export default function SessionDetail() {
       </section>
 
       <div className="flex max-w-2xl flex-wrap items-center gap-3 border-t border-slate-200 pt-6 dark:border-slate-800">
-        <Link to={`/dashboard/sessions/${session.id}/edit`} className={secondaryButton}>
-          {t('tracker.session.edit')}
-        </Link>
+        {!trained && (
+          <Link to={`/dashboard/sessions/${session.id}/edit`} className={secondaryButton}>
+            {t('tracker.session.edit')}
+          </Link>
+        )}
         {confirmDelete ? (
           <div className="w-full rounded-xl bg-red-50 p-4 dark:bg-red-950/40">
             <p className="text-sm text-slate-900 dark:text-white">{t('tracker.session.deleteConfirm')}</p>

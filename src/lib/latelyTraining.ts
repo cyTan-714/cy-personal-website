@@ -1,8 +1,9 @@
 import type { PublicTracker } from './publicTracker'
+import type { SessionType } from './tracker'
 
 // The homepage's "Lately in training" tile, worked out from GET /api/public/tracker: the streak,
 // this week against the weekly target, the last 12 weeks as a small grid and the latest shared session.
-// Only types come from publicTracker.ts and nothing from tracker.ts, so none of the tracker's code
+// Only types come from publicTracker.ts and tracker.ts, so none of the tracker's code
 // ends up in the homepage's download.
 
 export const GRID_WEEKS = 12
@@ -12,11 +13,12 @@ export type DayLevel = -1 | 0 | 1 | 2 | 3
 
 export type LastSession = {
   title: string
-  type: 'gym' | 'bouldering' | 'run' | 'hike'
+  type: SessionType
   daysAgo: number
   volumeKg: number
   sends: number
-  distanceM: number // a run's or hike's, 0 for the others
+  distanceM: number // a run's, a hike's or another sport's, 0 without one
+  minutes?: number // how long it was (missing from a summary kept from before other sports)
   hasRecord: boolean
 }
 
@@ -79,6 +81,7 @@ export function summarize(page: PublicTracker): TrainingSummary {
         volumeKg: latest.volumeKg,
         sends: latest.sends,
         distanceM: latest.distanceM ?? 0,
+        minutes: latest.endedAt ? Math.round((Date.parse(latest.endedAt) - Date.parse(latest.startedAt)) / 60_000) : 0,
         hasRecord:
           (latest.recordCount ?? 0) > 0 || latest.records.length > 0 || latest.climbRecord !== null || (latest.onFootRecords?.length ?? 0) > 0,
       }

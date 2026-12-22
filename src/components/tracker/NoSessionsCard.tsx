@@ -6,7 +6,7 @@ import { plainTile } from '../layoutStyles'
 import SharedExampleLink from './SharedExampleLink'
 
 type Props = {
-  type: SessionType | null // the History filter: one kind, or null for every session
+  type: Exclude<SessionType, 'activity' | 'trained'> | null // the History filter: one kind, or null for every session
 }
 
 // History with nothing to list: one line and a way to log a session. With no filter you have no

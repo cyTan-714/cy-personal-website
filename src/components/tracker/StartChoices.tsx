@@ -6,6 +6,7 @@ import { getPlaces, getWorkouts, placeName, type PlaceListItem, type WorkoutList
 import { placeLine, recentPlaces, startOrder, workoutLine } from '../../lib/upNext'
 import { formError } from '../formStyles'
 import CoverArt from './CoverArt'
+import OtherActivities from './OtherActivities'
 import PlaceChooser from './PlaceChooser'
 import WorkoutChooser from './WorkoutChooser'
 
@@ -107,7 +108,7 @@ function FootAction({ how }: { how: 'file' | 'hand' }) {
 }
 
 // What you can start: a gym workout or a bouldering place, now or done earlier, a run or hike (always
-// added afterwards), plus a way to log your weight instead. The start sheet (the Log tab) and the start
+// added afterwards), another sport (always afterwards too), plus a way to log your weight instead. The start sheet (the Log tab) and the start
 // page (/dashboard/log) share it.
 export default function StartChoices({ headingLevel }: Props) {
   const { t } = useTranslation()
@@ -118,7 +119,8 @@ export default function StartChoices({ headingLevel }: Props) {
   const [slow, setSlow] = useState(false)
   const [choosingWorkout, setChoosingWorkout] = useState(false)
   const [choosingPlace, setChoosingPlace] = useState(false)
-  const { start, startBouldering, startFoot, startingId, startingPlaceId, startingFoot, error: startError } = useStartSession()
+  const { start, startBouldering, startFoot, startActivity, startingId, startingPlaceId, startingFoot, startingActivity, error: startError } =
+    useStartSession()
   const mode = when === 'now' ? 'live' : 'past'
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
@@ -152,7 +154,7 @@ export default function StartChoices({ headingLevel }: Props) {
   // "Up next" only means something when there's more than one to choose from
   const upNextId = ordered.length > 1 ? ordered[0].id : null
   const climbed = places ? recentPlaces(places).slice(0, PLACES_SHOWN) : []
-  const busy = startingId !== null || startingPlaceId !== null || startingFoot !== null
+  const busy = startingId !== null || startingPlaceId !== null || startingFoot !== null || startingActivity !== null
 
   function item(key: string | number, children: ReactNode) {
     return (
@@ -357,6 +359,17 @@ export default function StartChoices({ headingLevel }: Props) {
         )}
       </ul>
       </div>
+
+      <Heading className={groupHeading}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M5.7 5.6c3.7 3.2 3.7 9.6 0 12.8M18.3 5.6c-3.7 3.2-3.7 9.6 0 12.8" />
+        </svg>
+        {t('tracker.activity.startHeading')}
+      </Heading>
+      {/* Like a run, another sport is added afterwards, so Now needs a word about it */}
+      {when === 'now' && <p className="text-[13px] leading-snug text-slate-600 dark:text-slate-400">{t('tracker.activity.startHint')}</p>}
+      <OtherActivities disabled={busy} starting={startingActivity} onStart={startActivity} />
 
       <Link
         to="/dashboard/weight"

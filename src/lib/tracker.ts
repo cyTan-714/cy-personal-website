@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import i18n from '../i18n'
+import { gamesWon, type ActivityDetails, type ActivityParts, type Effort, type Sport } from './activities'
 import { apiFetch } from './api'
 import { starterName } from './builtInNames'
 import { parseDay } from './stats'
@@ -285,6 +286,12 @@ export type SaveSession = {
   distanceM?: number | null
   elevationGainM?: number | null
   route?: RoutePoint[] | null
+  // Another sport's: which one, the activity of your own when it's "other", how hard it was and the
+  // sport's own details. A swim's or ride's distance and climb use the two above.
+  sport?: Sport
+  ownActivityId?: number | null
+  effort?: Effort | null
+  details?: ActivityDetails | null
 }
 
 // One point of a route, the way the API takes it: [latitude, longitude, height in metres, seconds since
@@ -315,7 +322,7 @@ export type SessionRecord = {
 
 // The parts of a saved session this site uses (the API sends more). For bouldering,
 // climbRecord is set when the hardest send beat everything you'd sent before ("First 7 dots").
-export type SavedSession = {
+export type SavedSession = ActivityParts & {
   id: number
   type: SessionType
   title: string
@@ -340,7 +347,7 @@ export type SavedSession = {
 }
 
 // A session in a list: its totals, without the sets or problems
-export type SessionListItem = {
+export type SessionListItem = ActivityParts & {
   id: number
   type: SessionType
   title: string
@@ -403,7 +410,7 @@ export type SessionDetail = SavedSession & {
 
 // What the site sends to change a saved session: the same as saving it, without the parts
 // that can't change (the clientId, the workout and the type)
-export type EditSession = Omit<SaveSession, 'clientId' | 'type' | 'workoutId'>
+export type EditSession = Omit<SaveSession, 'clientId' | 'type' | 'workoutId' | 'sport'>
 
 // For a session added afterwards, `before` is its start time, so "last time" means the
 // last session before it
@@ -489,7 +496,7 @@ export const deleteComment = (sessionId: number, commentId: number) =>
   apiFetch<void>(`/api/sessions/${sessionId}/comments/${commentId}`, { method: 'DELETE' })
 
 // The parts of a saved session's line under its title in a list, shown with " · " between them:
-// "Today", "52 min", "Public" for the gym, a run or a hike; "Wed, Dec 2", "BUMP Bouldering · Jaya One",
+// "Today", "52 min", "Public" for the gym, a run, a hike or another sport; "Wed, Dec 2", "BUMP Bouldering · Jaya One",
 // "Public summary" for bouldering
 export function sessionMeta(session: SessionListItem) {
   const parts = [dayLabel(session.startedAt)]
@@ -500,10 +507,12 @@ export function sessionMeta(session: SessionListItem) {
 }
 
 // A saved session's number for the right of its row: "4.7 t" lifted (or "9 sets" without weights),
-// "12 sends", or "5.0 km"
+// "12 sends", "5.0 km", or another sport's own ("2 of 3 won")
 export function sessionNumber(session: SessionListItem) {
   if (session.type === 'bouldering') return i18n.t('tracker.bouldering.sendCount', { count: session.sends })
   if (isOnFoot(session.type)) return formatDistance(session.distanceM ?? 0)
+  if (session.type === 'activity') return activityNumber(session)
+  if (session.type === 'trained') return ''
   return session.volumeKg > 0 ? formatVolume(session.volumeKg) : i18n.t('tracker.log.setCount', { count: session.setsDone })
 }
 
@@ -559,7 +568,9 @@ export function formatTime(isoDateTime: string) {
 
 // ----- Bouldering -----
 
-export const SESSION_TYPES = ['gym', 'bouldering', 'run', 'hike'] as const
+// activity: another sport, with its own word for which (lib/activities). trained: "I trained today", with
+// no details.
+export const SESSION_TYPES = ['gym', 'bouldering', 'run', 'hike', 'activity', 'trained'] as const
 export type SessionType = (typeof SESSION_TYPES)[number]
 
 // How a place grades its problems: BUMP's dots, the V-scale or the Font scale
@@ -740,6 +751,42 @@ export function onFootGain(t: TFunction, record: OnFootRecord) {
 export function allRecords(dashboard: Pick<Dashboard, 'records' | 'onFootRecords'>): PersonalRecord[] {
   const onFoot = (dashboard.onFootRecords ?? []).map((record) => ({ ...record, type: 'onFoot' as const }))
   return [...dashboard.records, ...onFoot].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+}
+
+// ----- Other sports -----
+
+// A swim's distance, in metres like a pool: "1,000 m". Everything else longer is in kilometres.
+export function sportDistance(sport: Sport | null | undefined, metres: number) {
+  return sport === 'swimming' ? formatMetres(metres) : formatDistance(metres)
+}
+
+// How long 100 m took on average, the way swimmers say it: "2:15". Null without a distance or a time.
+export function formatPace100(distanceM: number | null | undefined, seconds: number) {
+  if (!distanceM || !(distanceM > 0) || !(seconds > 0)) return null
+  return formatClock(Math.round(seconds / (distanceM / 100)))
+}
+
+// "24.6 km/h" on average. Null without a distance or a time.
+export function formatSpeed(distanceM: number | null | undefined, seconds: number) {
+  if (!distanceM || !(distanceM > 0) || !(seconds > 0)) return null
+  const value = (distanceM / 1000 / (seconds / 3600)).toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  return i18n.t('tracker.activity.speed', { value })
+}
+
+// What a session of another sport comes down to: "2 of 3 won", "1,000 m", "8 rounds" or "24.6 km".
+// Null when there's nothing but its length (yoga, or games and laps you didn't count).
+export function activityHeadline(session: ActivityParts & { distanceM?: number | null }) {
+  const games = session.details?.games
+  if (games && games.length > 0) return i18n.t('tracker.activity.wonOf', { won: gamesWon(games), count: games.length })
+  if (session.details?.rounds) return i18n.t('tracker.activity.roundCount', { count: session.details.rounds })
+  return session.distanceM ? sportDistance(session.sport, session.distanceM) : null
+}
+
+// Its number for the right of a row in a list: that, or else how long it was
+function activityNumber(session: SessionListItem) {
+  const headline = activityHeadline(session)
+  if (headline) return headline
+  return session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : ''
 }
 
 // ----- Body weight -----

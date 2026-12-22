@@ -255,7 +255,12 @@ Version numbers are names, not the order we build in.
 - Part 125, site, done: the loading screens. Pip squats a barbell on a lifting platform while Home loads, scrolls an orange phone on a rug for History, and hops onto a bathroom scale that shows its reading for Body weight, each in step with the card below. A still picture stands in until the 3D is ready, and a quick load never starts it.
 - Part 126, site, done: the sign-in screen, Pip's home. A clay room with a sunrise in the window (a lamp and the moon in dark mode), where Pip waddles over to drink, read the paper or water the plant, which grows a little each time and ends in a flower. The old Pip's drawing code is gone.
 
-**Next:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
+**Now: other sports** (API branch activities-api, site branch activities). Log badminton, swimming, Muay Thai, cycling and yoga, each with its own details, or an activity you name yourself; one tap for "I trained today"; and a "What's new" pop-up that every later feature can reuse.
+- Part 127, API, done: the five sports with their own details in one JSON column, your own activities, longest swim and longest ride records, "I trained today" (one a day, and a real session takes its place), the kinds you've logged for History's filter, and the date of the newest "What's new" you've seen. Migration AddActivities.
+- Part 128, site, done: the start sheet lists the five sports, your own activities and Other, and each sport has its own form (games with scores, laps, rounds, distance, style), added once you're done. A new activity joins your list when the session is saved. The gym's exercise list always shows "Add your own exercise".
+- Next, site: History's filter, the saved session, records, sharing, and renaming or removing your own activities; then "I trained today"; then "What's new".
+
+**After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 
 ## Copyright
 

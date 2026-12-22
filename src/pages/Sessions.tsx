@@ -13,18 +13,21 @@ import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { phoneMove } from '../lib/pip/phone'
-import { SESSION_TYPES, getSessions, localDay, type SessionListItem, type SessionType } from '../lib/tracker'
+import { getSessions, localDay, type SessionListItem } from '../lib/tracker'
 
 // The API sends this many sessions at a time
 const PAGE_SIZE = 20
 
-type Filter = 'all' | SessionType
+// The kinds with a button. Other sports only show under All for now.
+const TYPES = ['gym', 'bouldering', 'run', 'hike'] as const
 
-const FILTERS: Filter[] = ['all', ...SESSION_TYPES]
+type Filter = 'all' | (typeof TYPES)[number]
+
+const FILTERS: Filter[] = ['all', ...TYPES]
 
 // ?type=gym, bouldering, run or hike in the address; anything else shows every session
 function readFilter(value: string | null): Filter {
-  return SESSION_TYPES.find((type) => type === value) ?? 'all'
+  return TYPES.find((type) => type === value) ?? 'all'
 }
 
 type Month = { key: string; label: string; sessions: SessionListItem[] }

@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { exerciseName } from '../../lib/builtInNames'
+import { activityLine } from '../../lib/activityStats'
 import type { PendingPlace } from '../../lib/pendingSession'
 import {
+  activityHeadline,
   formatDay,
   formatDistance,
   formatKg,
@@ -42,8 +44,9 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
   const [rated, setRated] = useState<number | null>(null)
   const bouldering = saved.type === 'bouldering'
   const onFoot = isOnFoot(saved.type)
+  const activity = saved.type === 'activity'
   const system = saved.gradeSystem ?? 'bumpDots'
-  const records = bouldering || onFoot ? [] : saved.records
+  const records = bouldering || onFoot || activity ? [] : saved.records
   const footRecords = onFoot ? (saved.onFootRecords ?? []) : []
   const hasRecords = records.length > 0 || footRecords.length > 0 || (bouldering && saved.climbRecord !== null)
 
@@ -55,7 +58,8 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
       : t('tracker.log.recordReps', { count: record.reps - record.previousReps })
   }
 
-  // "Sun, Dec 6 · 54 min · 12 sets · 7.8 t lifted", "… · 9 sends · hardest 6 dots", or "… · 6.2 km · 412 m up"
+  // "Sun, Dec 6 · 54 min · 12 sets · 7.8 t lifted", "… · 9 sends · hardest 6 dots", or "… · 6.2 km · 412 m up",
+  // or "… · 2 of 3 won · Doubles · Hard"
   const summary = [
     formatDay(saved.startedAt),
     ...(saved.endedAt ? [formatMinutes(minutesBetween(saved.startedAt, saved.endedAt))] : []),
@@ -64,6 +68,8 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
           formatDistance(saved.distanceM ?? 0),
           ...(saved.elevationGainM ? [t('tracker.foot.climbUp', { climb: formatMetres(saved.elevationGainM) })] : []),
         ]
+      : activity
+      ? [activityHeadline(saved), activityLine(t, saved)].filter(Boolean)
       : bouldering
       ? [
           t('tracker.bouldering.sendCount', { count: saved.sends }),
@@ -200,7 +206,7 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
               <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            {onFoot && saved.visibility === 'public' ? t('tracker.foot.savedPublic') : t(`tracker.log.savedVisibility.${saved.visibility}`)}
+            {(onFoot || activity) && saved.visibility === 'public' ? t('tracker.foot.savedPublic') : t(`tracker.log.savedVisibility.${saved.visibility}`)}
           </p>
         </Link>
 

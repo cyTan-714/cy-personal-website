@@ -8,7 +8,7 @@ import { tile } from '../components/layoutStyles'
 import StartChoices from '../components/tracker/StartChoices'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { usePendingSession } from '../hooks/usePendingSession'
-import { clearPending, resumePath } from '../lib/pendingSession'
+import { clearPending, pendingTitle, resumePath } from '../lib/pendingSession'
 import { formatTime } from '../lib/tracker'
 
 // The start page, for a link or a bookmark to /dashboard/log (the Log tab opens the same choices in
@@ -55,7 +55,7 @@ export default function LogStart() {
         <section aria-labelledby="pending-title" className={`${tile} max-w-2xl p-6`}>
           <SectionHeading>{t('tracker.log.inProgress')}</SectionHeading>
           <p id="pending-title" className="mt-3 font-display text-xl font-semibold text-slate-900 dark:text-white">
-            {pending.title}
+            {pendingTitle(pending)}
           </p>
           <p className="text-sm text-slate-500 dark:text-slate-400">{pendingStatus()}</p>
           <p className="mt-3 text-sm">{t('tracker.log.keptOnDevice')}</p>

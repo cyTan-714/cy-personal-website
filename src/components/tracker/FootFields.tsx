@@ -1,37 +1,14 @@
-import { useId, type ReactNode } from 'react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PendingFoot } from '../../lib/pendingSession'
 import { formatPace } from '../../lib/tracker'
 import PastDayPicker from './PastDayPicker'
+import UnitField, { smallField, smallLabel, unitInput } from './UnitField'
 
 type Props = {
   foot: PendingFoot
   onChange: (foot: PendingFoot) => void
   disabled?: boolean
-}
-
-const label = 'block text-[13px] font-medium text-slate-900 dark:text-white'
-const fieldBase =
-  'mt-1 h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white pl-3 text-[15px] text-slate-900 tabular-nums disabled:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:disabled:bg-slate-900'
-// Room on the right for the unit
-const field = `${fieldBase} pr-10`
-
-// A field with its unit inside it, on the right: "5.00 km". It sits at the bottom of its cell, so the
-// fields in a row line up even when one label wraps ("Climb (optional)" on a narrow phone).
-function UnitField({ id, text, unit, children }: { id: string; text: ReactNode; unit: string; children: ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col justify-end">
-      <label htmlFor={id} className={label}>
-        {text}
-      </label>
-      <div className="relative">
-        {children}
-        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 mt-0.5 -translate-y-1/2 text-sm text-slate-500 dark:text-slate-400">
-          {unit}
-        </span>
-      </div>
-    </div>
-  )
 }
 
 // A run or hike typed in by hand: the day (one tap for the last few), the start time, the distance,
@@ -60,7 +37,7 @@ export default function FootFields({ foot, onChange, disabled = false }: Props) 
 
       <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <div className="min-w-0">
-          <label htmlFor={`${id}-time`} className={label}>
+          <label htmlFor={`${id}-time`} className={smallLabel}>
             {t('tracker.log.started')}
           </label>
           <input
@@ -69,12 +46,12 @@ export default function FootFields({ foot, onChange, disabled = false }: Props) 
             required
             value={foot.time}
             onChange={(event) => changeTime({ time: event.target.value })}
-            className={`${fieldBase} pr-3`}
+            className={`${smallField} pr-3`}
           />
         </div>
         {foot.fromRoute ? (
           <div className="min-w-0">
-            <p className={label}>{t('tracker.foot.distance')}</p>
+            <p className={smallLabel}>{t('tracker.foot.distance')}</p>
             <p className="mt-1 flex h-11 items-center font-display text-lg font-semibold text-slate-900 tabular-nums dark:text-white">
               {t('tracker.foot.km', { value: foot.distance })}
             </p>
@@ -89,7 +66,7 @@ export default function FootFields({ foot, onChange, disabled = false }: Props) 
               placeholder="0.00"
               value={foot.distance}
               onChange={(event) => onChange({ ...foot, distance: event.target.value.replace(/[^\d.,]/g, '') })}
-              className={field}
+              className={unitInput}
             />
           </UnitField>
         )}
@@ -105,7 +82,7 @@ export default function FootFields({ foot, onChange, disabled = false }: Props) 
             placeholder="0"
             value={foot.hours}
             onChange={(event) => changeTime({ hours: numeric(event.target.value) })}
-            className={field}
+            className={unitInput}
           />
         </UnitField>
         <UnitField id={`${id}-minutes`} text={t('tracker.foot.minutes')} unit={t('tracker.log.min')}>
@@ -117,12 +94,12 @@ export default function FootFields({ foot, onChange, disabled = false }: Props) 
             placeholder="0"
             value={foot.minutes}
             onChange={(event) => changeTime({ minutes: numeric(event.target.value) })}
-            className={field}
+            className={unitInput}
           />
         </UnitField>
         {foot.fromRoute ? (
           <div className="flex min-w-0 flex-col justify-end">
-            <p className={label}>{t('tracker.foot.climb')}</p>
+            <p className={smallLabel}>{t('tracker.foot.climb')}</p>
             <p className="mt-1 flex h-11 items-center font-display text-lg font-semibold text-slate-900 tabular-nums dark:text-white">
               {foot.climb === '' ? '–' : t('tracker.foot.metres', { value: foot.climb })}
             </p>
@@ -145,7 +122,7 @@ export default function FootFields({ foot, onChange, disabled = false }: Props) 
               placeholder="–"
               value={foot.climb}
               onChange={(event) => onChange({ ...foot, climb: numeric(event.target.value) })}
-              className={field}
+              className={unitInput}
             />
           </UnitField>
         )}

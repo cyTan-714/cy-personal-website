@@ -9,7 +9,10 @@ import LogHeader from '../components/tracker/LogHeader'
 import SavedView from '../components/tracker/SavedView'
 import { bigAccentButton } from '../components/tracker/trackerStyles'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { addOwnActivity } from '../lib/activities'
+import { activityLine, activityStats, type ActivityFacts } from '../lib/activityStats'
 import { ApiError, isOffline, isWakingUp } from '../lib/api'
+import { readActivity } from '../lib/pendingActivity'
 import {
   boulderTotals,
   clearPending,
@@ -68,6 +71,21 @@ const statValue = 'font-display text-[22px] leading-tight font-semibold text-sla
 const recordBox = 'rounded-xl bg-amber-50 px-2.5 py-2 dark:bg-amber-400/10'
 const recordLabel = 'text-xs font-medium text-amber-800 dark:text-amber-300'
 const recordValue = 'font-display text-[22px] leading-tight font-semibold text-amber-800 tabular-nums dark:text-amber-300'
+
+// A new activity of your own joins your list first, as the session points at it. If it's in there already
+// (the API answers 409 with its id), such as after a try whose answer got lost, that one is used.
+async function withOwnActivity(session: PendingSession): Promise<PendingSession> {
+  const { activity } = session
+  if (!activity || activity.sport !== 'other' || activity.own) return session
+  const wanted = { name: activity.newName.trim(), icon: activity.newIcon }
+  try {
+    return { ...session, activity: { ...activity, own: await addOwnActivity(wanted) } }
+  } catch (err) {
+    const id = err instanceof ApiError && err.status === 409 ? err.problem?.activityId : undefined
+    if (typeof id !== 'number') throw err
+    return { ...session, activity: { ...activity, own: { ...wanted, id } } }
+  }
+}
 
 // The wrap-up screen, for every kind: the session in a card with its totals, who can see it, a note,
 // then Save session. Saving keeps trying while the free server wakes up, and the session
@@ -143,6 +161,9 @@ export default function LogFinish() {
   const boulder = boulderTotals(session)
   const foot = session.foot ? readFoot(session.foot, now) : null
   const onFoot = foot?.ok ? foot.value : null
+  const activity = session.activity ? readActivity(session.activity, now) : null
+  const facts: ActivityFacts | null =
+    session.activity && activity?.ok ? { ...activity.value, sport: session.activity.sport, effort: session.activity.effort } : null
   // What still needs fixing before it can be saved
   const issues = findProblems(session, now)
   const busy = phase === 'saving' || phase === 'waking'
@@ -165,10 +186,15 @@ export default function LogFinish() {
     setError(null)
     setOffline(false)
     setPhase('saving')
-    const request = toSaveRequest(current)
+    let ready = current
     for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
       try {
-        const result = await saveSession(request)
+        if (ready.activity) {
+          // Kept once it's done, so another try doesn't add the activity again
+          ready = await withOwnActivity(ready)
+          update(ready)
+        }
+        const result = await saveSession(toSaveRequest(ready))
         clearPending() // saved on the server, so this device can let it go
         setSaved(result)
         setPhase('saved')
@@ -242,6 +268,13 @@ export default function LogFinish() {
     )
   }
 
+  // What each choice shows others. Public shows different things for each kind.
+  function hintFor(option: Visibility) {
+    if (option === 'public' && session?.foot) return t('tracker.foot.publicHint')
+    if (option === 'public' && session?.activity) return t('tracker.activity.publicHint')
+    return t(`tracker.visibilityHint.${option}`)
+  }
+
   // "Sun, Dec 6 · 7:12 PM to 8:06 PM · 54 min", or "… · 7:12 PM · length not recorded"
   const day = formatDay(startedAt)
   const when = session.endedAt
@@ -267,7 +300,19 @@ export default function LogFinish() {
           <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
             {bouldering && session.place ? `${placeName(session.place)} · ${when}` : when}
           </p>
-          {session.foot ? (
+          {facts ? (
+            <>
+              <dl className="mt-3 grid grid-cols-3 gap-2">
+                {activityStats(t, facts).map((stat) => (
+                  <div key={stat.label} className={statBox}>
+                    <dt className={statLabel}>{stat.label}</dt>
+                    <dd className={`${statValue} whitespace-nowrap max-sm:text-lg`}>{stat.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {activityLine(t, facts) && <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-300">{activityLine(t, facts)}</p>}
+            </>
+          ) : session.activity ? null : session.foot ? (
             // A run: distance, time and pace. A hike: distance, time and climb, which matters more there.
             <dl className="mt-3 grid grid-cols-3 gap-2">
               <div className={statBox}>
@@ -352,7 +397,7 @@ export default function LogFinish() {
                       </span>
                     )}
                   </span>
-                  <span className="block text-[13px] leading-snug text-slate-500 dark:text-slate-400">{option === 'public' && session.foot ? t('tracker.foot.publicHint') : t(`tracker.visibilityHint.${option}`)}</span>
+                  <span className="block text-[13px] leading-snug text-slate-500 dark:text-slate-400">{hintFor(option)}</span>
                 </span>
               </label>
             ))}
