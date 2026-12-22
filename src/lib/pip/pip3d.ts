@@ -8,7 +8,7 @@ import { PIP_FRAGMENT, PIP_VERTEX } from './pipShader'
 export type Vec3 = [number, number, number]
 
 // What Pip holds or stands on. The numbers are the shader's uProp.
-const PROPS = { none: 0, dumbbell: 1, barbell: 2, page: 3, phone: 4, scale: 5 }
+const PROPS = { none: 0, dumbbell: 1, barbell: 2, page: 3, phone: 4, scale: 5, cup: 6, paper: 7, can: 8 }
 // What's on the floor (uMat)
 const MATS = { none: 0, platform: 1, rug: 2, tile: 3 }
 
@@ -34,9 +34,10 @@ export type Pip3dPose = {
   blush?: number
   backpack?: boolean
   prop?: keyof typeof PROPS
-  lit?: number // how bright the scale's display is, 0 to 1
+  lit?: number // 0 to 1: how bright the scale's display is, how far the paper's page has turned, or how far the can tips
   mat?: keyof typeof MATS
   view?: number // half the height of the picture; more is seen from further away
+  above?: number // how far above Pip we look from, in radians
   night?: boolean // a soft light around the edge, so navy Pip stays clear of a dark page
 }
 
@@ -60,6 +61,7 @@ const COLOURS = {
   cRubber: '#5b6272',
   cRug: '#8fdcb4',
   cTile: '#cfd8e3',
+  cSky: '#57b6ea',
 }
 
 const ARM = 0.29 // half a flipper, shoulder to elbow
@@ -162,8 +164,9 @@ async function start(): Promise<Pip3d | null> {
     const c = Math.cos(heading)
     const s = Math.sin(heading)
     const turned = ([x, y, z]: Vec3): Vec3 => [x * c - z * s, y, x * s + z * c]
-    const up = Math.cos(TILT)
-    const down = Math.sin(TILT)
+    const above = pose.above ?? TILT
+    const up = Math.cos(above)
+    const down = Math.sin(above)
     set3('uR', turned([1, 0, 0]))
     set3('uU', turned([0, up, -down]))
     set3('uF', turned([0, -down, -up]))

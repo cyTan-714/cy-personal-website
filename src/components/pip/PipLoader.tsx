@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsDark } from '../../hooks/useIsDark'
+import { usePip3d } from '../../hooks/usePip3d'
 import { usePipClock } from '../../hooks/usePipClock'
 import type { PipMove } from '../../lib/pip/move'
 import { createPace, fitCanvas } from '../../lib/pip/pace'
-import type { Pip3d } from '../../lib/pip/pip3d'
 
 type Props = {
   // What Pip does while the page loads, such as squatting (lib/pip/squat.ts)
@@ -37,28 +37,11 @@ export function PipTitle({ title }: { title: string }) {
 export default function PipLoader({ move, title, children }: Props) {
   const { t } = useTranslation()
   const dark = useIsDark()
-  const [pip, setPip] = useState<Pip3d | null>(null)
+  const pip = usePip3d()
   const [pace] = useState(createPace)
   const boxRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const lastDrawn = useRef(-100)
-
-  // Starting the 3D is work for the phone, so a quick load, over before Pip shows, never starts it
-  useEffect(() => {
-    let gone = false
-    const timer = setTimeout(() => {
-      import('../../lib/pip/pip3d')
-        .then((module) => module.loadPip3d())
-        .then((ready) => {
-          if (!gone) setPip(ready)
-        })
-        .catch(() => {}) // the still picture stays
-    }, 350)
-    return () => {
-      gone = true
-      clearTimeout(timer)
-    }
-  }, [])
 
   usePipClock((ms) => {
     const canvas = canvasRef.current

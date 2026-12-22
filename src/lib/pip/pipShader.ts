@@ -20,7 +20,7 @@ uniform vec4 uEye;                 // closed, happy, look x, look y
 uniform float uPack,uProp,uBlush,uShade,uNight;
 uniform vec3 uAt;                  // where Pip stands: the mat and the scale stay put while Pip hops
 uniform float uMat,uLit;           // what is on the floor, and how bright the scale's display is
-uniform vec3 cNavy,cCream,cGreen,cAmber,cPack,cOrange,cGrey,cInk,cBlush,cPaper,cWood,cRubber,cRug,cTile;
+uniform vec3 cNavy,cCream,cGreen,cAmber,cPack,cOrange,cGrey,cInk,cBlush,cPaper,cWood,cRubber,cRug,cTile,cSky;
 
 float gT,gM,gN,gB,gA,gP,gO,gG,gW,gF,gD; vec3 gBp,gHp,gWp,gFp;   // distance to each colour, and the point in body/head/paper/floor space
 float nearest(){return min(min(min(min(gN,gB),min(gA,gP)),min(min(gO,gG),gW)),min(gF,gD));}
@@ -36,7 +36,7 @@ float map(vec3 p){
   gP=9.;gO=9.;gG=9.;gW=9.;gF=9.;gD=9.;
   gFp=p+uAt;
   if(uMat>.5){vec2 w=vec2(length(gFp.xz)-1.04,abs(gFp.y+.045)-.015);gF=length(max(w,0.))+min(max(w.x,w.y),0.)-.03;}
-  if(uProp>4.5){ // the scale on the floor, and its slanted display
+  if(uProp>4.5&&uProp<5.5){ // the scale on the floor, and its slanted display
     gW=box(gFp-vec3(0.,.075,.12),vec3(.62,.075,.66),.07);
     vec3 a=gFp-vec3(0.,.13,.74);a.yz=rot(a.yz,-.55);gWp=gFp;
     gG=box(a,vec3(.4,.055,.19),.045);
@@ -79,7 +79,21 @@ float map(vec3 p){
     vec3 w=vec3(abs(gT)-.004,abs(length(c*vec3(.75,1.32,.98))-.35)*.85-.006,abs(p.x)-.58);
     gP=min(d*1.1,(length(max(w,0.))-.041)*.8);
   }
-  if(uProp>.5&&uProp<1.5){ // dumbbell in the left flipper
+  if(uProp>7.5){ // a watering can in the left flipper, its spout forwards
+    vec3 a=p-uHl; a.yz=rot(a.yz,-uLit*.55); a-=vec3(0.,-.06,.3);
+    float d=max(length(a.xz)-.23+.05*a.y,abs(a.y)-.19)*.95-.015; d=max(d,.07-length(vec2(length(a.xz),(a.y-.2)*1.6))+.08);
+    d=smin(d,cone(a,vec3(0.,-.08,.18),vec3(0.,.22,.5),.05,.035),.04);
+    d=min(d,cone(a,vec3(0.,.2,.48),vec3(0.,.26,.54),.05,.085));
+    gG=min(d,length(vec2(length(a.yz-vec2(.03,-.22))-.15,a.x))-.028);
+  }else if(uProp>6.5){ // the paper between the flippers, open, with a page that turns
+    vec3 a=p-(uHl+uHr)*.5-vec3(0.,.13,.14); a.yz=rot(a.yz,.3); gWp=a;
+    vec3 b=a; b.z+=abs(b.x)*.28; gW=box(b,vec3(.43,.29,.012),.01)*.9;
+    vec3 c=a; c.z+=.02; c.xz=rot(c.xz,-.27-uLit*2.6); if(uLit>0.)gW=min(gW,box(c-vec3(.21,0.,0.),vec3(.21,.28,.008),.007));
+  }else if(uProp>5.5){ // a cup with a straw in the right flipper
+    vec3 a=p-uHr-vec3(.2,-.14,.17); gWp=a;
+    gW=min(max(length(a.xz)-.135-.045*clamp(a.y/.36,0.,1.),abs(a.y-.18)-.18)*.95-.012,length(vec2(max(length(a.xz)-.185,0.),a.y-.375))-.022);
+    gO=cone(a,vec3(0.,.36,0.),vec3(0.,.62,.05),.024,.024);
+  }else if(uProp>.5&&uProp<1.5){ // dumbbell in the left flipper
     vec3 a=p-uHl-vec3(0.,.1,.0); a.xz=rot(a.xz,-.35);a.xy=rot(a.xy,.2);
     gG=cone(a,vec3(-.16,0.,0.),vec3(.16,0.,0.),.06,.06);
     a.x=abs(a.x)-.23; vec2 w=vec2(length(a.yz)-.12,abs(a.x)-.05);
@@ -117,14 +131,24 @@ vec3 paint(){
   if(m==gB)return cGreen;
   if(m==gA){float l=gHp.y+.111-gHp.x*gHp.x*1.1;float on=step(.45,gHp.z)*step(-.4,gHp.y);return mix(cAmber,cAmber*vec3(.8,.5,.3),on*(1.-smoothstep(.003,.003+uPx*1.3,abs(l)))*.75);}
   if(m==gP)return cPack;
-  if(m==gO)return cOrange;
+  if(m==gO)return uProp>5.5&&fract(gWp.y*11.)>.5?cPaper:cOrange;
   if(m==gG){
     if(uProp<3.5)return cGrey;
+    if(uProp>7.5)return cSky;
     if(uProp>4.5)return cInk*1.5;
     // the back of the phone, with its camera
     vec2 l=gWp.xy-vec2(-.095,.18);
     return mix(cOrange,cInk,(1.-smoothstep(-uPx,uPx,length(l)-.042))*step(0.,gWp.z));
   }
+  if(m==gW&&uProp>6.5){ // the front page: a headline, a picture and lines of text
+    vec2 l=vec2(abs(gWp.x)-.21,gWp.y); float d=abs(l.x)-.15,s=gWp.z>-.06-abs(gWp.x)*.28?1.:0.;
+    float ink=max(d,abs(l.y-.2)-.035),pic=max(gWp.x>0.?1.:abs(l.x)-.15,abs(l.y-.04)-.085);
+    float text=max(d,abs(fract(l.y/.075)-.5)*.075-.011); text=max(text,l.y-(gWp.x>0.?.13:-.08)); text=max(text,-.24-l.y);
+    vec3 c=mix(cPaper,cGrey*.75,1.-smoothstep(-uPx,uPx*.5,text));
+    c=mix(c,cOrange,1.-smoothstep(-uPx*.5,uPx*.5,pic));
+    return mix(c,cInk*2.5,1.-smoothstep(-uPx*.5,uPx*.5,ink));
+  }
+  if(m==gW&&uProp>5.5)return gWp.y>.1&&gWp.y<.25||gWp.y>.355?cPaper:cGreen;
   if(m==gW&&uProp>4.5)return mix(cPaper,cGrey,(1.-smoothstep(-uPx,uPx,abs(box(vec3(gWp.x,0.,gWp.z-.02),vec3(.5,1.,.46),.08))-.008))*step(.12,gWp.y)*.6);
   if(m==gW){ // three orange lines, the first one thicker like a name
     vec2 l=gWp.xy; float on=step(abs(l.x),.13);

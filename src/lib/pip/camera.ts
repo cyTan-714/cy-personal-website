@@ -7,7 +7,7 @@ export const LOOK_AT = 1 // the height it looks at
 export const TILT = 0.27 // how far above Pip it is, in radians
 
 // Where a point beside Pip lands in a square picture (size in pixels), for the small things drawn on top
-export function toPicture([x, y, z]: Vec3, size: number, view = VIEW): [number, number] {
-  const up = (y - LOOK_AT) * Math.cos(TILT) - z * Math.sin(TILT)
+export function toPicture([x, y, z]: Vec3, size: number, view = VIEW, above = TILT): [number, number] {
+  const up = (y - LOOK_AT) * Math.cos(above) - z * Math.sin(above)
   return [((x / view + 1) / 2) * size, ((1 - up / view) / 2) * size]
 }

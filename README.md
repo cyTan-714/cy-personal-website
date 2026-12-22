@@ -250,10 +250,10 @@ Version numbers are names, not the order we build in.
 - Part 122, API, done: a new accent colour, peach, the orange of CY's World. New accounts start with it, and everyone on green was moved to it once (migration MakePeachTheDefaultAccent). Orange is still accepted, but the site shows it as peach.
 - Part 123, site, done: peach is the site's own accent and first in the picker, in place of orange. It brings CY's World to the tracker: the orange buttons, the peach sky on phones too, and an indigo night instead of near-black in dark mode. The other five colours look as they did.
 
-**Doing: a new Pip, in real-time 3D** (branch pip-3d, site only). The Pip that moves (Home's room, the loading screens, the sign-in screen) now matches the soft clay Pip of the pictures: rounder, with feet that join the body and a proper back. It's drawn by the graphics card from one small program, with no package and no 3D model file.
+**Done: a new Pip, in real-time 3D** (branch pip-3d, site only). The Pip that moves (Home's room, the loading screens, the sign-in screen) now matches the soft clay Pip of the pictures: rounder, with feet that join the body and a proper back. It's drawn by the graphics card from one small program, with no package and no 3D model file.
 - Part 124, site, done: Home's room. Pip walks in any direction, points at the pins, waves, hops and holds up the CV, sharp on phones too. A still picture stands in until the 3D is ready and stays on browsers that can't draw it; visitors who asked for less motion get a Pip that doesn't move.
 - Part 125, site, done: the loading screens. Pip squats a barbell on a lifting platform while Home loads, scrolls an orange phone on a rug for History, and hops onto a bathroom scale that shows its reading for Body weight, each in step with the card below. A still picture stands in until the 3D is ready, and a quick load never starts it.
-- Part 126, site: the sign-in screen, Pip's home (drink, newspaper, plant), and the old Pip's code removed.
+- Part 126, site, done: the sign-in screen, Pip's home. A clay room with a sunrise in the window (a lamp and the moon in dark mode), where Pip waddles over to drink, read the paper or water the plant, which grows a little each time and ends in a flower. The old Pip's drawing code is gone.
 
 **Next:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 
