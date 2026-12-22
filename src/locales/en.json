@@ -71,6 +71,11 @@
     "hike": "Hikes",
     "seeTraining": "See my training log",
     "contactTitle": "Get in touch",
+    "projectsPage": {
+      "eyebrow": "Projects",
+      "title": "Things I've <pill>built</pill>",
+      "readMore": "Read more"
+    },
     "aboutPage": {
       "eyebrow": "About me",
       "title": "The developer behind <pill>CY's World</pill>",

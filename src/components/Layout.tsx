@@ -20,7 +20,7 @@ export default function Layout() {
   const { pathname } = useLocation()
   const tracker = isTrackerPath(pathname)
   // Home and About are wider, for their pictures beside the text (CY's World, Parts 112 and 114)
-  const home = pathname === '/' || pathname === '/about'
+  const home = pathname === '/' || pathname === '/about' || pathname === '/projects'
 
   // The icon iPhone uses when you add the page to your Home Screen: the dumbbell on tracker pages
   useEffect(() => setTouchIcon(tracker), [tracker])

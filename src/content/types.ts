@@ -80,8 +80,11 @@ export type Screenshot = {
 // An abstract picture for the top of a project card. Work projects never show
 // screenshots of client systems, so each picture is drawn from a few words instead.
 // Only my own projects use 'phones'.
+// Icons for a flow's steps on the Projects page (drawn in components/world/FlowIcon.tsx)
+export type FlowIconName = 'car' | 'document' | 'truck' | 'gavel' | 'coins' | 'layers' | 'chart'
+
 export type Cover =
-  | { kind: 'flow'; steps: string[] } // stages joined by arrows, the last one highlighted
+  | { kind: 'flow'; steps: string[]; icons?: FlowIconName[] } // stages joined by arrows, the last one highlighted; icons: one per step
   | { kind: 'browser'; url: string; frontend: string; backend: string } // a browser window: frontend to backend
   | { kind: 'tags'; items: string[] } // a few labels
   | { kind: 'phones'; screens: Screenshot[] } // phones fanned out, the first one in front

@@ -89,7 +89,7 @@ export const projects: Project[] = [
     ...bySlug('repossession-platform'),
     title: '车辆收回平台',
     context: 'DCAP Digital · 金融科技',
-    cover: { kind: 'flow', steps: ['收回前', '发出收回令', '收回', '拍卖'] },
+    cover: { kind: 'flow', steps: ['收回前', '发出收回令', '收回', '拍卖'], icons: ['car', 'document', 'truck', 'gavel'] },
     summary: '一个内部平台，管理车辆收回的完整流程，从收回前到拍卖或以旧换新。',
     overview:
       '一个内部平台，为分期付款业务管理车辆收回的完整流程，涵盖从收回前到拍卖或以旧换新的每个阶段。它由两个共用同一个 MySQL 数据库的 Laravel 应用组成：管理平台（Laravel 8）和较新的监控平台（Laravel 12）。',
@@ -110,7 +110,7 @@ export const projects: Project[] = [
     ...bySlug('e-invoice-module'),
     title: '电子发票模块',
     context: 'DCAP Digital · 金融科技',
-    cover: { kind: 'flow', steps: ['利息与收入', '分类', '报表'] },
+    cover: { kind: 'flow', steps: ['利息与收入', '分类', '报表'], icons: ['coins', 'layers', 'chart'] },
     summary: '一个把利息和其他收入分类并生成报表的模块。',
     overview: '一个把利息和其他收入分类并生成报表的模块。',
     role: '唯一的开发者，从零开始，包括完整的数据库设计。',
