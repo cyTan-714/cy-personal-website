@@ -32,6 +32,7 @@ type Props = {
   showPlace?: boolean // false on the place's own page, where it would only repeat the page's name
   header?: ReactNode // above the session: who it's by, in the Community feed
   footer?: ReactNode // under the session, on the right: the Kudos button
+  look?: 'tile' | 'world' // 'world' on the public tracker page: a card in CY's World
 }
 
 const badge =
@@ -103,7 +104,9 @@ function AuthorName({ author, isYours }: { author: SessionAuthor; isYours: boole
 // A card shown in full starts closed, looking like the summary card (totals and badges), so a page of
 // sessions stays short; Show details opens the sets, problems, run records and route outline. Each
 // card opens on its own and nothing is remembered.
-export default function FeedCard({ session, viewer, author, isYours = false, showPlace = true, header, footer }: Props) {
+// The session-… class names do nothing by themselves: world-session in index.css uses them to lay a wide
+// card out as one row.
+export default function FeedCard({ session, viewer, author, isYours = false, showPlace = true, header, footer, look = 'tile' }: Props) {
   const { t } = useTranslation()
   const gym = session.type === 'gym'
   const onFoot = isOnFoot(session.type)
@@ -124,13 +127,13 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
   const details = full && (open || !expandable)
 
   return (
-    <article className={`${tile} p-6`}>
+    <article className={look === 'world' ? 'world-session' : `${tile} p-6`}>
       {header && <div className="mb-4 border-b border-slate-100 pb-4 dark:border-slate-800">{header}</div>}
       {/* The badges sit under the title on a phone, so the date and place keep the width, and on the
           right from sm up */}
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <SessionTypeIcon type={session.type} className="size-11" />
-        <div className="min-w-0">
+      <div className="session-head grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <SessionTypeIcon type={session.type} className="session-icon size-11" />
+        <div className="session-title min-w-0">
           <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">{session.title}</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {author && (
@@ -158,7 +161,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
           </p>
         </div>
         {(newPr || firstGrade || label) && (
-          <div className="col-start-2 flex flex-wrap gap-1.5 sm:col-start-3 sm:row-start-1 sm:flex-col sm:items-end sm:self-start">
+          <div className="session-badges col-start-2 flex flex-wrap gap-1.5 sm:col-start-3 sm:row-start-1 sm:flex-col sm:items-end sm:self-start">
             {newPr && (
               <span className={badge}>
                 <StarIcon />
@@ -224,7 +227,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
       )}
 
       {onFoot && (
-        <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
+        <dl className="session-totals mt-4 flex flex-wrap gap-x-7 gap-y-2">
           <div>
             <dt className={statLabel}>{t('tracker.foot.distanceKm')}</dt>
             <dd className={statValue}>{formatKm(session.distanceM ?? 0, 2)}</dd>
@@ -256,7 +259,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
       {details && session.type === 'bouldering' && <ProblemChips climbs={session.climbs} system={system} sends={session.sends} />}
 
       {!details && !onFoot && (
-        <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
+        <dl className="session-totals mt-4 flex flex-wrap gap-x-7 gap-y-2">
           {gym ? (
             <>
               <div>
@@ -292,7 +295,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
       )}
 
       {(expandable || footer) && (
-        <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="session-foot mt-3 flex items-center justify-between gap-3">
           {expandable && (
             <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={detailsButton}>
               {t(open ? 'publicTracker.hideDetails' : 'publicTracker.showDetails')}
@@ -300,7 +303,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
             </button>
           )}
           {/* Kudos stays on the right when there's no button */}
-          {footer && <div className="ml-auto">{footer}</div>}
+          {footer && <div className="session-footer ml-auto">{footer}</div>}
         </div>
       )}
     </article>

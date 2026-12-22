@@ -1229,6 +1229,20 @@
   }
 }
 
+/* The size of the activity dots: 12px with 4px between them, unless the page sets its own */
+@utility act-dot {
+  width: var(--act-dot, 12px);
+  height: var(--act-dot, 12px);
+}
+@utility act-row {
+  height: var(--act-dot, 12px);
+}
+@utility act-gap {
+  gap: var(--act-gap, 4px);
+}
+@utility act-year {
+  padding-right: var(--act-end, 1.25rem);
+}
 @utility act-on {
   box-shadow: inset 1px 1px 1.5px rgb(255 255 255 / 0.45), 0 2px 4px rgb(120 86 50 / 0.22);
   &:where(.dark, .dark *) {
@@ -3358,6 +3372,355 @@
   }
   65% {
     transform: translateY(0) rotate(0.5deg);
+  }
+}
+
+/* ---- CY's World, Part 118: sign in, sign up and the account pages ("Pip's gym check-in") ---- */
+
+/* Phones: title, card, Pip's desk. From 1024px: title and Pip's desk left (45%), the card right. */
+@utility world-auth {
+  display: grid;
+  grid-template-areas: 'head' 'main' 'art';
+  gap: 2rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'head main' 'art main';
+    column-gap: 3.5rem;
+    row-gap: 1.5rem;
+    align-items: start;
+    padding-top: 1.5rem;
+  }
+}
+
+@utility world-auth-title {
+  font-size: clamp(2.3rem, 5.5vw, 4.75rem);
+}
+
+/* The leather tab with a dumbbell on the card's top edge */
+@utility world-auth-tab {
+  position: absolute;
+  top: -1.3rem;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 3rem;
+  border-radius: 1.5rem 1.5rem 1rem 1rem;
+  background: linear-gradient(180deg, #ad6a38, #8a4b22);
+  box-shadow: 0 4px 0 #5f3315, 0 14px 22px -12px rgb(95 51 21 / 0.7);
+  transform: translateX(-50%);
+}
+
+/* A text field: big, plain and easy to read */
+@utility world-field {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--w-chip-edge);
+  border-radius: 1rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-size: 1rem;
+  box-shadow: inset 0 2px 4px rgb(var(--w-shadow) / 0.08);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &:focus {
+    border-color: var(--w-accent);
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--w-accent) 22%, transparent);
+  }
+  :root.dark & {
+    border-color: rgb(255 255 255 / 0.14);
+    background: rgb(0 0 0 / 0.22);
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3);
+  }
+  :root.dark &:focus {
+    border-color: var(--w-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--w-accent) 28%, transparent);
+  }
+}
+
+@utility world-error {
+  color: #b42318;
+  :root.dark & {
+    color: #ff8a7a;
+  }
+}
+
+@utility world-text-link {
+  color: var(--w-accent-text);
+  font-weight: 700;
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* A gentle orange box for something to know, such as "your email isn't confirmed yet" */
+@utility world-note {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--w-accent) 10%, var(--w-card));
+  color: var(--w-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-accent) 28%, transparent);
+}
+
+/* ---- CY's World, Part 119: the public tracker, "Pip's training yard" ----
+   The page shares its pieces (activity dots, pyramid, session cards) with the members' tracker pages.
+   They take their colours from the accent and slate variables, so inside world-log those variables get
+   the world's orange and warm browns, and the members' pages keep their own. */
+@utility world-log {
+  --font-display: var(--font-world);
+  --color-accent-50: #fff0e2;
+  --color-accent-100: #ffe2c8;
+  --color-accent-200: #ffc08c;
+  --color-accent-300: #ffab6b;
+  --color-accent-400: #ff9350;
+  --color-accent-500: #ff7a3d;
+  --color-accent-600: #ee5f1c;
+  --color-accent-700: #b4461a;
+  --color-accent-800: #a8390c;
+  --color-accent-900: #7a2c0c;
+  --color-amber-50: #ffe7bd;
+  --color-slate-50: #fdf3e6;
+  --color-slate-100: #f8e8d5;
+  --color-slate-200: #efdcc5;
+  --color-slate-300: #dcc3a7;
+  --color-slate-500: #75604d;
+  --color-slate-600: #6b5644;
+  --color-slate-700: #54402f;
+  --color-slate-900: #2a1d12;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  color: var(--w-ink2);
+  /* On a wide screen the activity dots shrink a little, so the whole year shows without scrolling */
+  @media (width >= 80rem) {
+    --act-dot: 10px;
+    --act-gap: 2px;
+    --act-end: 0.5rem;
+  }
+  :root.dark & {
+    --color-accent-300: #ffc79c;
+    --color-accent-400: #ff9f68;
+    --color-accent-500: #f47a3a;
+    --color-accent-700: #b0501f;
+    --color-accent-900: #6e3518;
+    --color-slate-300: #dccfc2;
+    --color-slate-400: #b9abc6;
+    --color-slate-600: #6a5f80;
+    --color-slate-700: #4b4166;
+    --color-slate-800: #3b3253;
+    --color-slate-900: #2f2845;
+    --color-slate-950: #1c1730;
+  }
+  & .font-display {
+    font-weight: 800;
+  }
+  /* Rest days pale and pressed in, so the lightest training day still stands out */
+  & .act-rest {
+    background: #f3e4d0;
+  }
+  :root.dark & .act-rest {
+    background: #1d1830;
+  }
+  :root.dark & .act-arrow {
+    background: #3b3253;
+  }
+}
+
+/* The title and the four numbers on the left with Pip beside them; on phones Pip sits by the title */
+@utility world-log-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'head pip' 'intro intro' 'stats stats';
+  align-items: center;
+  gap: 1rem;
+  @media (width >= 64rem) {
+    grid-template-areas: 'head pip' 'intro pip' 'stats pip';
+    column-gap: 2rem;
+  }
+}
+@utility world-log-head {
+  grid-area: head;
+}
+@utility world-log-title {
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+}
+@utility world-log-intro {
+  grid-area: intro;
+  max-width: 46rem;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+@utility world-log-pip {
+  grid-area: pip;
+  width: clamp(7rem, 32vw, 11rem);
+  height: auto;
+  @media (width >= 64rem) {
+    width: 17.5rem;
+  }
+}
+
+/* The four numbers: two by two, then in one row where there's room */
+@utility world-log-stats {
+  grid-area: stats;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+  @media (width >= 80rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@utility world-log-stat {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem;
+  @media (width < 40rem) {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+  }
+}
+@utility world-log-icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex-shrink: 0;
+  @media (width < 40rem) {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+@utility world-log-number {
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* Activity and the sessions beside the smaller cards. Below 1024px the two columns dissolve
+   (display: contents) and each card's order-… class places it. */
+@utility world-log-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+  margin-top: 0.75rem;
+  @media (width >= 64rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 65fr) minmax(0, 36fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+}
+@utility world-log-col {
+  display: contents;
+  @media (width >= 64rem) {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2.4rem;
+  }
+}
+@utility world-log-card {
+  position: relative;
+  min-width: 0;
+  padding: 2.4rem 1.5rem 1.4rem;
+  @media (width < 40rem) {
+    padding: 2.2rem 1rem 1.1rem;
+  }
+}
+@utility world-log-aside {
+  margin: -1rem 0 0.6rem;
+  text-align: right;
+  font-size: 0.875rem;
+  @media (width < 40rem) {
+    margin-top: -0.25rem;
+  }
+}
+
+/* The session cards, with the striped edge of the Contact page's envelopes. In a wide list each is one
+   row: the session, its numbers, then its badge above Show details. */
+@utility world-sessions {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+@utility world-session {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 5px solid transparent;
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(var(--w-card), var(--w-card)) padding-box,
+    repeating-linear-gradient(135deg, var(--w-accent) 0 8px, color-mix(in srgb, var(--w-accent) 16%, var(--w-card)) 8px 16px) border-box;
+  box-shadow: 0 3px 0 var(--w-chip-edge), 0 14px 22px -18px rgb(var(--w-shadow));
+  transition: transform 0.15s;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  & .session-icon {
+    border-radius: 50%;
+  }
+  @media (width < 40rem) {
+    padding: 0.8rem 0.85rem;
+  }
+  @container (width >= 40rem) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 1rem;
+    & > * {
+      grid-column: 1 / -1;
+    }
+    & > .session-head {
+      display: contents;
+    }
+    & .session-icon {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    & .session-title {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    & .session-badges {
+      grid-column: 4;
+      grid-row: 1;
+      justify-self: end;
+      align-items: flex-end;
+    }
+    & > .session-totals {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      flex-wrap: nowrap;
+      margin: 0;
+    }
+    & > .session-foot {
+      grid-column: 4;
+      grid-row: 2;
+      justify-self: end;
+      margin: 0;
+    }
+    /* Show details lines up with the badge above it */
+    & > .session-foot > button {
+      margin: 0 -0.75rem 0 0;
+    }
+    /* With kudos beside it there's no room at the end of the row, so the buttons go under it */
+    & > .session-foot:has(.session-footer > *) {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      justify-self: stretch;
+      margin-top: 0.5rem;
+    }
+    & > .session-foot:has(.session-footer > *) > button {
+      margin: 0 0 0 -0.75rem;
+    }
   }
 }
 

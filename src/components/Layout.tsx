@@ -16,11 +16,14 @@ import VisitTracker from './VisitTracker'
 // The frame shared by every page: menu on top, footer at the bottom,
 // and the current page in between. On phones the private tracker pages have tabs at the bottom
 // instead (see TrackerLayout), so the footer steps aside there and the page starts higher.
+// CY's World pages with a picture beside the text
+const WIDE_PATHS = ['/', '/about', '/resume', '/contact', '/sign-in', '/sign-up', '/forgot-password', '/reset-password', '/confirm-email', '/tracker']
+
 export default function Layout() {
   const { pathname } = useLocation()
   const tracker = isTrackerPath(pathname)
-  // CY's World pages are wider, for their pictures beside the text (Parts 112 to 117)
-  const home = ['/', '/about', '/resume', '/contact'].includes(pathname) || pathname.startsWith('/projects')
+  // CY's World pages are wider, for their pictures beside the text (Parts 112 to 119)
+  const home = WIDE_PATHS.includes(pathname) || pathname.startsWith('/projects')
 
   // The icon iPhone uses when you add the page to your Home Screen: the dumbbell on tracker pages
   useEffect(() => setTouchIcon(tracker), [tracker])
