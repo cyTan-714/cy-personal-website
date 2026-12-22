@@ -14,6 +14,7 @@ export const profile: Profile = {
     shortName: 'Chee Yang',
     lede: 'I build backend systems and APIs with Laravel and .NET. Away from the keyboard, I lift, climb, run and hike.',
     tags: ['Laravel', '.NET', 'React', 'PostgreSQL', 'Gym', 'Bouldering'],
+    looking: ['Software engineer roles with PHP/Laravel or .NET', 'Kuala Lumpur or Petaling Jaya', 'Onsite or hybrid', 'Available immediately'],
   },
   location: 'Kuala Lumpur, Malaysia',
   city: 'Kuala Lumpur',
@@ -72,9 +73,9 @@ export const profile: Profile = {
     years: '2020 – 2023',
   },
   languages: [
-    { name: 'Mandarin', level: 'Fluent' },
-    { name: 'English', level: 'Professional working proficiency' },
-    { name: 'Bahasa Malaysia', level: 'Intermediate' },
+    { name: 'Mandarin', level: 'Fluent', bars: 3 },
+    { name: 'English', level: 'Professional working proficiency', bars: 2 },
+    { name: 'Bahasa Malaysia', level: 'Intermediate', bars: 2 },
   ],
   meta: {
     title: 'Tan Chee Yang · Software Engineer (PHP/Laravel & .NET)',

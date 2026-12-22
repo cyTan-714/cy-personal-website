@@ -28,6 +28,7 @@ export type Profile = {
     shortName: string
     lede: string
     tags: string[]
+    looking: string[] // About's What I'm looking for, one short point each: role, place, way of working, when
   }
   location: string
   city: string // the short version, for the homepage's "Based in" tile
@@ -57,6 +58,8 @@ export type Profile = {
   languages: {
     name: string
     level: string
+    /** How full About's three-segment level bar is (the level text stays the real answer) */
+    bars: 1 | 2 | 3
   }[]
   meta: {
     title: string

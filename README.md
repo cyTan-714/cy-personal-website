@@ -239,7 +239,9 @@ Version numbers are names, not the order we build in.
 - Part 112, site, done: Home's welcome beside the room ("Hi, I'm Chee Yang" in an orange pill, two buttons, tags) and the room itself, day or night: four pins (About, Projects, Tracker, Resume) that Pip walks to and points at, with a preview on hover; on phones a tap opens a sheet first. Tap Pip and it hops. The Live API ping lights up the monitor with the real answer. Pip wears a backpack here only.
 - Part 113, site, done: Home's sections below the room, replacing the old tiles: four facts (training streak and last shared session, live from the public tracker; the API ping with its own button; Junior to Senior), Selected projects (what I'm building now, then the featured ones, with my part and the stack), What I work with beside Beyond coding, and an orange Get in touch card.
 
-**Next:** the other public pages (About, Projects, project pages, Resume, Contact, the public Tracker, sign in and sign up), designed first with CY's UI generator. Ideas for later: comments from other members on a session.
+- Part 114, site, done: About in CY's World, from CY's generated design: the story beside Pip's study (day and night pictures) and a What I'm looking for card with Pip peeking, the career path as steps along a winding path to a flag, skills as chips, the tools I'm building with in a wooden toolbox (real logos), life outside work, education and languages (with a three-segment level bar).
+
+**Next:** the other public pages ( Projects, project pages, Resume, Contact, the public Tracker, sign in and sign up), designed first with CY's UI generator. Ideas for later: comments from other members on a session.
 
 ## Copyright
 

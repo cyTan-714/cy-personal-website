@@ -71,6 +71,15 @@
     "hike": "Hikes",
     "seeTraining": "See my training log",
     "contactTitle": "Get in touch",
+    "aboutPage": {
+      "eyebrow": "About me",
+      "title": "The developer behind <pill>CY's World</pill>",
+      "studyLabel": "Pip the penguin with a mug at a cosy desk: two monitors with code, a bookshelf, a lamp, a pegboard with headphones, and plants",
+      "building": "Currently building with",
+      "career": "Career path",
+      "education": "Education",
+      "languages": "Languages"
+    },
     "projects": {
       "say": "Let's see what CY has built.",
       "peek": "What I've built, with the stack and my part in each.",

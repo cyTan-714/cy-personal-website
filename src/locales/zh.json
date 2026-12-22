@@ -71,6 +71,15 @@
     "hike": "徒步",
     "seeTraining": "看看我的训练记录",
     "contactTitle": "联系我",
+    "aboutPage": {
+      "eyebrow": "关于我",
+      "title": "<pill>CY 的小世界</pill>背后的开发者",
+      "studyLabel": "企鹅 Pip 捧着杯子坐在温馨的书桌前：两台显示代码的显示器、书架、台灯、挂着耳机的洞洞板和绿植",
+      "building": "正在用来开发的",
+      "career": "职业路线",
+      "education": "学历",
+      "languages": "语言"
+    },
     "projects": {
       "say": "来看看 CY 做了什么。",
       "peek": "我做过的项目，用的技术和我负责的部分。",
