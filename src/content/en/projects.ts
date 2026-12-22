@@ -73,7 +73,7 @@ export const projects: Project[] = [
     kind: 'work',
     context: 'DCAP Digital · Fintech',
     featured: true,
-    cover: { kind: 'flow', steps: ['Pre-repossession', 'RO issuance', 'Repossession', 'Auction'] },
+    cover: { kind: 'flow', steps: ['Pre-repossession', 'RO issuance', 'Repossession', 'Auction'], icons: ['car', 'document', 'truck', 'gavel'] },
     summary:
       'An internal platform that runs the full vehicle repossession process, from pre-repossession to auction or trade-in.',
     overview:
@@ -102,7 +102,7 @@ export const projects: Project[] = [
     title: 'e-Invoice Module',
     kind: 'work',
     context: 'DCAP Digital · Fintech',
-    cover: { kind: 'flow', steps: ['Interest & revenue', 'Categorised', 'Reports'] },
+    cover: { kind: 'flow', steps: ['Interest & revenue', 'Categorised', 'Reports'], icons: ['coins', 'layers', 'chart'] },
     summary: 'A module that categorises interest and other revenue and generates reports.',
     overview: 'A module that categorises interest and other revenue and generates reports.',
     role: 'Sole developer, from scratch, including the complete database design.',

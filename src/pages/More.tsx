@@ -384,7 +384,7 @@ export default function More() {
         </section>
       )}
 
-      <section aria-labelledby="more-account" className="more-panel rounded-2xl border border-slate-200 bg-white p-4 max-sm:p-3 dark:border-slate-800 dark:bg-slate-900">
+      <section aria-labelledby="more-account" className="more-panel desk-slab rounded-2xl border border-slate-200 bg-white p-4 max-sm:p-3 dark:border-slate-800 dark:bg-slate-900">
         <h2 id="more-account" className={sectionHeading} style={pill(colours.account)}>
           {t('auth.account')}
         </h2>

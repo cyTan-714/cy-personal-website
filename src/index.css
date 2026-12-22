@@ -12,21 +12,23 @@
      Nothing extra to download; a Chinese web font would be several MB. */
   --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
+  /* The public pages' headings (CY's World, Part 111): Bricolage Grotesque from public/fonts */
+  --font-world: 'Bricolage Grotesque', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
 
   /* One accent colour for the whole site, used as bg-accent-50, text-accent-700 and so on.
-     These are Tailwind's emerald values. To try another accent, swap them for another
-     colour's values from node_modules/tailwindcss/theme.css. */
-  --color-accent-50: oklch(97.9% 0.021 166.113);
-  --color-accent-100: oklch(95% 0.052 163.051);
-  --color-accent-200: oklch(90.5% 0.093 164.15);
-  --color-accent-300: oklch(84.5% 0.143 164.978);
-  --color-accent-400: oklch(76.5% 0.177 163.223);
-  --color-accent-500: oklch(69.6% 0.17 162.48);
-  --color-accent-600: oklch(59.6% 0.145 163.225);
-  --color-accent-700: oklch(50.8% 0.118 165.612);
-  --color-accent-800: oklch(43.2% 0.095 166.913);
-  --color-accent-900: oklch(37.8% 0.077 168.94);
-  --color-accent-950: oklch(26.2% 0.051 172.552);
+     These are peach, the orange of CY's World (Part 123); 700 is dark enough to read as text on the
+     peach sky. The members' other colours are further down, by data-accent. */
+  --color-accent-50: #fff4ea;
+  --color-accent-100: #ffe6d1;
+  --color-accent-200: #ffd0ad;
+  --color-accent-300: #ffb487;
+  --color-accent-400: #ff9259;
+  --color-accent-500: #ff7a3d;
+  --color-accent-600: #ee6526;
+  --color-accent-700: #a43c10;
+  --color-accent-800: #8a340f;
+  --color-accent-900: #702e12;
+  --color-accent-950: #431707;
 }
 
 /* A dotted background pattern: add the dot-grid class to any element.
@@ -44,6 +46,16 @@
    (prefers-reduced-motion). Otherwise the element simply shows as normal.
    It moves the element with transform, so it never clashes with hover effects
    that use translate (like the project cards lifting). */
+@keyframes world-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(34 197 94 / 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.45rem rgb(34 197 94 / 0);
+  }
+}
+
 @keyframes reveal {
   from {
     opacity: 0;
@@ -298,13 +310,53 @@
 
 /* ---------- The member's accent colour and the dark phone look (Part 92) ----------
    Each member picks an accent colour (saved on their account, lib/accent.ts puts it on <html> as
-   data-accent). Green is today's emerald from @theme above, so it needs no block; each other colour
-   swaps the eleven accent shades for one of Tailwind's palettes, and every bg-accent-*, text-accent-*
+   data-accent). Peach, the default, is in @theme above and has no data-accent; each other colour
+   swaps the eleven accent shades for one of Tailwind's palettes (green is its emerald), and every bg-accent-*, text-accent-*
    on the site follows, like changing one config value. --cover-hue turns the red anatomy covers to the
    accent's colour (only in the dark phone look, see cover-tint). */
 :root {
-  --cover-hue: 125deg;
+  --cover-hue: 20deg;
   --accent-glow: color-mix(in oklab, var(--color-accent-400) 50%, transparent);
+}
+
+/* Peach brings CY's World with it (Part 123): at night the tracker's near-black page and tiles turn into
+   the public pages' indigo. The phone-* and desk-* looks below read these --night-* colours, and fall
+   back to their own near-black for every other accent, which doesn't set them. The slate shades move too, for the
+   buttons, fields and pop-ups that use them. By day, see desk-page and phone-page. */
+:root.dark:not([data-accent]) {
+  --night-page: #16142e;
+  --night-sky: linear-gradient(180deg, #16142e 0, #231d3d 34rem, #1a1626 64rem) no-repeat #1a1626;
+  --night-bar: rgb(22 20 46 / 0.8);
+  --night-hi: #332b4c;
+  --night-mid: #29223f;
+  --night-lo: #221c35;
+  --night-well: #17132a;
+  --night-key: #40375c;
+  --night-tabs: linear-gradient(150deg, rgb(58 49 86 / 0.96), rgb(36 30 57 / 0.96));
+}
+:root:not(.dark, [data-accent]) {
+  --day-bar: #ffe6d1;
+}
+:root.dark:not([data-accent]) .phone-page {
+  --color-slate-950: #16142e;
+  --color-slate-900: #241e39;
+  --color-slate-800: #352d4e;
+  --color-slate-700: #4a4166;
+}
+
+:root[data-accent='green'] {
+  --color-accent-50: oklch(97.9% 0.021 166.113);
+  --color-accent-100: oklch(95% 0.052 163.051);
+  --color-accent-200: oklch(90.5% 0.093 164.15);
+  --color-accent-300: oklch(84.5% 0.143 164.978);
+  --color-accent-400: oklch(76.5% 0.177 163.223);
+  --color-accent-500: oklch(69.6% 0.17 162.48);
+  --color-accent-600: oklch(59.6% 0.145 163.225);
+  --color-accent-700: oklch(50.8% 0.118 165.612);
+  --color-accent-800: oklch(43.2% 0.095 166.913);
+  --color-accent-900: oklch(37.8% 0.077 168.94);
+  --color-accent-950: oklch(26.2% 0.051 172.552);
+  --cover-hue: 125deg;
 }
 
 :root[data-accent='blue'] {
@@ -367,20 +419,6 @@
   --cover-hue: 0deg;
 }
 
-:root[data-accent='orange'] {
-  --color-accent-50: oklch(98% 0.016 73.684);
-  --color-accent-100: oklch(95.4% 0.038 75.164);
-  --color-accent-200: oklch(90.1% 0.076 70.697);
-  --color-accent-300: oklch(83.7% 0.128 66.29);
-  --color-accent-400: oklch(75% 0.183 55.934);
-  --color-accent-500: oklch(70.5% 0.213 47.604);
-  --color-accent-600: oklch(64.6% 0.222 41.116);
-  --color-accent-700: oklch(55.3% 0.195 38.402);
-  --color-accent-800: oklch(47% 0.157 37.304);
-  --color-accent-900: oklch(40.8% 0.123 38.172);
-  --color-accent-950: oklch(26.6% 0.079 36.259);
-  --cover-hue: 25deg;
-}
 
 /* The dark phone look: only in dark mode and below 640px (max-sm), so desktop and light mode stay as
    they were. phone-slab: a tile becomes a dark slab with big round corners, a faint light top-left edge
@@ -403,7 +441,7 @@
     &:where(.dark, .dark *) {
       border-color: rgb(255 255 255 / 0.06) !important;
       border-radius: 1.625rem !important;
-      background: linear-gradient(150deg, #1c1f27 0%, #14161c 55%, #101217 100%) !important;
+      background: linear-gradient(150deg, var(--night-hi, #1c1f27) 0%, var(--night-mid, #14161c) 55%, var(--night-lo, #101217) 100%) !important;
       box-shadow:
         inset 1px 1px 0 rgb(255 255 255 / 0.07),
         inset -1px -1px 0 rgb(0 0 0 / 0.4),
@@ -423,11 +461,19 @@
     }
     &:where(.dark, .dark *) {
       border-color: transparent !important;
-      background: #0e1015 !important;
+      background: var(--night-well, #0e1015) !important;
       box-shadow:
         inset 3px 4px 9px rgb(0 0 0 / 0.65),
         inset -2px -2px 6px rgb(255 255 255 / 0.035) !important;
     }
+  }
+}
+
+/* The main accent button. Peach's 700 is a burnt orange made for text, so by day its buttons get a
+   brighter one that white still reads well on (4.6 to 1). */
+@utility accent-fill {
+  :root:not(.dark, [data-accent]) &:not(:hover) {
+    background-color: #cc4a0e;
   }
 }
 
@@ -461,7 +507,7 @@
       background:
         radial-gradient(120% 22rem at 85% -4rem, color-mix(in oklab, var(--color-accent-300) 22%, transparent), transparent 70%),
         #f2eee8;
-      & header {
+      & > header {
         border-color: rgb(110 90 70 / 0.1);
         background: rgb(242 238 232 / 0.85);
       }
@@ -470,6 +516,23 @@
       background:
         radial-gradient(120% 22rem at 85% -4rem, color-mix(in oklab, var(--color-accent-400) 16%, transparent), transparent 70%),
         #0b0d12;
+    }
+    /* Peach: the public pages' sky, by day and by night */
+    :root:not(.dark, [data-accent]) & {
+      background: linear-gradient(180deg, #ffd7b5 0, #ffe9d3 22rem, #f8f0e6 44rem) no-repeat #f8f0e6;
+      /* the pale blue-grey of switches and notes turns cream */
+      --color-slate-100: #fbeee0;
+      & > header {
+        border-color: transparent;
+        background: rgb(255 215 181 / 0.82);
+      }
+    }
+    :root.dark:not([data-accent]) & {
+      background: var(--night-sky);
+      & > header {
+        border-color: transparent;
+        background: var(--night-bar);
+      }
     }
   }
 }
@@ -502,7 +565,7 @@
     padding-bottom: 0;
     border: 0;
     border-radius: 1.875rem;
-    background: linear-gradient(150deg, rgb(29 32 40 / 0.96), rgb(18 20 25 / 0.96));
+    background: var(--night-tabs, linear-gradient(150deg, rgb(29 32 40 / 0.96), rgb(18 20 25 / 0.96)));
     box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.08), 0 18px 40px rgb(0 0 0 / 0.7);
   }
 }
@@ -637,13 +700,14 @@
 @utility desk-page {
   @media (width >= 40rem) {
     :root:not(.dark) & {
+      /* CY's World's peach sky at the top, fading into the page's own beige (Part 120) */
       background:
-        radial-gradient(50rem 34rem at 72% 18rem, #f7ecdd, transparent 70%),
         radial-gradient(40rem 30rem at 10% 90%, #e4d4bf, transparent 70%),
+        linear-gradient(180deg, #ffdabb 0, #fae0c8 12rem, #efe2d0 34rem) no-repeat,
         #efe2d0;
       & > header {
-        border-color: rgb(120 86 50 / 0.1);
-        background: rgb(239 226 208 / 0.82);
+        border-color: transparent;
+        background: rgb(255 218 187 / 0.8);
       }
     }
     &:where(.dark, .dark *) {
@@ -651,8 +715,15 @@
         radial-gradient(60rem 30rem at 75% 8rem, color-mix(in oklab, var(--color-accent-400) 14%, transparent), transparent 70%),
         #0b0d12;
       & > header {
-        background: rgb(11 13 18 / 0.8);
+        background: var(--night-bar, rgb(2 6 24 / 0.8)); /* the page's own dark:bg-slate-950 */
       }
+    }
+    :root.dark:not([data-accent]) & {
+      background: var(--night-sky);
+    }
+    /* the menu bar's pill in the dark tiles' colour instead of the night sky's */
+    :root.dark & > header {
+      --w-card: var(--night-mid, #1e222b);
     }
   }
 }
@@ -672,7 +743,7 @@
     .phone-page &:where(.dark, .dark *) {
       border-color: rgb(255 255 255 / 0.06) !important;
       border-radius: 1.75rem !important;
-      background: linear-gradient(150deg, #1e222b, #15181e 55%, #101217) !important;
+      background: linear-gradient(150deg, var(--night-hi, #1e222b), var(--night-mid, #15181e) 55%, var(--night-lo, #101217)) !important;
       box-shadow:
         inset 1px 1px 0 rgb(255 255 255 / 0.07),
         0 2px 0 #0b0c10,
@@ -695,7 +766,7 @@
     .phone-page &:where(.dark, .dark *) {
       border-color: transparent !important;
       border-radius: 0.9rem;
-      background: #0e1015 !important;
+      background: var(--night-well, #0e1015) !important;
       box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65) !important;
     }
   }
@@ -726,6 +797,43 @@
   }
 }
 
+/* The Log page's choices on their clay tile (Part 121): Now | Done earlier is pressed in, with the
+   chosen side raised. The Log sheet shows the same choices on white, so it keeps its own switch. */
+@utility desk-choices {
+  @media (width >= 40rem) {
+    :root:not(.dark) & .start-seg {
+      background: #e8d9c4;
+      box-shadow:
+        inset 3px 4px 8px rgb(120 86 50 / 0.22),
+        inset -3px -3px 7px rgb(255 250 240 / 0.85);
+      & > [aria-pressed='true'] {
+        background: #fbf3e8;
+        box-shadow: 0 2px 6px rgb(120 86 50 / 0.25);
+      }
+    }
+    /* "Log today's weight instead" in the clay's warm tone, not the slate one */
+    :root:not(.dark) & .start-weight {
+      background: rgb(120 86 50 / 0.1);
+      &:hover {
+        background: rgb(120 86 50 / 0.17);
+      }
+    }
+    :root.dark & .start-weight {
+      background: rgb(255 255 255 / 0.07);
+      &:hover {
+        background: rgb(255 255 255 / 0.12);
+      }
+    }
+    :root.dark & .start-seg {
+      background: var(--night-well, #0e1015);
+      box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65);
+      & > [aria-pressed='true'] {
+        background: var(--night-key, #232833);
+      }
+    }
+  }
+}
+
 /* The tabs (TabRow): a clay pill from 640px, and from 1024px a rail fixed down the left side, each tab
    a round raised button with its label under it, the current one pressed in, and Log a round accent
    button (desk-rail-log) */
@@ -742,7 +850,7 @@
     }
     &:where(.dark, .dark *) > ul {
       border-color: rgb(255 255 255 / 0.06) !important;
-      background: linear-gradient(150deg, #1e222b, #15181e 55%, #101217) !important;
+      background: linear-gradient(150deg, var(--night-hi, #1e222b), var(--night-mid, #15181e) 55%, var(--night-lo, #101217)) !important;
       box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.07), 0 22px 44px -12px rgb(0 0 0 / 0.7);
     }
     :root:not(.dark) & [aria-current='page'] {
@@ -750,7 +858,7 @@
       box-shadow: inset 3px 4px 8px rgb(120 86 50 / 0.22), inset -3px -3px 7px rgb(255 250 240 / 0.85);
     }
     &:where(.dark, .dark *) [aria-current='page'] {
-      background: #0e1015;
+      background: var(--night-well, #0e1015);
       box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65);
     }
   }
@@ -907,8 +1015,19 @@
     }
     &:where(.dark, .dark *) .desk-greet {
       border-color: rgb(255 255 255 / 0.06);
-      background: linear-gradient(150deg, #1e222b, #15181e 55%, #101217);
+      background: linear-gradient(150deg, var(--night-hi, #1e222b), var(--night-mid, #15181e) 55%, var(--night-lo, #101217));
       box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.07), 0 2px 0 #0b0c10, 0 6px 0 #07080b, 0 30px 60px -14px rgb(0 0 0 / 0.75);
+    }
+    /* "No workouts yet" stands in Up next's place */
+    & .desk-none {
+      grid-area: u;
+      align-self: center;
+      max-width: none;
+      flex-wrap: wrap;
+      & > a {
+        width: 100%;
+        justify-content: center;
+      }
     }
     & .desk-up {
       grid-area: u;
@@ -1217,6 +1336,20 @@
   }
 }
 
+/* The size of the activity dots: 12px with 4px between them, unless the page sets its own */
+@utility act-dot {
+  width: var(--act-dot, 12px);
+  height: var(--act-dot, 12px);
+}
+@utility act-row {
+  height: var(--act-dot, 12px);
+}
+@utility act-gap {
+  gap: var(--act-gap, 4px);
+}
+@utility act-year {
+  padding-right: var(--act-end, 1.25rem);
+}
 @utility act-on {
   box-shadow: inset 1px 1px 1.5px rgb(255 255 255 / 0.45), 0 2px 4px rgb(120 86 50 / 0.22);
   &:where(.dark, .dark *) {
@@ -1254,11 +1387,11 @@
   @media (width < 40rem) {
     :root:not(.dark) & {
       border-color: rgb(110 90 70 / 0.12) !important;
-      background: #f2eee8 !important;
+      background: var(--day-bar, #f2eee8) !important;
     }
     &:where(.dark, .dark *) {
       border-color: rgb(255 255 255 / 0.06) !important;
-      background: #0b0d12 !important;
+      background: var(--night-page, #0b0d12) !important;
     }
   }
 }
@@ -1289,7 +1422,7 @@
     &:where(.dark, .dark *) {
       border-width: 1px !important;
       border-color: color-mix(in srgb, var(--color-accent-400) 40%, transparent) !important;
-      background: linear-gradient(150deg, #1c1f27, #131620) !important;
+      background: linear-gradient(150deg, var(--night-hi, #1c1f27), var(--night-lo, #131620)) !important;
       box-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.05),
         0 0 18px -6px color-mix(in srgb, var(--color-accent-400) 45%, transparent) !important;
@@ -1311,7 +1444,7 @@
         inset 1px 1px 0 #fff;
     }
     &:where(.dark, .dark *) {
-      background: linear-gradient(150deg, #1c1f27, #101217);
+      background: linear-gradient(150deg, var(--night-hi, #1c1f27), var(--night-lo, #101217));
       box-shadow:
         inset 1px 1px 0 rgb(255 255 255 / 0.07),
         0 12px 26px -8px rgb(0 0 0 / 0.6);
@@ -1363,7 +1496,7 @@
     }
     &:where(.dark, .dark *) {
       border: 2px solid var(--color-accent-500) !important;
-      background: linear-gradient(150deg, color-mix(in srgb, var(--color-accent-400) 12%, #1c1f27), #101217) !important;
+      background: linear-gradient(150deg, color-mix(in srgb, var(--color-accent-400) 12%, var(--night-hi, #1c1f27)), var(--night-lo, #101217)) !important;
       box-shadow: 0 0 22px -6px color-mix(in srgb, var(--color-accent-400) 55%, transparent) !important;
     }
   }
@@ -1562,5 +1695,2205 @@
   --wide-shift: 4.5rem;
   @media (width >= 40rem) {
     --wide-shift: 9rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   CY's World (Part 111): the look of the website's public pages (everything outside the tracker).
+   A warm peach sky by day and an indigo night with stars in dark mode, cream clay cards, chunky
+   Bricolage Grotesque headings and one orange accent. Layout puts world-page on the frame of every
+   public page; the tracker keeps its own look (phone-* and desk-* above) and only shares the menu bar.
+   The colours are CSS variables (--w-…) set by world-colours, so everything inside can use them and
+   dark mode only has to swap the variables. Like a Blade layout's @section values, set once at the top. */
+
+/* Bricolage Grotesque, one variable font file (weights 400 to 800) in public/fonts. It has no
+   Chinese characters, so Chinese text falls back to the device's own font, like --font-display. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The world's colours: on the public pages, and on the menu bar of the tracker's pages (Part 120) */
+@utility world-colours {
+  --w-ink: #2a1d12;
+  --w-ink2: #6b5644;
+  --w-muted: #8f7864;
+  --w-card: #fff8ef;
+  --w-edge: #ffffff;
+  --w-shadow: 176 112 63;
+  --w-chip: #fffdf9;
+  --w-chip-edge: #ecd3b6;
+  --w-accent: #ff7a3d;
+  --w-accent-deep: #d9581f;
+  --w-accent-text: #b4461a;
+  --w-sky: #ffd7b5;
+  --w-good: #1f9d5c;
+  :root.dark & {
+    --w-ink: #f6ead9;
+    --w-ink2: #cbb8a3;
+    --w-muted: #a597b4;
+    --w-card: #27213a;
+    --w-edge: rgb(255 255 255 / 0.09);
+    --w-shadow: 0 0 0;
+    --w-chip: rgb(255 255 255 / 0.07);
+    --w-chip-edge: rgb(0 0 0 / 0.45);
+    --w-accent-text: #ffa877;
+    --w-sky: #16142e;
+    --w-good: #4ade80;
+  }
+}
+
+@utility world-page {
+  background: linear-gradient(180deg, #ffd7b5 0, #ffe9d3 34rem, #fbf3e8 64rem) no-repeat #fbf3e8;
+  :root.dark & {
+    background: linear-gradient(180deg, #16142e 0, #231d3d 34rem, #1a1626 64rem) no-repeat #1a1626;
+  }
+}
+
+/* A few stars at the top of the night sky; nothing by day */
+@utility world-stars {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 36rem;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 28% 8%, rgb(255 255 255 / 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 44% 26%, rgb(255 255 255 / 0.45), transparent),
+    radial-gradient(1px 1px at 63% 12%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 81% 22%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(1px 1px at 92% 6%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 6% 40%, rgb(255 255 255 / 0.4), transparent),
+    radial-gradient(1px 1px at 71% 44%, rgb(255 255 255 / 0.35), transparent);
+  :root.dark & {
+    opacity: 1;
+  }
+}
+
+/* The bar at the top: the sky shows through, blurred, as you scroll */
+@utility world-header {
+  background: color-mix(in srgb, var(--w-sky) 72%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* The CY badge in front of the name */
+@utility world-badge {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background: var(--w-accent);
+  color: #fff;
+  font-family: var(--font-world);
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--w-accent-deep);
+}
+
+/* The floating pill that holds the menu's links, and each link in it */
+@utility world-pill {
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--w-card) 82%, transparent);
+  box-shadow: 0 10px 26px -16px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+}
+
+@utility world-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  color: var(--w-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+  &:hover {
+    background: color-mix(in srgb, var(--w-ink) 8%, transparent);
+  }
+}
+
+@utility world-link-on {
+  background: var(--w-ink);
+  color: var(--w-card);
+  &:hover {
+    background: var(--w-ink);
+  }
+  :root.dark & {
+    background: var(--w-accent);
+    color: #fff;
+  }
+}
+
+/* Round chip buttons in the bar (CN / EN, the phone menu) */
+@utility world-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.9rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  box-shadow: 0 3px 0 var(--w-chip-edge);
+  transition: transform 0.15s;
+  /* a little smaller on phones, so the name still fits on one line beside them */
+  @media (width < 40rem) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  &:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--w-chip-edge);
+  }
+}
+
+/* The sun | moon switch: the side that's showing is filled in */
+@utility world-switch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--w-card) 82%, transparent);
+  box-shadow: 0 8px 20px -14px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+  & > span {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: var(--w-muted);
+    transition: background-color 0.4s, color 0.4s;
+    @media (width < 40rem) {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+}
+
+@utility world-switch-on {
+  background: var(--w-ink);
+  color: var(--w-card) !important;
+  :root.dark & {
+    background: var(--w-accent);
+    color: #fff !important;
+  }
+}
+
+/* The phone menu: a cream card under the bar */
+@utility world-menu {
+  margin: 0 1rem 0.75rem;
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+  background: var(--w-card);
+  box-shadow: 0 18px 34px -18px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+}
+
+@utility world-menu-link {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.8rem;
+  color: var(--w-ink);
+  font-weight: 500;
+  &:hover {
+    background: color-mix(in srgb, var(--w-ink) 7%, transparent);
+  }
+}
+
+@utility world-menu-on {
+  background: color-mix(in srgb, var(--w-accent) 16%, transparent);
+  color: var(--w-accent-text);
+  font-weight: 600;
+}
+
+/* The footer's text on the sky */
+@utility world-footer {
+  color: var(--w-ink2);
+  & a:hover {
+    color: var(--w-ink);
+  }
+}
+
+/* Day to night: the theme switch adds world-dusk to <html> for a moment, which lays a dusky tint
+   over the page while the colours change underneath (ThemeToggle). Not with reduced motion. */
+@keyframes world-dusk {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.55;
+  }
+}
+
+@utility world-dusk {
+  &::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background: linear-gradient(180deg, #5b3a7a, #e2775a);
+    mix-blend-mode: multiply;
+    animation: world-dusk 0.75s ease both;
+  }
+}
+
+/* ── CY's World Home (Part 112): the welcome text, the room, its pins and Pip ──────────────────── */
+
+/* Small colour helpers, for text that takes the world's colours */
+@utility world-ink {
+  color: var(--w-ink);
+}
+@utility world-ink2 {
+  color: var(--w-ink2);
+}
+@utility world-muted {
+  color: var(--w-muted);
+}
+@utility world-accent-text {
+  color: var(--w-accent-text);
+}
+
+/* The welcome on the left and the room on the right from 1024px; one column below that */
+@utility world-hero {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(22rem, 38%) 1fr;
+    gap: 0.75rem;
+    min-height: 34rem;
+  }
+}
+
+@utility world-hello {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.95rem 0.45rem 0.75rem;
+  border-radius: 999px;
+  background: var(--w-chip);
+  box-shadow: 0 3px 0 var(--w-chip-edge);
+  color: var(--w-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@utility world-title {
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: clamp(3rem, 6vw, 5.25rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+/* The name in a slightly tilted orange pill */
+@utility world-name {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0 0.22em 0.04em;
+  border-radius: 0.26em;
+  background: linear-gradient(180deg, #ff9a5c, var(--w-accent));
+  color: #fff;
+  box-shadow: 0 0.08em 0 var(--w-accent-deep), 0 18px 30px -16px var(--w-accent);
+  transform: rotate(-1.5deg);
+}
+
+/* Chunky clay buttons that press down: the orange main one, and a cream one */
+@utility world-btn-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(180deg, #ff8f50, var(--w-accent));
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--w-accent-deep), 0 16px 26px -14px var(--w-accent);
+  transition: transform 0.15s;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--w-accent-deep);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 3px;
+  }
+}
+
+@utility world-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 1.1rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--w-chip-edge);
+  transition: transform 0.15s;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--w-chip-edge);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 3px;
+  }
+}
+
+@utility world-tag {
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 2px 0 var(--w-chip-edge);
+}
+
+/* The room keeps the pictures' shape (1400 x 870), and everything on it is placed in % of it.
+   On phones it runs edge to edge, with room under it for Pip's speech bubble. */
+@utility world-room {
+  position: relative;
+  aspect-ratio: 1400 / 870;
+  @media (width < 40rem) {
+    margin-inline: -1.5rem;
+    margin-bottom: 4.75rem;
+  }
+  @media (width >= 64rem) {
+    width: 106%;
+    margin-left: -5%;
+  }
+  & > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.7s ease;
+    filter: drop-shadow(0 30px 36px rgb(var(--w-shadow) / 0.35));
+  }
+  & > img[data-night] {
+    opacity: 0;
+  }
+  :root.dark & > img {
+    opacity: 0;
+    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.65));
+  }
+  :root.dark & > img[data-night] {
+    opacity: 1;
+  }
+}
+
+/* The monitors' and the lamp's glow, at night only */
+@utility world-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  filter: blur(10px);
+  transition: opacity 0.8s;
+  :root.dark & {
+    opacity: 1;
+    animation: world-flicker 4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
+
+@keyframes world-flicker {
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* A pin: a cream tag with a point at the bottom, standing on its spot (--x, --y; --px on phones).
+   It lifts when hovered, focused, or while Pip is there. */
+@utility world-pin {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--w-card);
+  color: var(--w-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  box-shadow: 0 12px 24px -12px rgb(var(--w-shadow) / 0.9), inset 0 0 0 1px var(--w-edge);
+  transition: transform 0.2s, box-shadow 0.2s;
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    z-index: -1;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: var(--w-card);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  &:hover,
+  &:focus-visible,
+  &[data-on] {
+    transform: translate(-50%, -100%) translateY(-5px) scale(1.06);
+    box-shadow: 0 18px 30px -12px rgb(var(--w-shadow)), inset 0 0 0 2px var(--w-accent);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 3px;
+  }
+  @media (width < 40rem) {
+    left: var(--px, var(--x));
+    gap: 0.3rem;
+    padding: 0.3rem 0.55rem 0.3rem 0.3rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    &::after {
+      bottom: -4px;
+      width: 10px;
+      height: 10px;
+    }
+  }
+}
+
+@utility world-pin-icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.55rem;
+  background: var(--tint);
+  color: var(--tint-ink);
+  @media (width < 40rem) {
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 0.45rem;
+    & > svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+}
+
+/* A beacon on the first pin, so visitors see the pins can be tapped */
+@utility world-pin-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--w-accent);
+  animation: world-beacon 2.2s infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes world-beacon {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--w-accent) 70%, transparent);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* The one-line preview under a pin, on hover or keyboard focus (not on phones: they get a sheet) */
+@utility world-peek {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  width: 11.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.75rem;
+  background: var(--w-card);
+  color: var(--w-ink2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-6px);
+  box-shadow: 0 12px 24px -12px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+  transition: opacity 0.2s, transform 0.2s;
+  :is(a:hover, a:focus-visible) > & {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  @media (width < 40rem) {
+    display: none;
+  }
+}
+
+/* The API ping on the left monitor: a green glow (amber while waiting, red when there's no answer),
+   and the answer in a little terminal box over the desk, below the Projects pin */
+@utility world-screen {
+  position: absolute;
+  left: 21.8%;
+  top: 24.6%;
+  width: 7.2%;
+  height: 8.4%;
+  border-radius: 3px;
+  pointer-events: none;
+  transform: skewY(-26deg);
+  transition: background 0.4s, box-shadow 0.4s;
+  &[data-state='wait'] {
+    background: radial-gradient(closest-side, #ffd27a66, transparent);
+  }
+  &[data-state='ok'] {
+    background: radial-gradient(closest-side, #7dffb766, transparent);
+    box-shadow: 0 0 30px #5dffa555;
+  }
+  &[data-state='fail'] {
+    background: radial-gradient(closest-side, #ff6b6b66, transparent);
+  }
+}
+
+@utility world-toast {
+  position: absolute;
+  left: 25%;
+  top: 38%;
+  z-index: 4;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #0f1a14;
+  color: #7dffb7;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.65);
+  transition: opacity 0.3s, transform 0.3s;
+  &[data-show] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  &[data-state='fail'] {
+    background: #2a1212;
+    color: #ffb4b4;
+  }
+  @media (width < 40rem) {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.6875rem;
+  }
+}
+
+/* Pip: a button the loop moves around (left, top in % of the room; --s smaller further back),
+   standing on its feet at that point */
+@utility world-pip {
+  position: absolute;
+  left: 47%;
+  top: 63%;
+  z-index: 2;
+  width: calc(13% * var(--s, 1));
+  cursor: pointer;
+  transform: translate(-50%, -92%);
+  -webkit-tap-highlight-color: transparent;
+  @media (width < 40rem) {
+    width: calc(15% * var(--s, 1));
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 2px;
+    border-radius: 1rem;
+  }
+}
+
+/* What Pip says: beside its head on computers, and under the room on phones */
+@utility world-bubble {
+  position: absolute;
+  left: var(--bx, 50%);
+  top: var(--by, 50%);
+  z-index: 4;
+  max-width: 15rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 1.1rem 1.1rem 1.1rem 0.25rem;
+  background: var(--w-card);
+  color: var(--w-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  pointer-events: none;
+  transform: translate(-8%, -100%);
+  box-shadow: 0 14px 26px -12px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+  &[data-left] {
+    border-radius: 1.1rem 1.1rem 0.25rem 1.1rem;
+    transform: translate(-92%, -100%);
+  }
+  & small {
+    display: block;
+    margin-top: 2px;
+    color: var(--w-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  @media (width < 40rem) {
+    top: calc(100% + 0.25rem);
+    right: 1.25rem;
+    left: 1.25rem;
+    max-width: none;
+    border-radius: 0.25rem 1.1rem 1.1rem 1.1rem;
+    font-size: 0.875rem;
+    transform: none;
+  }
+}
+
+/* ── CY's World Home (Part 113): the facts and the sections under the room ───────────────────── */
+
+/* A cream clay card, the building block of the sections */
+@utility world-card {
+  border-radius: 1.6rem;
+  background: var(--w-card);
+  box-shadow: inset 0 1px 0 var(--w-edge), inset 0 0 0 1px color-mix(in srgb, var(--w-edge) 50%, transparent), 0 18px 34px -22px rgb(var(--w-shadow));
+  @media (width < 40rem) {
+    border-radius: 1.35rem;
+  }
+}
+
+/* A card that's a link lifts a little on hover (not for visitors who asked for less motion) */
+@utility world-lift {
+  transition: transform 0.2s, box-shadow 0.2s;
+  &:hover {
+    box-shadow: inset 0 1px 0 var(--w-edge), 0 26px 40px -22px rgb(var(--w-shadow));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-4px);
+    }
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 3px;
+  }
+}
+
+/* A section heading with an orange dot in front */
+@utility world-h2 {
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-right: 0.35em;
+    border-radius: 50%;
+    background: var(--w-accent);
+    vertical-align: 0.12em;
+  }
+}
+
+/* The facts' big number and the line under it */
+@utility world-fact-value {
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  @media (width < 40rem) {
+    font-size: 1.55rem;
+  }
+}
+
+@utility world-fact-sub {
+  margin-top: 0.4rem;
+  color: var(--w-ink2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  @media (width < 40rem) {
+    font-size: 0.8rem;
+  }
+}
+
+/* A green "Live" dot in a fact's corner */
+@utility world-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--w-good);
+  font-size: 0.75rem;
+  font-weight: 600;
+  &::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--w-good);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-good) 25%, transparent);
+  }
+}
+
+/* Bars: weeks with training (and career steps) in orange, quiet weeks faint */
+@utility world-bar {
+  background: color-mix(in srgb, var(--w-accent) 22%, transparent);
+}
+@utility world-bar-on {
+  background: var(--w-accent);
+}
+
+/* A small dark button inside a fact (orange at night) */
+@utility world-mini {
+  align-self: flex-start;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.7rem;
+  background: var(--w-ink);
+  color: var(--w-card);
+  font-size: 0.8rem;
+  font-weight: 600;
+  :root.dark & {
+    background: var(--w-accent);
+    color: #fff;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--w-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Selected projects: one column on phones, two from 768px (the first across both), and from 1024px
+   three in a row with the first a little wider */
+@utility world-projects {
+  display: grid;
+  gap: 1rem;
+  @media (width >= 48rem) {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    & > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    & > :first-child {
+      grid-column: auto;
+    }
+  }
+}
+
+/* The picture at the top of a project card, on a warm tint */
+@utility world-cover {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--w-accent) 10%, var(--w-card));
+  /* the cover draws its own grey box elsewhere; here the warm tint shows through */
+  & > div {
+    background-color: transparent !important;
+  }
+}
+
+@utility world-chip {
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--w-ink) 7%, transparent);
+  color: var(--w-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@utility world-dot-ink {
+  background: var(--w-ink);
+}
+@utility world-dot-accent {
+  background: var(--w-accent);
+}
+
+/* What I work with beside Beyond coding from 1024px */
+@utility world-pair {
+  display: grid;
+  gap: 4rem;
+  @media (width >= 64rem) {
+    grid-template-columns: 7fr 5fr;
+    gap: 1.5rem;
+  }
+}
+
+/* Get in touch: an orange card with white text and buttons */
+@utility world-contact {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.75rem;
+  border-radius: 1.8rem;
+  background: linear-gradient(135deg, #ff9a5c, var(--w-accent) 55%, var(--w-accent-deep));
+  color: #fff;
+  box-shadow: 0 6px 0 var(--w-accent-deep), 0 30px 50px -28px var(--w-accent);
+  @media (width >= 40rem) {
+    padding: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+@utility world-contact-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0.7rem 1.25rem;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--w-accent-deep);
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.15);
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+}
+
+@utility world-contact-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  transition: background-color 0.2s;
+  &:hover {
+    background: rgb(255 255 255 / 0.26);
+  }
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+}
+
+/* ── CY's World About (Part 114) ─────────────────────────────────────────────────────────────── */
+
+@utility world-accent-icon {
+  color: var(--w-accent);
+}
+
+/* The top: the story, Pip's study, what I'm looking for, and the career path. One column below
+   1024px (story, study, looking for, career); from 1024px the story runs down the left beside the rest. */
+@utility world-about-top {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-areas: 'intro' 'looking' 'study' 'career';
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'intro study' 'intro looking' 'career looking';
+    column-gap: 1.5rem;
+    row-gap: 1.25rem;
+    align-items: start;
+  }
+}
+
+/* The cards underneath: one column on phones, two from 768px, four from 1024px */
+@utility world-about-bottom {
+  display: grid;
+  gap: 1rem;
+  grid-template-areas: 'skills' 'mid' 'side';
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'skills mid' 'side side';
+  }
+  @media (width >= 80rem) {
+    grid-template-columns: minmax(0, 40fr) minmax(0, 35fr) minmax(0, 25fr);
+    grid-template-areas: 'skills mid side';
+  }
+}
+
+/* A column of About cards: the cards share out the column's height so all columns end together */
+@utility world-about-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  & > * {
+    flex: 1 1 auto;
+  }
+}
+@utility world-about-mid {
+  grid-area: mid;
+}
+/* Education and Languages: side by side on tablets, stacked from 1280px */
+@utility world-about-side {
+  grid-area: side;
+  @media (width >= 48rem) and (width < 80rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+/* About's title: a little smaller than Home's */
+@utility world-about-title {
+  font-size: clamp(2.5rem, 4.2vw, 3.6rem);
+}
+
+/* A card's title: smaller than a section heading, with the same orange dot */
+@utility world-h3 {
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.4em;
+    border-radius: 50%;
+    background: var(--w-accent);
+    vertical-align: 0.1em;
+  }
+}
+
+/* A pressed-in panel inside a card */
+@utility world-inset {
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--w-ink) 4%, var(--w-card));
+  box-shadow: inset 0 2px 6px rgb(var(--w-shadow) / 0.12);
+  :root.dark & {
+    background: rgb(0 0 0 / 0.18);
+    box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.3);
+  }
+}
+
+/* What I'm looking for stands out with a soft orange edge */
+@utility world-looking {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--w-accent) 35%, transparent), 0 22px 40px -24px var(--w-accent);
+}
+
+/* Pictures on the page sit in the light; a little dimmer at night (the study has its own night picture) */
+@utility world-art {
+  :root.dark & {
+    filter: brightness(0.82) saturate(0.92);
+  }
+}
+@utility world-study {
+  filter: drop-shadow(0 24px 30px rgb(var(--w-shadow) / 0.3));
+  :root.dark & {
+    filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.5));
+  }
+}
+
+/* The career steps along the path */
+@utility world-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: flex-start;
+  @media (width >= 40rem) {
+    padding-inline: 4%;
+  }
+}
+
+@utility world-step {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem 0.6rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--w-card);
+  box-shadow: 0 12px 22px -14px rgb(var(--w-shadow)), inset 0 0 0 1px var(--w-edge);
+  :root.dark & {
+    background: color-mix(in srgb, #fff 6%, var(--w-card));
+  }
+  @media (width < 40rem) {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.4rem;
+    text-align: center;
+  }
+}
+
+@utility world-step-on {
+  box-shadow: 0 16px 26px -14px var(--w-accent), inset 0 0 0 2px var(--w-accent);
+}
+
+/* The path picture runs edge to edge along the bottom of the career card */
+@utility world-path {
+  display: block;
+  width: calc(100% + 2.5rem);
+  max-width: none;
+  margin: -1.25rem -1.25rem 0;
+  @media (width >= 40rem) {
+    width: calc(100% + 3rem);
+    margin: -2.25rem -1.5rem 0;
+  }
+}
+
+/* The toolbox: the crate, logo tiles inside, and the crate's front drawn again over them */
+@utility world-toolbox {
+  position: relative;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 421 / 221;
+  /* smaller beside About's other cards, so the three columns stay level */
+  @media (width >= 80rem) {
+    max-width: 12.5rem;
+  }
+  container-type: inline-size;
+}
+
+@utility world-toolbox-row {
+  position: absolute;
+  display: flex;
+  gap: 2.5%;
+  width: 60%;
+}
+
+@utility world-toolbox-front {
+  clip-path: polygon(0% 50%, 19% 68%, 93% 64%, 100% 64%, 100% 100%, 0% 100%);
+}
+
+@utility world-logo {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: #fff;
+  font-size: 4.2cqw;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.12), 0 6px 12px -6px rgb(0 0 0 / 0.35);
+}
+
+/* The tools I'm building with, as text under the toolbox */
+@utility world-chip-accent {
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--w-accent) 10%, transparent);
+  color: var(--w-accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-accent) 25%, transparent);
+}
+
+/* About's language level bar: three small rounded segments, filled ones in the accent */
+@utility world-seg {
+  width: 1.25rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--w-accent) 14%, var(--w-card));
+}
+@utility world-seg-on {
+  background: var(--w-accent);
+}
+
+/* ---- Part 115: Projects in CY's World ---- */
+
+/* The picture area inside a project card: peach for my own projects, plain cream for work */
+@utility world-proj-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 15rem;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 1.4rem;
+  background: color-mix(in srgb, var(--w-accent) 13%, var(--w-card));
+  box-shadow: inset 0 1px 0 var(--w-edge);
+  /* the site's covers draw their own grey box elsewhere; here the tint shows through */
+  & > div {
+    width: 100%;
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+}
+
+/* Picture over words; side by side once the card is at least 36rem wide (the card is the container) */
+@utility world-proj-grid {
+  display: grid;
+  gap: 1rem;
+  @container (width >= 36rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+@utility world-proj-art-work {
+  background: color-mix(in srgb, var(--w-ink) 4%, var(--w-card));
+}
+
+/* "In progress" with a softly pulsing green dot */
+@utility world-chip-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: color-mix(in srgb, #facc15 30%, var(--w-card));
+}
+@utility world-pulse {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: #22c55e;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: world-pulse 1.8s ease-out infinite;
+  }
+}
+
+/* A work project's steps, each an icon tile with its name. Top to bottom with small arrows between when
+   the picture area is narrow; in a row when it's at least 22rem wide (the picture area is the container). */
+@utility world-flow {
+  display: grid;
+  width: 100%;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  justify-content: center;
+  @container (width >= 22rem) {
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+    justify-content: stretch;
+    padding: 1.25rem 0.75rem;
+  }
+}
+@utility world-flow-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  &:not(:last-child)::after {
+    content: '↓';
+    position: absolute;
+    bottom: -0.85rem;
+    left: 1.25rem;
+    translate: -50% 0;
+    color: var(--w-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  @container (width >= 22rem) {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+    &:not(:last-child)::after {
+      content: '→';
+      top: 1.1rem;
+      right: -0.7rem;
+      bottom: auto;
+      left: auto;
+      translate: 0 0;
+    }
+  }
+}
+@utility world-flow-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  @container (width >= 22rem) {
+    width: 100%;
+    max-width: 3.4rem;
+  }
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  background: var(--w-card);
+  color: var(--w-accent);
+  box-shadow: inset 0 1px 0 var(--w-edge), 0 8px 14px -8px rgb(var(--w-shadow));
+}
+@utility world-flow-icon-last {
+  background: var(--w-accent);
+  color: #fff;
+}
+@utility world-flow-label {
+  color: var(--w-ink2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  hyphens: auto;
+  @container (width >= 22rem) {
+    font-size: 0.72rem;
+  }
+  overflow-wrap: break-word;
+}
+
+/* ---- Part 116: a project's own page in CY's World ---- */
+
+@utility world-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--w-ink2);
+  font-size: 0.95rem;
+  font-weight: 500;
+  &:hover {
+    color: var(--w-ink);
+  }
+}
+
+/* The title: a little smaller than the big page titles */
+@utility world-detail-title {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+}
+
+/* The picture as a wide banner. The banner is the container for the flow's row-or-column rule. */
+@utility world-detail-banner {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  padding: 1rem;
+  overflow: hidden;
+  container-type: inline-size;
+  & > div {
+    width: 100%;
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+}
+
+/* The banner's flow: big tiles with the name inside */
+@utility world-flow-big {
+  max-width: 62rem;
+  margin-inline: auto;
+  @container (width >= 22rem) {
+    gap: 2.2rem;
+    padding: 1.5rem 1rem;
+    & .world-flow-step:not(:last-child)::after {
+      top: 50%;
+      right: -1.75rem;
+      translate: 0 -50%;
+      font-size: 1.5rem;
+    }
+    & .world-burst {
+      display: block;
+    }
+    & .world-flow-icon {
+      position: relative;
+      max-width: 7.5rem;
+      border-radius: 1.5rem;
+    }
+    & .world-flow-label {
+      font-size: clamp(0.8rem, 1.6vw, 1.05rem);
+      font-weight: 700;
+    }
+  }
+}
+@utility world-burst {
+  display: none;
+  position: absolute;
+  top: -1.4rem;
+  right: -1.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+/* Quick facts and the story: one column (facts first) on phones; story left, facts right from 1024px */
+@utility world-detail-grid {
+  display: grid;
+  gap: 1.25rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+    grid-template-areas: 'main side';
+    align-items: start;
+  }
+}
+@utility world-detail-grid-solo {
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'side';
+  }
+}
+@utility world-detail-side {
+  @media (width >= 64rem) {
+    grid-area: side;
+  }
+}
+@utility world-detail-main {
+  @media (width >= 64rem) {
+    grid-area: main;
+  }
+}
+
+/* "My role" stands out: an orange edge on the left */
+@utility world-detail-role {
+  box-shadow: inset 4px 0 0 var(--w-accent), inset 0 1px 0 var(--w-edge), 0 18px 30px -22px rgb(var(--w-shadow));
+}
+
+@utility world-chip-lg {
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.7rem;
+  font-size: 0.85rem;
+}
+
+/* A list with small accent dots */
+@utility world-list {
+  & > li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  & > li::before {
+    content: '';
+    position: absolute;
+    top: 0.65em;
+    left: 0.2rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--w-accent) 55%, var(--w-card));
+  }
+}
+
+@utility world-rule {
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--w-ink) 10%, transparent);
+}
+
+/* The screenshot gallery on a project's page (Part 116) */
+@utility world-gallery-glow {
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--w-accent) 28%, transparent), transparent 60%);
+}
+@utility world-gallery-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: var(--w-card);
+  color: var(--w-ink);
+  box-shadow: inset 0 1px 0 var(--w-edge), 0 3px 0 color-mix(in srgb, var(--w-ink) 14%, transparent), 0 10px 18px -10px rgb(var(--w-shadow));
+  transition: transform 0.15s, box-shadow 0.15s;
+  &:hover {
+    color: var(--w-accent-text);
+  }
+  &:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px 0 var(--w-edge), 0 1px 0 color-mix(in srgb, var(--w-ink) 14%, transparent);
+  }
+}
+@utility world-gallery-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--w-ink) 18%, transparent);
+  transition: width 0.3s, background-color 0.3s;
+}
+@utility world-gallery-dot-on {
+  width: 1.5rem;
+  background: var(--w-accent);
+}
+
+/* ---- CY's World, Part 117: Resume as a character sheet, Contact as Pip's mailbox ---- */
+
+/* Resume layout. Phones and tablets: one column, the two column wrappers step aside
+   (display: contents) so their cards can be put in reading order with order-*. From 1024px: two
+   columns, 42% and 58%. */
+@utility world-resume {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  @media (width >= 64rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    align-items: start;
+    gap: 1.75rem;
+  }
+}
+
+@utility world-resume-col {
+  display: contents;
+  @media (width >= 64rem) {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+}
+
+@utility world-resume-title {
+  font-size: clamp(2.4rem, 4.5vw, 3.4rem);
+}
+
+/* "Software Engineer" on the character card, like a class badge */
+@utility world-resume-class {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 0.8rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px var(--w-chip-edge), 0 3px 0 var(--w-chip-edge);
+}
+
+@utility world-companion {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border-radius: 0.7rem;
+  background: linear-gradient(180deg, #ff9a5c, var(--w-accent));
+  color: #fff;
+  font-family: var(--font-world);
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--w-accent-deep);
+  transform: rotate(-2.5deg);
+}
+
+/* A card's heading as a leather tab on its top edge (WorldRibbon) */
+@utility world-ribbon {
+  position: absolute;
+  top: -1.35rem;
+  left: 1rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 1.1rem 0.4rem 0.4rem;
+  border-radius: 0.95rem;
+  background: linear-gradient(180deg, #ad6a38, #8a4b22);
+  color: #fff4e4;
+  font-family: var(--font-world);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  box-shadow: 0 4px 0 #5f3315, 0 14px 22px -12px rgb(95 51 21 / 0.7);
+  transform: rotate(-1.5deg);
+  @media (width < 40rem) {
+    font-size: 1.2rem;
+  }
+}
+
+@utility world-ribbon-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(180deg, #ffd796, #f5a54a);
+  color: #7a3f17;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+}
+
+/* The two little leather straps on a card's top edge (CardStraps) */
+@utility world-strap {
+  position: absolute;
+  top: -0.55rem;
+  width: 1.3rem;
+  height: 1.9rem;
+  border-radius: 0.35rem 0.35rem 0.6rem 0.6rem;
+  background: linear-gradient(180deg, #c27a40, #9a5a2a);
+  box-shadow: 0 3px 0 #6e3d18;
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0.4rem;
+    left: 50%;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #ffd796;
+    transform: translateX(-50%);
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* A skill as a game inventory slot (SkillSlot) */
+@utility world-slot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 4.1rem;
+  min-height: 4.6rem;
+  padding: 0.55rem 0.25rem 0.5rem;
+  border-radius: 0.95rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  box-shadow: inset 0 0 0 1.5px var(--w-chip-edge), 0 3px 0 var(--w-chip-edge);
+  transition: transform 0.15s, box-shadow 0.15s;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--w-accent) 45%, var(--w-chip-edge)), 0 3px 0 var(--w-chip-edge), 0 10px 18px -10px var(--w-accent);
+  }
+}
+
+/* "Equipped": an orange edge */
+@utility world-slot-on {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--w-accent) 75%, transparent), 0 3px 0 color-mix(in srgb, var(--w-accent-deep) 55%, var(--w-chip-edge)), 0 10px 18px -14px var(--w-accent);
+}
+
+/* The logo's spot in a slot: plain in the light sky, a white tile at night so dark logos still show */
+@utility world-slot-icon {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  border-radius: 0.55rem;
+  :root.dark & {
+    background: #fff;
+  }
+}
+
+/* Equipped: as many slots per row as fit */
+@utility world-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.15rem, 1fr));
+  gap: 0.55rem;
+}
+
+/* Inventory: a group's name, then its slots. The name sits beside them from 640px. */
+@utility world-inventory {
+  & > div + div {
+    border-top: 1px solid color-mix(in srgb, var(--w-ink) 9%, transparent);
+  }
+}
+
+@utility world-inventory-row {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem 0;
+  &:last-child {
+    padding-bottom: 0;
+  }
+  @media (width >= 40rem) {
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+@utility world-inventory-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  & > li {
+    flex: 0 1 auto;
+    max-width: 7.5rem;
+  }
+}
+
+/* Quest log: a path down the left with a flag at each job */
+@utility world-quest-path {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-left: 2.6rem;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 0.8rem;
+    width: 4px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, #c27a40 55%, var(--w-card));
+  }
+  @media (width < 40rem) {
+    gap: 1rem;
+    padding-left: 1.5rem;
+    &::before {
+      left: 0.3rem;
+      width: 3px;
+    }
+  }
+  @media print {
+    padding-left: 0;
+    &::before {
+      display: none;
+    }
+  }
+}
+
+@utility world-quest-flag {
+  position: absolute;
+  top: 0.75rem;
+  left: -2.6rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  @media (width < 40rem) {
+    top: 0.9rem;
+    left: -1.65rem;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+@utility world-quest {
+  padding: 1.1rem 1.2rem 1.2rem;
+  border-radius: 1.2rem;
+  background: var(--w-chip);
+  box-shadow: inset 0 0 0 1px var(--w-chip-edge), 0 3px 0 var(--w-chip-edge);
+  @media (width < 40rem) {
+    padding: 0.9rem;
+  }
+}
+
+/* Contact: the words beside Pip's mailbox from 1024px; on phones the mailbox comes after the buttons */
+@utility world-contact-top {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 2.5rem;
+  }
+}
+
+/* A page title with the small orange dot in front, like the section titles */
+@utility world-dot-title {
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 0.3em;
+    height: 0.3em;
+    margin-right: 0.3em;
+    border-radius: 50%;
+    background: var(--w-accent);
+    vertical-align: 0.12em;
+  }
+}
+
+@utility world-good-text {
+  color: var(--w-good);
+}
+
+@utility world-link-line {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--w-accent) 45%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s;
+  &:hover {
+    text-decoration-color: var(--w-accent);
+  }
+}
+
+/* A contact channel as an airmail envelope: striped edge, a flap and an orange seal */
+@utility world-envelope {
+  padding: 5px;
+  border-radius: 1.15rem;
+  background: repeating-linear-gradient(135deg, var(--w-accent) 0 9px, var(--w-card) 9px 17px);
+  box-shadow: 0 4px 0 var(--w-chip-edge), 0 16px 26px -18px rgb(var(--w-shadow));
+  transition: transform 0.15s, box-shadow 0.15s;
+  &:hover,
+  &:focus-within {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 var(--w-chip-edge), 0 18px 30px -14px var(--w-accent);
+  }
+}
+
+@utility world-envelope-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 7rem;
+  padding: 2.1rem 1.1rem 1.1rem;
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--w-ink) 2%, var(--w-card));
+  /* The flap: a V from the top corners to the seal */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1.6rem;
+    border-radius: 0.85rem 0.85rem 0 0;
+    background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--w-chip-edge) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - 1px), var(--w-chip-edge) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat;
+  }
+  @media (width < 40rem) {
+    gap: 0.75rem;
+    padding: 2.5rem 0.9rem 1rem;
+  }
+}
+
+@utility world-envelope-seal {
+  position: absolute;
+  top: 0.85rem;
+  left: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--w-accent) 0 45%, #ff9a5c 46% 60%, var(--w-accent) 61%);
+  box-shadow: 0 2px 0 var(--w-accent-deep);
+  transform: translateX(-50%);
+}
+
+@utility world-envelope-line {
+  align-self: stretch;
+  width: 2px;
+  margin: 0.3rem 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, #c27a40 45%, transparent);
+}
+
+/* Pip's mailbox hops when the email is copied */
+@utility world-hop {
+  animation: world-hop 0.55s cubic-bezier(0.3, 0.7, 0.4, 1.4);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes world-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-14px) rotate(-1.5deg);
+  }
+  65% {
+    transform: translateY(0) rotate(0.5deg);
+  }
+}
+
+/* ---- CY's World, Part 118: sign in, sign up and the account pages ("Pip's gym check-in") ---- */
+
+/* Phones: title, card, Pip's desk. From 1024px: title and Pip's desk left (45%), the card right. */
+@utility world-auth {
+  display: grid;
+  grid-template-areas: 'head' 'main' 'art';
+  gap: 2rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'head main' 'art main';
+    column-gap: 3.5rem;
+    row-gap: 1.5rem;
+    align-items: start;
+    padding-top: 1.5rem;
+  }
+}
+
+@utility world-auth-title {
+  font-size: clamp(2.3rem, 5.5vw, 4.75rem);
+}
+
+/* The leather tab with a dumbbell on the card's top edge */
+@utility world-auth-tab {
+  position: absolute;
+  top: -1.3rem;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 3rem;
+  border-radius: 1.5rem 1.5rem 1rem 1rem;
+  background: linear-gradient(180deg, #ad6a38, #8a4b22);
+  box-shadow: 0 4px 0 #5f3315, 0 14px 22px -12px rgb(95 51 21 / 0.7);
+  transform: translateX(-50%);
+}
+
+/* A text field: big, plain and easy to read */
+@utility world-field {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--w-chip-edge);
+  border-radius: 1rem;
+  background: var(--w-chip);
+  color: var(--w-ink);
+  font-size: 1rem;
+  box-shadow: inset 0 2px 4px rgb(var(--w-shadow) / 0.08);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &:focus {
+    border-color: var(--w-accent);
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--w-accent) 22%, transparent);
+  }
+  :root.dark & {
+    border-color: rgb(255 255 255 / 0.14);
+    background: rgb(0 0 0 / 0.22);
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3);
+  }
+  :root.dark &:focus {
+    border-color: var(--w-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--w-accent) 28%, transparent);
+  }
+}
+
+@utility world-error {
+  color: #b42318;
+  :root.dark & {
+    color: #ff8a7a;
+  }
+}
+
+@utility world-text-link {
+  color: var(--w-accent-text);
+  font-weight: 700;
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* A gentle orange box for something to know, such as "your email isn't confirmed yet" */
+@utility world-note {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--w-accent) 10%, var(--w-card));
+  color: var(--w-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-accent) 28%, transparent);
+}
+
+/* ---- CY's World, Part 119: the public tracker, "Pip's training yard" ----
+   The page shares its pieces (activity dots, pyramid, session cards) with the members' tracker pages.
+   They take their colours from the accent and slate variables, so inside world-log those variables get
+   the world's orange and warm browns, and the members' pages keep their own. */
+@utility world-log {
+  --font-display: var(--font-world);
+  --color-accent-50: #fff0e2;
+  --color-accent-100: #ffe2c8;
+  --color-accent-200: #ffc08c;
+  --color-accent-300: #ffab6b;
+  --color-accent-400: #ff9350;
+  --color-accent-500: #ff7a3d;
+  --color-accent-600: #ee5f1c;
+  --color-accent-700: #b4461a;
+  --color-accent-800: #a8390c;
+  --color-accent-900: #7a2c0c;
+  --color-amber-50: #ffe7bd;
+  --color-slate-50: #fdf3e6;
+  --color-slate-100: #f8e8d5;
+  --color-slate-200: #efdcc5;
+  --color-slate-300: #dcc3a7;
+  --color-slate-500: #75604d;
+  --color-slate-600: #6b5644;
+  --color-slate-700: #54402f;
+  --color-slate-900: #2a1d12;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  color: var(--w-ink2);
+  /* On a wide screen the activity dots shrink a little, so the whole year shows without scrolling */
+  @media (width >= 80rem) {
+    --act-dot: 10px;
+    --act-gap: 2px;
+    --act-end: 0.5rem;
+  }
+  :root.dark & {
+    --color-accent-300: #ffc79c;
+    --color-accent-400: #ff9f68;
+    --color-accent-500: #f47a3a;
+    --color-accent-700: #b0501f;
+    --color-accent-900: #6e3518;
+    --color-slate-300: #dccfc2;
+    --color-slate-400: #b9abc6;
+    --color-slate-600: #6a5f80;
+    --color-slate-700: #4b4166;
+    --color-slate-800: #3b3253;
+    --color-slate-900: #2f2845;
+    --color-slate-950: #1c1730;
+  }
+  & .font-display {
+    font-weight: 800;
+  }
+  /* Rest days pale and pressed in, so the lightest training day still stands out */
+  & .act-rest {
+    background: #f3e4d0;
+  }
+  :root.dark & .act-rest {
+    background: #1d1830;
+  }
+  :root.dark & .act-arrow {
+    background: #3b3253;
+  }
+}
+
+/* The title and the four numbers on the left with Pip beside them; on phones Pip sits by the title */
+@utility world-log-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'head pip' 'intro intro' 'stats stats';
+  align-items: center;
+  gap: 1rem;
+  @media (width >= 64rem) {
+    grid-template-areas: 'head pip' 'intro pip' 'stats pip';
+    column-gap: 2rem;
+  }
+}
+@utility world-log-head {
+  grid-area: head;
+}
+@utility world-log-title {
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+}
+@utility world-log-intro {
+  grid-area: intro;
+  max-width: 46rem;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+@utility world-log-pip {
+  grid-area: pip;
+  width: clamp(7rem, 32vw, 11rem);
+  height: auto;
+  @media (width >= 64rem) {
+    width: 17.5rem;
+  }
+}
+
+/* The four numbers: two by two, then in one row where there's room */
+@utility world-log-stats {
+  grid-area: stats;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+  @media (width >= 80rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@utility world-log-stat {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem;
+  @media (width < 40rem) {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+  }
+}
+@utility world-log-icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex-shrink: 0;
+  @media (width < 40rem) {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+@utility world-log-number {
+  color: var(--w-ink);
+  font-family: var(--font-world);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* Activity and the sessions beside the smaller cards. Below 1024px the two columns dissolve
+   (display: contents) and each card's order-… class places it. */
+@utility world-log-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+  margin-top: 0.75rem;
+  @media (width >= 64rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 65fr) minmax(0, 36fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+}
+@utility world-log-col {
+  display: contents;
+  @media (width >= 64rem) {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2.4rem;
+  }
+}
+@utility world-log-card {
+  position: relative;
+  min-width: 0;
+  padding: 2.4rem 1.5rem 1.4rem;
+  @media (width < 40rem) {
+    padding: 2.2rem 1rem 1.1rem;
+  }
+}
+@utility world-log-aside {
+  margin: -1rem 0 0.6rem;
+  text-align: right;
+  font-size: 0.875rem;
+  @media (width < 40rem) {
+    margin-top: -0.25rem;
+  }
+}
+
+/* The session cards, with the striped edge of the Contact page's envelopes. In a wide list each is one
+   row: the session, its numbers, then its badge above Show details. */
+@utility world-sessions {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+@utility world-session {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 5px solid transparent;
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(var(--w-card), var(--w-card)) padding-box,
+    repeating-linear-gradient(135deg, var(--w-accent) 0 8px, color-mix(in srgb, var(--w-accent) 16%, var(--w-card)) 8px 16px) border-box;
+  box-shadow: 0 3px 0 var(--w-chip-edge), 0 14px 22px -18px rgb(var(--w-shadow));
+  transition: transform 0.15s;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  & .session-icon {
+    border-radius: 50%;
+  }
+  @media (width < 40rem) {
+    padding: 0.8rem 0.85rem;
+  }
+  @container (width >= 40rem) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 1rem;
+    & > * {
+      grid-column: 1 / -1;
+    }
+    & > .session-head {
+      display: contents;
+    }
+    & .session-icon {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    & .session-title {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    & .session-badges {
+      grid-column: 4;
+      grid-row: 1;
+      justify-self: end;
+      align-items: flex-end;
+    }
+    & > .session-totals {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      flex-wrap: nowrap;
+      margin: 0;
+    }
+    & > .session-foot {
+      grid-column: 4;
+      grid-row: 2;
+      justify-self: end;
+      margin: 0;
+    }
+    /* Show details lines up with the badge above it */
+    & > .session-foot > button {
+      margin: 0 -0.75rem 0 0;
+    }
+    /* With kudos beside it there's no room at the end of the row, so the buttons go under it */
+    & > .session-foot:has(.session-footer > *) {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      justify-self: stretch;
+      margin-top: 0.5rem;
+    }
+    & > .session-foot:has(.session-footer > *) > button {
+      margin: 0 0 0 -0.75rem;
+    }
+  }
+}
+
+/* Printing (the Resume): a plain black-on-white page. The sky, menu, footer, pictures and buttons
+   go (print:hidden on the page's own parts); cards lose their shadows and skill slots become words. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  :root .world-page,
+  :root.dark .world-page {
+    --w-ink: #000;
+    --w-ink2: #222;
+    --w-muted: #555;
+    --w-card: #fff;
+    --w-chip: #fff;
+    --w-chip-edge: #ccc;
+    --w-edge: #fff;
+    --w-accent-text: #000;
+    background: #fff;
+  }
+  .world-stars,
+  .world-header,
+  .world-footer {
+    display: none !important;
+  }
+  .world-print-flat,
+  .world-print-flat * {
+    box-shadow: none !important;
+  }
+  .world-print-flat .world-card,
+  .world-print-flat .world-quest {
+    padding: 0.5rem 0;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+  .world-print-flat .world-ribbon {
+    position: static;
+    padding: 0;
+    background: none;
+    color: #000;
+    font-size: 15pt;
+    transform: none;
+  }
+  .world-print-flat .world-slots,
+  .world-print-flat .world-inventory-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9em;
+  }
+  .world-print-flat .world-slot {
+    display: inline;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    font-size: 10pt;
+    font-weight: 500;
+  }
+  .world-print-flat .world-slot-icon {
+    display: none;
   }
 }

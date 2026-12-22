@@ -161,7 +161,7 @@ export default function LiveExercise({ exercise, nextName, focusOnOpen, onChange
             type="button"
             disabled={!isValidWeight(boxSet.weight) || !isValidReps(boxSet.reps)}
             onClick={() => changeSet(boxIndex, { done: true }, Date.now())}
-            className="mt-2.5 flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-accent-700 text-base font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300"
+            className="mt-2.5 flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl accent-fill bg-accent-700 text-base font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300"
           >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 6 9 17l-5-5" />

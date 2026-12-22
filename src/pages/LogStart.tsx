@@ -83,7 +83,7 @@ export default function LogStart() {
           )}
         </section>
       ) : (
-        <div className="max-w-xl rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:dark:bg-transparent">
+        <div className="desk-slab desk-choices max-w-xl rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:dark:bg-transparent">
           <StartChoices headingLevel={2} />
         </div>
       )}

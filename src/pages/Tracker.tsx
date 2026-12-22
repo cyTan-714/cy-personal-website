@@ -1,21 +1,21 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { useAuth } from '../auth/authContext'
-import PageHeader from '../components/PageHeader'
-import SectionHeading from '../components/SectionHeading'
-import { secondaryButton } from '../components/buttonStyles'
-import { formError } from '../components/formStyles'
-import JoinTile from '../components/publicTracker/JoinTile'
-import LogSections from '../components/publicTracker/LogSections'
 import ViewerNote from '../components/publicTracker/ViewerNote'
+import WorldLog from '../components/world/WorldLog'
+import WorldLogStats from '../components/world/WorldLogStats'
+import { worldError } from '../components/world/worldForm'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { usePublicLog } from '../hooks/usePublicLog'
 import { getOlderSessions, getPublicTracker, trackerFeed } from '../lib/publicTracker'
 
+// Pip lifting a dumbbell (CY's World, Part 119), drawn by CY's image generator and cut out
+const IMG = '/images/world/tracker'
+
 // The public tracker page: the site owner's training log, for anyone to see. Each viewer gets the
 // sessions they may see (the API decides, see SessionAccess.cs): visitors the summary and public ones,
 // signed-in members the community ones too, all in full. A member can switch to the visitors' view
-// to check what's public. Members' own pages (/u/handle, MemberPage.tsx) work the same way.
+// to check what's public. Members' own pages (/u/handle, MemberPage.tsx) work the same way, in the
+// tracker's look; this one is Pip's training yard in CY's World (world-log in index.css).
 export default function Tracker() {
   const { t } = useTranslation()
   const { auth } = useAuth()
@@ -28,65 +28,47 @@ export default function Tracker() {
   const canGiveKudos = page?.viewer === 'member' && !isOwner
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        eyebrow={
-          <p className="font-sans text-xs font-semibold tracking-[0.08em] text-accent-700 uppercase dark:text-accent-400">
-            {t('publicTracker.eyebrow')}
-          </p>
-        }
-        title={t('publicTracker.title')}
-        intro={t('publicTracker.intro')}
-      />
+    <div className="world-log">
+      <div className="world-log-top">
+        <div className="world-log-head">
+          <p className="world-accent-text text-sm font-bold tracking-[0.08em] uppercase">{t('publicTracker.eyebrow')}</p>
+          <h1 className="world-title world-dot-title world-log-title mt-2">{t('publicTracker.title')}</h1>
+        </div>
+        <p className="world-log-intro">{t('publicTracker.intro')}</p>
+        <img
+          src={`${IMG}/pip-dumbbell-320.webp`}
+          srcSet={`${IMG}/pip-dumbbell-320.webp 320w, ${IMG}/pip-dumbbell-640.webp 640w`}
+          sizes="(min-width: 1024px) 18rem, 9rem"
+          width={320}
+          height={282}
+          alt=""
+          className="world-art world-log-pip"
+        />
+        {page && <WorldLogStats page={page} />}
+      </div>
 
       {/* Signed in, you see more than visitors do, so the page says so and lets you check their view */}
       <ViewerNote viewer={page?.viewer ?? null} asVisitor={log.asVisitor} onSwitch={log.switchView} />
 
       {!page && !log.missing && !log.error && (
-        <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
+        <div aria-live="polite">
           <p>{t('publicTracker.loading')}</p>
           <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
         </div>
       )}
-      {log.missing && <p className="text-slate-500 dark:text-slate-400">{t('publicTracker.missing')}</p>}
+      {log.missing && <p>{t('publicTracker.missing')}</p>}
       {log.error && (
-        <div className="flex flex-wrap items-center gap-3">
-          <p role="alert" className={formError}>
+        <div className="flex flex-wrap items-center gap-4">
+          <p role="alert" className={worldError}>
             {log.error}
           </p>
-          <button type="button" onClick={log.retry} className={secondaryButton}>
+          <button type="button" onClick={log.retry} className="world-btn">
             {t('tracker.dashboard.tryAgain')}
           </button>
         </div>
       )}
 
-      {page && (
-        <LogSections
-          page={page}
-          sessions={log.sessions}
-          hasMore={log.hasMore}
-          loadingMore={log.loadingMore}
-          moreError={log.moreError}
-          onLoadOlder={log.loadOlder}
-          canGiveKudos={canGiveKudos}
-          onKudos={log.setKudos}
-          aside={
-            <>
-              <section className="rounded-2xl bg-slate-100 p-6 dark:bg-slate-900/60">
-                <SectionHeading>{t('publicTracker.aboutTitle')}</SectionHeading>
-                <p className="mt-3 text-sm leading-relaxed">{t('publicTracker.aboutText')}</p>
-                <Link
-                  to="/projects/exercise-tracker"
-                  className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-accent-700 hover:underline dark:text-accent-400"
-                >
-                  {t('publicTracker.howBuilt')}
-                </Link>
-              </section>
-              <JoinTile />
-            </>
-          }
-        />
-      )}
+      {page && <WorldLog page={page} log={log} canGiveKudos={canGiveKudos} />}
     </div>
   )
 }

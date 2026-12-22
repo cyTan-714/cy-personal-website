@@ -12,12 +12,12 @@ type Props = {
 // Each colour's dot, in that colour whatever the site's accent is now. Whole class names, so Tailwind
 // finds them here.
 const DOT: Record<AccentColour, string> = {
+  peach: 'bg-[#ff7a3d] shadow-[#ff7a3d]/50',
   green: 'bg-emerald-400 shadow-emerald-400/50',
   blue: 'bg-blue-400 shadow-blue-400/50',
   violet: 'bg-violet-400 shadow-violet-400/50',
   pink: 'bg-pink-400 shadow-pink-400/50',
   coral: 'bg-red-400 shadow-red-400/50',
-  orange: 'bg-orange-400 shadow-orange-400/50',
 }
 
 // Picking your accent colour, from the button beside the greeting on Home (Part 93). A tap recolours

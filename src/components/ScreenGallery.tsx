@@ -4,8 +4,6 @@ import type { Screenshot } from '../content/types'
 import { coverflowStyle, loopOffset, wrapIndex } from '../lib/screenshots'
 import DesktopFrame from './DesktopFrame'
 import PhoneFrame from './PhoneFrame'
-import SectionHeading from './SectionHeading'
-import { tile } from './layoutStyles'
 
 type Props = {
   title: string
@@ -19,6 +17,7 @@ const SWIPE = 40
 // Phone screenshots (and the odd wider desktop one) in a loop, the active one in front and its neighbours turned away to each
 // side in 3D ("coverflow"). Swipe, tap a side phone, use the arrows or the dots. Only the
 // front phone is read out by screen readers; the caption under it changes with it (aria-live).
+// Styled for CY's World (Part 116): a clay card, a warm glow, clay arrows and an orange current dot.
 export default function ScreenGallery({ title, intro, screens }: Props) {
   const { t } = useTranslation()
   const titleId = useId()
@@ -46,19 +45,15 @@ export default function ScreenGallery({ title, intro, screens }: Props) {
   }
 
   return (
-    <section aria-labelledby={titleId} className={`${tile} relative overflow-hidden`}>
+    <section aria-labelledby={titleId} className="world-card relative overflow-hidden">
       {/* A soft accent glow behind the front phone */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-1/3 bottom-0 bg-radial-[ellipse_at_50%_45%] from-accent-400/30 to-transparent to-60% dark:from-accent-500/20"
-      />
+      <div aria-hidden="true" className="world-gallery-glow pointer-events-none absolute inset-x-0 top-1/3 bottom-0" />
 
       <div className="relative p-6 pb-0 sm:p-8 sm:pb-0">
-        <SectionHeading>{t('projects.gallery.eyebrow')}</SectionHeading>
-        <h2 id={titleId} className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+        <h2 id={titleId} className="world-h3">
           {title}
         </h2>
-        <p className="mt-2 max-w-xl leading-relaxed">{intro}</p>
+        <p className="world-ink2 mt-2 max-w-xl leading-relaxed">{intro}</p>
       </div>
 
       {/* perspective gives the turned phones their depth. touch-pan-y: a vertical swipe still
@@ -117,15 +112,9 @@ export default function ScreenGallery({ title, intro, screens }: Props) {
               onClick={() => setActive(index)}
               aria-label={t('projects.gallery.show', { title: screen.title })}
               aria-current={index === active ? 'true' : undefined}
-              className="group/dot inline-flex size-11 items-center justify-center"
+              className="group/dot inline-flex h-11 w-6 items-center justify-center sm:w-11"
             >
-              <span
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  index === active
-                    ? 'w-6 bg-accent-600 dark:bg-accent-400'
-                    : 'w-2 bg-slate-300 group-hover/dot:bg-slate-400 dark:bg-slate-700 dark:group-hover/dot:bg-slate-500'
-                }`}
-              />
+              <span className={`world-gallery-dot ${index === active ? 'world-gallery-dot-on' : ''}`} />
             </button>
           ))}
           <button type="button" onClick={() => go(1)} aria-label={t('projects.gallery.next')} className={arrowButton}>
@@ -136,11 +125,11 @@ export default function ScreenGallery({ title, intro, screens }: Props) {
         </div>
 
         <div aria-live="polite" className="mx-auto mt-3 max-w-md text-center">
-          <p className="text-xs font-semibold tracking-[0.08em] text-accent-700 uppercase dark:text-accent-300">
+          <p className="world-accent-text text-xs font-bold tracking-[0.08em] uppercase">
             {t('projects.gallery.position', { number: active + 1, total: screens.length })}
           </p>
-          <h3 className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">{shown.title}</h3>
-          <p className="mt-1 text-sm leading-relaxed">{shown.caption}</p>
+          <h3 className="world-ink mt-1 font-world text-xl font-extrabold tracking-tight">{shown.title}</h3>
+          <p className="world-ink2 mt-1 text-sm leading-relaxed">{shown.caption}</p>
         </div>
       </div>
     </section>
@@ -148,5 +137,4 @@ export default function ScreenGallery({ title, intro, screens }: Props) {
 }
 
 // The round arrow buttons either side of the dots
-const arrowButton =
-  'inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white'
+const arrowButton = 'world-gallery-arrow'

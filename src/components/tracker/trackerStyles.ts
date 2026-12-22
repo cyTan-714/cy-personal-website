@@ -14,7 +14,7 @@ export const recordBadge = 'inline-flex h-6 shrink-0 items-center rounded-md bg-
 
 // The big button at the bottom of a logging screen, like Review or Save session
 export const bigAccentButton =
-  'flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-accent-700 px-4 text-base font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300'
+  'flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl accent-fill bg-accent-700 px-4 text-base font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300'
 
 // A white tile with a small label and a big number, like Sends or Lifted (the label is a <dt>)
 export const statTile = 'rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900'

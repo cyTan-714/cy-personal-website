@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../lib/api'
-import { secondaryButton } from './buttonStyles'
-import { formError } from './formStyles'
+import { worldError } from './world/worldForm'
 
 type Props = {
   email: string
@@ -33,15 +32,15 @@ export default function ResendConfirmation({ email }: Props) {
         type="button"
         onClick={handleResend}
         disabled={state !== 'idle'}
-        className={`${secondaryButton} disabled:opacity-60 ${state === 'sending' ? 'disabled:cursor-wait' : ''}`}
+        className={`world-btn disabled:opacity-60 ${state === 'sending' ? 'disabled:cursor-wait' : ''}`}
       >
         {state === 'sending' ? t('accounts.resend.sending') : t('accounts.resend.button')}
       </button>
       <div aria-live="polite">
-        {state === 'sent' && <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('accounts.resend.sent')}</p>}
+        {state === 'sent' && <p className="world-ink2 mt-2 text-sm">{t('accounts.resend.sent')}</p>}
       </div>
       {error && (
-        <p role="alert" className={`mt-2 ${formError}`}>
+        <p role="alert" className={`mt-2 ${worldError}`}>
           {error}
         </p>
       )}

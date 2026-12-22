@@ -8,7 +8,113 @@
     "tracker": "训练记录",
     "back": "返回",
     "openMenu": "打开菜单",
-    "closeMenu": "关闭菜单"
+    "closeMenu": "关闭菜单",
+    "home": "首页"
+  },
+  "world": {
+    "hi": "你好，我是",
+    "explore": "看看我的作品",
+    "viewResume": "查看简历",
+    "roomLabel": "一个微缩房间：左边是放着两台显示器的开发桌，右边是有深蹲架和攀岩墙的小型家庭健身房",
+    "pins": "房间里的地点",
+    "pipLabel": "企鹅 Pip，点一下打个招呼",
+    "pipHello": "点点房间里的东西吧！",
+    "pipHelloSmall": "我是 Pip，CY 的健身搭子。",
+    "pipHi": "嘿！欢迎来到 CY 的小世界。",
+    "pipHiSmall": "点一个标记，我带你逛逛。",
+    "pipNext": "接下来去哪儿？",
+    "pipPinging": "正在 ping .NET API…",
+    "pipPong": "Pong！API 回应了。",
+    "pipNoPong": "嗯，还没回应，可能正在醒来。",
+    "pipNight": "开灯啦，夜间模式！",
+    "pipDay": "早上好！关灯啦。",
+    "open": "打开{{page}}",
+    "screenOk": "{{code}} OK · {{seconds}} 秒",
+    "screenFail": "没有回应",
+    "streak": "连续训练",
+    "live": "实时",
+    "weeks_one": "{{count}} 周",
+    "weeks_other": "{{count}} 周",
+    "streakSub": "连续 · 本周 {{done}}/{{target}} 次",
+    "loading": "加载中…",
+    "notShared": "还没公开",
+    "noReply": "服务器没有回应。",
+    "tryAgain": "再试一次",
+    "api": "实时 .NET API",
+    "seconds": "{{value}} 秒",
+    "apiIdle": "免费服务器：第一次 ping 可能要等一分钟左右。",
+    "apiWait": "等待服务器回应…",
+    "apiOk": "{{code}} OK · 第 {{number}} 次 ping",
+    "apiFail": "还没回应，请稍后再试。",
+    "pingIt": "Ping 一下",
+    "pingAgain": "再 ping 一次",
+    "career": "职业",
+    "lastShared": "最近分享",
+    "tonnes": "{{value}} 吨",
+    "km": "{{value}} 公里",
+    "sends_one": "完成 {{count}} 条",
+    "sends_other": "完成 {{count}} 条",
+    "projectsTitle": "精选项目",
+    "projectsSub": "我做了什么、用了哪些技术，以及我负责的部分。",
+    "allProjects": "全部项目",
+    "work": "工作",
+    "personal": "个人",
+    "inProgress": "进行中",
+    "myPart": "我负责",
+    "stackTitle": "我用的技术",
+    "stackSub": "日常工作在用的，和我现在正在用来开发的。",
+    "beyondTitle": "代码之外",
+    "beyondSub": "离开键盘的时候。",
+    "gym": "健身",
+    "bouldering": "抱石",
+    "run": "跑步",
+    "hike": "徒步",
+    "seeTraining": "看看我的训练记录",
+    "contactTitle": "联系我",
+    "projectsPage": {
+      "eyebrow": "项目",
+      "title": "我<pill>做</pill>过的东西",
+      "readMore": "了解更多",
+      "all": "所有项目"
+    },
+    "resumePage": {
+      "companion": "伙伴：Pip",
+      "equipped": "装备中",
+      "inventory": "背包",
+      "quest": "任务日志"
+    },
+    "contactPage": {
+      "channels": "联系方式"
+    },
+    "aboutPage": {
+      "eyebrow": "关于我",
+      "title": "<pill>CY 的小世界</pill>背后的开发者",
+      "studyLabel": "企鹅 Pip 捧着杯子坐在温馨的书桌前：两台显示代码的显示器、书架、台灯、挂着耳机的洞洞板和绿植",
+      "building": "正在用来开发的",
+      "career": "职业路线",
+      "education": "学历",
+      "languages": "语言"
+    },
+    "projects": {
+      "say": "来看看 CY 做了什么。",
+      "peek": "我做过的项目，用的技术和我负责的部分。",
+      "text": "运动记录应用（React 和 .NET）以及我在金融科技公司做的 Laravel 系统，附上技术栈和我负责的部分。"
+    },
+    "tracker": {
+      "say": "动起来吧！",
+      "peek": "我的实时训练记录。",
+      "text": "我的实时训练记录：连续周数、活动和个人纪录。会员也能拥有自己的记录。"
+    },
+    "about": {
+      "say": "来认识一下房间的主人。",
+      "peek": "我是谁，以及我如何从初级升到高级。",
+      "text": "我是谁，两年多从初级升到高级工程师的经历，以及工作以外的生活。"
+    },
+    "resume": {
+      "say": "这是正经的部分。",
+      "peek": "工作经历和技能，还有 PDF 可下载。",
+      "text": "工作经历、技能和学历，还有 PDF 可下载。"
+    }
   },
   "theme": {
     "toDark": "切换到深色模式",
@@ -1339,12 +1445,12 @@
       "accentIntro": "整个记录器都会换成这个颜色，在你登录的每台设备上都一样。",
       "accentSaveError": "颜色没能保存。请检查网络后再试一次。",
       "accentColours": {
+        "peach": "蜜桃色",
         "green": "绿色",
         "blue": "蓝色",
         "violet": "紫色",
         "pink": "粉色",
-        "coral": "珊瑚红",
-        "orange": "橙色"
+        "coral": "珊瑚红"
       },
       "weekEyebrow": "第 {{week}} 周 · {{weekday}}",
       "sessionsThisWeek_other": "本周 {{count}} 次训练。",

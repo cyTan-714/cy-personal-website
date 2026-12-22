@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import PageHeader from '../components/PageHeader'
-import { primaryButton } from '../components/buttonStyles'
-import { fieldLabel, formError, textInput } from '../components/formStyles'
-import { tile } from '../components/layoutStyles'
+import WorldAuth from '../components/world/WorldAuth'
+import { worldError, worldInput, worldLabel } from '../components/world/worldForm'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { apiFetch } from '../lib/api'
 
@@ -33,55 +31,51 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="space-y-8">
+    <>
       <meta name="robots" content="noindex" />
-      <PageHeader title={t('accounts.forgot.title')} intro={sentTo ? undefined : t('accounts.forgot.intro')} />
-
-      {sentTo ? (
-        <section className={`${tile} max-w-md space-y-4 p-6`}>
-          <p>
-            {t('accounts.forgot.sentTo')} <span className="font-medium break-words text-slate-900 dark:text-white">{sentTo}</span>
-            {t('accounts.forgot.sentToEnd')}
-          </p>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('accounts.forgot.noEmail')}</p>
-          <Link to="/sign-in" className={primaryButton}>
-            {t('accounts.forgot.backToSignIn')}
-          </Link>
-        </section>
-      ) : (
-        <form onSubmit={handleSubmit} className={`${tile} max-w-md space-y-5 p-6`}>
-          <div>
-            <label htmlFor="email" className={fieldLabel}>
-              {t('auth.email')}
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="username"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className={textInput}
-            />
-          </div>
-
-          {error && (
-            <p role="alert" className={formError}>
-              {error}
+      <WorldAuth title={t('accounts.forgot.title')} intro={sentTo ? undefined : t('accounts.forgot.intro')}>
+        {sentTo ? (
+          <div className="world-ink2 space-y-4">
+            <p>
+              {t('accounts.forgot.sentTo')} <span className="world-ink font-semibold break-words">{sentTo}</span>
+              {t('accounts.forgot.sentToEnd')}
             </p>
-          )}
+            <p className="text-sm">{t('accounts.forgot.noEmail')}</p>
+            <Link to="/sign-in" className="world-btn-main">
+              {t('accounts.forgot.backToSignIn')}
+            </Link>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label htmlFor="email" className={worldLabel}>
+                {t('auth.email')}
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className={worldInput}
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className={`${primaryButton} w-full justify-center disabled:cursor-wait disabled:opacity-60`}
-          >
-            {submitting ? t('accounts.forgot.sending') : t('accounts.forgot.send')}
-          </button>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('auth.wakeNote')}</p>
-        </form>
-      )}
-    </div>
+            {error && (
+              <p role="alert" className={worldError}>
+                {error}
+              </p>
+            )}
+
+            <button type="submit" disabled={submitting} className="world-btn-main w-full disabled:cursor-wait disabled:opacity-60">
+              {submitting ? t('accounts.forgot.sending') : t('accounts.forgot.send')}
+            </button>
+            <p className="world-ink2 text-center text-sm">{t('auth.wakeNote')}</p>
+          </form>
+        )}
+      </WorldAuth>
+    </>
   )
 }

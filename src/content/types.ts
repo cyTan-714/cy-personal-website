@@ -23,6 +23,13 @@ export type Profile = {
     focus: string
   }
   intro: string
+  // Home's welcome beside the room (CY's World): the name in the orange pill, one line about me, and tags
+  world: {
+    shortName: string
+    lede: string
+    tags: string[]
+    looking: string[] // About's What I'm looking for, one short point each: role, place, way of working, when
+  }
   location: string
   city: string // the short version, for the homepage's "Based in" tile
   workPreference: string // e.g. "Onsite or hybrid in KL or PJ"
@@ -51,6 +58,8 @@ export type Profile = {
   languages: {
     name: string
     level: string
+    /** How full About's three-segment level bar is (the level text stays the real answer) */
+    bars: 1 | 2 | 3
   }[]
   meta: {
     title: string
@@ -71,8 +80,11 @@ export type Screenshot = {
 // An abstract picture for the top of a project card. Work projects never show
 // screenshots of client systems, so each picture is drawn from a few words instead.
 // Only my own projects use 'phones'.
+// Icons for a flow's steps on the Projects page (drawn in components/world/FlowIcon.tsx)
+export type FlowIconName = 'car' | 'document' | 'truck' | 'gavel' | 'coins' | 'layers' | 'chart'
+
 export type Cover =
-  | { kind: 'flow'; steps: string[] } // stages joined by arrows, the last one highlighted
+  | { kind: 'flow'; steps: string[]; icons?: FlowIconName[] } // stages joined by arrows, the last one highlighted; icons: one per step
   | { kind: 'browser'; url: string; frontend: string; backend: string } // a browser window: frontend to backend
   | { kind: 'tags'; items: string[] } // a few labels
   | { kind: 'phones'; screens: Screenshot[] } // phones fanned out, the first one in front

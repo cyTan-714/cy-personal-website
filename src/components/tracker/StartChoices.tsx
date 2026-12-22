@@ -360,7 +360,7 @@ export default function StartChoices({ headingLevel }: Props) {
 
       <Link
         to="/dashboard/weight"
-        className="phone-slab mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-slate-100 max-sm:mt-5 max-sm:border text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        className="start-weight phone-slab mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-slate-100 max-sm:mt-5 max-sm:border text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
       >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="5" r="3" />
