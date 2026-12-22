@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useIsDark } from '../hooks/useIsDark'
 import { setThemeColor } from '../lib/themeColor'
 import { iconButton } from './buttonStyles'
 
@@ -43,9 +43,9 @@ function MoonIcon() {
 // in, and a short dusky fade while the colours change (none for visitors who asked for less motion).
 export default function ThemeToggle({ world = false }: { world?: boolean }) {
   const { t } = useTranslation()
-  // A function passed to useState only runs on the first render.
-  // It starts from whatever the index.html script already decided.
-  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'))
+  // Read from <html> itself: the tracker has two of these switches (its phone bar's and the menu bar's),
+  // and this way both always agree
+  const isDark = useIsDark()
 
   function toggleTheme() {
     const root = document.documentElement
@@ -70,7 +70,6 @@ export default function ThemeToggle({ world = false }: { world?: boolean }) {
       // Storage can be blocked (some private windows do this). The theme still
       // switches; it just won't be remembered next time.
     }
-    setIsDark(next)
   }
 
   const label = isDark ? t('theme.toLight') : t('theme.toDark')

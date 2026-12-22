@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { useContent } from '../content'
 
-type Props = {
-  hideOnPhones?: boolean // the tracker's pages, where the tab bar takes the bottom of a phone's screen
-  world?: boolean // the public pages (CY's World, Part 111): no rule, warm text, as wide as the page
-}
-
-export default function Footer({ hideOnPhones = false, world = false }: Props) {
+// The same footer on every page, in CY's World's colours (Parts 111 and 121). On the tracker's pages it
+// steps aside on phones, where the tab bar takes the bottom of the screen, and lines up with the page
+// beside the tab rail (desk-main) on a computer.
+export default function Footer({ tracker }: { tracker: boolean }) {
   const { t } = useTranslation()
   const { profile } = useContent()
 
@@ -17,12 +15,10 @@ export default function Footer({ hideOnPhones = false, world = false }: Props) {
   ]
 
   return (
-    <footer
-      className={`relative ${world ? 'world-footer' : 'border-t border-slate-200 dark:border-slate-800'} ${hideOnPhones ? 'max-sm:hidden' : ''}`}
-    >
+    <footer className={`world-footer relative ${tracker ? 'world-colours max-sm:hidden' : ''}`}>
       {/* Stacked on phones; from 640px wide, copyright on the left and links on the right */}
       <div
-        className={`mx-auto flex flex-col gap-3 px-6 py-6 text-sm sm:flex-row sm:items-center sm:justify-between ${world ? 'max-w-[82rem] pb-10' : 'max-w-5xl text-slate-500 dark:text-slate-400'}`}
+        className={`mx-auto flex flex-col gap-3 px-6 pt-6 pb-10 text-sm sm:flex-row sm:items-center sm:justify-between ${tracker ? 'desk-main max-w-5xl' : 'max-w-[82rem]'}`}
       >
         <div className="space-y-1">
           <p>
@@ -37,7 +33,7 @@ export default function Footer({ hideOnPhones = false, world = false }: Props) {
                 href={link.href}
                 target={link.external ? '_blank' : undefined}
                 rel={link.external ? 'noopener' : undefined}
-                className={world ? 'font-medium transition' : 'transition hover:text-slate-900 dark:hover:text-white'}
+                className="font-medium transition"
               >
                 {link.label}
               </a>

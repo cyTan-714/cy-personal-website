@@ -39,11 +39,12 @@ export default function Layout() {
   // (index.html's viewport-fit=cover lets the page use the whole screen)
   return (
     <div
-      className={`relative flex min-h-screen flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-700 dark:text-slate-300 ${tracker ? 'phone-page desk-page bg-slate-50 dark:bg-slate-950' : 'world-page'}`}
+      className={`relative flex min-h-screen flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-700 dark:text-slate-300 ${tracker ? 'phone-page desk-page bg-slate-50 dark:bg-slate-950' : 'world-page world-colours'}`}
     >
       {/* The public pages are CY's World (Part 111): a peach sky, or a night sky with a few stars
           (world-page and world-stars in index.css). Tracker pages have the accent glowing at the top on
-          phones (phone-page) and a warm page from 640px (desk-page) instead. */}
+          phones (phone-page), and from 640px a warm page with a little of the peach sky at the top
+          (desk-page) instead. */}
       {!tracker && <div aria-hidden="true" className="world-stars" />}
       <ScrollToTop />
       <VisitTracker />
@@ -61,7 +62,7 @@ export default function Layout() {
           </Suspense>
         </PageErrorBoundary>
       </main>
-      <Footer hideOnPhones={tracker} world={!tracker} />
+      <Footer tracker={tracker} />
       {/* "New version ready", in the installed app after a deploy */}
       <UpdateBar />
     </div>

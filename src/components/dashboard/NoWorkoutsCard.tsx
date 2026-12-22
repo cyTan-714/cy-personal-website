@@ -9,7 +9,7 @@ export default function NoWorkoutsCard() {
   return (
     <section
       aria-labelledby="up-next"
-      className="flex max-w-2xl items-center gap-3 rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
+      className="desk-none desk-slab flex max-w-2xl items-center gap-3 rounded-[20px] border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
     >
       <span
         aria-hidden="true"
