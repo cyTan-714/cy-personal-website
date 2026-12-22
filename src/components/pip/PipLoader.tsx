@@ -1,17 +1,15 @@
 import type { ReactNode } from 'react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsDark } from '../../hooks/useIsDark'
+import { usePip3d } from '../../hooks/usePip3d'
 import { usePipClock } from '../../hooks/usePipClock'
-import { toSvgNode, type SvgNode } from '../../lib/penguinRig'
+import type { PipMove } from '../../lib/pip/move'
+import { createPace, fitCanvas } from '../../lib/pip/pace'
 
 type Props = {
-  // Draws Pip at a moment of the motion (milliseconds since it started), in light or dark colours
-  scene: (ms: number, dark: boolean) => SvgNode[]
-  // The moment shown to members who asked for less motion
-  stillAt?: number
-  // The part of the drawing to show (each scene is drawn around its own middle)
-  viewBox?: string
+  // What Pip does while the page loads, such as squatting (lib/pip/squat.ts)
+  move: PipMove
   // The big 3D line under Pip, such as "Getting your Home ready"
   title: string
   // The small card under the title that goes with what Pip is doing
@@ -32,28 +30,41 @@ export function PipTitle({ title }: { title: string }) {
   )
 }
 
-// A full-page wait with Pip: Pip moving (drawn in code, once per screen frame), the title, the
-// screen's own card and the free-server note. Members who asked their phone for less motion get a
-// still Pip. It only shows after a moment (appear-late), so a quick load is over before it flashes.
-export default function PipLoader({ scene, stillAt = 0, viewBox = '-46 -60 92 90', title, children }: Props) {
+// A full-page wait with Pip: Pip moving (in 3D, lib/pip/pip3d), the title, the screen's own card and the
+// free-server note. A still picture stands in until the 3D is ready, and stays on browsers that can't draw
+// it. Members who asked their phone for less motion get a still Pip. It only shows after a moment
+// (appear-late), so a quick load is over before it flashes.
+export default function PipLoader({ move, title, children }: Props) {
   const { t } = useTranslation()
   const dark = useIsDark()
-  const sceneRef = useRef<SVGGElement>(null)
+  const pip = usePip3d()
+  const [pace] = useState(createPace)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const lastDrawn = useRef(-100)
 
-  usePipClock((ms) => sceneRef.current?.replaceChildren(...scene(ms, dark).map(toSvgNode)), stillAt)
+  usePipClock((ms) => {
+    const canvas = canvasRef.current
+    if (!pip || !canvas || !boxRef.current) return
+    // fast screens (120 Hz and up) get every second or third frame: smooth enough, half the work.
+    // The same moment again is a still Pip in new colours, so that one is always drawn.
+    if (ms !== lastDrawn.current && ms - lastDrawn.current < 12) return
+    lastDrawn.current = ms
+    pace.frame(ms)
+    fitCanvas(canvas, pace.quality())
+    const drawn = pip.draw(canvas, { ...move.pose(ms), night: dark })
+    const page = canvas.getContext('2d')
+    if (drawn && page) move.extras?.(page, ms, dark, canvas.width)
+    // the still picture steps aside once Pip is really drawn, and comes back if the drawing stops
+    boxRef.current.toggleAttribute('data-ready', drawn)
+  }, move.stillAt)
 
   return (
     <div aria-live="polite" className="wake-colors appear-late flex flex-col items-center px-4 py-12 text-center">
-      <div className="relative size-60 sm:size-64" aria-hidden="true">
+      <div ref={boxRef} className="group relative -mt-6 size-60 sm:mt-0 sm:size-72" aria-hidden="true">
         <div className="wake-halo absolute inset-x-2 top-5 bottom-8 rounded-full blur-md" />
-        <svg viewBox={viewBox} className="relative size-full overflow-visible">
-          <defs>
-            <filter id="pip-blur" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="2" />
-            </filter>
-          </defs>
-          <g ref={sceneRef} />
-        </svg>
+        <img src={move.still} width={512} height={512} alt="" className="relative block size-full group-data-ready:invisible dark:brightness-90" />
+        <canvas ref={canvasRef} className="invisible absolute inset-0 size-full group-data-ready:visible" />
       </div>
       <PipTitle title={title} />
       {children}

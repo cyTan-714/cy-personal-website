@@ -4,22 +4,22 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { PingState } from '../../hooks/useApiPing'
 import { useIsDark } from '../../hooks/useIsDark'
-import { toSvgNode } from '../../lib/penguinRig'
-import { drawGuide, headingFor, type Spot } from '../../lib/pip/guide'
-import { PipScene } from '../../lib/pip/rig'
+import { guidePose, headingBeside, headingFor, turnTowards, type Spot } from '../../lib/pip/guide'
+import { createPace, fitCanvas } from '../../lib/pip/pace'
+import type { Pip3d } from '../../lib/pip/pip3d'
 import Dialog from '../Dialog'
 import PinIcon from './PinIcon'
 
 type Pin = Exclude<Spot, 'home'>
 
-// Where things are, in % of the room picture (1400 x 870): where Pip stands at each spot, and the
-// point it turns to face when it gets there
-const SPOTS: Record<Spot, { at: [number, number]; look: [number, number] }> = {
-  home: { at: [47, 63], look: [60, 40] },
-  projects: { at: [38, 52], look: [30, 30] },
-  tracker: { at: [56, 56], look: [56, 25] },
-  about: { at: [22, 60], look: [14, 40] },
-  resume: { at: [80, 60], look: [90, 42] },
+// Where Pip stands at each spot, in % of the room picture (1400 x 870), and which side it turns to
+// when it gets there (1 is right). It points away from its speech bubble.
+const SPOTS: Record<Spot, { at: [number, number]; side: 1 | -1 }> = {
+  home: { at: [47, 63], side: 1 },
+  projects: { at: [42, 57], side: -1 },
+  tracker: { at: [56, 56], side: -1 },
+  about: { at: [24, 67], side: -1 },
+  resume: { at: [76, 68], side: 1 },
 }
 
 // The pins: the page each opens, where it sits (px on phones, nearer the middle so it fits), and the
@@ -45,8 +45,9 @@ type Props = {
 
 // CY's World (Home, Part 112): the miniature room, day or night, with four pins and Pip as a guide.
 // The room is a picture; the pins are ordinary links on top of it, so they work with a keyboard and a
-// screen reader. Pip is drawn in code (lib/pip/guide) once per screen frame, straight into the SVG
-// through refs, without React rendering anything: like a little canvas game inside the page.
+// screen reader. Pip is drawn in 3D (lib/pip/pip3d) once per screen frame, straight into a canvas
+// through refs, without React rendering anything: like a little game inside the page. A still picture
+// of Pip stands there until the 3D is ready, and stays for browsers that can't draw it.
 export default function WorldRoom({ ping }: Props) {
   const { t } = useTranslation()
   const dark = useIsDark()
@@ -59,7 +60,7 @@ export default function WorldRoom({ ping }: Props) {
 
   const roomRef = useRef<HTMLDivElement>(null)
   const pipRef = useRef<HTMLButtonElement>(null)
-  const sceneRef = useRef<SVGGElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
   const bubbleRef = useRef<HTMLDivElement>(null)
   const leaveTimer = useRef(0)
   // What the drawing loop needs to know, kept in a ref so the loop runs on without restarting
@@ -110,11 +111,23 @@ export default function WorldRoom({ ping }: Props) {
     const reduced = reducedMotion()
     const greetAt = performance.now()
     let pos: [number, number] = [...SPOTS.home.at]
-    let h = headingFor(1, 0.6)
+    let heading = headingBeside(SPOTS.home.side)
     let walking = false
     let last = greetAt
+    let lastDrawn = 0
     let drawn = ''
     let frame = 0
+    const pace = createPace()
+
+    // The 3D code downloads after the page, so it never holds the page up
+    let pip: Pip3d | null = null
+    let gone = false
+    import('../../lib/pip/pip3d')
+      .then((module) => module.loadPip3d())
+      .then((ready) => {
+        if (!gone) pip = ready
+      })
+      .catch(() => {}) // the still picture stays
 
     // Nothing to draw while the room is scrolled out of sight
     let visible = true
@@ -130,36 +143,45 @@ export default function WorldRoom({ ping }: Props) {
       const dx = goal.at[0] - pos[0]
       const dy = goal.at[1] - pos[1]
       const d = Math.hypot(dx, dy)
+      let facing = headingBeside(goal.side)
       if (!reduced && d > 0.4) {
         walking = true
         const step = Math.min(d, 0.028 * dt)
         pos = [pos[0] + (dx / d) * step, pos[1] + (dy / d) * step]
-        // the room is wider than tall, so a step down the screen is shorter than it looks in %
-        const room = roomRef.current
-        h = headingFor(dx, dy * (room ? room.clientHeight / room.clientWidth : 0.62) * 1.6)
+        // the room picture is 1400 x 870, so 1% down is shorter than 1% across
+        facing = headingFor(dx, dy * (870 / 1400))
       } else {
         walking = false
         pos = [...goal.at]
-        h = headingFor(goal.look[0] - pos[0], (goal.look[1] - pos[1]) * 0.8)
       }
+      heading = reduced ? facing : turnTowards(heading, facing, dt * 0.009)
 
-      if (!visible || !sceneRef.current || !pipRef.current || !bubbleRef.current) return
+      if (!visible || !canvasRef.current || !pipRef.current || !bubbleRef.current) return pace.pause()
       if (reduced) {
-        const state = `${s.spot} ${s.dark}`
+        const state = `${s.spot} ${s.dark} ${pip !== null} ${canvasRef.current.clientWidth}`
         if (state === drawn) return
         drawn = state
       }
-      const scene = new PipScene(s.dark)
-      drawGuide(scene, {
-        now: reduced ? 0 : now,
-        h,
-        walking,
-        spot: s.spot,
-        greetAt: reduced ? -9000 : greetAt,
-        hopAt: reduced ? 0 : s.hopAt,
-        idle: now - s.lastMove > 10000,
-      })
-      sceneRef.current.replaceChildren(...scene.nodes().map(toSvgNode))
+      // fast screens (120 Hz and up) get every second or third frame: smooth enough, half the work
+      if (now - lastDrawn < 12) return
+      lastDrawn = now
+      pace.frame(now)
+      if (pip) {
+        const canvas = canvasRef.current
+        fitCanvas(canvas, pace.quality())
+        const pose = guidePose({
+          now: reduced ? 1000 : now,
+          heading,
+          walking,
+          spot: s.spot,
+          greetAt: reduced ? 1e9 : greetAt,
+          hopAt: reduced ? 0 : s.hopAt,
+          idle: !reduced && now - s.lastMove > 10000,
+          night: s.dark,
+        })
+        // the still picture steps aside once Pip is really drawn, and comes back if the drawing stops
+        pipRef.current.toggleAttribute('data-ready', pip.draw(canvas, pose))
+      }
       // further back in the room = a little smaller
       const scale = 0.82 + (pos[1] - 45) / 100
       pipRef.current.style.left = `${pos[0]}%`
@@ -168,11 +190,12 @@ export default function WorldRoom({ ping }: Props) {
       // on the right of the room the bubble goes on Pip's left, so it stays clear of the Resume pin
       const left = pos[0] > 62
       bubbleRef.current.toggleAttribute('data-left', left)
-      bubbleRef.current.style.setProperty('--bx', `${pos[0] + (left ? -2.5 : 2.5)}%`)
-      bubbleRef.current.style.setProperty('--by', `${pos[1] - 13 * scale}%`)
+      bubbleRef.current.style.setProperty('--bx', `${pos[0] + (left ? -3 : 3)}%`)
+      bubbleRef.current.style.setProperty('--by', `${pos[1] - 18.5 * scale}%`)
     }
     frame = requestAnimationFrame(tick)
     return () => {
+      gone = true
       cancelAnimationFrame(frame)
       watcher.disconnect()
     }
@@ -247,15 +270,9 @@ export default function WorldRoom({ ping }: Props) {
         {screen === 'fail' && t('world.screenFail')}
       </div>
 
-      <button ref={pipRef} type="button" onClick={hop} aria-label={t('world.pipLabel')} className="world-pip">
-        <svg aria-hidden="true" viewBox="-32 -66 64 76" className="block w-full overflow-visible">
-          <defs>
-            <filter id="pip-blur" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="1.6" />
-            </filter>
-          </defs>
-          <g ref={sceneRef} />
-        </svg>
+      <button ref={pipRef} type="button" onClick={hop} aria-label={t('world.pipLabel')} className="world-pip group">
+        <img src="/images/world/pip-still.webp" width={320} height={320} alt="" className="block w-full group-data-ready:invisible" />
+        <canvas ref={canvasRef} aria-hidden="true" className="invisible absolute inset-0 size-full group-data-ready:visible" />
       </button>
 
       <nav aria-label={t('world.pins')} className="pointer-events-none absolute inset-0">

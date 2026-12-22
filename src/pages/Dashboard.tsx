@@ -20,7 +20,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { usePendingSession } from '../hooks/usePendingSession'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { getFeed, type FeedItem } from '../lib/feed'
-import { penguinScene } from '../lib/penguinRig'
+import { squatMove } from '../lib/pip/squat'
 import {
   dismissWelcome,
   formatDate,
@@ -166,7 +166,7 @@ export default function Dashboard() {
     return (
       <>
         <meta name="robots" content="noindex" />
-        <PipLoader scene={penguinScene} title={t('tracker.dashboard.loadingTitle')}>
+        <PipLoader move={squatMove} title={t('tracker.dashboard.loadingTitle')}>
           <RepCard />
         </PipLoader>
       </>

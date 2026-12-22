@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePipClock } from '../../hooks/usePipClock'
-import { REP_DONE_AT, REP_MS } from '../../lib/penguinRig'
+import { REP_DONE_AT, REP_MS } from '../../lib/pip/squat'
 
 const REPS = 10
 // The ring's circle has a radius of 18, so its outline is 2 x pi x 18, about 113 long

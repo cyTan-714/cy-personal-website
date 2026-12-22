@@ -148,6 +148,44 @@
   color: var(--wake-a);
 }
 
+/* The sky behind the window of Pip's home: the room picture has a hole where the glass is. The morning
+   sun (or the moon) slowly comes up in it. */
+@keyframes home-rise {
+  from {
+    transform: translateY(130%);
+  }
+}
+
+@utility home-sky {
+  position: absolute;
+  left: 76.2%;
+  top: 24%;
+  width: 14.3%;
+  height: 25%;
+  clip-path: polygon(0 0, 100% 30%, 100% 100%, 0 70%);
+  background: linear-gradient(#a5dcfb, #fdeaa8 75%);
+  & > i {
+    position: absolute;
+    left: 42%;
+    top: 34%;
+    width: 38%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ffc93c;
+    box-shadow: 0 0 0 0.35rem rgb(255 201 60 / 0.3);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: home-rise 9s ease-out both;
+    }
+  }
+  @variant dark {
+    background: radial-gradient(circle at 24% 26%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 34% 62%, #fff 0 1px, transparent 1.6px), linear-gradient(#17163f, #3d3a86);
+    & > i {
+      background: #f4ecd2;
+      box-shadow: 0 0 0 0.3rem rgb(244 236 210 / 0.18);
+    }
+  }
+}
+
 @utility pip-glow {
   background: radial-gradient(closest-side, color-mix(in oklab, var(--wake-b) 55%, transparent), transparent);
 }
@@ -2317,18 +2355,19 @@
 }
 
 /* Pip: a button the loop moves around (left, top in % of the room; --s smaller further back),
-   standing on its feet at that point */
+   standing on its feet at that point. The picture is a square with room to wave and hop. */
 @utility world-pip {
   position: absolute;
   left: 47%;
   top: 63%;
   z-index: 2;
-  width: calc(13% * var(--s, 1));
+  width: calc(16% * var(--s, 1));
+  aspect-ratio: 1;
   cursor: pointer;
-  transform: translate(-50%, -92%);
+  transform: translate(-50%, -86%);
   -webkit-tap-highlight-color: transparent;
   @media (width < 40rem) {
-    width: calc(15% * var(--s, 1));
+    width: calc(19% * var(--s, 1));
   }
   &:focus-visible {
     outline: 3px solid var(--w-accent);
