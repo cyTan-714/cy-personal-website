@@ -2,16 +2,19 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useStartSession } from '../../hooks/useStartSession'
-import { getPlaces, getWorkouts, placeName, type PlaceListItem, type WorkoutListItem } from '../../lib/tracker'
+import { daysAgo } from '../../lib/pendingSession'
+import { formatDate, getPlaces, getWorkouts, localDay, placeName, type PlaceListItem, type WorkoutListItem } from '../../lib/tracker'
 import { placeLine, recentPlaces, startOrder, workoutLine } from '../../lib/upNext'
 import { formError } from '../formStyles'
 import CoverArt from './CoverArt'
 import OtherActivities from './OtherActivities'
 import PlaceChooser from './PlaceChooser'
+import TrainedChoice from './TrainedChoice'
 import WorkoutChooser from './WorkoutChooser'
 
 type Props = {
   headingLevel: 2 | 3 // h3 in the start sheet (its title is the h2), h2 on the start page
+  detailsFor?: string // opens on adding details to this day, which you marked as trained
 }
 
 type When = 'now' | 'earlier'
@@ -107,12 +110,14 @@ function FootAction({ how }: { how: 'file' | 'hand' }) {
   )
 }
 
-// What you can start: a gym workout or a bouldering place, now or done earlier, a run or hike (always
+// What you can start: "I trained today" with nothing to fill in, a gym workout or a bouldering place, now or done earlier, a run or hike (always
 // added afterwards), another sport (always afterwards too), plus a way to log your weight instead. The start sheet (the Log tab) and the start
 // page (/dashboard/log) share it.
-export default function StartChoices({ headingLevel }: Props) {
+export default function StartChoices({ headingLevel, detailsFor }: Props) {
   const { t } = useTranslation()
-  const [when, setWhen] = useState<When>('now')
+  const [when, setWhen] = useState<When>(detailsFor ? 'earlier' : 'now')
+  // The day you marked as trained and now say more about: what you pick below starts on that day
+  const [detailsDay, setDetailsDay] = useState<string | null>(detailsFor ?? null)
   const [workouts, setWorkouts] = useState<WorkoutListItem[] | null>(null)
   const [places, setPlaces] = useState<PlaceListItem[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -120,7 +125,7 @@ export default function StartChoices({ headingLevel }: Props) {
   const [choosingWorkout, setChoosingWorkout] = useState(false)
   const [choosingPlace, setChoosingPlace] = useState(false)
   const { start, startBouldering, startFoot, startActivity, startingId, startingPlaceId, startingFoot, startingActivity, error: startError } =
-    useStartSession()
+    useStartSession(detailsDay ?? undefined)
   const mode = when === 'now' ? 'live' : 'past'
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
@@ -156,6 +161,22 @@ export default function StartChoices({ headingLevel }: Props) {
   const climbed = places ? recentPlaces(places).slice(0, PLACES_SHOWN) : []
   const busy = startingId !== null || startingPlaceId !== null || startingFoot !== null || startingActivity !== null
 
+  function pickWhen(option: When) {
+    setWhen(option)
+    setDetailsDay(null)
+  }
+
+  function addDetails(day: string) {
+    setWhen('earlier')
+    setDetailsDay(day)
+  }
+
+  function detailsTitle(day: string) {
+    if (day === localDay(new Date())) return t('tracker.start.trained.detailsToday')
+    if (day === daysAgo(1)) return t('tracker.start.trained.detailsYesterday')
+    return t('tracker.start.trained.detailsDay', { day: formatDate(day) })
+  }
+
   function item(key: string | number, children: ReactNode) {
     return (
       <li key={key} className="border-t border-slate-100 dark:border-slate-800 max-sm:border-0">
@@ -172,7 +193,7 @@ export default function StartChoices({ headingLevel }: Props) {
             key={option}
             type="button"
             aria-pressed={when === option}
-            onClick={() => setWhen(option)}
+            onClick={() => pickWhen(option)}
             className={`start-seg-btn min-h-10 rounded-[10px] text-sm transition ${
               when === option
                 ? 'bg-white font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white'
@@ -183,13 +204,16 @@ export default function StartChoices({ headingLevel }: Props) {
           </button>
         ))}
       </div>
-      <p className="mt-1.5 flex gap-2 px-0.5 text-[13px] text-slate-500 max-sm:mt-3 max-sm:px-1.5 max-sm:text-sm dark:text-slate-400">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-px hidden shrink-0 max-sm:block">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
-        </svg>
-        <span>{when === 'now' ? t('tracker.start.nowHint') : t('tracker.start.earlierHint')}</span>
-      </p>
+      {/* While adding details, the day is known already, so there's nothing to explain */}
+      {!detailsDay && (
+        <p className="mt-1.5 flex gap-2 px-0.5 text-[13px] text-slate-500 max-sm:mt-3 max-sm:px-1.5 max-sm:text-sm dark:text-slate-400">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-px hidden shrink-0 max-sm:block">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span>{when === 'now' ? t('tracker.start.nowHint') : t('tracker.start.earlierHint')}</span>
+        </p>
+      )}
 
       {(loadError || startError) && (
         <p role="alert" className={`mt-3 ${formError}`}>
@@ -203,6 +227,16 @@ export default function StartChoices({ headingLevel }: Props) {
           <p className="font-semibold">{t('tracker.log.wakingTitle')}</p>
           <p className="mt-1 text-sm leading-relaxed">{t('tracker.log.wakingText')}</p>
         </div>
+      )}
+
+      {detailsDay ? (
+        <div role="status" className="mt-4 rounded-2xl bg-accent-50 p-3.5 text-accent-900 dark:bg-accent-400/10 dark:text-accent-200">
+          <p className="font-semibold">{detailsTitle(detailsDay)}</p>
+          <p className="mt-0.5 text-sm leading-snug">{t('tracker.start.trained.detailsText')}</p>
+        </div>
+      ) : (
+        // key: Now and Done earlier each start afresh
+        <TrainedChoice key={when} when={when} disabled={busy} onAddDetails={addDetails} />
       )}
 
       <Heading className={groupHeading}>

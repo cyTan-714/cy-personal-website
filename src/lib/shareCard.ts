@@ -21,6 +21,7 @@ import {
   sportRecordValue,
   sportRecords,
   placeName,
+  sessionTitle,
   type Goal,
   type RoutePiece,
   type SessionDetail,
@@ -93,7 +94,7 @@ export function describeShareCard(
 
   // The title, the length (when it has one) and the main number: weight lifted, sends, or the distance
   // and climb
-  const line = [session.title]
+  const line = [sessionTitle(session)]
   if (session.endedAt) line.push(formatMinutes(minutesBetween(session.startedAt, session.endedAt)))
   if (onFoot) {
     line.push(formatDistance(session.distanceM ?? 0))

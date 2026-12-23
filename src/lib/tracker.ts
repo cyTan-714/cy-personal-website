@@ -505,6 +505,11 @@ export const updateSession = (id: number, session: EditSession) =>
 export const setSessionVisibility = (id: number, visibility: Visibility) =>
   apiFetch<void>(`/api/sessions/${id}/visibility`, { method: 'PUT', body: { visibility } })
 
+// "I trained today": a day with no details. Without a day it's today; clientId works as for any session,
+// so sent twice it's saved once. The API refuses (409, with the sessionId) a day that has a session.
+export const saveTrained = (clientId: string, date?: string) =>
+  apiFetch<SessionDetail>('/api/sessions/trained', { method: 'POST', body: { clientId, date } })
+
 export const deleteSession = (id: number) => apiFetch<void>(`/api/sessions/${id}`, { method: 'DELETE' })
 
 export const addComment = (sessionId: number, text: string) =>
@@ -512,6 +517,12 @@ export const addComment = (sessionId: number, text: string) =>
 
 export const deleteComment = (sessionId: number, commentId: number) =>
   apiFetch<void>(`/api/sessions/${sessionId}/comments/${commentId}`, { method: 'DELETE' })
+
+// A saved session's title. The API calls every "I trained today" "Trained", so those get the word in the
+// reader's language.
+export function sessionTitle(session: { type: SessionType; title: string }) {
+  return session.type === 'trained' ? i18n.t('tracker.activity.trained') : session.title
+}
 
 // The parts of a saved session's line under its title in a list, shown with " · " between them:
 // "Today", "52 min", "Public" for the gym, a run, a hike or another sport; "Wed, Dec 2", "BUMP Bouldering · Jaya One",

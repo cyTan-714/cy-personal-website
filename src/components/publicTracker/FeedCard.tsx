@@ -18,6 +18,7 @@ import {
   sportRecords,
   placeName,
   secondsBetween,
+  sessionTitle,
 } from '../../lib/tracker'
 import { tile } from '../layoutStyles'
 import RouteOutline from '../tracker/RouteOutline'
@@ -137,7 +138,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
       <div className="session-head grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
         <SessionTypeIcon type={session.type} sport={session.sport} ownActivity={session.ownActivity} className="session-icon size-11" />
         <div className="session-title min-w-0">
-          <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">{session.title}</h3>
+          <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">{sessionTitle(session)}</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {author && (
               <>

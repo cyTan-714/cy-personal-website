@@ -336,8 +336,9 @@ export function recentDays(count: number) {
   })
 }
 
-// A session you're adding afterwards. It asks when it was first, then fills in the sets.
-export function startPast(workout: { id: number; name: string }): PendingSession {
+// A session you're adding afterwards. It asks when it was first, then fills in the sets. The form starts
+// on `day`, here and in the ones below: today, unless you're adding details to a day you marked as trained.
+export function startPast(workout: { id: number; name: string }, day = today()): PendingSession {
   return {
     mode: 'past',
     type: 'gym',
@@ -346,7 +347,7 @@ export function startPast(workout: { id: number; name: string }): PendingSession
     title: workout.name,
     startedAt: null,
     endedAt: null,
-    past: { date: today(), time: '', minutes: '' },
+    past: { date: day, time: '', minutes: '' },
     visibility: 'private', // replaced by your default when the sets are filled in
     restSeconds: null,
     restEndsAt: null,
@@ -366,6 +367,7 @@ export function boulderingSession(
   place: PlaceListItem,
   grading: GradeSystemInfo[],
   visibility: Visibility,
+  day = today(),
 ): PendingSession {
   return {
     mode,
@@ -375,7 +377,7 @@ export function boulderingSession(
     title: i18n.t('tracker.bouldering.title'),
     startedAt: mode === 'live' ? new Date().toISOString() : null,
     endedAt: null,
-    past: mode === 'past' ? { date: today(), time: '', minutes: '' } : null,
+    past: mode === 'past' ? { date: day, time: '', minutes: '' } : null,
     visibility,
     restSeconds: null,
     restEndsAt: null,
@@ -407,7 +409,7 @@ export function footTitle(type: 'run' | 'hike', time: string) {
 
 // A run (you can switch it to a hike) added afterwards, from a GPX file or by hand. The tracker
 // doesn't record GPS, so a run or hike is always added afterwards.
-export function footSession(how: PendingFoot['how'], visibility: Visibility): PendingSession {
+export function footSession(how: PendingFoot['how'], visibility: Visibility, day = today()): PendingSession {
   return {
     mode: 'past',
     type: 'run',
@@ -431,7 +433,7 @@ export function footSession(how: PendingFoot['how'], visibility: Visibility): Pe
     climbs: [],
     foot: {
       how,
-      date: today(),
+      date: day,
       time: '',
       hours: '',
       minutes: '',
@@ -488,8 +490,8 @@ export function withFoot(session: PendingSession, foot: PendingFoot, now: number
 
 // A session of another sport, always added afterwards, like a run: one of the five on the list, one of
 // your own activities, or a new one of your own
-export function activitySession(sport: Sport, own: OwnActivity | null, visibility: Visibility): PendingSession {
-  const activity = emptyActivity(sport, own)
+export function activitySession(sport: Sport, own: OwnActivity | null, visibility: Visibility, day = today()): PendingSession {
+  const activity = { ...emptyActivity(sport, own), date: day }
   return {
     mode: 'past',
     type: 'activity',

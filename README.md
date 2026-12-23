@@ -259,7 +259,8 @@ Version numbers are names, not the order we build in.
 - Part 127, API, done: the five sports with their own details in one JSON column, your own activities, longest swim and longest ride records, "I trained today" (one a day, and a real session takes its place), the kinds you've logged for History's filter, and the date of the newest "What's new" you've seen. Migration AddActivities.
 - Part 128, site, done: the start sheet lists the five sports, your own activities and Other, and each sport has its own form (games with scores, laps, rounds, distance, style), added once you're done. A new activity joins your list when the session is saved. The gym's exercise list always shows "Add your own exercise".
 - Part 129, site, done: History's filter offers only the kinds you've logged, a saved badminton session lists each game's score, longest swim and longest ride records show everywhere records do, share cards have each sport's colour and details, and your own activities can be renamed or removed.
-- Next, site: "I trained today"; then "What's new".
+- Part 130, site, done: "I trained today" at the top of the start choices saves the day with one tap; Done earlier picks another day. Then Undo, or Add details, which starts the real session on that day.
+- Next, site: "What's new".
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 

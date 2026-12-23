@@ -21,7 +21,9 @@ function defaultVisibility(): Promise<Visibility> {
 // afterwards, both on the bouldering page. A run or hike: always added afterwards, from a GPX file
 // or by hand. Another sport: always added afterwards too. If a session is already in progress, it goes to the start page instead, where you can
 // continue or discard it.
-export function useStartSession() {
+//
+// day: the day a session added afterwards starts out with, when it isn't today.
+export function useStartSession(day?: string) {
   const navigate = useNavigate()
   const [startingId, setStartingId] = useState<number | null>(null) // the workout being started
   const [startingPlaceId, setStartingPlaceId] = useState<number | null>(null) // the place being started at
@@ -36,7 +38,7 @@ export function useStartSession() {
     }
     setError(null)
     if (mode === 'past') {
-      savePending(startPast(workout))
+      savePending(startPast(workout, day))
       navigate('/dashboard/log/past')
       return
     }
@@ -61,7 +63,7 @@ export function useStartSession() {
     setStartingPlaceId(place.id)
     try {
       const [grading, settings] = await Promise.all([getGrading(), getSettings()])
-      savePending(boulderingSession(mode, place, grading, settings.defaultVisibility))
+      savePending(boulderingSession(mode, place, grading, settings.defaultVisibility, day))
       navigate('/dashboard/log/bouldering')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -76,7 +78,7 @@ export function useStartSession() {
     }
     setError(null)
     setStartingFoot(how)
-    savePending(footSession(how, await defaultVisibility()))
+    savePending(footSession(how, await defaultVisibility(), day))
     navigate('/dashboard/log/foot')
   }
 
@@ -88,7 +90,7 @@ export function useStartSession() {
     }
     setError(null)
     setStartingActivity({ sport, ownId: own?.id ?? null })
-    savePending(activitySession(sport, own, await defaultVisibility()))
+    savePending(activitySession(sport, own, await defaultVisibility(), day))
     navigate('/dashboard/log/activity')
   }
 

@@ -41,6 +41,8 @@ import {
   placeName,
   secondsBetween,
   setSessionVisibility,
+  localDay,
+  sessionTitle,
   type SessionDetail as Session,
   type SessionRecord,
   type Visibility,
@@ -195,11 +197,11 @@ export default function SessionDetail() {
   const bouldering = session.type === 'bouldering'
   const onFoot = isOnFoot(session.type)
   const activity = session.type === 'activity'
-  const trained = session.type === 'trained' // "I trained today": no details, and nothing to edit
+  const trained = session.type === 'trained' // "I trained today": no details, so Add details instead of Edit
   const seconds = session.endedAt ? secondsBetween(session.startedAt, session.endedAt) : 0
   const sportOnes = sportRecords(session) // a run's, hike's, swim's or ride's
   const system = session.gradeSystem ?? 'bumpDots'
-  const title = bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : session.title
+  const title = bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : sessionTitle(session)
   const length = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : t('tracker.log.noLength')
   const kind = onFoot
     ? t(session.type === 'run' ? 'tracker.foot.run' : 'tracker.foot.hike')
@@ -508,7 +510,11 @@ export default function SessionDetail() {
       </section>
 
       <div className="flex max-w-2xl flex-wrap items-center gap-3 border-t border-slate-200 pt-6 dark:border-slate-800">
-        {!trained && (
+        {trained ? (
+          <Link to={`/dashboard/log?day=${localDay(new Date(session.startedAt))}`} className={secondaryButton}>
+            {t('tracker.start.trained.addDetails')}
+          </Link>
+        ) : (
           <Link to={`/dashboard/sessions/${session.id}/edit`} className={secondaryButton}>
             {t('tracker.session.edit')}
           </Link>

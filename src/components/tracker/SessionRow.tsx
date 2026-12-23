@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { sessionMeta, sessionNumber, type SessionListItem } from '../../lib/tracker'
+import { sessionMeta, sessionNumber, sessionTitle, type SessionListItem } from '../../lib/tracker'
 import RouteOutline from './RouteOutline'
 import SessionTypeIcon from './SessionTypeIcon'
 import { recordBadge } from './trackerStyles'
@@ -22,7 +22,7 @@ export default function SessionRow({ session }: Props) {
       <SessionTypeIcon type={session.type} sport={session.sport} ownActivity={session.ownActivity} className="size-9" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
-          {session.title}
+          {sessionTitle(session)}
         </span>
         {/* Allowed two lines, so a long place name doesn't hide who can see it. The day and who can
             see it stay in one piece (nowrap), so the line never breaks inside "Public summary"; a

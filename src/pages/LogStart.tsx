@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
 import { accentButton, secondaryButton } from '../components/buttonStyles'
@@ -9,7 +9,7 @@ import StartChoices from '../components/tracker/StartChoices'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { usePendingSession } from '../hooks/usePendingSession'
 import { clearPending, pendingTitle, resumePath } from '../lib/pendingSession'
-import { formatTime } from '../lib/tracker'
+import { formatTime, localDay } from '../lib/tracker'
 
 // The start page, for a link or a bookmark to /dashboard/log (the Log tab opens the same choices in
 // a sheet). A session that's still in progress comes first, to continue or discard; otherwise, what
@@ -19,6 +19,10 @@ export default function LogStart() {
   usePageMeta({ title: t('tracker.logSession') })
   const pending = usePendingSession()
   const [confirmDiscard, setConfirmDiscard] = useState(false)
+  // ?day=2026-12-22: Add details on a day you marked as trained
+  const [searchParams] = useSearchParams()
+  const day = searchParams.get('day') ?? ''
+  const detailsFor = /^20[2-9]\d-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day)) && day <= localDay(new Date()) ? day : undefined
 
   // clearPending tells usePendingSession, so the page moves on to the choices by itself
   function discard() {
@@ -84,7 +88,7 @@ export default function LogStart() {
         </section>
       ) : (
         <div className="desk-slab desk-choices max-w-xl rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:dark:bg-transparent">
-          <StartChoices headingLevel={2} />
+          <StartChoices headingLevel={2} detailsFor={detailsFor} />
         </div>
       )}
     </div>
