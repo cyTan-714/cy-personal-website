@@ -6,6 +6,7 @@ import { accentButton, rowIconButton, secondaryButton } from '../components/butt
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
 import ElevationProfile from '../components/tracker/ElevationProfile'
+import GameList from '../components/tracker/activity/GameList'
 import ProblemList from '../components/tracker/ProblemList'
 import RouteMapCard from '../components/tracker/RouteMapCard'
 import SessionKudos from '../components/tracker/SessionKudos'
@@ -34,8 +35,9 @@ import {
   gradeLabel,
   isOnFoot,
   minutesBetween,
-  onFootGain,
-  onFootValue,
+  sportRecordGain,
+  sportRecordValue,
+  sportRecords,
   placeName,
   secondsBetween,
   setSessionVisibility,
@@ -195,7 +197,7 @@ export default function SessionDetail() {
   const activity = session.type === 'activity'
   const trained = session.type === 'trained' // "I trained today": no details, and nothing to edit
   const seconds = session.endedAt ? secondsBetween(session.startedAt, session.endedAt) : 0
-  const footRecords = session.onFootRecords ?? []
+  const sportOnes = sportRecords(session) // a run's, hike's, swim's or ride's
   const system = session.gradeSystem ?? 'bumpDots'
   const title = bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : session.title
   const length = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : t('tracker.log.noLength')
@@ -253,6 +255,7 @@ export default function SessionDetail() {
             ))}
           </dl>
           {activityLine(t, session) && <p className="mt-3 text-slate-900 dark:text-white">{activityLine(t, session)}</p>}
+          {session.details?.games && session.details.games.length > 0 && <GameList games={session.details.games} />}
         </div>
       ) : onFoot ? (
         <dl className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
@@ -330,13 +333,13 @@ export default function SessionDetail() {
         </ul>
       )}
 
-      {footRecords.length > 0 && (
+      {sportOnes.length > 0 && (
         <ul className="max-w-2xl space-y-3">
-          {footRecords.map((record) => (
+          {sportOnes.map((record) => (
             <li key={record.kind} className={recordCard}>
               <p className="font-medium text-slate-900 dark:text-white">{t(`tracker.foot.records.${record.kind}`)}</p>
-              <p className="mt-1 font-display text-3xl font-semibold text-slate-900 tabular-nums dark:text-white">{onFootValue(record.kind, record.value)}</p>
-              <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">{onFootGain(t, record)}</p>
+              <p className="mt-1 font-display text-3xl font-semibold text-slate-900 tabular-nums dark:text-white">{sportRecordValue(record.kind, record.value)}</p>
+              <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">{sportRecordGain(t, record)}</p>
             </li>
           ))}
         </ul>

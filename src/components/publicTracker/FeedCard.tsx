@@ -14,7 +14,8 @@ import {
   gradeLabel,
   isOnFoot,
   minutesBetween,
-  onFootValue,
+  sportRecordValue,
+  sportRecords,
   placeName,
   secondsBetween,
 } from '../../lib/tracker'
@@ -113,19 +114,19 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
   const onFoot = isOnFoot(session.type)
   const activity = session.type === 'activity'
   const full = shownInFull(session.visibility, viewer)
-  const footRecords = full && onFoot ? (session.onFootRecords ?? []) : []
+  const sportOnes = full ? sportRecords(session) : [] // a run's, hike's, swim's or ride's
   const seconds = session.endedAt ? secondsBetween(session.startedAt, session.endedAt) : 0
   const system = session.gradeSystem ?? 'bumpDots'
   const recordIds = new Set(session.records.map((record) => record.exerciseId))
   const duration = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : null
   const place = showPlace ? session.place : null
-  const newPr = full && ((gym && session.records.length > 0) || footRecords.length > 0)
+  const newPr = full && ((gym && session.records.length > 0) || sportOnes.length > 0)
   const firstGrade = full ? session.climbRecord : null
   const label = session.visibility !== 'public'
   const outline = full && onFoot ? (session.routeOutline ?? []) : []
   const [open, setOpen] = useState(false)
   // Only a card with more than its totals to show gets the button: a run with no route or records doesn't
-  const expandable = full && (gym || session.type === 'bouldering' || outline.length > 0 || footRecords.length > 0)
+  const expandable = full && (gym || session.type === 'bouldering' || outline.length > 0 || sportOnes.length > 0)
   const details = full && (open || !expandable)
 
   return (
@@ -247,12 +248,12 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
         </dl>
       )}
 
-      {details && footRecords.length > 0 && (
+      {details && sportOnes.length > 0 && (
         <ul aria-label={t('publicTracker.newPr')} className="mt-3 flex flex-wrap gap-1.5">
-          {footRecords.map((record) => (
+          {sportOnes.map((record) => (
             <li key={record.kind} className={badge}>
               <StarIcon />
-              {t(`tracker.foot.records.${record.kind}`)} {onFootValue(record.kind, record.value)}
+              {t(`tracker.foot.records.${record.kind}`)} {sportRecordValue(record.kind, record.value)}
             </li>
           ))}
         </ul>

@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next'
 import i18n from '../i18n'
+import type { Sport } from './activities'
+import { activityLine } from './activityStats'
 import { exerciseName } from './builtInNames'
 import { activityIcon } from './sportIcons'
 import {
@@ -16,7 +18,8 @@ import {
   isOnFoot,
   localDay,
   minutesBetween,
-  onFootValue,
+  sportRecordValue,
+  sportRecords,
   placeName,
   type Goal,
   type RoutePiece,
@@ -30,12 +33,13 @@ import {
 // an Instagram Story.
 export type ShareCard = {
   type: SessionType
+  sport: Sport | null // which one, for another sport: it gives the card its colour
   icon: string | null // another sport's own picture (lib/sportIcons)
   day: string // "Thu, Dec 3, 2026"
   weight: { value: string; change: string | null; onTrack: boolean } | null // "61.4", "+1.6 kg since Sep"
   line: string // "Push day · 52 min · 4.7 t lifted"
   place: string | null // where a bouldering session was: "BUMP Bouldering · Jaya One"
-  badges: { text: string; record: boolean }[] // its records (two at most), or a climb's hardest send
+  badges: { text: string; record: boolean }[] // its records (two at most), a climb's hardest send, or a sport's details
   more: string | null // "+1 more PR", when there were more records than badges
   name: string | null // your display name, if your account has one
   link: string // where people can see more of your training
@@ -103,14 +107,17 @@ export function describeShareCard(
 
   let badges: ShareCard['badges'] = []
   let more: string | null = null
-  if (onFoot) {
-    const records = session.onFootRecords ?? []
+  if (onFoot || session.type === 'activity') {
+    const records = sportRecords(session)
     badges = records.slice(0, MAX_BADGES).map((record) => ({
-      text: t('tracker.share.card.newPr', { name: t(`tracker.foot.records.${record.kind}`), value: onFootValue(record.kind, record.value) }),
+      text: t('tracker.share.card.newPr', { name: t(`tracker.foot.records.${record.kind}`), value: sportRecordValue(record.kind, record.value) }),
       record: true,
     }))
     const left = records.length - MAX_BADGES
     if (left > 0) more = t('tracker.share.card.morePrs', { count: left })
+    // Another sport's details in words: "Doubles · Hard"
+    const words = session.type === 'activity' ? activityLine(t, session) : ''
+    if (words) badges.push({ text: words, record: false })
   } else if (bouldering) {
     if (session.climbRecord) {
       badges = [{ text: t('publicTracker.firstGrade', { grade: gradeLabel(t, system, session.climbRecord.grade) }), record: true }]
@@ -131,6 +138,7 @@ export function describeShareCard(
 
   return {
     type: session.type,
+    sport: session.type === 'activity' ? (session.sport ?? 'other') : null,
     icon: session.type === 'activity' ? activityIcon(session.sport ?? 'other', session.ownActivity) : null,
     day: new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(
       new Date(session.startedAt),

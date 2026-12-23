@@ -1,19 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import type { SessionType } from '../../lib/tracker'
+import type { SessionKind } from '../../lib/tracker'
 import { accentButton } from '../buttonStyles'
 import { plainTile } from '../layoutStyles'
 import SharedExampleLink from './SharedExampleLink'
 
 type Props = {
-  type: Exclude<SessionType, 'activity' | 'trained'> | null // the History filter: one kind, or null for every session
+  kind: SessionKind | null // the History filter: one kind, or null for every session
 }
 
 // History with nothing to list: one line and a way to log a session. With no filter you have no
 // sessions at all, so it also shows what a shared tracker looks like.
-export default function NoSessionsCard({ type }: Props) {
+export default function NoSessionsCard({ kind }: Props) {
   const { t } = useTranslation()
-  const title = type ? (`tracker.sessions.emptyType.${type}` as const) : ('tracker.sessions.empty' as const)
   return (
     <section aria-labelledby="no-sessions" className={`${plainTile} max-w-2xl px-4 pt-5 pb-2 text-center`}>
       <span
@@ -27,13 +26,13 @@ export default function NoSessionsCard({ type }: Props) {
         </svg>
       </span>
       <h2 id="no-sessions" className="mt-2.5 font-sans font-semibold text-slate-900 dark:text-white">
-        {t(title)}
+        {t(kind ? `tracker.sessions.emptyType.${kind}` : 'tracker.sessions.empty')}
       </h2>
       <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t('tracker.sessions.emptyLine')}</p>
       <Link to="/dashboard/log" className={`${accentButton} mt-3.5 w-full`}>
         {t('tracker.logSession')}
       </Link>
-      {type === null ? <SharedExampleLink className="mt-1 w-full justify-center" /> : <div className="h-3" />}
+      {kind === null ? <SharedExampleLink className="mt-1 w-full justify-center" /> : <div className="h-3" />}
     </section>
   )
 }

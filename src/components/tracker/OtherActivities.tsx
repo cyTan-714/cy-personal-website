@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { SPORTS, getOwnActivities, type OwnActivity, type Sport } from '../../lib/activities'
 import { activityIcon } from '../../lib/sportIcons'
 import LineIcon from './LineIcon'
 import { SPORT_COLOURS } from './sportColours'
-import { accentLink } from './trackerStyles'
+import { accentLink, quietLink } from './trackerStyles'
 
 type Props = {
   disabled: boolean
@@ -78,6 +79,11 @@ export default function OtherActivities({ disabled, starting, onStart }: Props) 
         <button type="button" onClick={() => setShowAll(true)} className={accentLink}>
           {t('tracker.activity.showAll', { count: hidden })}
         </button>
+      )}
+      {own.length > 0 && (
+        <Link to="/dashboard/log/activities" className={`${quietLink} max-sm:mt-1`}>
+          {t('tracker.activity.manage.link')}
+        </Link>
       )}
     </>
   )

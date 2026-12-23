@@ -13,21 +13,43 @@ import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { phoneMove } from '../lib/pip/phone'
-import { getSessions, localDay, type SessionListItem } from '../lib/tracker'
+import { SPORTS } from '../lib/activities'
+import { SESSION_TYPES, getSessionKinds, getSessions, localDay, type SessionKind, type SessionListItem } from '../lib/tracker'
 
 // The API sends this many sessions at a time
 const PAGE_SIZE = 20
 
-// The kinds with a button. Other sports only show under All for now.
-const TYPES = ['gym', 'bouldering', 'run', 'hike'] as const
+type Filter = 'all' | SessionKind
 
-type Filter = 'all' | (typeof TYPES)[number]
-
-const FILTERS: Filter[] = ['all', ...TYPES]
-
-// ?type=gym, bouldering, run or hike in the address; anything else shows every session
+// ?type=gym, ?type=badminton and so on in the address; anything else shows every session
 function readFilter(value: string | null): Filter {
-  return TYPES.find((type) => type === value) ?? 'all'
+  const types = SESSION_TYPES.filter((type) => type !== 'activity')
+  return [...types, ...SPORTS].find((kind) => kind === value) ?? 'all'
+}
+
+// The kinds you've logged, for the filter. If they don't load, the first four kinds are offered.
+const FALLBACK: SessionKind[] = ['gym', 'bouldering', 'run', 'hike']
+
+function useKinds() {
+  const [kinds, setKinds] = useState<SessionKind[]>([])
+  const [round, setRound] = useState(0)
+  useRefreshOnReturn(() => setRound((count) => count + 1))
+
+  useEffect(() => {
+    let cancelled = false
+    getSessionKinds()
+      .then((logged) => {
+        if (!cancelled) setKinds(logged)
+      })
+      .catch(() => {
+        if (!cancelled) setKinds((current) => (current.length > 0 ? current : FALLBACK))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [round])
+
+  return kinds
 }
 
 type Month = { key: string; label: string; sessions: SessionListItem[] }
@@ -50,14 +72,17 @@ function byMonth(sessions: SessionListItem[], language: string): Month[] {
 }
 
 // The History tab: every session you've saved, of every kind, newest first and grouped by month,
-// with All, Gym, Bouldering, Runs and Hikes to narrow it down. Each one opens its page, where you can change
-// who sees it, edit it or delete it. The filter lives in the address (like a query string in Laravel),
+// with All and the kinds you've logged to narrow it down, the most logged first. Each one opens its page,
+// where you can change who sees it, edit it or delete it. The filter lives in the address (like a query string in Laravel),
 // so Back and a shared link keep it.
 export default function Sessions() {
   const { t } = useTranslation()
   usePageMeta({ title: t('tracker.sessions.title') })
   const [params, setParams] = useSearchParams()
   const filter = readFilter(params.get('type'))
+  const kinds = useKinds()
+  // The chosen one always has its button, even from a link to a kind you haven't logged
+  const filters: Filter[] = ['all', ...kinds, ...(filter === 'all' || kinds.includes(filter) ? [] : [filter])]
 
   // replace: switching the filter doesn't add a step to Back
   function choose(next: Filter) {
@@ -76,7 +101,7 @@ export default function Sessions() {
         aria-label={t('tracker.sessions.show')}
         className="phone-inset -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0 max-sm:mx-0 max-sm:gap-0.5 max-sm:rounded-full max-sm:p-1"
       >
-        {FILTERS.map((option) => (
+        {filters.map((option) => (
           <button
             key={option}
             type="button"
@@ -101,7 +126,7 @@ export default function Sessions() {
 
 function SessionList({ filter }: { filter: Filter }) {
   const { t, i18n } = useTranslation()
-  const type = filter === 'all' ? null : filter
+  const kind = filter === 'all' ? null : filter
   const [sessions, setSessions] = useState<SessionListItem[] | null>(null)
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -119,7 +144,7 @@ function SessionList({ filter }: { filter: Filter }) {
 
   useEffect(() => {
     let cancelled = false
-    getSessions(type)
+    getSessions(kind)
       .then((page) => {
         if (cancelled) return
         setSessions(page)
@@ -131,7 +156,7 @@ function SessionList({ filter }: { filter: Filter }) {
     return () => {
       cancelled = true
     }
-  }, [type, round])
+  }, [kind, round])
 
   // The next 20, older than the last one shown
   async function loadMore(current: SessionListItem[]) {
@@ -140,7 +165,7 @@ function SessionList({ filter }: { filter: Filter }) {
     setLoadingMore(true)
     setError(null)
     try {
-      const page = await getSessions(type, last)
+      const page = await getSessions(kind, last)
       setSessions([...current, ...page])
       setHasMore(page.length === PAGE_SIZE)
     } catch (err) {
@@ -161,7 +186,7 @@ function SessionList({ filter }: { filter: Filter }) {
         </PipLoader>
       )}
 
-      {sessions?.length === 0 && <NoSessionsCard type={type} />}
+      {sessions?.length === 0 && <NoSessionsCard kind={kind} />}
 
       {months.map((month, index) => {
         // A month's count shows once all of it is here: an older month follows, or there's no more

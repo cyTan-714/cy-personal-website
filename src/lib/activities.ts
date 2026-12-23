@@ -83,6 +83,13 @@ export const getOwnActivities = () => apiFetch<OwnActivity[]>('/api/activities')
 export const addOwnActivity = (activity: { name: string; icon: ActivityIcon }) =>
   apiFetch<OwnActivity>('/api/activities', { method: 'POST', body: activity })
 
+// Rename one, or change its icon. Sessions logged with it follow. A name another one has answers 409.
+export const updateOwnActivity = (id: number, activity: { name: string; icon: ActivityIcon }) =>
+  apiFetch<OwnActivity>(`/api/activities/${id}`, { method: 'PUT', body: activity })
+
+// Take one off your list. Its sessions stay and keep its name, and adding the name again brings it back.
+export const removeOwnActivity = (id: number) => apiFetch<void>(`/api/activities/${id}`, { method: 'DELETE' })
+
 // A pool's length in metres, or null for open water
 export function poolLength(pool: SwimPlace) {
   return pool === 'pool25' ? 25 : pool === 'pool50' ? 50 : null

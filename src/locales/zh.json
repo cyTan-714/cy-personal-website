@@ -1655,13 +1655,27 @@
         "gym": "健身",
         "bouldering": "抱石",
         "run": "跑步",
-        "hike": "徒步"
+        "hike": "徒步",
+        "badminton": "羽毛球",
+        "swimming": "游泳",
+        "muayThai": "泰拳",
+        "cycling": "骑行",
+        "yoga": "瑜伽",
+        "other": "其他",
+        "trained": "练过了"
       },
       "emptyType": {
         "gym": "还没有健身训练",
         "bouldering": "还没有抱石训练",
         "run": "还没有跑步",
-        "hike": "还没有徒步"
+        "hike": "还没有徒步",
+        "badminton": "还没有羽毛球记录",
+        "swimming": "还没有游泳记录",
+        "muayThai": "还没有泰拳记录",
+        "cycling": "还没有骑行记录",
+        "yoga": "还没有瑜伽记录",
+        "other": "还没有其他活动的记录",
+        "trained": "还没有标记过“练过了”的日子"
       },
       "monthCount_other": "{{count}} 次训练",
       "records_other": "{{count}} 项新的个人纪录"
@@ -1902,6 +1916,8 @@
         "longestRun": "最长跑步",
         "longestHike": "最长徒步",
         "biggestClimb": "最大爬升",
+        "longestSwim": "最长游泳距离",
+        "longestRide": "最长骑行距离",
         "faster": "比你的最佳快 {{time}}",
         "further": "比你的最长多 {{value}}",
         "higher": "比你的最大多 {{value}}"
@@ -2096,6 +2112,21 @@
         "star": "星星"
       },
       "ownHint": "它会加进你的列表，下次点一下就行。列表只有你能看到。",
+      "manage": {
+        "link": "编辑你自己的活动",
+        "title": "你自己的活动",
+        "intro": "你自己添加的活动。这个列表只有你能看到。",
+        "loading": "正在加载你的活动…",
+        "none": "现在还没有。记录训练时选“其他”就能添加。",
+        "edit": "编辑",
+        "editLabel": "编辑{{name}}",
+        "editTitle": "编辑活动",
+        "remove": "删除",
+        "removing": "正在删除…",
+        "removeLabel": "删除{{name}}",
+        "confirm": "从列表中删除？用它记录过的训练会留在历史里。",
+        "keep": "保留"
+      },
       "stats": {
         "games": "局数",
         "won": "赢",

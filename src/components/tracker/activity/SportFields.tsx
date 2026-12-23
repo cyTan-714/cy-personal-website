@@ -1,9 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ACTIVITY_ICONS,
   BADMINTON_FORMATS,
-  MAX_ACTIVITY_NAME,
   MAX_GAMES,
   MUAY_THAI_WORK,
   RIDE_PLACES,
@@ -14,15 +12,14 @@ import {
   gamesWon,
 } from '../../../lib/activities'
 import { activityDistance, type PendingActivity } from '../../../lib/pendingActivity'
-import { OWN_ICONS } from '../../../lib/sportIcons'
 import { formatPace100, formatSpeed } from '../../../lib/tracker'
-import { choiceChosen, choiceIdle } from '../../buttonStyles'
-import LineIcon from '../LineIcon'
 import SegmentPicker from '../SegmentPicker'
-import UnitField, { smallField, smallLabel, unitInput } from '../UnitField'
+import UnitField, { smallLabel, unitInput } from '../UnitField'
 import { accentLink } from '../trackerStyles'
 import ChipPicker from './ChipPicker'
 import CountStepper from './CountStepper'
+import GameResult from './GameResult'
+import OwnActivityFields from './OwnActivityFields'
 
 type Props = {
   activity: PendingActivity
@@ -95,7 +92,6 @@ function BadmintonFields({ activity, onChange }: Props) {
         <ul className="mt-1 space-y-2">
           {games.map((game, index) => {
             const done = game.you !== '' && game.them !== ''
-            const gap = Number(game.you) - Number(game.them)
             return (
               <li key={index} className="flex items-center gap-2">
                 <span aria-hidden="true" className="w-15 shrink-0 text-sm whitespace-nowrap text-slate-500 dark:text-slate-400">
@@ -126,15 +122,7 @@ function BadmintonFields({ activity, onChange }: Props) {
                   onChange={(event) => score(index, 'them', event.target.value)}
                   className={scoreBox}
                 />
-                {done && (
-                  <span
-                    className={`ml-auto rounded-full px-3 py-1 text-xs font-semibold ${
-                      gap > 0 ? 'bg-accent-50 text-accent-800 dark:bg-accent-400/10 dark:text-accent-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                    }`}
-                  >
-                    {t(gap > 0 ? 'tracker.activity.won' : gap < 0 ? 'tracker.activity.lost' : 'tracker.activity.tied')}
-                  </span>
-                )}
+                {done && <GameResult game={{ you: Number(game.you), them: Number(game.them) }} />}
               </li>
             )
           })}
@@ -337,46 +325,14 @@ function YogaFields({ activity, onChange }: Props) {
 // An activity of your own: a new one gets a name and an icon first; one from your list has them already
 function OwnFields({ activity, onChange }: Props) {
   const { t } = useTranslation()
-  const id = useId()
   return (
     <>
       {activity.own === null && (
-        <>
-          <div>
-            <label htmlFor={`${id}-name`} className={smallLabel}>
-              {t('tracker.activity.ownName')}
-            </label>
-            <input
-              id={`${id}-name`}
-              type="text"
-              maxLength={MAX_ACTIVITY_NAME}
-              autoComplete="off"
-              placeholder={t('tracker.activity.ownPlaceholder')}
-              value={activity.newName}
-              onChange={(event) => onChange({ ...activity, newName: event.target.value })}
-              className={`${smallField} pr-3 placeholder:text-slate-400 dark:placeholder:text-slate-500`}
-            />
-          </div>
-          <div role="group" aria-labelledby={`${id}-icon`}>
-            <p id={`${id}-icon`} className={smallLabel}>
-              {t('tracker.activity.icon')}
-            </p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {ACTIVITY_ICONS.map((icon) => (
-                <button
-                  key={icon}
-                  type="button"
-                  aria-label={t(`tracker.activity.icons.${icon}`)}
-                  aria-pressed={activity.newIcon === icon}
-                  onClick={() => onChange({ ...activity, newIcon: icon })}
-                  className={`inline-flex size-11 items-center justify-center rounded-xl border transition ${activity.newIcon === icon ? choiceChosen : choiceIdle}`}
-                >
-                  <LineIcon path={OWN_ICONS[icon]} size={22} />
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
+        <OwnActivityFields
+          name={activity.newName}
+          icon={activity.newIcon}
+          onChange={({ name, icon }) => onChange({ ...activity, newName: name, newIcon: icon })}
+        />
       )}
       <DistanceField activity={activity} onChange={onChange} />
       {activity.own === null && <p className={hint}>{t('tracker.activity.ownHint')}</p>}

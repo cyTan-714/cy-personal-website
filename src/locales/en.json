@@ -1673,13 +1673,27 @@
         "gym": "Gym",
         "bouldering": "Bouldering",
         "run": "Runs",
-        "hike": "Hikes"
+        "hike": "Hikes",
+        "badminton": "Badminton",
+        "swimming": "Swims",
+        "muayThai": "Muay Thai",
+        "cycling": "Rides",
+        "yoga": "Yoga",
+        "other": "Other",
+        "trained": "Trained"
       },
       "emptyType": {
         "gym": "No gym sessions yet",
         "bouldering": "No bouldering sessions yet",
         "run": "No runs yet",
-        "hike": "No hikes yet"
+        "hike": "No hikes yet",
+        "badminton": "No badminton yet",
+        "swimming": "No swims yet",
+        "muayThai": "No Muay Thai yet",
+        "cycling": "No rides yet",
+        "yoga": "No yoga yet",
+        "other": "No other activities yet",
+        "trained": "No days marked as trained yet"
       },
       "monthCount_one": "{{count}} session",
       "monthCount_other": "{{count}} sessions",
@@ -1928,6 +1942,8 @@
         "longestRun": "Longest run",
         "longestHike": "Longest hike",
         "biggestClimb": "Biggest climb",
+        "longestSwim": "Longest swim",
+        "longestRide": "Longest ride",
         "faster": "{{time}} faster than your best",
         "further": "+{{value}} on your longest",
         "higher": "+{{value}} on your biggest"
@@ -2125,6 +2141,21 @@
         "star": "Star"
       },
       "ownHint": "It joins your list, so next time it's one tap. Only you see it there.",
+      "manage": {
+        "link": "Edit your own activities",
+        "title": "Your own activities",
+        "intro": "The activities you added yourself. Only you see this list.",
+        "loading": "Loading your activities…",
+        "none": "You have none right now. To add one, choose Other when you log a session.",
+        "edit": "Edit",
+        "editLabel": "Edit {{name}}",
+        "editTitle": "Edit activity",
+        "remove": "Remove",
+        "removing": "Removing…",
+        "removeLabel": "Remove {{name}}",
+        "confirm": "Take it off your list? Sessions you logged with it stay in History.",
+        "keep": "Keep"
+      },
       "stats": {
         "games": "Games",
         "won": "Won",

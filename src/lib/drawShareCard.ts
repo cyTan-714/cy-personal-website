@@ -1,3 +1,4 @@
+import type { Sport } from './activities'
 import { fitPieces } from './routeShape'
 import type { ShareCard } from './shareCard'
 import { SPORT_ICONS, TRAINED_ICON } from './sportIcons'
@@ -40,7 +41,26 @@ const COLOURS = {
   skySoft: 'rgba(0, 188, 255, 0.12)',
   violet: '#a684ff', // violet-400, for hikes
   violetSoft: 'rgba(166, 132, 255, 0.14)',
+  teal: '#46ecd5', // each sport in its colour's 300, as in sportColours.ts
+  tealSoft: 'rgba(0, 213, 190, 0.12)',
+  cyan: '#53eafd',
+  cyanSoft: 'rgba(0, 211, 242, 0.12)',
+  red: '#ffa2a2',
+  redSoft: 'rgba(255, 100, 103, 0.14)',
+  indigo: '#a3b3ff',
+  indigoSoft: 'rgba(124, 134, 255, 0.16)',
+  pink: '#fda5d5',
+  pinkSoft: 'rgba(251, 100, 182, 0.14)',
   greySoft: 'rgba(144, 161, 185, 0.16)',
+}
+
+const SPORT_LOOKS: Record<Sport, { colour: string; soft: string }> = {
+  badminton: { colour: COLOURS.teal, soft: COLOURS.tealSoft },
+  swimming: { colour: COLOURS.cyan, soft: COLOURS.cyanSoft },
+  muayThai: { colour: COLOURS.red, soft: COLOURS.redSoft },
+  cycling: { colour: COLOURS.indigo, soft: COLOURS.indigoSoft },
+  yoga: { colour: COLOURS.pink, soft: COLOURS.pinkSoft },
+  other: { colour: COLOURS.text, soft: COLOURS.greySoft },
 }
 
 // The site's fonts, installed with the site (see main.tsx), then the device's Chinese font for
@@ -155,7 +175,7 @@ function drawPanel(ctx: CanvasRenderingContext2D, card: ShareCard, photo: HTMLIm
       bouldering: { icon: ICONS.bouldering, colour: COLOURS.amber, soft: COLOURS.amberSoft },
       run: { icon: ICONS.run, colour: COLOURS.sky, soft: COLOURS.skySoft },
       hike: { icon: ICONS.hike, colour: COLOURS.violet, soft: COLOURS.violetSoft },
-      activity: { icon: card.icon ?? SPORT_ICONS.other, colour: COLOURS.green, soft: COLOURS.greenSoft },
+      activity: { icon: card.icon ?? SPORT_ICONS.other, ...SPORT_LOOKS[card.sport ?? 'other'] },
       trained: { icon: TRAINED_ICON, colour: COLOURS.green, soft: COLOURS.greenSoft },
     }[card.type]
     const centreX = x + width / 2

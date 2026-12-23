@@ -40,6 +40,7 @@ const LogPast = lazyPage(() => tracker().then((pages) => pages.LogPast))
 const LogBoulder = lazyPage(() => tracker().then((pages) => pages.LogBoulder))
 const LogFoot = lazyPage(() => tracker().then((pages) => pages.LogFoot))
 const LogActivity = lazyPage(() => tracker().then((pages) => pages.LogActivity))
+const OwnActivities = lazyPage(() => tracker().then((pages) => pages.OwnActivities))
 const LogFinish = lazyPage(() => tracker().then((pages) => pages.LogFinish))
 const Places = lazyPage(() => tracker().then((pages) => pages.Places))
 const Sessions = lazyPage(() => tracker().then((pages) => pages.Sessions))
@@ -134,6 +135,7 @@ export default function App() {
             <Route path="dashboard/log/bouldering" element={<LogBoulder />} />
             <Route path="dashboard/log/foot" element={<LogFoot />} />
             <Route path="dashboard/log/activity" element={<LogActivity />} />
+            <Route path="dashboard/log/activities" element={<OwnActivities />} />
             <Route path="dashboard/log/finish" element={<LogFinish />} />
             <Route path="dashboard/places" element={<Places />} />
             {/* Your saved sessions: the list, one session, changing it, and its share card */}

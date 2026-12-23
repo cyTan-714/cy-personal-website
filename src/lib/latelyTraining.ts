@@ -83,7 +83,7 @@ export function summarize(page: PublicTracker): TrainingSummary {
         distanceM: latest.distanceM ?? 0,
         minutes: latest.endedAt ? Math.round((Date.parse(latest.endedAt) - Date.parse(latest.startedAt)) / 60_000) : 0,
         hasRecord:
-          (latest.recordCount ?? 0) > 0 || latest.records.length > 0 || latest.climbRecord !== null || (latest.onFootRecords?.length ?? 0) > 0,
+          (latest.recordCount ?? 0) > 0 || latest.records.length > 0 || latest.climbRecord !== null || (latest.onFootRecords?.length ?? 0) > 0 || (latest.activityRecords?.length ?? 0) > 0,
       }
     : null
 

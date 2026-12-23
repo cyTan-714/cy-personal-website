@@ -258,7 +258,8 @@ Version numbers are names, not the order we build in.
 **Now: other sports** (API branch activities-api, site branch activities). Log badminton, swimming, Muay Thai, cycling and yoga, each with its own details, or an activity you name yourself; one tap for "I trained today"; and a "What's new" pop-up that every later feature can reuse.
 - Part 127, API, done: the five sports with their own details in one JSON column, your own activities, longest swim and longest ride records, "I trained today" (one a day, and a real session takes its place), the kinds you've logged for History's filter, and the date of the newest "What's new" you've seen. Migration AddActivities.
 - Part 128, site, done: the start sheet lists the five sports, your own activities and Other, and each sport has its own form (games with scores, laps, rounds, distance, style), added once you're done. A new activity joins your list when the session is saved. The gym's exercise list always shows "Add your own exercise".
-- Next, site: History's filter, the saved session, records, sharing, and renaming or removing your own activities; then "I trained today"; then "What's new".
+- Part 129, site, done: History's filter offers only the kinds you've logged, a saved badminton session lists each game's score, longest swim and longest ride records show everywhere records do, share cards have each sport's colour and details, and your own activities can be renamed or removed.
+- Next, site: "I trained today"; then "What's new".
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 
