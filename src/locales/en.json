@@ -694,6 +694,13 @@
       "problems_other": "{{count}} problems logged",
       "resume": "Resume"
     },
+    "news": {
+      "title": "What's new",
+      "eyebrow": "What's new · {{month}}",
+      "gotIt": "Got it",
+      "again": "Find this again under More.",
+      "earlier": "Earlier updates"
+    },
     "more": {
       "title": "More",
       "training": "Your training",
@@ -707,6 +714,7 @@
       "settingsText": "Weekly target, rest timer, who sees new sessions",
       "tour": "Take the tour",
       "tourText": "What the tracker can do, in a minute",
+      "newsText": "The newest things the tracker can do",
       "install": "Install the app",
       "installText": "Add Tracker to your Home Screen",
       "publicPage": "Public tracker page",

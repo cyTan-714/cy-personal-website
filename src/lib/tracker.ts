@@ -1023,6 +1023,9 @@ export type Dashboard = {
   // setup was saved. An API from before them leaves both out, which reads as no card.
   showWelcome?: boolean
   setUp?: boolean
+  // The date of the newest "What's new" you've seen (lib/whatsNew): null for none yet, missing from an
+  // older API
+  whatsNewSeenOn?: string | null
 }
 
 export const getDashboard = () => apiFetch<Dashboard>('/api/dashboard')

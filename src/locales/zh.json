@@ -716,6 +716,13 @@
       "problems_other": "已记录 {{count}} 条线路",
       "resume": "继续"
     },
+    "news": {
+      "title": "最新功能",
+      "eyebrow": "最新功能 · {{month}}",
+      "gotIt": "知道了",
+      "again": "以后可以在“更多”里再看。",
+      "earlier": "之前的更新"
+    },
     "more": {
       "title": "更多",
       "training": "你的训练",
@@ -729,6 +736,7 @@
       "settingsText": "每周目标、休息计时、谁能看到新的训练",
       "tour": "看看介绍",
       "tourText": "一分钟了解训练记录能做什么",
+      "newsText": "训练记录最近新增的功能",
       "install": "安装应用",
       "installText": "把训练记录添加到主屏幕",
       "publicPage": "公开训练记录页面",
