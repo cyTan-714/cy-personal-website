@@ -2707,6 +2707,23 @@
   font-size: clamp(2.5rem, 4.2vw, 3.6rem);
 }
 
+/* About's title in Chinese starts with the orange pill, so on phones its second line sits right under
+   it. Chinese characters fill their whole line, so the lines get more room there, and the pill (with its
+   shadow) goes behind the words. */
+@utility world-pill-first {
+  @media (width < 40rem) {
+    &:lang(zh) {
+      isolation: isolate;
+      line-height: 1.35;
+      & .world-name {
+        position: relative;
+        z-index: -1;
+        line-height: 1.1;
+      }
+    }
+  }
+}
+
 /* A card's title: smaller than a section heading, with the same orange dot */
 @utility world-h3 {
   color: var(--w-ink);

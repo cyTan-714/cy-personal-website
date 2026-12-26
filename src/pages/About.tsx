@@ -27,7 +27,7 @@ export default function About() {
         <section className="[grid-area:intro]">
           <p className="world-h2 text-2xl! sm:text-3xl!">{t('world.aboutPage.eyebrow')}</p>
           {/* The title with its orange pill: <pill> in the translation marks where it goes */}
-          <h1 className="world-title world-about-title mt-3">
+          <h1 className="world-title world-about-title world-pill-first mt-3">
             <Trans i18nKey="world.aboutPage.title" components={{ pill: <span className="world-name" /> }} />
           </h1>
           <div className="world-ink2 mt-6 space-y-4 leading-relaxed sm:text-[1.05rem]">
