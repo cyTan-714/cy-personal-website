@@ -407,15 +407,15 @@ export function footTitle(type: 'run' | 'hike', time: string) {
   return i18n.t(`tracker.foot.titles.${dayPart(time)}`, { context: type })
 }
 
-// A run (you can switch it to a hike) added afterwards, from a GPX file or by hand. The tracker
+// A run or a hike (you can switch between them on the form) added afterwards, from a GPX file or by hand. The tracker
 // doesn't record GPS, so a run or hike is always added afterwards.
-export function footSession(how: PendingFoot['how'], visibility: Visibility, day = today()): PendingSession {
+export function footSession(how: PendingFoot['how'], visibility: Visibility, day = today(), type: 'run' | 'hike' = 'run'): PendingSession {
   return {
     mode: 'past',
-    type: 'run',
+    type,
     clientId: newId(),
     workoutId: null,
-    title: footTitle('run', ''),
+    title: footTitle(type, ''),
     startedAt: null,
     endedAt: null,
     past: null,

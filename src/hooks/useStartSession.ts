@@ -71,26 +71,26 @@ export function useStartSession(day?: string) {
     }
   }
 
-  async function startFoot(how: PendingFoot['how']) {
+  async function startFoot(how: PendingFoot['how'], type: 'run' | 'hike' = 'run') {
     if (loadPending()) {
       navigate('/dashboard/log')
       return
     }
     setError(null)
     setStartingFoot(how)
-    savePending(footSession(how, await defaultVisibility(), day))
+    savePending(footSession(how, await defaultVisibility(), day, type))
     navigate('/dashboard/log/foot')
   }
 
   // One of the five sports, one of your own activities, or Other without one to add your own
-  async function startActivity(sport: Sport, own: OwnActivity | null) {
+  async function startActivity(sport: Sport, own: OwnActivity | null, on = day) {
     if (loadPending()) {
       navigate('/dashboard/log')
       return
     }
     setError(null)
     setStartingActivity({ sport, ownId: own?.id ?? null })
-    savePending(activitySession(sport, own, await defaultVisibility(), day))
+    savePending(activitySession(sport, own, await defaultVisibility(), on))
     navigate('/dashboard/log/activity')
   }
 

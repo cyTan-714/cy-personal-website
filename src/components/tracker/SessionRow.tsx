@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { sessionMeta, sessionNumber, sessionTitle, type SessionListItem } from '../../lib/tracker'
+import { sessionKind, sessionMeta, sessionNumber, sessionTitle, type SessionListItem } from '../../lib/tracker'
 import RouteOutline from './RouteOutline'
 import SessionTypeIcon from './SessionTypeIcon'
 import { recordBadge } from './trackerStyles'
@@ -19,7 +19,7 @@ export default function SessionRow({ session }: Props) {
 
   return (
     <Link to={`/dashboard/sessions/${session.id}`} className="group flex min-h-15 items-center gap-3 py-2.5">
-      <SessionTypeIcon type={session.type} sport={session.sport} ownActivity={session.ownActivity} className="size-9" />
+      <SessionTypeIcon type={sessionKind(session)} sport={session.sport} ownActivity={session.ownActivity} className="size-9" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
           {sessionTitle(session)}

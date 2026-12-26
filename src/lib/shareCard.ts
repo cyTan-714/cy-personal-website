@@ -21,6 +21,7 @@ import {
   sportRecordValue,
   sportRecords,
   placeName,
+  sessionKind,
   sessionTitle,
   type Goal,
   type RoutePiece,
@@ -90,6 +91,7 @@ export function describeShareCard(
 ): ShareCard {
   const bouldering = session.type === 'bouldering'
   const onFoot = isOnFoot(session.type)
+  const kind = sessionKind(session)
   const system = session.gradeSystem ?? 'bumpDots'
 
   // The title, the length (when it has one) and the main number: weight lifted, sends, or the distance
@@ -138,9 +140,9 @@ export function describeShareCard(
   }
 
   return {
-    type: session.type,
-    sport: session.type === 'activity' ? (session.sport ?? 'other') : null,
-    icon: session.type === 'activity' ? activityIcon(session.sport ?? 'other', session.ownActivity) : null,
+    type: kind,
+    sport: kind === 'activity' ? (session.sport ?? 'other') : null,
+    icon: kind === 'activity' ? activityIcon(session.sport ?? 'other', session.ownActivity) : null,
     day: new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(
       new Date(session.startedAt),
     ),

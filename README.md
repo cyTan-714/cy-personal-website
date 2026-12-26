@@ -261,6 +261,8 @@ Version numbers are names, not the order we build in.
 - Part 129, site, done: History's filter offers only the kinds you've logged, a saved badminton session lists each game's score, longest swim and longest ride records show everywhere records do, share cards have each sport's colour and details, and your own activities can be renamed or removed.
 - Part 130, site, done: "I trained today" at the top of the start choices saves the day with one tap; Done earlier picks another day. Then Undo, or Add details, which starts the real session on that day.
 - Part 131, site, done: the "What's new" pop-up. Home shows each new entry once per member, More opens it again with the earlier ones under it, and announcing a feature is one entry in src/content.
+- Part 132, API, done: "I trained today" can say which activity it was, and only a full session of the same activity replaces it.
+- Part 133, site, done: "I trained today" asks what you did and saves it with that tap; details stay optional. It shows under that name and icon everywhere, and History's filter finds it.
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 

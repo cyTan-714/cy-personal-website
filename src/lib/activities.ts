@@ -1,4 +1,5 @@
 import { apiFetch } from './api'
+import type { SessionType } from './tracker'
 
 // ----- Other sports -----
 //
@@ -70,6 +71,9 @@ export type ActivityParts = {
   ownActivity?: OwnActivity | null
   effort?: Effort | null
   details?: ActivityDetails | null
+  // On an "I trained today", what you said you did; sport and ownActivity then say which one. Null when
+  // you didn't say, and missing from an API from before Part 132.
+  trainedAs?: SessionType | null
 }
 
 // The API's limits

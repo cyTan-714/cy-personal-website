@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import i18n from '../i18n'
-import { SPORTS, gamesWon, type ActivityDetails, type ActivityParts, type Effort, type Sport } from './activities'
+import { SPORTS, gamesWon, type ActivityDetails, type ActivityParts, type Effort, type OwnActivity, type Sport } from './activities'
 import { apiFetch } from './api'
 import { starterName } from './builtInNames'
 import { parseDay } from './stats'
@@ -505,10 +505,17 @@ export const updateSession = (id: number, session: EditSession) =>
 export const setSessionVisibility = (id: number, visibility: Visibility) =>
   apiFetch<void>(`/api/sessions/${id}/visibility`, { method: 'PUT', body: { visibility } })
 
-// "I trained today": a day with no details. Without a day it's today; clientId works as for any session,
-// so sent twice it's saved once. The API refuses (409, with the sessionId) a day that has a session.
-export const saveTrained = (clientId: string, date?: string) =>
-  apiFetch<SessionDetail>('/api/sessions/trained', { method: 'POST', body: { clientId, date } })
+// What you say you did with "I trained today": the kind of session, which sport when it's another sport,
+// and which of your own activities. Null is something you'd rather not name.
+export type TrainedAs = { type: Exclude<SessionType, 'trained'>; sport: Sport | null; ownActivity: OwnActivity | null } | null
+
+// "I trained today": what you did, with no details. Without a day it's today; clientId works as for any
+// session, so sent twice it's saved once. The API refuses (409, with the sessionId) a day that has a session.
+export const saveTrained = (clientId: string, as: TrainedAs, date?: string) =>
+  apiFetch<SessionDetail>('/api/sessions/trained', {
+    method: 'POST',
+    body: { clientId, date, activity: as && { type: as.type, sport: as.sport, ownActivityId: as.ownActivity?.id } },
+  })
 
 export const deleteSession = (id: number) => apiFetch<void>(`/api/sessions/${id}`, { method: 'DELETE' })
 
@@ -518,10 +525,32 @@ export const addComment = (sessionId: number, text: string) =>
 export const deleteComment = (sessionId: number, commentId: number) =>
   apiFetch<void>(`/api/sessions/${sessionId}/comments/${commentId}`, { method: 'DELETE' })
 
-// A saved session's title. The API calls every "I trained today" "Trained", so those get the word in the
-// reader's language.
-export function sessionTitle(session: { type: SessionType; title: string }) {
-  return session.type === 'trained' ? i18n.t('tracker.activity.trained') : session.title
+// What a saved session was: its type, or for an "I trained today" what you said you did
+export function sessionKind(session: { type: SessionType; trainedAs?: SessionType | null }): SessionType {
+  return session.trainedAs ?? session.type
+}
+
+// A kind of session in the reader's language: "Gym", "Run", "Badminton", or your own activity's name
+export function kindName(kind: { type: SessionType; sport?: Sport | null; ownActivity?: OwnActivity | null }) {
+  switch (kind.type) {
+    case 'gym':
+      return i18n.t('tracker.log.gym')
+    case 'bouldering':
+      return i18n.t('tracker.log.bouldering')
+    case 'run':
+      return i18n.t('tracker.foot.run')
+    case 'hike':
+      return i18n.t('tracker.foot.hike')
+    case 'activity':
+      return kind.ownActivity?.name ?? i18n.t(`tracker.activity.names.${kind.sport ?? 'other'}`)
+    case 'trained':
+      return i18n.t('tracker.activity.trained')
+  }
+}
+
+// A saved session's title. An "I trained today" has none of its own, so it's called what you did.
+export function sessionTitle(session: Pick<ActivityParts, 'sport' | 'ownActivity' | 'trainedAs'> & { type: SessionType; title: string }) {
+  return session.type === 'trained' ? kindName({ ...session, type: sessionKind(session) }) : session.title
 }
 
 // The parts of a saved session's line under its title in a list, shown with " · " between them:

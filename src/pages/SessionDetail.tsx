@@ -15,6 +15,7 @@ import SplitsTable from '../components/tracker/SplitsTable'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSessionRoute } from '../hooks/useSessionRoute'
+import { useStartSession } from '../hooks/useStartSession'
 import { activityLine, activityStats } from '../lib/activityStats'
 import { exerciseName } from '../lib/builtInNames'
 import { ApiError } from '../lib/api'
@@ -34,6 +35,7 @@ import {
   getSession,
   gradeLabel,
   isOnFoot,
+  kindName,
   minutesBetween,
   sportRecordGain,
   sportRecordValue,
@@ -78,6 +80,7 @@ export default function SessionDetail() {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const { startActivity, startingActivity } = useStartSession() // Add details on an "I trained today"
   usePageMeta({ title: session?.title ?? t('tracker.session.title') })
   // A run's or hike's route (map, elevation and splits), once the session says it has one
   const { state: route, retry: retryRoute } = useSessionRoute(sessionId, Boolean(session?.hasRoute) && isOnFoot(session?.type ?? 'gym'))
@@ -203,15 +206,7 @@ export default function SessionDetail() {
   const system = session.gradeSystem ?? 'bumpDots'
   const title = bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : sessionTitle(session)
   const length = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : t('tracker.log.noLength')
-  const kind = onFoot
-    ? t(session.type === 'run' ? 'tracker.foot.run' : 'tracker.foot.hike')
-    : activity
-      ? (session.ownActivity?.name ?? t(`tracker.activity.names.${session.sport ?? 'other'}`))
-      : trained
-        ? t('tracker.activity.trained')
-        : bouldering
-          ? t('tracker.log.bouldering')
-          : t('tracker.log.gym')
+  const kind = kindName(session)
   const climbs = session.climbs.map((climb, index) => ({ ...climb, id: String(index), note: climb.note ?? '' }))
 
   return (
@@ -510,8 +505,21 @@ export default function SessionDetail() {
       </section>
 
       <div className="flex max-w-2xl flex-wrap items-center gap-3 border-t border-slate-200 pt-6 dark:border-slate-800">
-        {trained ? (
-          <Link to={`/dashboard/log?day=${localDay(new Date(session.startedAt))}`} className={secondaryButton}>
+        {trained && session.trainedAs === 'activity' ? (
+          // A sport's form opens straight away; the others have one more choice on the log page
+          <button
+            type="button"
+            disabled={startingActivity !== null}
+            onClick={() => startActivity(session.sport ?? 'other', session.ownActivity ?? null, localDay(new Date(session.startedAt)))}
+            className={secondaryButton}
+          >
+            {startingActivity ? t('tracker.log.starting') : t('tracker.start.trained.addDetails')}
+          </button>
+        ) : trained ? (
+          <Link
+            to={`/dashboard/log?day=${localDay(new Date(session.startedAt))}${session.trainedAs ? `&kind=${session.trainedAs}` : ''}`}
+            className={secondaryButton}
+          >
             {t('tracker.start.trained.addDetails')}
           </Link>
         ) : (

@@ -9,7 +9,7 @@ export const whatsNew: Record<string, UpdateWords> = {
     points: [
       { title: '五种新运动', text: '羽毛球、游泳、泰拳、骑行和瑜伽，各有自己的详情。' },
       { title: '添加自己的活动', text: '做了别的运动？取个名字，下次点一下就能选。' },
-      { title: '我今天练过了', text: '没时间填写详情？点一下，也会算进这周的目标。' },
+      { title: '我今天练过了', text: '没时间填写详情？选一下做了什么，也会算进这周的目标。' },
     ],
     button: '记录训练',
   },

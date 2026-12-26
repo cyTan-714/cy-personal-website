@@ -11,6 +11,9 @@ import { usePendingSession } from '../hooks/usePendingSession'
 import { clearPending, pendingTitle, resumePath } from '../lib/pendingSession'
 import { formatTime, localDay } from '../lib/tracker'
 
+// The kinds that need one more choice here before their form opens
+const DETAIL_KINDS = ['gym', 'bouldering', 'run', 'hike'] as const
+
 // The start page, for a link or a bookmark to /dashboard/log (the Log tab opens the same choices in
 // a sheet). A session that's still in progress comes first, to continue or discard; otherwise, what
 // you can start, now or done earlier.
@@ -19,10 +22,10 @@ export default function LogStart() {
   usePageMeta({ title: t('tracker.logSession') })
   const pending = usePendingSession()
   const [confirmDiscard, setConfirmDiscard] = useState(false)
-  // ?day=2026-12-22: Add details on a day you marked as trained
+  // ?day=2026-12-22&kind=gym: Add details on a day you marked as trained, and what you said you did
   const [searchParams] = useSearchParams()
   const day = searchParams.get('day') ?? ''
-  const detailsFor = /^20[2-9]\d-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day)) && day <= localDay(new Date()) ? day : undefined
+  const detailsFor = /^20[2-9]\d-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day)) && day <= localDay(new Date()) ? { day, kind: DETAIL_KINDS.find((kind) => kind === searchParams.get('kind')) ?? null } : undefined
 
   // clearPending tells usePendingSession, so the page moves on to the choices by itself
   function discard() {

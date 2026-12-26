@@ -12,7 +12,7 @@ export const whatsNew: Update[] = [
     points: [
       { icon: 'badminton', title: 'Five new sports', text: 'Badminton, swimming, Muay Thai, cycling and yoga, each with its own details.' },
       { icon: 'add', title: 'Add your own', text: "Did something else? Name it once and it's one tap next time." },
-      { icon: 'trained', title: 'I trained today', text: 'No time for details? One tap still counts towards your week.' },
+      { icon: 'trained', title: 'I trained today', text: 'No time for details? Just say what you did, and it still counts towards your week.' },
     ],
     button: { label: 'Log a session', to: '/dashboard/log' },
   },

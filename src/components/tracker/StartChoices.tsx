@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useStartSession } from '../../hooks/useStartSession'
 import { daysAgo } from '../../lib/pendingSession'
-import { formatDate, getPlaces, getWorkouts, localDay, placeName, type PlaceListItem, type WorkoutListItem } from '../../lib/tracker'
+import { dayLabel, formatDate, getPlaces, getWorkouts, kindName, localDay, placeName, type PlaceListItem, type TrainedAs, type WorkoutListItem } from '../../lib/tracker'
 import { placeLine, recentPlaces, startOrder, workoutLine } from '../../lib/upNext'
 import { formError } from '../formStyles'
 import CoverArt from './CoverArt'
@@ -14,10 +14,14 @@ import WorkoutChooser from './WorkoutChooser'
 
 type Props = {
   headingLevel: 2 | 3 // h3 in the start sheet (its title is the h2), h2 on the start page
-  detailsFor?: string // opens on adding details to this day, which you marked as trained
+  detailsFor?: DetailsFor // opens on adding details to a day you marked as trained
 }
 
 type When = 'now' | 'earlier'
+
+// A day you marked as trained, and what you said you did when that needs one more choice here: which
+// workout, which place, or a file or by hand. A sport's form opens without coming here.
+export type DetailsFor = { day: string; kind: 'gym' | 'bouldering' | 'run' | 'hike' | null }
 
 // After this long without an answer, the server is probably asleep, so it says so
 const SLOW_MS = 2500
@@ -117,7 +121,8 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
   const { t } = useTranslation()
   const [when, setWhen] = useState<When>(detailsFor ? 'earlier' : 'now')
   // The day you marked as trained and now say more about: what you pick below starts on that day
-  const [detailsDay, setDetailsDay] = useState<string | null>(detailsFor ?? null)
+  const [details, setDetails] = useState<DetailsFor | null>(detailsFor ?? null)
+  const only = details?.kind ?? null // the one part to show, or null for all of them
   const [workouts, setWorkouts] = useState<WorkoutListItem[] | null>(null)
   const [places, setPlaces] = useState<PlaceListItem[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -125,8 +130,10 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
   const [choosingWorkout, setChoosingWorkout] = useState(false)
   const [choosingPlace, setChoosingPlace] = useState(false)
   const { start, startBouldering, startFoot, startActivity, startingId, startingPlaceId, startingFoot, startingActivity, error: startError } =
-    useStartSession(detailsDay ?? undefined)
+    useStartSession(details?.day)
   const mode = when === 'now' ? 'live' : 'past'
+  const shows = (kind: 'gym' | 'bouldering' | 'run' | 'hike') => only === null || only === kind
+  const footType = only === 'hike' ? 'hike' : 'run'
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
   useEffect(() => {
@@ -163,15 +170,22 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
 
   function pickWhen(option: When) {
     setWhen(option)
-    setDetailsDay(null)
+    setDetails(null)
   }
 
-  function addDetails(day: string) {
+  // A sport's form opens straight away. The gym, bouldering, a run and a hike need one more choice
+  // (which workout, which place, a file or by hand), so those are picked below.
+  function addDetails(day: string, as: TrainedAs) {
+    if (as?.type === 'activity') {
+      void startActivity(as.sport ?? 'other', as.ownActivity, day)
+      return
+    }
     setWhen('earlier')
-    setDetailsDay(day)
+    setDetails({ day, kind: as?.type ?? null })
   }
 
-  function detailsTitle(day: string) {
+  function detailsTitle({ day, kind }: DetailsFor) {
+    if (kind) return t('tracker.start.trained.detailsKind', { what: kindName({ type: kind }), day: dayLabel(day) })
     if (day === localDay(new Date())) return t('tracker.start.trained.detailsToday')
     if (day === daysAgo(1)) return t('tracker.start.trained.detailsYesterday')
     return t('tracker.start.trained.detailsDay', { day: formatDate(day) })
@@ -205,7 +219,7 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
         ))}
       </div>
       {/* While adding details, the day is known already, so there's nothing to explain */}
-      {!detailsDay && (
+      {!details && (
         <p className="mt-1.5 flex gap-2 px-0.5 text-[13px] text-slate-500 max-sm:mt-3 max-sm:px-1.5 max-sm:text-sm dark:text-slate-400">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-px hidden shrink-0 max-sm:block">
             <circle cx="12" cy="12" r="9" />
@@ -229,192 +243,207 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
         </div>
       )}
 
-      {detailsDay ? (
+      {details ? (
         <div role="status" className="mt-4 rounded-2xl bg-accent-50 p-3.5 text-accent-900 dark:bg-accent-400/10 dark:text-accent-200">
-          <p className="font-semibold">{detailsTitle(detailsDay)}</p>
-          <p className="mt-0.5 text-sm leading-snug">{t('tracker.start.trained.detailsText')}</p>
+          <p className="font-semibold">{detailsTitle(details)}</p>
+          <p className="mt-0.5 text-sm leading-snug">{only ? t(`tracker.start.trained.next.${only === 'hike' ? 'run' : only}`) : t('tracker.start.trained.detailsText')}</p>
         </div>
       ) : (
         // key: Now and Done earlier each start afresh
         <TrainedChoice key={when} when={when} disabled={busy} onAddDetails={addDetails} />
       )}
 
-      <Heading className={groupHeading}>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" />
-        </svg>
-        {t('tracker.log.gym')}
-      </Heading>
-      {!workouts ? (
-        !loadError && <p className="py-3 text-sm text-slate-500 dark:text-slate-400">{t('tracker.log.loadingWorkouts')}</p>
-      ) : workouts.length === 0 ? (
-        <p className="py-3 text-sm">
-          {t('tracker.log.noWorkouts')}{' '}
-          <Link to="/dashboard/workouts/new" className="font-medium text-accent-700 underline dark:text-accent-400">
-            {t('tracker.log.createWorkout')}
-          </Link>
-        </p>
-      ) : (
-        <ul className="max-sm:space-y-2.5">
-          {shownWorkouts.map((workout) =>
-            item(
-              workout.id,
-              <button type="button" disabled={busy} onClick={() => start(mode, workout)} className={`${row} ${workout.id === upNextId ? 'start-next' : ''}`}>
-                <span aria-hidden="true" className="hidden shrink-0 max-sm:block">
-                  <CoverArt cover={workout.cover} className="size-13 rounded-2xl" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-x-2 font-semibold">
-                    {workout.name}
-                    {workout.id === upNextId && (
-                      <span className="rounded-full bg-accent-50 px-2 text-[11px] font-semibold text-accent-800 dark:bg-accent-400/10 dark:text-accent-300">
-                        {t('tracker.start.upNext')}
-                      </span>
-                    )}
-                  </span>
-                  <span className="block text-[13px] text-slate-500 dark:text-slate-400">
-                    {startingId === workout.id ? t('tracker.log.starting') : workoutLine(t, workout)}
-                  </span>
-                </span>
-                <RowAction kind={workout.id === upNextId ? 'next' : 'gym'} when={when} />
-              </button>,
-            ),
-          )}
-          {/* More workouts than fit: the chooser lists them all. Otherwise, the workouts page. */}
-          {item(
-            'more',
-            ordered.length > WORKOUTS_SHOWN ? (
-              <button type="button" onClick={() => setChoosingWorkout(true)} className={moreRow}>
-                <span className="flex-1">{t('tracker.start.anotherWorkout')}</span>
-                <Chevron />
-              </button>
-            ) : (
-              <Link to="/dashboard/workouts" className={moreRow}>
-                <span className="flex-1">{t('tracker.start.yourWorkouts')}</span>
-                <Chevron />
+      {shows('gym') && (
+        <>
+          <Heading className={groupHeading}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" />
+            </svg>
+            {t('tracker.log.gym')}
+          </Heading>
+          {!workouts ? (
+            !loadError && <p className="py-3 text-sm text-slate-500 dark:text-slate-400">{t('tracker.log.loadingWorkouts')}</p>
+          ) : workouts.length === 0 ? (
+            <p className="py-3 text-sm">
+              {t('tracker.log.noWorkouts')}{' '}
+              <Link to="/dashboard/workouts/new" className="font-medium text-accent-700 underline dark:text-accent-400">
+                {t('tracker.log.createWorkout')}
               </Link>
-            ),
+            </p>
+          ) : (
+            <ul className="max-sm:space-y-2.5">
+              {shownWorkouts.map((workout) =>
+                item(
+                  workout.id,
+                  <button type="button" disabled={busy} onClick={() => start(mode, workout)} className={`${row} ${workout.id === upNextId ? 'start-next' : ''}`}>
+                    <span aria-hidden="true" className="hidden shrink-0 max-sm:block">
+                      <CoverArt cover={workout.cover} className="size-13 rounded-2xl" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-2 font-semibold">
+                        {workout.name}
+                        {workout.id === upNextId && (
+                          <span className="rounded-full bg-accent-50 px-2 text-[11px] font-semibold text-accent-800 dark:bg-accent-400/10 dark:text-accent-300">
+                            {t('tracker.start.upNext')}
+                          </span>
+                        )}
+                      </span>
+                      <span className="block text-[13px] text-slate-500 dark:text-slate-400">
+                        {startingId === workout.id ? t('tracker.log.starting') : workoutLine(t, workout)}
+                      </span>
+                    </span>
+                    <RowAction kind={workout.id === upNextId ? 'next' : 'gym'} when={when} />
+                  </button>,
+                ),
+              )}
+              {/* More workouts than fit: the chooser lists them all. Otherwise, the workouts page. */}
+              {item(
+                'more',
+                ordered.length > WORKOUTS_SHOWN ? (
+                  <button type="button" onClick={() => setChoosingWorkout(true)} className={moreRow}>
+                    <span className="flex-1">{t('tracker.start.anotherWorkout')}</span>
+                    <Chevron />
+                  </button>
+                ) : (
+                  <Link to="/dashboard/workouts" className={moreRow}>
+                    <span className="flex-1">{t('tracker.start.yourWorkouts')}</span>
+                    <Chevron />
+                  </Link>
+                ),
+              )}
+            </ul>
           )}
-        </ul>
+        </>
       )}
 
-      <Heading className={groupHeading}>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
-        </svg>
-        {t('tracker.log.bouldering')}
-      </Heading>
-      {!places ? (
-        !loadError && <p className="py-3 text-sm text-slate-500 dark:text-slate-400">{t('tracker.places.loading')}</p>
-      ) : (
-        <ul className="max-sm:space-y-2.5">
-          {climbed.map((place) =>
-            item(
-              place.id,
-              <button type="button" disabled={busy} onClick={() => startBouldering(mode, place)} className={row}>
-                <RowIcon tone="place">{mountain}</RowIcon>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{placeName(place)}</span>
-                  <span className="block text-[13px] text-slate-500 dark:text-slate-400">
-                    {startingPlaceId === place.id ? t('tracker.log.starting') : placeLine(t, place)}
-                  </span>
-                </span>
-                <RowAction kind="place" when={when} />
-              </button>,
-            ),
+      {shows('bouldering') && (
+        <>
+          <Heading className={groupHeading}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+            </svg>
+            {t('tracker.log.bouldering')}
+          </Heading>
+          {!places ? (
+            !loadError && <p className="py-3 text-sm text-slate-500 dark:text-slate-400">{t('tracker.places.loading')}</p>
+          ) : (
+            <ul className="max-sm:space-y-2.5">
+              {climbed.map((place) =>
+                item(
+                  place.id,
+                  <button type="button" disabled={busy} onClick={() => startBouldering(mode, place)} className={row}>
+                    <RowIcon tone="place">{mountain}</RowIcon>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{placeName(place)}</span>
+                      <span className="block text-[13px] text-slate-500 dark:text-slate-400">
+                        {startingPlaceId === place.id ? t('tracker.log.starting') : placeLine(t, place)}
+                      </span>
+                    </span>
+                    <RowAction kind="place" when={when} />
+                  </button>,
+                ),
+              )}
+              {item(
+                'more',
+                <button type="button" onClick={() => setChoosingPlace(true)} className={moreRow}>
+                  <span className="flex-1">{climbed.length > 0 ? t('tracker.start.anotherPlace') : t('tracker.start.choosePlace')}</span>
+                  <Chevron />
+                </button>,
+              )}
+            </ul>
           )}
-          {item(
-            'more',
-            <button type="button" onClick={() => setChoosingPlace(true)} className={moreRow}>
-              <span className="flex-1">{climbed.length > 0 ? t('tracker.start.anotherPlace') : t('tracker.start.choosePlace')}</span>
-              <Chevron />
-            </button>,
-          )}
-        </ul>
+        </>
       )}
 
       {/* The tracker doesn't record GPS, so a run or hike is added afterwards, whichever of Now and
           Done earlier is chosen: only the hint changes */}
       {/* On phones runs and hikes is one tile: the heading and its hint, then its two ways in, pressed
           into it (start-group), so they read as parts of it rather than more choices */}
-      <div className="start-group phone-slab">
-      <div className="start-info">
-        <RowIcon tone="foot">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="14.5" cy="4" r="1.8" />
-            <path d="m6 21 3-5 3 2 1-6-3-1-3 3" />
-            <path d="m13 12 3 3h3.5" />
-            <path d="M10 11 13 8l3 1 1 3" />
-          </svg>
-        </RowIcon>
-        <div className="min-w-0">
-          <Heading className={`${groupHeading} max-sm:mt-0 max-sm:mb-0.5 max-sm:text-[15px] max-sm:tracking-normal max-sm:text-slate-900 max-sm:normal-case max-sm:dark:text-white`}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-sky-700 max-sm:hidden dark:text-sky-400">
-              <circle cx="6" cy="19" r="3" />
-              <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
-              <circle cx="18" cy="5" r="3" />
+      {(shows('run') || shows('hike')) && (
+        <div className="start-group phone-slab">
+        <div className="start-info">
+          <RowIcon tone="foot">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="14.5" cy="4" r="1.8" />
+              <path d="m6 21 3-5 3 2 1-6-3-1-3 3" />
+              <path d="m13 12 3 3h3.5" />
+              <path d="M10 11 13 8l3 1 1 3" />
             </svg>
-            {t('tracker.foot.startHeading')}
-          </Heading>
-          <p className="mb-1 text-[13px] leading-snug text-slate-600 max-sm:mb-0 dark:text-slate-400">
-            {when === 'now' ? t('tracker.foot.startHintNow') : t('tracker.foot.startHintEarlier')}
-          </p>
+          </RowIcon>
+          <div className="min-w-0">
+            <Heading className={`${groupHeading} max-sm:mt-0 max-sm:mb-0.5 max-sm:text-[15px] max-sm:tracking-normal max-sm:text-slate-900 max-sm:normal-case max-sm:dark:text-white`}>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-sky-700 max-sm:hidden dark:text-sky-400">
+                <circle cx="6" cy="19" r="3" />
+                <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+                <circle cx="18" cy="5" r="3" />
+              </svg>
+              {t('tracker.foot.startHeading')}
+            </Heading>
+            <p className="mb-1 text-[13px] leading-snug text-slate-600 max-sm:mb-0 dark:text-slate-400">
+              {when === 'now' ? t('tracker.foot.startHintNow') : t('tracker.foot.startHintEarlier')}
+            </p>
+          </div>
         </div>
-      </div>
-      <ul className="max-sm:mt-3 max-sm:space-y-2">
-        {item(
-          'file',
-          <button type="button" disabled={busy} onClick={() => startFoot('file')} className={subRow}>
-            <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-center gap-x-2 font-semibold">
-                {t('tracker.foot.importFile')}
-                <span className="rounded-full bg-sky-50 px-2 text-[11px] font-semibold text-sky-800 dark:bg-sky-400/10 dark:text-sky-300">
-                  {t('tracker.foot.new')}
+        <ul className="max-sm:mt-3 max-sm:space-y-2">
+          {item(
+            'file',
+            <button type="button" disabled={busy} onClick={() => startFoot('file', footType)} className={subRow}>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-2 font-semibold">
+                  {t('tracker.foot.importFile')}
+                  <span className="rounded-full bg-sky-50 px-2 text-[11px] font-semibold text-sky-800 dark:bg-sky-400/10 dark:text-sky-300">
+                    {t('tracker.foot.new')}
+                  </span>
+                </span>
+                <span className="block text-[13px] text-slate-500 dark:text-slate-400">
+                  {startingFoot === 'file' ? t('tracker.log.starting') : t('tracker.foot.importFileLine')}
                 </span>
               </span>
-              <span className="block text-[13px] text-slate-500 dark:text-slate-400">
-                {startingFoot === 'file' ? t('tracker.log.starting') : t('tracker.foot.importFileLine')}
+              <FootAction how="file" />
+            </button>,
+          )}
+          {item(
+            'hand',
+            <button type="button" disabled={busy} onClick={() => startFoot('hand', footType)} className={subRow}>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{t('tracker.foot.byHand')}</span>
+                <span className="block text-[13px] text-slate-500 dark:text-slate-400">
+                  {startingFoot === 'hand' ? t('tracker.log.starting') : t('tracker.foot.byHandLine')}
+                </span>
               </span>
-            </span>
-            <FootAction how="file" />
-          </button>,
-        )}
-        {item(
-          'hand',
-          <button type="button" disabled={busy} onClick={() => startFoot('hand')} className={subRow}>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold">{t('tracker.foot.byHand')}</span>
-              <span className="block text-[13px] text-slate-500 dark:text-slate-400">
-                {startingFoot === 'hand' ? t('tracker.log.starting') : t('tracker.foot.byHandLine')}
-              </span>
-            </span>
-            <FootAction how="hand" />
-          </button>,
-        )}
-      </ul>
-      </div>
+              <FootAction how="hand" />
+            </button>,
+          )}
+        </ul>
+        </div>
+      )}
 
-      <Heading className={groupHeading}>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M5.7 5.6c3.7 3.2 3.7 9.6 0 12.8M18.3 5.6c-3.7 3.2-3.7 9.6 0 12.8" />
-        </svg>
-        {t('tracker.activity.startHeading')}
-      </Heading>
-      {/* Like a run, another sport is added afterwards, so Now needs a word about it */}
-      {when === 'now' && <p className="text-[13px] leading-snug text-slate-600 dark:text-slate-400">{t('tracker.activity.startHint')}</p>}
-      <OtherActivities disabled={busy} starting={startingActivity} onStart={startActivity} />
+      {/* Another sport's form opens without coming here, so details for one kind never need these */}
+      {!only && (
+        <>
+          <Heading className={groupHeading}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M5.7 5.6c3.7 3.2 3.7 9.6 0 12.8M18.3 5.6c-3.7 3.2-3.7 9.6 0 12.8" />
+            </svg>
+            {t('tracker.activity.startHeading')}
+          </Heading>
+          {/* Like a run, another sport is added afterwards, so Now needs a word about it */}
+          {when === 'now' && <p className="text-[13px] leading-snug text-slate-600 dark:text-slate-400">{t('tracker.activity.startHint')}</p>}
+          <OtherActivities disabled={busy} starting={startingActivity} onStart={startActivity} />
 
-      <Link
-        to="/dashboard/weight"
-        className="start-weight phone-slab mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-slate-100 max-sm:mt-5 max-sm:border text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-      >
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="5" r="3" />
-          <path d="M6.5 8a2 2 0 0 0-1.9 1.5L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.9-2.5L19.4 9.5A2 2 0 0 0 17.5 8Z" />
-        </svg>
-        {t('tracker.start.logWeight')}
-      </Link>
+          <Link
+            to="/dashboard/weight"
+            className="start-weight phone-slab mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-slate-100 max-sm:mt-5 max-sm:border text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="5" r="3" />
+              <path d="M6.5 8a2 2 0 0 0-1.9 1.5L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.9-2.5L19.4 9.5A2 2 0 0 0 17.5 8Z" />
+            </svg>
+            {t('tracker.start.logWeight')}
+          </Link>
+        </>
+      )}
 
       {choosingWorkout && (
         <WorkoutChooser
