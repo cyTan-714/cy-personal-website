@@ -1,13 +1,20 @@
+import type { ActivityParts } from '../../lib/activities'
+import { TRAINED_ICON, activityIcon } from '../../lib/sportIcons'
 import type { SessionType } from '../../lib/tracker'
+import LineIcon from './LineIcon'
 
-type Props = {
+// sport and ownActivity: which one, for another sport
+type Props = Pick<ActivityParts, 'sport' | 'ownActivity'> & {
   type: SessionType
   size: number
 }
 
 // A session's kind as a line icon, in the colour of the text around it: a dumbbell for the gym, a
-// mountain for bouldering, footprints for a run and a pine tree for a hike
-export default function TypeGlyph({ type, size }: Props) {
+// mountain for bouldering, footprints for a run, a pine tree for a hike, another sport's own picture, and
+// a tick for "I trained today"
+export default function TypeGlyph({ type, size, sport, ownActivity }: Props) {
+  if (type === 'activity') return <LineIcon path={activityIcon(sport ?? 'other', ownActivity)} size={size} />
+  if (type === 'trained') return <LineIcon path={TRAINED_ICON} size={size} />
   if (type === 'gym') {
     return (
       <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

@@ -7,6 +7,7 @@ import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
 import ExerciseCard from '../components/tracker/ExerciseCard'
 import ExercisePicker from '../components/tracker/ExercisePicker'
+import ActivityForm from '../components/tracker/activity/ActivityForm'
 import FootFields from '../components/tracker/FootFields'
 import PastWhen from '../components/tracker/PastWhen'
 import PlaceButton from '../components/tracker/PlaceButton'
@@ -25,6 +26,7 @@ import {
   gradesOf,
   toEditRequest,
   toPendingPlace,
+  withActivity,
   withFoot,
   type PendingClimb,
   type PendingExercise,
@@ -221,7 +223,13 @@ export default function SessionEdit() {
         </div>
       )}
 
-      {!session.foot && (
+      {session.activity && (
+        <div className="max-w-2xl">
+          <ActivityForm activity={session.activity} onChange={(activity) => update(withActivity(session, activity, Date.now()))} />
+        </div>
+      )}
+
+      {!session.foot && !session.activity && (
         <PastWhen
           past={session.past}
           startedAt={session.startedAt}
@@ -236,7 +244,7 @@ export default function SessionEdit() {
 
       {!editingTimes && (
         <>
-          {session.foot ? null : bouldering ? (
+          {session.foot || session.activity ? null : bouldering ? (
             <>
               <PlaceButton place={session.place} system={system} onClick={() => setChangingPlace(true)} />
               <dl className="grid max-w-2xl grid-cols-3 gap-2">

@@ -6,6 +6,7 @@ import { accentButton, rowIconButton, secondaryButton } from '../components/butt
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
 import ElevationProfile from '../components/tracker/ElevationProfile'
+import GameList from '../components/tracker/activity/GameList'
 import ProblemList from '../components/tracker/ProblemList'
 import RouteMapCard from '../components/tracker/RouteMapCard'
 import SessionKudos from '../components/tracker/SessionKudos'
@@ -14,6 +15,8 @@ import SplitsTable from '../components/tracker/SplitsTable'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSessionRoute } from '../hooks/useSessionRoute'
+import { useStartSession } from '../hooks/useStartSession'
+import { activityLine, activityStats } from '../lib/activityStats'
 import { exerciseName } from '../lib/builtInNames'
 import { ApiError } from '../lib/api'
 import {
@@ -32,12 +35,16 @@ import {
   getSession,
   gradeLabel,
   isOnFoot,
+  kindName,
   minutesBetween,
-  onFootGain,
-  onFootValue,
+  sportRecordGain,
+  sportRecordValue,
+  sportRecords,
   placeName,
   secondsBetween,
   setSessionVisibility,
+  localDay,
+  sessionTitle,
   type SessionDetail as Session,
   type SessionRecord,
   type Visibility,
@@ -73,6 +80,7 @@ export default function SessionDetail() {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const { startActivity, startingActivity } = useStartSession() // Add details on an "I trained today"
   usePageMeta({ title: session?.title ?? t('tracker.session.title') })
   // A run's or hike's route (map, elevation and splits), once the session says it has one
   const { state: route, retry: retryRoute } = useSessionRoute(sessionId, Boolean(session?.hasRoute) && isOnFoot(session?.type ?? 'gym'))
@@ -191,11 +199,14 @@ export default function SessionDetail() {
 
   const bouldering = session.type === 'bouldering'
   const onFoot = isOnFoot(session.type)
+  const activity = session.type === 'activity'
+  const trained = session.type === 'trained' // "I trained today": no details, so Add details instead of Edit
   const seconds = session.endedAt ? secondsBetween(session.startedAt, session.endedAt) : 0
-  const footRecords = session.onFootRecords ?? []
+  const sportOnes = sportRecords(session) // a run's, hike's, swim's or ride's
   const system = session.gradeSystem ?? 'bumpDots'
-  const title = bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : session.title
+  const title = bouldering && session.place ? t('tracker.bouldering.titleAt', { title: session.title, place: placeName(session.place) }) : sessionTitle(session)
   const length = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : t('tracker.log.noLength')
+  const kind = kindName(session)
   const climbs = session.climbs.map((climb, index) => ({ ...climb, id: String(index), note: climb.note ?? '' }))
 
   return (
@@ -204,10 +215,10 @@ export default function SessionDetail() {
       {back}
 
       <header className="max-w-2xl">
-        <p className={eyebrow}>{onFoot ? t(session.type === 'run' ? 'tracker.foot.run' : 'tracker.foot.hike') : bouldering ? t('tracker.log.bouldering') : t('tracker.log.gym')}</p>
+        <p className={eyebrow}>{kind}</p>
         <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-tight text-slate-900 md:text-4xl dark:text-white">{title}</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
-          {dayLabel(session.startedAt)} · {formatTime(session.startedAt)} · {length}
+          {trained ? dayLabel(session.startedAt) : `${dayLabel(session.startedAt)} · ${formatTime(session.startedAt)} · ${length}`}
         </p>
         <Link to={`/dashboard/sessions/${session.id}/share`} className={`${secondaryButton} mt-4`}>
           <ShareIcon />
@@ -230,7 +241,20 @@ export default function SessionDetail() {
         </div>
       )}
 
-      {onFoot ? (
+      {trained ? null : activity ? (
+        <div className="max-w-2xl">
+          <dl className="grid grid-cols-3 gap-3">
+            {activityStats(t, session).map((stat) => (
+              <div key={stat.label} className={statBox}>
+                <dt className={statLabel}>{stat.label}</dt>
+                <dd className={`${statValue} whitespace-nowrap max-sm:text-lg`}>{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {activityLine(t, session) && <p className="mt-3 text-slate-900 dark:text-white">{activityLine(t, session)}</p>}
+          {session.details?.games && session.details.games.length > 0 && <GameList games={session.details.games} />}
+        </div>
+      ) : onFoot ? (
         <dl className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
           <div className={statBox}>
             <dt className={statLabel}>{t('tracker.foot.distanceKm')}</dt>
@@ -306,13 +330,13 @@ export default function SessionDetail() {
         </ul>
       )}
 
-      {footRecords.length > 0 && (
+      {sportOnes.length > 0 && (
         <ul className="max-w-2xl space-y-3">
-          {footRecords.map((record) => (
+          {sportOnes.map((record) => (
             <li key={record.kind} className={recordCard}>
               <p className="font-medium text-slate-900 dark:text-white">{t(`tracker.foot.records.${record.kind}`)}</p>
-              <p className="mt-1 font-display text-3xl font-semibold text-slate-900 tabular-nums dark:text-white">{onFootValue(record.kind, record.value)}</p>
-              <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">{onFootGain(t, record)}</p>
+              <p className="mt-1 font-display text-3xl font-semibold text-slate-900 tabular-nums dark:text-white">{sportRecordValue(record.kind, record.value)}</p>
+              <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">{sportRecordGain(t, record)}</p>
             </li>
           ))}
         </ul>
@@ -329,7 +353,7 @@ export default function SessionDetail() {
         </>
       )}
 
-      {onFoot ? null : bouldering ? (
+      {onFoot || activity || trained ? null : bouldering ? (
         <section aria-labelledby="problems-title" className="max-w-2xl">
           <h2 id="problems-title" className={sectionTitle}>
             {t('tracker.session.problems', { count: climbs.length })}
@@ -481,9 +505,28 @@ export default function SessionDetail() {
       </section>
 
       <div className="flex max-w-2xl flex-wrap items-center gap-3 border-t border-slate-200 pt-6 dark:border-slate-800">
-        <Link to={`/dashboard/sessions/${session.id}/edit`} className={secondaryButton}>
-          {t('tracker.session.edit')}
-        </Link>
+        {trained && session.trainedAs === 'activity' ? (
+          // A sport's form opens straight away; the others have one more choice on the log page
+          <button
+            type="button"
+            disabled={startingActivity !== null}
+            onClick={() => startActivity(session.sport ?? 'other', session.ownActivity ?? null, localDay(new Date(session.startedAt)))}
+            className={secondaryButton}
+          >
+            {startingActivity ? t('tracker.log.starting') : t('tracker.start.trained.addDetails')}
+          </button>
+        ) : trained ? (
+          <Link
+            to={`/dashboard/log?day=${localDay(new Date(session.startedAt))}${session.trainedAs ? `&kind=${session.trainedAs}` : ''}`}
+            className={secondaryButton}
+          >
+            {t('tracker.start.trained.addDetails')}
+          </Link>
+        ) : (
+          <Link to={`/dashboard/sessions/${session.id}/edit`} className={secondaryButton}>
+            {t('tracker.session.edit')}
+          </Link>
+        )}
         {confirmDelete ? (
           <div className="w-full rounded-xl bg-red-50 p-4 dark:bg-red-950/40">
             <p className="text-sm text-slate-900 dark:text-white">{t('tracker.session.deleteConfirm')}</p>

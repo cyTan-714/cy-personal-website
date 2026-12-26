@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import i18n from '../i18n'
+import { SPORTS, gamesWon, type ActivityDetails, type ActivityParts, type Effort, type OwnActivity, type Sport } from './activities'
 import { apiFetch } from './api'
 import { starterName } from './builtInNames'
 import { parseDay } from './stats'
@@ -285,6 +286,12 @@ export type SaveSession = {
   distanceM?: number | null
   elevationGainM?: number | null
   route?: RoutePoint[] | null
+  // Another sport's: which one, the activity of your own when it's "other", how hard it was and the
+  // sport's own details. A swim's or ride's distance and climb use the two above.
+  sport?: Sport
+  ownActivityId?: number | null
+  effort?: Effort | null
+  details?: ActivityDetails | null
 }
 
 // One point of a route, the way the API takes it: [latitude, longitude, height in metres, seconds since
@@ -303,6 +310,17 @@ export type OnFootRecord = {
   previous: number
 }
 
+// A swim or ride record, in metres: the longest of each. The first one isn't a record here either.
+export type ActivityRecordKind = 'longestSwim' | 'longestRide'
+export type ActivityRecord = {
+  kind: ActivityRecordKind
+  value: number
+  previous: number
+}
+
+// The records that aren't a set or a grade: a run's, a hike's, a swim's or a ride's
+export type SportRecord = OnFootRecord | ActivityRecord
+
 // An exercise where the session beat your best from earlier sessions
 export type SessionRecord = {
   exerciseId: number
@@ -315,7 +333,7 @@ export type SessionRecord = {
 
 // The parts of a saved session this site uses (the API sends more). For bouldering,
 // climbRecord is set when the hardest send beat everything you'd sent before ("First 7 dots").
-export type SavedSession = {
+export type SavedSession = ActivityParts & {
   id: number
   type: SessionType
   title: string
@@ -337,10 +355,11 @@ export type SavedSession = {
   elevationGainM?: number | null
   hasRoute?: boolean
   onFootRecords?: OnFootRecord[]
+  activityRecords?: ActivityRecord[] // a swim's or ride's; missing from an API from before Part 127
 }
 
 // A session in a list: its totals, without the sets or problems
-export type SessionListItem = {
+export type SessionListItem = ActivityParts & {
   id: number
   type: SessionType
   title: string
@@ -403,7 +422,7 @@ export type SessionDetail = SavedSession & {
 
 // What the site sends to change a saved session: the same as saving it, without the parts
 // that can't change (the clientId, the workout and the type)
-export type EditSession = Omit<SaveSession, 'clientId' | 'type' | 'workoutId'>
+export type EditSession = Omit<SaveSession, 'clientId' | 'type' | 'workoutId' | 'sport'>
 
 // For a session added afterwards, `before` is its start time, so "last time" means the
 // last session before it
@@ -417,14 +436,20 @@ export const saveSession = (session: SaveSession) =>
 // Your sessions, newest first, 20 at a time: all of them, or only one kind. For the next
 // page, pass the last one you have: the API carries on from its start time, and its id settles two
 // that started at the same moment.
-export function getSessions(type: SessionType | null = null, last?: { startedAt: string; id: number }) {
+export function getSessions(kind: SessionKind | null = null, last?: { startedAt: string; id: number }) {
   const query = new URLSearchParams({ limit: '20' })
-  if (type) query.set('type', type)
+  if (kind) query.set(isSport(kind) ? 'sport' : 'type', kind)
   if (last) {
     query.set('before', last.startedAt)
     query.set('beforeId', String(last.id))
   }
   return apiFetch<SessionListItem[]>(`/api/sessions?${query}`)
+}
+
+// The kinds of session you've logged, the most logged first
+export async function getSessionKinds(): Promise<SessionKind[]> {
+  const kinds = await apiFetch<{ type: SessionType; sport: Sport | null; count: number }[]>('/api/sessions/kinds')
+  return kinds.map(({ type, sport }) => (type === 'activity' ? (sport ?? 'other') : type))
 }
 
 export const getSession = (id: number) => apiFetch<SessionDetail>(`/api/sessions/${id}`)
@@ -480,6 +505,18 @@ export const updateSession = (id: number, session: EditSession) =>
 export const setSessionVisibility = (id: number, visibility: Visibility) =>
   apiFetch<void>(`/api/sessions/${id}/visibility`, { method: 'PUT', body: { visibility } })
 
+// What you say you did with "I trained today": the kind of session, which sport when it's another sport,
+// and which of your own activities. Null is something you'd rather not name.
+export type TrainedAs = { type: Exclude<SessionType, 'trained'>; sport: Sport | null; ownActivity: OwnActivity | null } | null
+
+// "I trained today": what you did, with no details. Without a day it's today; clientId works as for any
+// session, so sent twice it's saved once. The API refuses (409, with the sessionId) a day that has a session.
+export const saveTrained = (clientId: string, as: TrainedAs, date?: string) =>
+  apiFetch<SessionDetail>('/api/sessions/trained', {
+    method: 'POST',
+    body: { clientId, date, activity: as && { type: as.type, sport: as.sport, ownActivityId: as.ownActivity?.id } },
+  })
+
 export const deleteSession = (id: number) => apiFetch<void>(`/api/sessions/${id}`, { method: 'DELETE' })
 
 export const addComment = (sessionId: number, text: string) =>
@@ -488,8 +525,36 @@ export const addComment = (sessionId: number, text: string) =>
 export const deleteComment = (sessionId: number, commentId: number) =>
   apiFetch<void>(`/api/sessions/${sessionId}/comments/${commentId}`, { method: 'DELETE' })
 
+// What a saved session was: its type, or for an "I trained today" what you said you did
+export function sessionKind(session: { type: SessionType; trainedAs?: SessionType | null }): SessionType {
+  return session.trainedAs ?? session.type
+}
+
+// A kind of session in the reader's language: "Gym", "Run", "Badminton", or your own activity's name
+export function kindName(kind: { type: SessionType; sport?: Sport | null; ownActivity?: OwnActivity | null }) {
+  switch (kind.type) {
+    case 'gym':
+      return i18n.t('tracker.log.gym')
+    case 'bouldering':
+      return i18n.t('tracker.log.bouldering')
+    case 'run':
+      return i18n.t('tracker.foot.run')
+    case 'hike':
+      return i18n.t('tracker.foot.hike')
+    case 'activity':
+      return kind.ownActivity?.name ?? i18n.t(`tracker.activity.names.${kind.sport ?? 'other'}`)
+    case 'trained':
+      return i18n.t('tracker.activity.trained')
+  }
+}
+
+// A saved session's title. An "I trained today" has none of its own, so it's called what you did.
+export function sessionTitle(session: Pick<ActivityParts, 'sport' | 'ownActivity' | 'trainedAs'> & { type: SessionType; title: string }) {
+  return session.type === 'trained' ? kindName({ ...session, type: sessionKind(session) }) : session.title
+}
+
 // The parts of a saved session's line under its title in a list, shown with " · " between them:
-// "Today", "52 min", "Public" for the gym, a run or a hike; "Wed, Dec 2", "BUMP Bouldering · Jaya One",
+// "Today", "52 min", "Public" for the gym, a run, a hike or another sport; "Wed, Dec 2", "BUMP Bouldering · Jaya One",
 // "Public summary" for bouldering
 export function sessionMeta(session: SessionListItem) {
   const parts = [dayLabel(session.startedAt)]
@@ -500,10 +565,12 @@ export function sessionMeta(session: SessionListItem) {
 }
 
 // A saved session's number for the right of its row: "4.7 t" lifted (or "9 sets" without weights),
-// "12 sends", or "5.0 km"
+// "12 sends", "5.0 km", or another sport's own ("2 of 3 won")
 export function sessionNumber(session: SessionListItem) {
   if (session.type === 'bouldering') return i18n.t('tracker.bouldering.sendCount', { count: session.sends })
   if (isOnFoot(session.type)) return formatDistance(session.distanceM ?? 0)
+  if (session.type === 'activity') return activityNumber(session)
+  if (session.type === 'trained') return ''
   return session.volumeKg > 0 ? formatVolume(session.volumeKg) : i18n.t('tracker.log.setCount', { count: session.setsDone })
 }
 
@@ -559,8 +626,16 @@ export function formatTime(isoDateTime: string) {
 
 // ----- Bouldering -----
 
-export const SESSION_TYPES = ['gym', 'bouldering', 'run', 'hike'] as const
+// activity: another sport, with its own word for which (lib/activities). trained: "I trained today", with
+// no details.
+export const SESSION_TYPES = ['gym', 'bouldering', 'run', 'hike', 'activity', 'trained'] as const
 export type SessionType = (typeof SESSION_TYPES)[number]
+
+// A kind of session as History lists them: a type, or for "activity", which sport ("other" is all the
+// activities of your own together)
+export type SessionKind = Exclude<SessionType, 'activity'> | Sport
+
+export const isSport = (kind: SessionKind): kind is Sport => (SPORTS as readonly string[]).includes(kind)
 
 // How a place grades its problems: BUMP's dots, the V-scale or the Font scale
 export const GRADE_SYSTEMS = ['bumpDots', 'v', 'font'] as const
@@ -718,28 +793,70 @@ export function secondsBetween(startIso: string, endIso: string) {
   return Math.max(0, Math.round((Date.parse(endIso) - Date.parse(startIso)) / 1000))
 }
 
-const FASTEST_KINDS: readonly OnFootKind[] = ['fastest1k', 'fastest5k', 'fastest10k']
+const FASTEST_KINDS: readonly SportRecord['kind'][] = ['fastest1k', 'fastest5k', 'fastest10k']
 
-// A record's own number: "24:00" for a fastest 5K, "12.40 km" for the longest run, "412 m" for a climb
-export function onFootValue(kind: OnFootKind, value: number) {
+// The run, hike, swim and ride records a session set
+export function sportRecords(session: { onFootRecords?: OnFootRecord[]; activityRecords?: ActivityRecord[] }): SportRecord[] {
+  return [...(session.onFootRecords ?? []), ...(session.activityRecords ?? [])]
+}
+
+// A record's own number: "24:00" for a fastest 5K, "12.40 km" for the longest run, "412 m" for a climb,
+// "1,500 m" for the longest swim
+export function sportRecordValue(kind: SportRecord['kind'], value: number) {
   if (FASTEST_KINDS.includes(kind)) return formatClock(value)
-  if (kind === 'biggestClimb') return formatMetres(value)
+  if (kind === 'biggestClimb' || kind === 'longestSwim') return formatMetres(value)
   return formatDistance(value, 2)
 }
 
 // What it beat by: "1:00 faster than your best", "+0.40 km on your longest", "+12 m on your biggest"
-export function onFootGain(t: TFunction, record: OnFootRecord) {
-  if (FASTEST_KINDS.includes(record.kind)) return t('tracker.foot.records.faster', { time: formatClock(record.previous - record.value) })
-  if (record.kind === 'biggestClimb') return t('tracker.foot.records.higher', { value: formatMetres(record.value - record.previous) })
-  return t('tracker.foot.records.further', { value: formatDistance(record.value - record.previous, 2) })
+export function sportRecordGain(t: TFunction, { kind, value, previous }: SportRecord) {
+  if (FASTEST_KINDS.includes(kind)) return t('tracker.foot.records.faster', { time: formatClock(previous - value) })
+  const gain = sportRecordValue(kind, value - previous)
+  return t(kind === 'biggestClimb' ? 'tracker.foot.records.higher' : 'tracker.foot.records.further', { value: gain })
 }
 
-// Every personal record on the dashboard, newest first: the gym and bouldering ones, and the run and
-// hike ones, which the API sends in a list of their own (so a version of the site from before runs
-// never met a kind it didn't know)
-export function allRecords(dashboard: Pick<Dashboard, 'records' | 'onFootRecords'>): PersonalRecord[] {
-  const onFoot = (dashboard.onFootRecords ?? []).map((record) => ({ ...record, type: 'onFoot' as const }))
-  return [...dashboard.records, ...onFoot].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+// Every personal record on the dashboard, newest first: the gym and bouldering ones, the run and hike
+// ones, and the swim and ride ones. The API sends the last two in lists of their own (so an older
+// version of the site never met a kind it didn't know).
+export function allRecords(dashboard: Pick<Dashboard, 'records' | 'onFootRecords' | 'activityRecords'>): PersonalRecord[] {
+  const sports = [...(dashboard.onFootRecords ?? []), ...(dashboard.activityRecords ?? [])].map((record) => ({ ...record, type: 'sport' as const }))
+  return [...dashboard.records, ...sports].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+}
+
+// ----- Other sports -----
+
+// A swim's distance, in metres like a pool: "1,000 m". Everything else longer is in kilometres.
+export function sportDistance(sport: Sport | null | undefined, metres: number) {
+  return sport === 'swimming' ? formatMetres(metres) : formatDistance(metres)
+}
+
+// How long 100 m took on average, the way swimmers say it: "2:15". Null without a distance or a time.
+export function formatPace100(distanceM: number | null | undefined, seconds: number) {
+  if (!distanceM || !(distanceM > 0) || !(seconds > 0)) return null
+  return formatClock(Math.round(seconds / (distanceM / 100)))
+}
+
+// "24.6 km/h" on average. Null without a distance or a time.
+export function formatSpeed(distanceM: number | null | undefined, seconds: number) {
+  if (!distanceM || !(distanceM > 0) || !(seconds > 0)) return null
+  const value = (distanceM / 1000 / (seconds / 3600)).toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  return i18n.t('tracker.activity.speed', { value })
+}
+
+// What a session of another sport comes down to: "2 of 3 won", "1,000 m", "8 rounds" or "24.6 km".
+// Null when there's nothing but its length (yoga, or games and laps you didn't count).
+export function activityHeadline(session: ActivityParts & { distanceM?: number | null }) {
+  const games = session.details?.games
+  if (games && games.length > 0) return i18n.t('tracker.activity.wonOf', { won: gamesWon(games), count: games.length })
+  if (session.details?.rounds) return i18n.t('tracker.activity.roundCount', { count: session.details.rounds })
+  return session.distanceM ? sportDistance(session.sport, session.distanceM) : null
+}
+
+// Its number for the right of a row in a list: that, or else how long it was
+function activityNumber(session: SessionListItem) {
+  const headline = activityHeadline(session)
+  if (headline) return headline
+  return session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : ''
 }
 
 // ----- Body weight -----
@@ -914,7 +1031,7 @@ export type PersonalRecord = { sessionId: number; startedAt: string } & (
       grade: string
       previousBest: string
     }
-  | ({ type: 'onFoot' } & OnFootRecord)
+  | ({ type: 'sport' } & SportRecord)
 )
 
 // Everything the dashboard shows, from GET /api/dashboard. Days are Malaysian days.
@@ -928,11 +1045,16 @@ export type Dashboard = {
   records: PersonalRecord[]
   // Your latest run and hike records, newest first (see allRecords). Missing from an older API.
   onFootRecords?: ({ sessionId: number; startedAt: string } & OnFootRecord)[]
+  // The same for swims and rides
+  activityRecords?: ({ sessionId: number; startedAt: string } & ActivityRecord)[]
   recentSessions: SessionListItem[]
   // Whether Home shows the welcome card (no sessions yet, and not closed), and whether the first-time
   // setup was saved. An API from before them leaves both out, which reads as no card.
   showWelcome?: boolean
   setUp?: boolean
+  // The date of the newest "What's new" you've seen (lib/whatsNew): null for none yet, missing from an
+  // older API
+  whatsNewSeenOn?: string | null
 }
 
 export const getDashboard = () => apiFetch<Dashboard>('/api/dashboard')

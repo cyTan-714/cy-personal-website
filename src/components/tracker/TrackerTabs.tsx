@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { resumePath, type PendingSession } from '../../lib/pendingSession'
+import { pendingTitle, resumePath, type PendingSession } from '../../lib/pendingSession'
 import { TAB_PATHS, TRACKER_TABS, type TrackerTab } from '../../lib/trackerRoutes'
 import TypeGlyph from './TypeGlyph'
 
@@ -56,7 +56,7 @@ function MoreIcon({ size }: { size: number }) {
 
 // A plus to start a session; while one is in progress, its kind's icon (see TypeGlyph)
 function LogIcon({ size, pending }: { size: number; pending: PendingSession | null }) {
-  if (pending) return <TypeGlyph type={pending.type} size={size} />
+  if (pending) return <TypeGlyph type={pending.type} sport={pending.activity?.sport} ownActivity={pending.activity?.own} size={size} />
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
       <path d="M5 12h14" />
@@ -122,7 +122,7 @@ export function TabBar({ active, pending, onStart }: Props) {
                   )}
                 </span>
                 {label}
-                {pending && <span className="sr-only">{t('tracker.tabs.resumeHint', { title: pending.title })}</span>}
+                {pending && <span className="sr-only">{t('tracker.tabs.resumeHint', { title: pendingTitle(pending) })}</span>}
               </>
             )
             return (
@@ -184,7 +184,7 @@ export function TabRow({ active, pending, onStart }: Props) {
               {tab === 'log' && pending && (
                 <>
                   <span aria-hidden="true" className="size-2 rounded-full bg-accent-500 dark:bg-accent-400" />
-                  <span className="sr-only">{t('tracker.tabs.resumeHint', { title: pending.title })}</span>
+                  <span className="sr-only">{t('tracker.tabs.resumeHint', { title: pendingTitle(pending) })}</span>
                 </>
               )}
             </>

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { sessionMeta, sessionNumber, type SessionListItem } from '../../lib/tracker'
+import { sessionKind, sessionMeta, sessionNumber, sessionTitle, type SessionListItem } from '../../lib/tracker'
 import RouteOutline from './RouteOutline'
 import SessionTypeIcon from './SessionTypeIcon'
 import { recordBadge } from './trackerStyles'
@@ -9,8 +9,7 @@ type Props = {
   session: SessionListItem
 }
 
-// One saved session in a list, linking to its page: a dumbbell for the gym or a mountain for
-// bouldering, the title with the day, length or place and who can see it under it, a PR badge when it
+// One saved session in a list, linking to its page: its kind's icon (SessionTypeIcon), the title with the day, length or place and who can see it under it, a PR badge when it
 // set a personal record, a run's or hike's route as a small picture, and the session's number on the
 // right (weight lifted, sends, or distance). History and Home's recent sessions share it.
 // In the dark phone look (Part 94) the number is in the accent, glowing.
@@ -20,10 +19,10 @@ export default function SessionRow({ session }: Props) {
 
   return (
     <Link to={`/dashboard/sessions/${session.id}`} className="group flex min-h-15 items-center gap-3 py-2.5">
-      <SessionTypeIcon type={session.type} className="size-9" />
+      <SessionTypeIcon type={sessionKind(session)} sport={session.sport} ownActivity={session.ownActivity} className="size-9" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
-          {session.title}
+          {sessionTitle(session)}
         </span>
         {/* Allowed two lines, so a long place name doesn't hide who can see it. The day and who can
             see it stay in one piece (nowrap), so the line never breaks inside "Public summary"; a

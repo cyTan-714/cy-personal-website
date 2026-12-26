@@ -7,6 +7,7 @@ import { formError } from '../components/formStyles'
 import MemberAvatar from '../components/publicTracker/MemberAvatar'
 import AvatarSheet from '../components/tracker/AvatarSheet'
 import InstallSheet from '../components/tracker/InstallSheet'
+import WhatsNew from '../components/tracker/WhatsNew'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { apiFetch } from '../lib/api'
 import { phonePlatform } from '../lib/install'
@@ -154,6 +155,7 @@ export default function More() {
   const [error, setError] = useState<string | null>(null)
   const [choosingAvatar, setChoosingAvatar] = useState(false)
   const [installing, setInstalling] = useState(false)
+  const [readingNews, setReadingNews] = useState(false)
   // Install the app shows on an iPhone or Android phone, until the site runs as the installed app. Only
   // approved members get this far (RequireAuth), so nobody else is offered it.
   const platform = phonePlatform()
@@ -254,6 +256,17 @@ export default function More() {
         <Icon tone="#0ea5e9">
           <circle cx="12" cy="12" r="10" />
           <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z" />
+        </Icon>
+      ),
+    },
+    {
+      // The same pop-up Home shows once, with the earlier updates under it
+      onClick: () => setReadingNews(true),
+      title: t('tracker.news.title'),
+      text: t('tracker.more.newsText'),
+      icon: (
+        <Icon tone="#ec4899">
+          <path d="M12 3c.5 5.2 3.8 8.5 9 9-5.2.5-8.5 3.8-9 9-.5-5.2-3.8-8.5-9-9 5.2-.5 8.5-3.8 9-9Z" />
         </Icon>
       ),
     },
@@ -459,6 +472,7 @@ export default function More() {
       </nav>
 
       {choosingAvatar && <AvatarSheet onClose={() => setChoosingAvatar(false)} />}
+      {readingNews && <WhatsNew history onClose={() => setReadingNews(false)} />}
       {installing && platform && <InstallSheet platform={platform} onClose={() => setInstalling(false)} />}
     </div>
   )

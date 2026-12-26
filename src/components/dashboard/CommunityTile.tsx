@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { type FeedItem } from '../../lib/feed'
 import { authorPage } from '../../lib/publicTracker'
-import { formatDay, placeName, sessionNumber } from '../../lib/tracker'
+import { formatDay, placeName, sessionNumber, sessionTitle } from '../../lib/tracker'
 import MemberAvatar from '../publicTracker/MemberAvatar'
 import DashTile from './DashTile'
 
@@ -44,7 +44,7 @@ function CommunityRow({ item }: { item: FeedItem }) {
             <span className="font-semibold text-slate-900 dark:text-white">{name}</span>
           )}
           {' · '}
-          {session.title}
+          {sessionTitle(session)}
         </p>
         <p className="truncate text-[13px] text-slate-500 dark:text-slate-400">{meta.join(' · ')}</p>
       </div>
@@ -87,7 +87,7 @@ function CommunityCard({ item }: { item: FeedItem }) {
       </div>
       <p className="phone-glow-text desk-big my-2.5 truncate font-display text-[1.6rem] leading-tight font-bold text-accent-700 dark:text-accent-300">{sessionNumber(session)}</p>
       <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-[13px] font-semibold text-slate-500 dark:text-slate-400">{session.title}</span>
+        <span className="min-w-0 truncate text-[13px] font-semibold text-slate-500 dark:text-slate-400">{sessionTitle(session)}</span>
         {kudos > 0 && (
           <span className="desk-inset inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-accent-700 dark:text-accent-300">
             <ThumbIcon />

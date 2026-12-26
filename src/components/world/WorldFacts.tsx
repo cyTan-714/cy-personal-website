@@ -124,7 +124,8 @@ function Waiting({ note, onRetry }: { note: string; onRetry?: () => void }) {
   )
 }
 
-// The big number for the last session: kilometres for a run or hike, tonnes lifted, or sends
+// The big number for the last session: kilometres for a run, a hike or a ride, tonnes lifted, sends,
+// or how long another sport was
 function LastShared({ last }: { last: LastSession }) {
   const { t, i18n } = useTranslation()
   const one = (value: number) => value.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -133,7 +134,15 @@ function LastShared({ last }: { last: LastSession }) {
       ? t('world.tonnes', { value: one(last.volumeKg / 1000) })
       : last.type === 'bouldering'
         ? t('world.sends', { count: last.sends })
-        : t('world.km', { value: one(last.distanceM / 1000) })
+        : last.distanceM > 0 || last.type === 'run' || last.type === 'hike'
+          ? t('world.km', { value: one(last.distanceM / 1000) })
+          : last.minutes
+            ? last.minutes < 60
+              ? t('tracker.duration.minutes', { minutes: last.minutes })
+              : last.minutes % 60 === 0
+                ? t('tracker.duration.hours', { hours: last.minutes / 60 })
+                : t('tracker.duration.hoursMinutes', { hours: Math.floor(last.minutes / 60), minutes: last.minutes % 60 })
+            : t('tracker.activity.trained')
   const when =
     last.daysAgo === 0 ? t('home.training.today') : last.daysAgo === 1 ? t('home.training.yesterday') : t('home.training.daysAgo', { count: last.daysAgo })
   return (

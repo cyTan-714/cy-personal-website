@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { Link } from 'react-router'
-import { counts, resumePath, type PendingSession } from '../../lib/pendingSession'
+import { counts, pendingTitle, resumePath, type PendingSession } from '../../lib/pendingSession'
 import { formatClock } from '../../lib/tracker'
 
 type Props = {
@@ -52,7 +52,7 @@ export default function ResumeBar({ session }: Props) {
       <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent-400 dark:bg-accent-600" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold">
-          {session.title}
+          {pendingTitle(session)}
           {clock && <span className="tabular-nums"> · {clock}</span>}
         </span>
         <span className="block truncate text-xs text-slate-300 dark:text-slate-600">{progressOf(t, session)}</span>

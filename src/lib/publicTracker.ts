@@ -7,6 +7,7 @@ import {
   type GradePyramid,
   type GradeSystem,
   type HoldColour,
+  type ActivityRecord,
   type OnFootRecord,
   type SessionListItem,
   type SessionRecord,
@@ -70,6 +71,7 @@ export type PublicSession = SessionListItem & {
   kudosCount?: number
   gaveKudos?: boolean
   onFootRecords?: OnFootRecord[]
+  activityRecords?: ActivityRecord[] // a swim's or ride's, the same way
 }
 
 // A page of sessions, newest first. hasMore: there are older ones to load.

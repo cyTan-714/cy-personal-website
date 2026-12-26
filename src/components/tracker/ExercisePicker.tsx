@@ -16,6 +16,19 @@ type Props = {
   onClose: () => void
 }
 
+// The dashed row that adds an exercise of your own
+const addOwnRow =
+  'flex min-h-12 w-full items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 text-left text-sm font-semibold text-accent-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-accent-400 dark:hover:bg-slate-800'
+
+function AddIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </svg>
+  )
+}
+
 type Filter = 'all' | 'yours' | Muscle
 
 // An exercise's names to search, lower case: a built-in one is found by its English name too
@@ -23,7 +36,8 @@ type Filter = 'all' | 'yours' | Muscle
 const names = (exercise: Exercise) => [exerciseName(exercise.id, exercise.name), exercise.name].map((name) => name.toLowerCase())
 
 // Picks exercises to add to a workout: search, filter by muscle group, tick some, add them.
-// When what you type isn't in the list, you can add it as your own exercise.
+// When what you type isn't in the list, you can add it as your own exercise. Before you type anything, a
+// row at the top of the list offers the same.
 export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, onAdd, onCreated, onClose }: Props) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
@@ -135,6 +149,13 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
         </p>
       )}
 
+      {typed === '' && (
+        <button type="button" onClick={() => setNewName('')} className={addOwnRow}>
+          <AddIcon />
+          {t('tracker.picker.addYours')}
+        </button>
+      )}
+
       <ul aria-label={t('tracker.picker.list')} className="divide-y divide-slate-200 dark:divide-slate-800">
         {matches.map((exercise) => {
           const added = alreadyIn.includes(exercise.id)
@@ -184,12 +205,9 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
         <button
           type="button"
           onClick={() => setNewName(typed)}
-          className="mt-2 flex min-h-12 w-full items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 text-left text-sm font-semibold text-accent-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-accent-400 dark:hover:bg-slate-800"
+          className={`${addOwnRow} mt-2`}
         >
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <path d="M5 12h14" />
-            <path d="M12 5v14" />
-          </svg>
+          <AddIcon />
           {t('tracker.picker.addOwn', { name: typed })}
         </button>
       )}

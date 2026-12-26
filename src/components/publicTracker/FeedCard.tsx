@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { authorPage, describeSetValues, shownInFull, type PublicSession, type SessionAuthor, type Viewer } from '../../lib/publicTracker'
+import { activityLine, activityStats } from '../../lib/activityStats'
 import { exerciseName } from '../../lib/builtInNames'
 import {
   formatDay,
@@ -13,9 +14,12 @@ import {
   gradeLabel,
   isOnFoot,
   minutesBetween,
-  onFootValue,
+  sportRecordValue,
+  sportRecords,
   placeName,
   secondsBetween,
+  sessionKind,
+  sessionTitle,
 } from '../../lib/tracker'
 import { tile } from '../layoutStyles'
 import RouteOutline from '../tracker/RouteOutline'
@@ -110,20 +114,21 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
   const { t } = useTranslation()
   const gym = session.type === 'gym'
   const onFoot = isOnFoot(session.type)
+  const activity = session.type === 'activity'
   const full = shownInFull(session.visibility, viewer)
-  const footRecords = full && onFoot ? (session.onFootRecords ?? []) : []
+  const sportOnes = full ? sportRecords(session) : [] // a run's, hike's, swim's or ride's
   const seconds = session.endedAt ? secondsBetween(session.startedAt, session.endedAt) : 0
   const system = session.gradeSystem ?? 'bumpDots'
   const recordIds = new Set(session.records.map((record) => record.exerciseId))
   const duration = session.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : null
   const place = showPlace ? session.place : null
-  const newPr = full && ((gym && session.records.length > 0) || footRecords.length > 0)
+  const newPr = full && ((gym && session.records.length > 0) || sportOnes.length > 0)
   const firstGrade = full ? session.climbRecord : null
   const label = session.visibility !== 'public'
   const outline = full && onFoot ? (session.routeOutline ?? []) : []
   const [open, setOpen] = useState(false)
   // Only a card with more than its totals to show gets the button: a run with no route or records doesn't
-  const expandable = full && (gym || session.type === 'bouldering' || outline.length > 0 || footRecords.length > 0)
+  const expandable = full && (gym || session.type === 'bouldering' || outline.length > 0 || sportOnes.length > 0)
   const details = full && (open || !expandable)
 
   return (
@@ -132,9 +137,9 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
       {/* The badges sit under the title on a phone, so the date and place keep the width, and on the
           right from sm up */}
       <div className="session-head grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <SessionTypeIcon type={session.type} className="session-icon size-11" />
+        <SessionTypeIcon type={sessionKind(session)} sport={session.sport} ownActivity={session.ownActivity} className="session-icon size-11" />
         <div className="session-title min-w-0">
-          <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">{session.title}</h3>
+          <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">{sessionTitle(session)}</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {author && (
               <>
@@ -245,12 +250,12 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
         </dl>
       )}
 
-      {details && footRecords.length > 0 && (
+      {details && sportOnes.length > 0 && (
         <ul aria-label={t('publicTracker.newPr')} className="mt-3 flex flex-wrap gap-1.5">
-          {footRecords.map((record) => (
+          {sportOnes.map((record) => (
             <li key={record.kind} className={badge}>
               <StarIcon />
-              {t(`tracker.foot.records.${record.kind}`)} {onFootValue(record.kind, record.value)}
+              {t(`tracker.foot.records.${record.kind}`)} {sportRecordValue(record.kind, record.value)}
             </li>
           ))}
         </ul>
@@ -258,7 +263,21 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
 
       {details && session.type === 'bouldering' && <ProblemChips climbs={session.climbs} system={system} sends={session.sends} />}
 
-      {!details && !onFoot && (
+      {activity && (
+        <>
+          <dl className="session-totals mt-4 flex flex-wrap gap-x-7 gap-y-2">
+            {activityStats(t, session).map((stat) => (
+              <div key={stat.label}>
+                <dt className={statLabel}>{stat.label}</dt>
+                <dd className={statValue}>{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {activityLine(t, session) && <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">{activityLine(t, session)}</p>}
+        </>
+      )}
+
+      {!details && (gym || session.type === 'bouldering') && (
         <dl className="session-totals mt-4 flex flex-wrap gap-x-7 gap-y-2">
           {gym ? (
             <>

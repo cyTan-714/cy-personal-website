@@ -1,3 +1,5 @@
+import type { Sport } from '../lib/activities'
+
 // The shape of the page content. Every language folder (en/, later zh/)
 // must follow these types, so TypeScript tells you if something is missing.
 
@@ -136,4 +138,27 @@ export type Content = {
   profile: Profile
   projects: Project[]
   experience: Job[]
+}
+
+// One "What's new" entry: a feature worth telling members about
+export type Update = {
+  // The day it goes live, like "2026-12-23". Members who last saw an earlier date get the pop-up, so
+  // every entry needs a later date than the one below it.
+  date: string
+  title: string
+  intro: string // one short line under the title
+  icons: UpdateIcon[] // up to five, across the top
+  points: { icon: UpdateIcon; title: string; text: string }[] // up to three
+  button: { label: string; to: string } // where to try it
+}
+
+// The pictures an entry can use: a sport's own, or one of these. Add more in components/tracker/updateIcons.ts.
+export type UpdateIcon = Sport | 'add' | 'trained' | 'sparkle'
+
+// The words of an entry in another language. The date, icons and link come from the English one.
+export type UpdateWords = {
+  title: string
+  intro: string
+  points: { title: string; text: string }[]
+  button: string
 }

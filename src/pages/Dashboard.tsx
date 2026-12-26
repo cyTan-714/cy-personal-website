@@ -13,6 +13,7 @@ import OfflineCard from '../components/OfflineCard'
 import PipLoader from '../components/pip/PipLoader'
 import RepCard from '../components/pip/RepCard'
 import TrackerTour from '../components/tracker/TrackerTour'
+import WhatsNew from '../components/tracker/WhatsNew'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import { useOnline } from '../hooks/useOnline'
@@ -34,6 +35,7 @@ import {
 import { markTourSeen, tourSeen } from '../lib/tour'
 import { upNextWorkout } from '../lib/upNext'
 import { weekLine } from '../lib/weekLine'
+import { hasNews } from '../lib/whatsNew'
 
 // How many of the newest shared sessions the Community tile shows
 const COMMUNITY_SHOWN = 3
@@ -66,6 +68,10 @@ export default function Dashboard() {
   // The first-time tour, until this browser has seen it. It only opens alongside the welcome card, so
   // it never shows to someone who has logged a session or closed the welcome.
   const [tourOpen, setTourOpen] = useState(() => !tourSeen())
+  // The tour was open on this visit, so What's new waits for the next one
+  const [tourClosed, setTourClosed] = useState(false)
+  // You closed What's new
+  const [newsClosed, setNewsClosed] = useState(false)
   // ?tour=1 opens it again on purpose (Take the tour on More or the welcome card), for anyone
   const [searchParams, setSearchParams] = useSearchParams()
   const tourAsked = searchParams.get('tour') === '1'
@@ -151,6 +157,7 @@ export default function Dashboard() {
   function closeTour() {
     markTourSeen()
     setTourOpen(false)
+    setTourClosed(true)
     // replace: Back after closing goes to where you were before, not into the tour again
     if (tourAsked) setSearchParams({}, { replace: true })
   }
@@ -176,8 +183,10 @@ export default function Dashboard() {
   const dashboard = data?.dashboard ?? null
   const upNext = !pending && workouts ? upNextWorkout(workouts) : null
   const showWelcome = Boolean(data?.dashboard.showWelcome) && !welcomeClosed
-  // The tour, asked for or a new member's first visit. The coach's note doesn't pop up over it.
+  // One pop-up a visit: the tour (asked for, or a new member's first visit), then What's new, then the
+  // coach's note. What's new also leaves you alone while a session is in progress.
   const tourShowing = tourAsked || Boolean(data && showWelcome && tourOpen)
+  const newsShowing = Boolean(data && hasNews(data.dashboard.whatsNewSeenOn)) && !newsClosed && !tourShowing && !tourClosed && !pending
 
   // From 1024px (desk-home in index.css, Part 97) Home is a grid: the gym scene fixed in the middle with the
   // greeting, Up next and Recent sessions floating on its left and This week, Streak and Body weight on
@@ -208,7 +217,7 @@ export default function Dashboard() {
               {t('auth.dashboardTitle', { name: user.displayName ?? user.email })}
             </h1>
             <span className="mt-0.5 flex shrink-0 gap-2 md:mt-1.5">
-              {data && <CoachNoteButton owner={auth.user.isOwner} hold={tourShowing} />}
+              {data && <CoachNoteButton owner={auth.user.isOwner} hold={tourShowing || newsShowing} />}
               <AccentButton />
             </span>
           </div>
@@ -223,6 +232,7 @@ export default function Dashboard() {
       )}
       {/* Asked for, it opens at once; Set up my week shows once Home knows you haven't set up */}
       {tourShowing && <TrackerTour setUp={data?.dashboard.setUp ?? true} onClose={closeTour} />}
+      {newsShowing && <WhatsNew onClose={() => setNewsClosed(true)} />}
       {upNext && (
         <div className="desk-up">
           <UpNextCard workout={upNext} />

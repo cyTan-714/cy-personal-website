@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { exerciseName } from '../../lib/builtInNames'
+import { activityLine } from '../../lib/activityStats'
 import type { PendingPlace } from '../../lib/pendingSession'
 import {
+  activityHeadline,
   formatDay,
   formatDistance,
   formatKg,
@@ -13,8 +15,9 @@ import {
   gradeLabel,
   isOnFoot,
   minutesBetween,
-  onFootGain,
-  onFootValue,
+  sportRecordGain,
+  sportRecordValue,
+  sportRecords,
   placeName,
   type SavedSession,
   type SessionRecord,
@@ -42,10 +45,11 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
   const [rated, setRated] = useState<number | null>(null)
   const bouldering = saved.type === 'bouldering'
   const onFoot = isOnFoot(saved.type)
+  const activity = saved.type === 'activity'
   const system = saved.gradeSystem ?? 'bumpDots'
-  const records = bouldering || onFoot ? [] : saved.records
-  const footRecords = onFoot ? (saved.onFootRecords ?? []) : []
-  const hasRecords = records.length > 0 || footRecords.length > 0 || (bouldering && saved.climbRecord !== null)
+  const records = bouldering || onFoot || activity ? [] : saved.records
+  const sportOnes = sportRecords(saved) // a run's, hike's, swim's or ride's
+  const hasRecords = records.length > 0 || sportOnes.length > 0 || (bouldering && saved.climbRecord !== null)
 
   // "+2.5 kg on your best", or "+1 rep at your best weight"
   function recordGain(record: SessionRecord) {
@@ -55,7 +59,8 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
       : t('tracker.log.recordReps', { count: record.reps - record.previousReps })
   }
 
-  // "Sun, Dec 6 · 54 min · 12 sets · 7.8 t lifted", "… · 9 sends · hardest 6 dots", or "… · 6.2 km · 412 m up"
+  // "Sun, Dec 6 · 54 min · 12 sets · 7.8 t lifted", "… · 9 sends · hardest 6 dots", or "… · 6.2 km · 412 m up",
+  // or "… · 2 of 3 won · Doubles · Hard"
   const summary = [
     formatDay(saved.startedAt),
     ...(saved.endedAt ? [formatMinutes(minutesBetween(saved.startedAt, saved.endedAt))] : []),
@@ -64,6 +69,8 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
           formatDistance(saved.distanceM ?? 0),
           ...(saved.elevationGainM ? [t('tracker.foot.climbUp', { climb: formatMetres(saved.elevationGainM) })] : []),
         ]
+      : activity
+      ? [activityHeadline(saved), activityLine(t, saved)].filter(Boolean)
       : bouldering
       ? [
           t('tracker.bouldering.sendCount', { count: saved.sends }),
@@ -103,29 +110,29 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
                 <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
               </svg>
             </span>
-            {footRecords.length === 1 ? (
+            {sportOnes.length === 1 ? (
               <>
                 <p className="mt-4 text-xs font-bold tracking-[0.12em] text-amber-800 uppercase dark:text-amber-300">
                   {t('tracker.log.recordsTitle', { count: 1 })}
                 </p>
-                <h1 className="mt-1 text-lg font-medium text-slate-900 dark:text-white">{t(`tracker.foot.records.${footRecords[0].kind}`)}</h1>
+                <h1 className="mt-1 text-lg font-medium text-slate-900 dark:text-white">{t(`tracker.foot.records.${sportOnes[0].kind}`)}</h1>
                 <p className="font-display text-5xl leading-tight font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
-                  {onFootValue(footRecords[0].kind, footRecords[0].value)}
+                  {sportRecordValue(sportOnes[0].kind, sportOnes[0].value)}
                 </p>
-                <p className={`mt-1 ${recordGainClass}`}>{onFootGain(t, footRecords[0])}</p>
+                <p className={`mt-1 ${recordGainClass}`}>{sportRecordGain(t, sportOnes[0])}</p>
               </>
-            ) : footRecords.length > 1 ? (
+            ) : sportOnes.length > 1 ? (
               <>
                 <h1 className="mt-4 text-xs font-bold tracking-[0.12em] text-amber-800 uppercase dark:text-amber-300">
-                  {t('tracker.log.recordsTitle', { count: footRecords.length })}
+                  {t('tracker.log.recordsTitle', { count: sportOnes.length })}
                 </h1>
                 <ul className="mt-3 w-full space-y-2 text-left">
-                  {footRecords.map((record) => (
+                  {sportOnes.map((record) => (
                     <li key={record.kind} className="rounded-2xl bg-amber-50 px-4 py-2.5 dark:bg-amber-400/10">
                       <p className="text-sm font-medium text-slate-900 dark:text-white">{t(`tracker.foot.records.${record.kind}`)}</p>
                       <p className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="font-display text-2xl font-bold text-slate-900 tabular-nums dark:text-white">{onFootValue(record.kind, record.value)}</span>
-                        <span className="text-sm font-semibold text-accent-700 dark:text-accent-300">{onFootGain(t, record)}</span>
+                        <span className="font-display text-2xl font-bold text-slate-900 tabular-nums dark:text-white">{sportRecordValue(record.kind, record.value)}</span>
+                        <span className="text-sm font-semibold text-accent-700 dark:text-accent-300">{sportRecordGain(t, record)}</span>
                       </p>
                     </li>
                   ))}
@@ -200,7 +207,7 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
               <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            {onFoot && saved.visibility === 'public' ? t('tracker.foot.savedPublic') : t(`tracker.log.savedVisibility.${saved.visibility}`)}
+            {(onFoot || activity) && saved.visibility === 'public' ? t('tracker.foot.savedPublic') : t(`tracker.log.savedVisibility.${saved.visibility}`)}
           </p>
         </Link>
 
