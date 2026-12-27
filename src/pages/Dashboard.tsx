@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { preload } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth/authContext'
@@ -9,18 +10,23 @@ import DashboardTiles from '../components/dashboard/DashboardTiles'
 import NoWorkoutsCard from '../components/dashboard/NoWorkoutsCard'
 import UpNextCard from '../components/dashboard/UpNextCard'
 import WelcomeCard from '../components/dashboard/WelcomeCard'
+import PhoneIsland from '../components/island/PhoneIsland'
 import OfflineCard from '../components/OfflineCard'
 import PipLoader from '../components/pip/PipLoader'
 import RepCard from '../components/pip/RepCard'
+import ResumeBar from '../components/tracker/ResumeBar'
 import TrackerTour from '../components/tracker/TrackerTour'
 import WhatsNew from '../components/tracker/WhatsNew'
 import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
+import { useIsDark } from '../hooks/useIsDark'
+import { useIsPhone } from '../hooks/useIsPhone'
 import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { usePendingSession } from '../hooks/usePendingSession'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { getFeed, type FeedItem } from '../lib/feed'
+import { pictureUrl } from '../lib/island/map'
 import { squatMove } from '../lib/pip/squat'
 import {
   dismissWelcome,
@@ -76,6 +82,9 @@ export default function Dashboard() {
   const [searchParams, setSearchParams] = useSearchParams()
   const tourAsked = searchParams.get('tour') === '1'
   const online = useOnline()
+  // Phones have Pip's Training Island at the top, instead of the greeting and Up next (Part 135)
+  const phone = useIsPhone()
+  const dark = useIsDark()
   usePageMeta({ title: t('nav.dashboard') })
   // Back after a while (the installed app keeps Home paused in memory): load everything again. The old
   // numbers stay on screen until the new ones arrive.
@@ -158,8 +167,16 @@ export default function Dashboard() {
     markTourSeen()
     setTourOpen(false)
     setTourClosed(true)
-    // replace: Back after closing goes to where you were before, not into the tour again
-    if (tourAsked) setSearchParams({}, { replace: true })
+    // replace: Back after closing goes to where you were before, not into the tour again. Only the tour
+    // leaves the address: the island's place stays.
+    if (!tourAsked) return
+    setSearchParams(
+      (params) => {
+        params.delete('tour')
+        return params
+      },
+      { replace: true },
+    )
   }
 
   function openTour() {
@@ -169,10 +186,16 @@ export default function Dashboard() {
   // Everything has answered once. Coming back later loads it all again in the background, while the
   // old Home stays on screen; only a first load (or Try again) shows Pip.
   const ready = data !== null && workoutsDone && communityDone
+  // On phones the island's card offers to continue a session. Until it's there, the resume bar does, so
+  // you can go on while Home is still loading or can't load.
+  const resumeBar = phone && pending && (!ready || !data) && <ResumeBar session={pending} />
   if (!ready && !loadError) {
+    // The island's biggest picture downloads while you wait anyway
+    if (phone) preload(pictureUrl('base', dark), { as: 'image', type: 'image/webp' })
     return (
       <>
         <meta name="robots" content="noindex" />
+        {resumeBar}
         <PipLoader move={squatMove} title={t('tracker.dashboard.loadingTitle')}>
           <RepCard />
         </PipLoader>
@@ -187,6 +210,16 @@ export default function Dashboard() {
   // coach's note. What's new also leaves you alone while a session is in progress.
   const tourShowing = tourAsked || Boolean(data && showWelcome && tourOpen)
   const newsShowing = Boolean(data && hasNews(data.dashboard.whatsNewSeenOn)) && !newsClosed && !tourShowing && !tourClosed && !pending
+  const name = user.displayName ?? user.email
+  // The accent colour button sits at the end of the greeting (Part 93), with the coach's note's sparkle
+  // just before it (Part 110)
+  const buttons = (
+    <>
+      {data && <CoachNoteButton owner={user.isOwner} hold={tourShowing || newsShowing} />}
+      <AccentButton />
+    </>
+  )
+  const island = phone && data !== null
 
   // From 1024px (desk-home in index.css, Part 97) Home is a grid: the gym scene fixed in the middle with the
   // greeting, Up next and Recent sessions floating on its left and This week, Streak and Body weight on
@@ -200,32 +233,32 @@ export default function Dashboard() {
           and smaller screens fetch neither, and each theme fetches only its own. It's decoration, so
           screen readers skip it. */}
       <div aria-hidden="true" className="desk-dio hidden" />
-      <header className="desk-greet flex flex-wrap items-end justify-between gap-6">
-        <div className="max-w-2xl">
-          {dashboard && (
-            <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-accent-700 uppercase dark:text-accent-400">
-              {t('tracker.dashboard.weekEyebrow', {
-                week: dashboard.thisWeek.week,
-                weekday: formatDate(dashboard.today, { weekday: 'long' }),
-              })}
+      {island ? (
+        <PhoneIsland dashboard={data.dashboard} name={name} pending={pending} upNext={upNext} buttons={buttons} />
+      ) : (
+        <header className="desk-greet flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            {dashboard && (
+              <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-accent-700 uppercase dark:text-accent-400">
+                {t('tracker.dashboard.weekEyebrow', {
+                  week: dashboard.thisWeek.week,
+                  weekday: formatDate(dashboard.today, { weekday: 'long' }),
+                })}
+              </p>
+            )}
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="min-w-0 text-4xl leading-tight font-semibold tracking-tight text-slate-900 md:text-5xl dark:text-white">
+                {t('auth.dashboardTitle', { name })}
+              </h1>
+              <span className="mt-0.5 flex shrink-0 gap-2 md:mt-1.5">{buttons}</span>
+            </div>
+            <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+              {dashboard ? weekLine(t, dashboard, 'home') : t('auth.dashboardIntro')}
             </p>
-          )}
-          {/* The accent colour button sits at the end of the greeting (Part 93), with the coach's note's
-              sparkle just before it (Part 110) */}
-          <div className="flex items-start justify-between gap-4">
-            <h1 className="min-w-0 text-4xl leading-tight font-semibold tracking-tight text-slate-900 md:text-5xl dark:text-white">
-              {t('auth.dashboardTitle', { name: user.displayName ?? user.email })}
-            </h1>
-            <span className="mt-0.5 flex shrink-0 gap-2 md:mt-1.5">
-              {data && <CoachNoteButton owner={auth.user.isOwner} hold={tourShowing || newsShowing} />}
-              <AccentButton />
-            </span>
           </div>
-          <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
-            {dashboard ? weekLine(t, dashboard, 'home') : t('auth.dashboardIntro')}
-          </p>
-        </div>
-      </header>
+        </header>
+      )}
+      {resumeBar}
 
       {data && showWelcome && (
         <WelcomeCard setUp={data.dashboard.setUp ?? false} weighedIn={data.weight.latest !== null} onClose={closeWelcome} onTour={openTour} />
@@ -233,12 +266,12 @@ export default function Dashboard() {
       {/* Asked for, it opens at once; Set up my week shows once Home knows you haven't set up */}
       {tourShowing && <TrackerTour setUp={data?.dashboard.setUp ?? true} onClose={closeTour} />}
       {newsShowing && <WhatsNew onClose={() => setNewsClosed(true)} />}
-      {upNext && (
+      {upNext && !island && (
         <div className="desk-up">
           <UpNextCard workout={upNext} />
         </div>
       )}
-      {!pending && workouts?.length === 0 && <NoWorkoutsCard />}
+      {!pending && !island && workouts?.length === 0 && <NoWorkoutsCard />}
 
       {!data && loadError && !online && <OfflineCard onRetry={retry} />}
       {!data && loadError && online && (

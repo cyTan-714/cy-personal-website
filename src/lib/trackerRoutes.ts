@@ -1,6 +1,12 @@
+import type { IslandPlace } from './tracker'
+
 // Where the tracker's pages are, for the frame around them (TrackerLayout), the navbar and the footer
 
 export type TrackerTab = 'home' | 'history' | 'log' | 'weight' | 'more'
+
+// What the frame offers the page inside it (useOutletContext): opening its start sheet, with only what you do
+// at one place of the island if you say which
+export type TrackerOutlet = { openStart: (place?: IslandPlace) => void }
 
 // The tabs in their order, and the page each one opens. Log opens the session in progress instead,
 // when there is one (see TrackerTabs).

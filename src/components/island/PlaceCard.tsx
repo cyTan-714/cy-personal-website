@@ -1,0 +1,160 @@
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { useSessionClock } from '../../hooks/useSessionClock'
+import { useStartSession } from '../../hooks/useStartSession'
+import { KINDS_AT } from '../../lib/island/kinds'
+import { sizeOf } from '../../lib/island/map'
+import { pendingTitle, resumePath, type PendingSession } from '../../lib/pendingSession'
+import { sessionProgress } from '../../lib/sessionProgress'
+import { kindName, type Island, type IslandPlace, type WorkoutListItem } from '../../lib/tracker'
+import { workoutLine } from '../../lib/upNext'
+import { accentButton } from '../buttonStyles'
+import { formError } from '../formStyles'
+
+type Props = {
+  island: Island | undefined // missing from an older API: then there are no numbers
+  place: IslandPlace | null // null for the whole map
+  pending: PendingSession | null // a session in progress on this device: the card offers that instead
+  upNext: WorkoutListItem | null // null when you have no workouts, or they didn't load
+  onLog: (place?: IslandPlace) => void // opens the start sheet, with only what you do at that place
+}
+
+const eyebrow = 'text-xs font-semibold text-accent-700 dark:text-accent-400'
+const title = 'mt-0.5 truncate font-world text-xl leading-tight font-extrabold text-slate-900 dark:text-white'
+const line = 'mt-0.5 truncate text-[13px] text-slate-500 dark:text-slate-400'
+
+// The card under the island on phones (Part 135): what you can start at the place it shows, and how far
+// that place has grown. Pip's Home has your next workout; the map, how much of the island you've found.
+export default function PlaceCard({ island, place, pending, upNext, onLog }: Props) {
+  const { t } = useTranslation()
+  return (
+    <section aria-label={place ? t(`tracker.island.names.${place}`) : t('tracker.island.yours')} className="island-card phone-slab border">
+      <div className="flex min-h-17 items-center gap-3">
+        {pending ? (
+          <Continue session={pending} />
+        ) : place === null ? (
+          <>
+            <div className="min-w-0 flex-1">
+              <p className={eyebrow}>{t('tracker.island.yours')}</p>
+              <p className={title}>
+                {island ? t('tracker.island.found', { found: island.found.length, total: island.found.length + island.toFind }) : t('tracker.logSession')}
+              </p>
+              <p className={line}>{t('tracker.island.tapPlace')}</p>
+            </div>
+            <LogButton onLog={() => onLog()} />
+          </>
+        ) : place === 'home' ? (
+          <UpNext workout={upNext} onLog={() => onLog()} />
+        ) : (
+          <>
+            <div className="min-w-0 flex-1">
+              {island && <p className={eyebrow}>{t('tracker.island.sessions', { count: sessionsAt(island, place) })}</p>}
+              <p className={title}>{t(`tracker.island.sizes.${place}.${sizeOf(island, place)}`)}</p>
+              <p className={line}>{KINDS_AT[place].map((kind) => kindName(kind)).join(t('tracker.activity.listComma'))}</p>
+            </div>
+            <LogButton onLog={() => onLog(place)} />
+          </>
+        )}
+      </div>
+      {island && <Growth island={island} place={place} />}
+    </section>
+  )
+}
+
+const sessionsAt = (island: Island, place: IslandPlace) => island.places.find((one) => one.place === place)?.sessions ?? 0
+
+function LogButton({ onLog }: { onLog: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <button type="button" onClick={onLog} aria-haspopup="dialog" className={`${accentButton} min-h-12 shrink-0`}>
+      {t('tracker.island.log')}
+    </button>
+  )
+}
+
+// Pip's Home: the workout you did longest ago, or a way to log anything when you have no workouts
+function UpNext({ workout, onLog }: { workout: WorkoutListItem | null; onLog: () => void }) {
+  const { t } = useTranslation()
+  const { start, startingId, error } = useStartSession()
+  const starting = startingId !== null
+
+  if (!workout) {
+    return (
+      <>
+        <div className="min-w-0 flex-1">
+          <p className={eyebrow}>{t('tracker.start.upNext')}</p>
+          <p className={title}>{t('tracker.logSession')}</p>
+          <Link to="/dashboard/workouts/new" className="-my-2.5 inline-flex min-h-11 items-center text-[13px] text-slate-600 underline underline-offset-2 dark:text-slate-300">
+            {t('tracker.island.orMake')}
+          </Link>
+        </div>
+        <LogButton onLog={onLog} />
+      </>
+    )
+  }
+  return (
+    <>
+      <div className="min-w-0 flex-1">
+        <p className={eyebrow}>{t('tracker.start.upNext')}</p>
+        <p className={title}>{workout.name}</p>
+        {error ? (
+          <p role="alert" className={formError}>
+            {error}
+          </p>
+        ) : (
+          <p className={line}>{starting ? t('tracker.log.starting') : workoutLine(t, workout)}</p>
+        )}
+      </div>
+      <button
+        type="button"
+        disabled={starting}
+        onClick={() => start('live', workout)}
+        aria-label={t('tracker.workouts.startLabel', { name: workout.name })}
+        className={`${accentButton} min-h-12 shrink-0`}
+      >
+        {t('tracker.workouts.start')}
+      </button>
+    </>
+  )
+}
+
+// A session in progress comes first, at every place
+function Continue({ session }: { session: PendingSession }) {
+  const { t } = useTranslation()
+  const clock = useSessionClock(session)
+  return (
+    <>
+      <div className="min-w-0 flex-1">
+        <p className={eyebrow}>{sessionProgress(t, session)}</p>
+        <p className={title}>{pendingTitle(session)}</p>
+        {clock && <p className={`${line} tabular-nums`}>{clock}</p>}
+      </div>
+      <Link to={resumePath(session)} className={`${accentButton} min-h-12 shrink-0`}>
+        {t('tracker.log.continue')}
+      </Link>
+    </>
+  )
+}
+
+// How many more sessions until this place grows, or how many hidden places are left on the whole map
+function Growth({ island, place }: { island: Island; place: IslandPlace | null }) {
+  const { t } = useTranslation()
+  const here = island.places.find((one) => one.place === place)
+  const nextAt = here?.nextAt ?? null
+  return (
+    <div className="mt-2.5 border-t border-slate-900/8 pt-2.5 text-[13px] text-slate-600 dark:border-white/10 dark:text-slate-300">
+      {!here
+        ? island.toFind > 0
+          ? t('tracker.island.toFind', { count: island.toFind })
+          : t('tracker.island.foundAll')
+        : nextAt === null
+          ? t('tracker.island.grown')
+          : t(place === 'home' ? 'tracker.island.homeGrows' : 'tracker.island.grows', { count: nextAt - here.sessions })}
+      {here && (
+        <div aria-hidden="true" className="phone-inset mt-1.5 h-2.5 overflow-hidden rounded-full border bg-slate-100 dark:bg-slate-800">
+          <div className="h-full rounded-full bg-accent-500 dark:bg-accent-400" style={{ width: `${nextAt === null ? 100 : (here.sessions / nextAt) * 100}%` }} />
+        </div>
+      )}
+    </div>
+  )
+}

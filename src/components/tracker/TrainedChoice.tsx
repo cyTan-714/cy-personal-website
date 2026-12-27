@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { SPORTS, getOwnActivities, type OwnActivity } from '../../lib/activities'
 import { ApiError } from '../../lib/api'
+import type { PlaceKind } from '../../lib/island/kinds'
 import { newId } from '../../lib/newId'
 import { daysAgo } from '../../lib/pendingSession'
 import { sessionsChanged } from '../../lib/sessionsChanged'
@@ -17,6 +18,7 @@ import { accentLink, quietLink } from './trackerStyles'
 
 type Props = {
   when: 'now' | 'earlier' // now: tapping what you did saves today. earlier: you pick the day too, then save.
+  only?: PlaceKind[] | null // just these, for one place of the island
   disabled: boolean // something else is being started
   onAddDetails: (day: string, as: TrainedAs) => void // you want to fill in the rest after all
 }
@@ -47,7 +49,7 @@ const keyOf = (as: TrainedAs) => (as ? `${as.type}-${as.sport}-${as.ownActivity?
 // weekly target and streak stay right. Tapping it opens the activities; today, tapping one saves it. Once
 // it's saved, the same spot offers Undo and Add details. Something the day already has isn't
 // saved twice: the API refuses, and this says so.
-export default function TrainedChoice({ when, disabled, onAddDetails }: Props) {
+export default function TrainedChoice({ when, only, disabled, onAddDetails }: Props) {
   const { t } = useTranslation()
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -179,7 +181,9 @@ export default function TrainedChoice({ when, disabled, onAddDetails }: Props) {
 
   const now = when === 'now'
   const ownShown = allOwn || own.length <= OWN_SHOWN + 1 ? own : own.slice(0, OWN_SHOWN)
-  const kinds: TrainedAs[] = [...KINDS, ...ownShown.map((activity) => ({ type: 'activity' as const, sport: 'other' as const, ownActivity: activity })), null]
+  const kinds: TrainedAs[] = only
+    ? KINDS.filter((kind) => only.some((one) => one.type === kind.type && (one.sport ?? null) === kind.sport))
+    : [...KINDS, ...ownShown.map((activity) => ({ type: 'activity' as const, sport: 'other' as const, ownActivity: activity })), null]
 
   return (
     <div className={`mt-4 ${card}`}>
@@ -247,7 +251,7 @@ export default function TrainedChoice({ when, disabled, onAddDetails }: Props) {
               )
             })}
           </div>
-          {ownShown.length < own.length && (
+          {!only && ownShown.length < own.length && (
             <button type="button" onClick={() => setAllOwn(true)} className={accentLink}>
               {t('tracker.activity.showAll', { count: own.length - ownShown.length })}
             </button>

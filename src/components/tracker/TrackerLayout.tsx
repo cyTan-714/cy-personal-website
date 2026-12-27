@@ -1,8 +1,10 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { useIsPhone } from '../../hooks/useIsPhone'
 import { usePendingSession } from '../../hooks/usePendingSession'
 import { syncPush } from '../../lib/push'
-import { isFocusPath, tabFor } from '../../lib/trackerRoutes'
+import type { IslandPlace } from '../../lib/tracker'
+import { isFocusPath, tabFor, type TrackerOutlet } from '../../lib/trackerRoutes'
 import PageLoading from '../PageLoading'
 import ResumeBar from './ResumeBar'
 import StartSheet from './StartSheet'
@@ -18,11 +20,14 @@ export default function TrackerLayout() {
   const { pathname } = location
   const pending = usePendingSession()
   const active = tabFor(pathname)
+  const phone = useIsPhone()
   // The sheet belongs to the page it was opened on (each visit to a page has its own key), so it's
   // gone once you go anywhere, like starting a session, without an effect to close it
-  const [sheetFor, setSheetFor] = useState<string | null>(null)
-  const sheetOpen = sheetFor === location.key
-  const openSheet = () => setSheetFor(location.key)
+  const [sheet, setSheet] = useState<{ page: string; place?: IslandPlace } | null>(null)
+  const sheetOpen = sheet !== null && sheet.page === location.key
+  const openSheet = () => setSheet({ page: location.key })
+  // Home's island opens it for one of its places
+  const outlet: TrackerOutlet = { openStart: (place) => setSheet({ page: location.key, place }) }
   // Once per open of the app: tells the API about this phone's notifications again (lib/push.ts)
   useEffect(() => {
     void syncPush()
@@ -32,14 +37,15 @@ export default function TrackerLayout() {
   // tabs stay put meanwhile, instead of the whole frame giving way to "Loading…" (see App.tsx).
   const page = (
     <Suspense fallback={<PageLoading />}>
-      <Outlet />
+      <Outlet context={outlet} />
     </Suspense>
   )
 
   if (isFocusPath(pathname)) return page
 
-  // The start page (the Log tab) offers to continue or discard the session itself
-  const showResume = pending !== null && active !== 'log'
+  // The start page (the Log tab) offers to continue or discard the session itself, and on phones Home's
+  // island card offers to continue it (Part 135)
+  const showResume = pending !== null && active !== 'log' && !(phone && active === 'home')
 
   // On phones the bottom padding keeps the end of the page clear of the fixed bars (phone-pad in
   // index.css: a little more in dark mode, where the tab bar floats)
@@ -49,7 +55,7 @@ export default function TrackerLayout() {
       {showResume && <ResumeBar session={pending} />}
       {page}
       <TabBar active={active} pending={pending} onStart={openSheet} />
-      {sheetOpen && <StartSheet onClose={() => setSheetFor(null)} />}
+      {sheetOpen && <StartSheet place={sheet.place} onClose={() => setSheet(null)} />}
     </div>
   )
 }

@@ -785,6 +785,71 @@
         }
       }
     },
+    "island": {
+      "label": "Your training island",
+      "hello": "Hi, <name/>",
+      "map": "Map",
+      "previous": "Previous place",
+      "next": "Next place",
+      "log": "Log",
+      "yours": "Your island",
+      "found": "{{found}} of {{total}} places found",
+      "tapPlace": "Tap a place to go there",
+      "orMake": "Or make a workout",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "grows_one": "{{count}} more session and it grows",
+      "grows_other": "{{count}} more sessions and it grows",
+      "homeGrows_one": "{{count}} more session and Pip's Home grows",
+      "homeGrows_other": "{{count}} more sessions and Pip's Home grows",
+      "grown": "Fully grown",
+      "toFind_one": "{{count}} place still to find",
+      "toFind_other": "{{count}} places still to find",
+      "foundAll": "You found every place",
+      "names": {
+        "peaks": "Adventure Peaks",
+        "gym": "Training Grounds",
+        "home": "Pip's Home",
+        "bay": "Bluewater Bay",
+        "circuit": "The Green Circuit"
+      },
+      "short": {
+        "peaks": "Peaks",
+        "gym": "Gym",
+        "home": "Home",
+        "bay": "Pool",
+        "circuit": "Track"
+      },
+      "sizes": {
+        "peaks": {
+          "starter": "A first boulder",
+          "medium": "A bigger boulder",
+          "full": "The climbing wall"
+        },
+        "gym": {
+          "starter": "A small shelter",
+          "medium": "A half-built gym",
+          "full": "The whole gym"
+        },
+        "bay": {
+          "starter": "A little pool",
+          "medium": "A pool with a view",
+          "full": "The full pool"
+        },
+        "circuit": {
+          "starter": "A sandy path",
+          "medium": "A marked track",
+          "full": "The running track"
+        }
+      },
+      "pip": {
+        "first": "Hi, I'm Pip!",
+        "hello": "Welcome back!",
+        "tap1": "Hi! Ready when you are.",
+        "tap2": "Nice to see you!",
+        "tap3": "Shall we train?"
+      }
+    },
     "openSettings": "Tracker settings",
     "stepValue": "+{{value}} kg",
     "volumeTonnes": "{{value}} t",

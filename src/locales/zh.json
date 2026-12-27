@@ -805,6 +805,67 @@
         }
       }
     },
+    "island": {
+      "label": "你的训练岛",
+      "hello": "你好，<name/>",
+      "map": "地图",
+      "previous": "上一个地方",
+      "next": "下一个地方",
+      "log": "记录",
+      "yours": "你的小岛",
+      "found": "已发现 {{found}} / {{total}} 个地方",
+      "tapPlace": "点一个地方就能过去",
+      "orMake": "或者创建一个训练计划",
+      "sessions_other": "{{count}} 次训练",
+      "grows_other": "再训练 {{count}} 次，这里就会变大",
+      "homeGrows_other": "再训练 {{count}} 次，Pip 的家就会变大",
+      "grown": "已经是最大的样子",
+      "toFind_other": "还有 {{count}} 个地方等你发现",
+      "foundAll": "所有地方都找到了",
+      "names": {
+        "peaks": "探险山峰",
+        "gym": "训练场",
+        "home": "Pip 的家",
+        "bay": "碧水湾",
+        "circuit": "绿茵跑道"
+      },
+      "short": {
+        "peaks": "山峰",
+        "gym": "健身房",
+        "home": "家",
+        "bay": "泳池",
+        "circuit": "跑道"
+      },
+      "sizes": {
+        "peaks": {
+          "starter": "第一块岩石",
+          "medium": "更大的岩石",
+          "full": "完整的攀岩墙"
+        },
+        "gym": {
+          "starter": "小小的棚子",
+          "medium": "建到一半的健身房",
+          "full": "完整的健身房"
+        },
+        "bay": {
+          "starter": "小水池",
+          "medium": "有风景的泳池",
+          "full": "完整的泳池"
+        },
+        "circuit": {
+          "starter": "沙土小路",
+          "medium": "画好线的跑道",
+          "full": "完整的跑道"
+        }
+      },
+      "pip": {
+        "first": "你好，我是 Pip！",
+        "hello": "欢迎回来！",
+        "tap1": "嗨！你准备好了，我就准备好了。",
+        "tap2": "见到你真好！",
+        "tap3": "一起训练吧？"
+      }
+    },
     "openSettings": "训练设置",
     "stepValue": "+{{value}} kg",
     "volumeTonnes": "{{value}} 吨",

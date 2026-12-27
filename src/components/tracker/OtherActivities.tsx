@@ -8,6 +8,7 @@ import { SPORT_COLOURS } from './sportColours'
 import { accentLink, quietLink } from './trackerStyles'
 
 type Props = {
+  only?: Sport[] // just these, without your own activities
   disabled: boolean
   starting: { sport: Sport; ownId: number | null } | null // the one that was tapped
   onStart: (sport: Sport, own: OwnActivity | null) => void
@@ -16,16 +17,17 @@ type Props = {
 // How many of your own activities show at first; the rest are a tap away
 const OWN_SHOWN = 4
 
-const sports = SPORTS.filter((sport) => sport !== 'other')
+const LISTED = SPORTS.filter((sport) => sport !== 'other')
 
 // The other sports on the start sheet, as small tiles: the five on the list, your own activities, then
 // Other, which adds a new one. Your own load by themselves: until then, or if they don't, the rest works.
-export default function OtherActivities({ disabled, starting, onStart }: Props) {
+export default function OtherActivities({ only, disabled, starting, onStart }: Props) {
   const { t } = useTranslation()
   const [own, setOwn] = useState<OwnActivity[]>([])
   const [showAll, setShowAll] = useState(false)
 
   useEffect(() => {
+    if (only) return
     let cancelled = false
     getOwnActivities()
       .then((list) => {
@@ -37,7 +39,7 @@ export default function OtherActivities({ disabled, starting, onStart }: Props) 
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [only])
 
   // One more than fits shows anyway: a button to show one tile would take as much room as the tile
   const shown = showAll || own.length <= OWN_SHOWN + 1 ? own : own.slice(0, OWN_SHOWN)
@@ -71,9 +73,9 @@ export default function OtherActivities({ disabled, starting, onStart }: Props) 
   return (
     <>
       <ul className="mt-1.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {sports.map((sport) => tile(sport, null))}
+        {(only ?? LISTED).map((sport) => tile(sport, null))}
         {shown.map((activity) => tile('other', activity))}
-        {tile('other', null)}
+        {!only && tile('other', null)}
       </ul>
       {hidden > 0 && (
         <button type="button" onClick={() => setShowAll(true)} className={accentLink}>
