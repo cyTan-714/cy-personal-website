@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsDark } from '../../hooks/useIsDark'
-import { glide, lookAt, toPainting, toWindow, type Camera, type Window } from '../../lib/island/camera'
+import type { Playing } from '../../hooks/useIslandMoments'
+import { glide, lookAt, lookAtFound, toPainting, toWindow, type Camera, type Window } from '../../lib/island/camera'
 import {
   behindClubhouse,
+  farSide,
   FRONT_BOX,
+  HIDDEN_BOX,
   PAINTING,
   PLACE_ON_MAP,
   PLACES,
@@ -15,19 +18,25 @@ import {
   type IslandPicture,
   type Point,
 } from '../../lib/island/map'
+import { before } from '../../lib/island/moments'
 import { createWalker } from '../../lib/island/walk'
 import { islanderPose, type IslanderDoing } from '../../lib/pip/islander'
 import { createPace, fitCanvas } from '../../lib/pip/pace'
 import type { Pip3d } from '../../lib/pip/pip3d'
-import type { Island, IslandPlace } from '../../lib/tracker'
+import type { HiddenPlace, Island, IslandPlace, IslandUnlock } from '../../lib/tracker'
 import PlaceIcon from './PlaceIcon'
 
 type Props = {
   island: Island | undefined // from the dashboard; missing from an older API
   place: IslandPlace // the place it shows up close, and where Pip is
   map: boolean // the whole island instead
+  waiting: IslandUnlock[] // what opened but hasn't been shown yet: it isn't on the island before its moment
+  playing: Playing | null // the moment that's on now (hooks/useIslandMoments)
+  hello: string | null // what Pip says when the page opens; null when a moment comes first
   onPlace: (place: IslandPlace) => void
   onMap: (on: boolean) => void
+  onSkip: () => void // a tap during a moment
+  onSight: (inSight: boolean) => void // whether the island and all its pictures are there, and in view
   children: ReactNode // the greeting, at the top left
 }
 
@@ -40,6 +49,8 @@ const SAYS = 3.6
 const SWIPE = 42 // px; a shorter one slides back
 const TAP = 8 // px; a finger that moved less than this tapped
 const HELLOS = 3 // tracker.island.pip.tap has this many lines
+const CHEER = 2600 // ms
+const SPARKS = Array.from({ length: 16 }, (_, i) => i)
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -51,27 +62,30 @@ const boxStyle = ([x, y, width, height]: IslandPicture['box']): CSSProperties =>
   height: `${(height / PAINTING.height) * 100}%`,
 })
 
+const namesOf = (pictures: IslandPicture[]) => pictures.map(({ name }) => name).join()
+
 // The island by day or by night: the base with the member's own places over it. It tells when every picture
-// is there, so the island appears finished instead of piece by piece.
-function Pictures({ night, showing, pictures, onReady }: { night: boolean; showing: boolean; pictures: IslandPicture[]; onReady: () => void }) {
+// is there, so the island appears finished instead of piece by piece, and again when others joined them.
+function Pictures({ night, showing, pictures, onReady }: { night: boolean; showing: boolean; pictures: IslandPicture[]; onReady: (names: string) => void }) {
   const ref = useRef<HTMLDivElement>(null)
-  const tell = useRef(onReady)
+  const tell = useEffectEvent(onReady)
+  const names = namesOf(pictures)
   useEffect(() => {
     let gone = false
     const all = Array.from(ref.current?.querySelectorAll('img') ?? [], (image) => image.decode())
     // settled, not all: one picture that doesn't load shouldn't hide the rest
     Promise.allSettled(all).then(() => {
-      if (!gone) tell.current()
+      if (!gone) tell(names)
     })
     return () => {
       gone = true
     }
-  }, [])
+  }, [names])
 
   return (
     <div ref={ref} className="island-pictures" data-night={night ? '' : undefined} data-showing={showing ? '' : undefined}>
-      {pictures.map(({ name, box }) => (
-        <img key={name} src={pictureUrl(name, night)} alt="" draggable={false} style={boxStyle(box)} />
+      {pictures.map(({ name, box, state, turn = 0 }) => (
+        <img key={name} src={pictureUrl(name, night)} alt="" draggable={false} data-state={state} style={{ ...boxStyle(box), '--turn': turn } as CSSProperties} />
       ))}
     </div>
   )
@@ -82,10 +96,13 @@ function Pictures({ night, showing, pictures, onReady }: { night: boolean; showi
 // Like CY's World's room, one drawing loop moves everything through refs, without React rendering: React
 // only decides which place it is. The buttons are ordinary buttons on top, so they work with a keyboard
 // and a screen reader.
-export default function IslandView({ island, place, map, onPlace, onMap, children }: Props) {
+// When something opened or grew (Part 137), the island first looks as it did before. Then the new picture pops
+// up with sparkles, while Pip cheers and says what it is.
+export default function IslandView({ island, place, map, waiting, playing, hello, onPlace, onMap, onSkip, onSight, children }: Props) {
   const { t } = useTranslation()
   const dark = useIsDark()
-  const [loaded, setLoaded] = useState({ day: false, night: false })
+  // The names of the pictures that are there, for each theme
+  const [loaded, setLoaded] = useState({ day: '', night: '' })
   // The other theme's pictures load only after this one's, so a first visit downloads one island
   const [both, setBoth] = useState(false)
   const [says, setSays] = useState<string | null>(null)
@@ -97,12 +114,26 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const bubbleRef = useRef<HTMLDivElement>(null)
   const pinsRef = useRef<HTMLDivElement>(null)
+  const sparksRef = useRef<HTMLDivElement>(null)
+  // Most of the island is on the screen, so you'd see something happen
+  const [inView, setInView] = useState(false)
+
+  const showing = playing?.showing ?? false
+  const found = playing?.found ?? null
+  const fresh = playing?.showing ? playing.unlocks : []
+  const pictures = picturesOf(island, waiting, fresh)
+  // Where the sparkles fly from: everything that appears, or Pip (null) when it's only a cheer
+  const popping = pictures.filter((picture) => picture.state === 'new')
+  const sparksAt: (IslandPicture | null)[] = !showing ? [] : popping.length > 0 ? popping : [null]
 
   // What the drawing loop needs to know, kept in a ref so the loop runs on without restarting
-  const live = useRef({ place, map, dark, hello: 0, finger: 0, holding: false })
+  const live = useRef({ place, map, dark, found: null as HiddenPlace | null, sparksAt, hello: 0, cheer: 0, finger: 0, holding: false })
   useEffect(() => {
-    Object.assign(live.current, { place, map, dark })
-  }, [place, map, dark])
+    Object.assign(live.current, { place, map, dark, found, sparksAt })
+  })
+  useEffect(() => {
+    if (showing) live.current.cheer = performance.now()
+  }, [showing])
   // What a tap needs to know from the loop: where things are now
   const now = useRef({ camera: { x: 0, y: 0, scale: 1 } as Camera, window: { width: 0, height: 0 } as Window, pip: [0, 0] as Point })
   const press = useRef<{ x: number; y: number; far: number } | null>(null)
@@ -117,17 +148,20 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
   const theme = dark ? 'night' : 'day'
   const other = dark ? 'day' : 'night'
   // Until this theme's pictures are there, the other's stay on
-  const showing = loaded[theme] || !loaded[other] ? theme : other
-  const ready = loaded.day || loaded.night
-  const pictures = picturesOf(island)
-  const isNew = island?.places.every((one) => one.sessions === 0) ?? false
+  const painted = loaded[theme] || !loaded[other] ? theme : other
+  const ready = loaded.day !== '' || loaded.night !== ''
+  const inSight = inView && loaded[theme] === namesOf(pictures)
+  const line = playing?.showing ? playing.line : says
 
-  function onReady(which: 'day' | 'night') {
-    setLoaded((before) => ({ ...before, [which]: true }))
+  const tellSight = useEffectEvent(onSight)
+  useEffect(() => tellSight(inSight), [inSight])
+
+  function onReady(which: 'day' | 'night', names: string) {
+    setLoaded((others) => ({ ...others, [which]: names }))
     if (live.current.hello) return
     // the first time: Pip says hello, and a moment later the other theme's pictures may download
-    live.current.hello = performance.now()
-    setSays(isNew ? t('tracker.island.pip.first') : t('tracker.island.pip.hello'))
+    live.current.hello = hello ? performance.now() : -Infinity
+    setSays(hello)
     window.setTimeout(() => setBoth(true), 1500)
   }
 
@@ -136,13 +170,17 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
     const view = viewRef.current
     if (!view) return
     const size: Window = { width: view.clientWidth, height: view.clientHeight }
-    const goal = () => lookAt(live.current.map ? null : live.current.place, size)
+    const goal = () => {
+      const { map, place, found } = live.current
+      return found && !map ? lookAtFound(place, HIDDEN_BOX[found], size) : lookAt(map ? null : place, size)
+    }
     const camera = goal()
     const walker = createWalker(PLACE_ON_MAP[live.current.place].stand)
     const pace = createPace()
     let frame = 0
     let last = performance.now()
     let lastDrawn = 0
+    let cheer = { asked: 0, from: -Infinity } // Pip cheers once it stands still
     let stoodStill = '' // for less motion: what was drawn last, so it's only drawn again when that changes
 
     // The 3D code downloads after the page, so it never holds the page up
@@ -157,7 +195,14 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
 
     // Nothing to draw while the island is scrolled out of sight
     let visible = true
-    const watcher = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting))
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1]
+        visible = entry.isIntersecting
+        setInView(entry.intersectionRatio >= 0.6)
+      },
+      { threshold: [0, 0.6] },
+    )
     watcher.observe(view)
     // A turned phone or a resized window: be at the right spot at once, without gliding
     const resized = new ResizeObserver(() => {
@@ -195,12 +240,21 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
       })
 
       walker.goTo(PLACE_ON_MAP[s.place].stand, jump)
-      walker.step(seconds, jump)
-      if (frontRef.current) frontRef.current.style.visibility = behindClubhouse(walker.at[1]) ? 'visible' : 'hidden'
+      const hidden = behindClubhouse(walker.at)
+      if (s.cheer > cheer.asked && walker.moving !== 'walk' && !hidden) cheer = { asked: s.cheer, from: time }
+      const cheering = time - cheer.from < CHEER
+      walker.step(seconds, jump, cheering)
+      if (frontRef.current) frontRef.current.style.visibility = farSide(walker.at[1]) ? 'visible' : 'hidden'
       const [x, y] = toWindow(walker.at, seen, size)
       const wide = Math.max(86 * seen.scale, 50) // on the whole map Pip stays big enough to find
       move(pipRef.current, [x - wide / 2, y - wide * 0.87], wide / PIP_BOX)
       Object.assign(now.current, { camera: seen, window: size, pip: [x, y - wide * 0.45] })
+
+      s.sparksAt.forEach((picture, i) => {
+        const span = sparksRef.current?.children[i] as HTMLElement | undefined
+        const [left, top] = picture ? toWindow([picture.box[0] + picture.box[2] / 2, picture.box[1] + picture.box[3] / 2], seen, size) : now.current.pip
+        if (span) span.style.transform = `translate(${left.toFixed(1)}px, ${(top + float).toFixed(1)}px)`
+      })
 
       const bubble = bubbleRef.current
       if (bubble) {
@@ -217,7 +271,10 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
       const hello = s.hello ? (time - s.hello) / 1000 : Infinity
       let doing: IslanderDoing = walker.moving ?? 'stand'
       let since = stood
-      if (doing === 'stand') {
+      if (cheering && doing !== 'walk') {
+        doing = 'cheer'
+        since = (time - cheer.from) / 1000
+      } else if (doing === 'stand') {
         if (hello < WAVE) {
           doing = 'wave'
           since = hello
@@ -228,7 +285,7 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
         const state = `${s.place} ${s.dark} ${doing}`
         if (state === stoodStill) return
         stoodStill = state
-        since = 0.2
+        since = doing === 'cheer' ? 0 : 0.2 // both feet on the ground
       }
       fitCanvas(canvasRef.current, pace.quality())
       const pose = islanderPose({ clock: jump ? 1 : walker.clock, since, doing, heading: walker.heading, night: s.dark })
@@ -279,7 +336,7 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
     const from = press.current
     onCancel()
     if (!from) return
-    if (from.far < TAP) return tap(event)
+    if (from.far < TAP) return playing ? onSkip() : tap(event)
     const across = event.clientX - from.x
     if (!map && Math.abs(across) > SWIPE) next(across < 0 ? 1 : -1)
   }
@@ -313,6 +370,7 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
       aria-label={t('tracker.island.label')}
       className="island-view"
       data-map={map ? '' : undefined}
+      data-playing={playing ? '' : undefined}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
@@ -326,8 +384,8 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
 
       <div aria-hidden="true" className="island-scene" data-ready={ready ? '' : undefined}>
         <div ref={islandRef} className="island-ground" style={{ width: PAINTING.width * LAID_OUT, height: PAINTING.height * LAID_OUT }}>
-          {(!dark || both || loaded.day) && <Pictures night={false} showing={showing === 'day'} pictures={pictures} onReady={() => onReady('day')} />}
-          {(dark || both || loaded.night) && <Pictures night showing={showing === 'night'} pictures={pictures} onReady={() => onReady('night')} />}
+          {(!dark || both || loaded.day) && <Pictures night={false} showing={painted === 'day'} pictures={pictures} onReady={(names) => onReady('day', names)} />}
+          {(dark || both || loaded.night) && <Pictures night showing={painted === 'night'} pictures={pictures} onReady={(names) => onReady('night', names)} />}
         </div>
         <div ref={pipRef} className="island-pip group" style={{ width: PIP_BOX, height: PIP_BOX }}>
           <img src={STILL_PIP} width={PIP_BOX} height={PIP_BOX} alt="" draggable={false} className="group-data-ready:invisible" />
@@ -335,7 +393,7 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
         </div>
         <img
           ref={frontRef}
-          src={pictureUrl(`front-${sizeOf(island, 'circuit')}`, showing === 'night')}
+          src={pictureUrl(`front-${sizeOf(island && before(island, waiting), 'circuit')}`, painted === 'night')}
           alt=""
           draggable={false}
           className="island-front"
@@ -354,9 +412,23 @@ export default function IslandView({ island, place, map, onPlace, onMap, childre
         ))}
       </div>
 
-      <div ref={bubbleRef} aria-hidden="true" className="island-chip island-bubble" data-on={says && ready && !map ? '' : undefined}>
-        {says}
+      <div ref={sparksRef} aria-hidden="true" className="island-sparks">
+        {sparksAt.map((picture) => (
+          <span key={picture?.name ?? 'pip'} style={{ '--turn': picture?.turn ?? 0 } as CSSProperties}>
+            {SPARKS.map((i) => (
+              <i key={i} style={{ '--i': i } as CSSProperties} />
+            ))}
+          </span>
+        ))}
       </div>
+
+      <div ref={bubbleRef} aria-hidden="true" className="island-chip island-bubble" data-on={line && ready && (!map || playing) ? '' : undefined}>
+        {line}
+      </div>
+      {/* the bubble itself is only a picture of what Pip says */}
+      <p role="status" className="sr-only">
+        {playing?.showing ? playing.line : ''}
+      </p>
 
       <div className="island-top">
         {children}

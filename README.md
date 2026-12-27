@@ -269,7 +269,8 @@ Version numbers are names, not the order we build in.
 - Part 134, API, done: what has opened on each member's island (`island_unlocks`), the growth rules in one file, the island at the end of `GET /api/dashboard`, and remembering what Pip has shown you. Migration AddIslandUnlocks.
 - Part 135, site, done: the island on phones. Swipe or use the arrows for the next place, open the Map for all of it, and Pip walks there along the paths. Each place has a card with its sessions, how many more until it grows, and Log for what you do there.
 - Part 136, site, done: wooden signs on phones in place of four tiles. A board for your week, a stone for your streak, a scale for your body weight and a signpost to your three latest sessions, lit like lanterns at night. Each place's card also tells what you did there this week.
-- Part 137, site, next: the moments when something opens or grows. Then tablets and computers (138, 139), and Pip's welcome with the What's new entry (140).
+- Part 137, site, done: Pip shows what your training did. After saving a session, "See your island" takes you to the place that opened or grew, and it changes in front of you; without anything new, Pip cheers for a record, a finished week or just the session. The first look at an island shows everything your earlier sessions built. A ? on each place's card explains how it grows.
+- Part 138, site, next: the island on tablets and computers. Then the signs on computers (139), and Pip's welcome with the What's new entry (140).
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 

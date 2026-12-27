@@ -42,10 +42,10 @@ import {
   placeName,
   saveSession,
   secondsBetween,
+  type Dashboard,
   type SavedSession,
   type Visibility,
 } from '../lib/tracker'
-import { weekLine } from '../lib/weekLine'
 
 // The "not saved yet: you're offline" box sits under the form, often below the screen's edge on a
 // phone, so it scrolls into sight when it appears. Outside the component, so it's the same function on
@@ -103,7 +103,7 @@ export default function LogFinish() {
   // when the connection is back (the effect below)
   const [offline, setOffline] = useState(false)
   const [saved, setSaved] = useState<SavedSession | null>(null)
-  const [weekText, setWeekText] = useState<string | null>(null) // your week after saving, once the dashboard answers
+  const [dashboard, setDashboard] = useState<Dashboard | null>(null) // your week and island after saving, once it answers
   const [defaultVisibility, setDefaultVisibility] = useState<Visibility | null>(null) // for the "Your default" badge
   // Whether this page is still open, so the retries stop when you leave it
   const open = useRef(false)
@@ -144,7 +144,7 @@ export default function LogFinish() {
   if (saved) {
     const place = session?.type === 'bouldering' ? session.place : null
     // A place you haven't rated yet: right after a session there is a good time to
-    return <SavedView saved={saved} ratePlace={place && place.myStars === null ? place : null} weekText={weekText} />
+    return <SavedView saved={saved} ratePlace={place && place.myStars === null ? place : null} dashboard={dashboard} />
   }
 
   // Nothing to wrap up here: back to where the session (if any) carries on
@@ -199,11 +199,11 @@ export default function LogFinish() {
         setSaved(result)
         setPhase('saved')
         window.scrollTo(0, 0)
-        // Your week with this session counted. It's only one sentence, so if the server is slow
-        // or the call fails, the saved screen goes without it.
+        // Your week with this session counted, and what it opened on the island. If the server is slow
+        // or the call fails, the saved screen goes without them.
         getDashboard()
-          .then((dashboard) => {
-            if (open.current) setWeekText(weekLine(t, dashboard, 'saved'))
+          .then((answer) => {
+            if (open.current) setDashboard(answer)
           })
           .catch(() => {})
         return

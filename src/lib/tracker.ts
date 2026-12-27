@@ -1077,5 +1077,8 @@ export type Dashboard = {
 
 export const getDashboard = () => apiFetch<Dashboard>('/api/dashboard')
 
+// What Pip has shown you on the island, so it's only new once, on every device
+export const markIslandSeen = (unlocks: IslandUnlock[]) => apiFetch<void>('/api/dashboard/island/seen', { method: 'POST', body: { unlocks } })
+
 // Closes the welcome card for good, on every device
 export const dismissWelcome = () => apiFetch<void>('/api/dashboard/welcome/dismiss', { method: 'POST' })

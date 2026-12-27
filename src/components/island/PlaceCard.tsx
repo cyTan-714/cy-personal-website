@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useSessionClock } from '../../hooks/useSessionClock'
@@ -10,6 +11,7 @@ import { sessionProgress } from '../../lib/sessionProgress'
 import { kindName, type Island, type IslandPlace, type WeekSummary, type WorkoutListItem } from '../../lib/tracker'
 import { workoutLine } from '../../lib/upNext'
 import { accentButton } from '../buttonStyles'
+import HowItGrows from './HowItGrows'
 
 type Props = {
   island: Island | undefined // missing from an older API: then there are no numbers
@@ -39,7 +41,7 @@ export default function PlaceCard({ island, place, week, pending, upNext, onLog 
           <>
             <div className="min-w-0 flex-1">
               <p className={eyebrow}>{t('tracker.island.yours')}</p>
-              <p className={title}>
+              <p className={`${title} max-[22rem]:text-[17px]`}>
                 {island ? t('tracker.island.found', { found: island.found.length, total: island.found.length + island.toFind }) : t('tracker.logSession')}
               </p>
               <p className={line}>{t('tracker.island.tapPlace')}</p>
@@ -142,25 +144,35 @@ function Continue({ session }: { session: PendingSession }) {
   )
 }
 
-// How many more sessions until this place grows, or how many hidden places are left on the whole map
+// How many more sessions until this place grows, or how many hidden places are left on the whole map, with a ?
+// that explains it (Part 137)
 function Growth({ island, place }: { island: Island; place: IslandPlace | null }) {
   const { t } = useTranslation()
+  const [asked, setAsked] = useState(false)
   const here = island.places.find((one) => one.place === place)
   const nextAt = here?.nextAt ?? null
+
+  function line() {
+    if (!here) return island.toFind > 0 ? t('tracker.island.toFind', { count: island.toFind }) : t('tracker.island.foundAll')
+    if (nextAt === null) return t('tracker.island.grown')
+    if (nextAt <= here.sessions) return t('tracker.island.growing') // Pip is about to show it
+    return t(place === 'home' ? 'tracker.island.homeGrows' : 'tracker.island.grows', { count: nextAt - here.sessions })
+  }
+
   return (
-    <div className="mt-2 border-t-2 border-dotted border-(--sign-pressed) pt-2 text-[13px] text-(--sign-ink-2)">
-      {!here
-        ? island.toFind > 0
-          ? t('tracker.island.toFind', { count: island.toFind })
-          : t('tracker.island.foundAll')
-        : nextAt === null
-          ? t('tracker.island.grown')
-          : t(place === 'home' ? 'tracker.island.homeGrows' : 'tracker.island.grows', { count: nextAt - here.sessions })}
-      {here && (
-        <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-(--sign-pressed)">
-          <div className="h-full rounded-full bg-accent-500" style={{ width: `${nextAt === null ? 100 : (here.sessions / nextAt) * 100}%` }} />
-        </div>
-      )}
+    <div className="mt-2 flex items-center gap-2 border-t-2 border-dotted border-(--sign-pressed) pt-2 text-[13px] text-(--sign-ink-2)">
+      <div className="min-w-0 flex-1">
+        {line()}
+        {here && (
+          <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-(--sign-pressed)">
+            <div className="h-full rounded-full bg-accent-500" style={{ width: `${nextAt === null ? 100 : Math.min(here.sessions / nextAt, 1) * 100}%` }} />
+          </div>
+        )}
+      </div>
+      <button type="button" onClick={() => setAsked(true)} aria-haspopup="dialog" aria-label={t('tracker.island.how.open')} className="island-ask">
+        <span aria-hidden="true">?</span>
+      </button>
+      {asked && <HowItGrows island={island} place={place} onClose={() => setAsked(false)} />}
     </div>
   )
 }

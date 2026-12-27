@@ -60,7 +60,7 @@ export type Walker = {
   arrivedAt: number // on Pip's own clock, in seconds: when Pip got to where it stands
   clock: number
   goTo: (stand: Stand, jump?: boolean) => void // jump: be there at once, for visitors who asked for less motion
-  step: (seconds: number, jump?: boolean) => void
+  step: (seconds: number, jump?: boolean, rest?: boolean) => void // rest: stop jogging for a moment
 }
 
 export function createWalker(start: Stand): Walker {
@@ -104,10 +104,10 @@ export function createWalker(start: Stand): Walker {
       pip.moving = 'walk'
     },
 
-    step(seconds, jump = false) {
+    step(seconds, jump = false, rest = false) {
       pip.clock += seconds
       let facing = 0.2 // standing, Pip looks at us
-      let left = (pip.moving === 'jog' ? JOG : speed) * seconds
+      let left = (pip.moving === 'jog' ? (rest ? 0 : JOG) : speed) * seconds
       while (pip.moving && left > 0) {
         if (way.length === 0) {
           // At the track, Pip goes on for laps; anywhere else, this is it

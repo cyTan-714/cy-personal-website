@@ -19,9 +19,12 @@ import {
   sportRecordValue,
   sportRecords,
   placeName,
+  type Dashboard,
   type SavedSession,
   type SessionRecord,
 } from '../../lib/tracker'
+import { weekLine } from '../../lib/weekLine'
+import SeeIsland from '../island/SeeIsland'
 import ReviewDialog from './ReviewDialog'
 import ShareIcon from './ShareIcon'
 import { bigAccentButton } from './trackerStyles'
@@ -29,7 +32,7 @@ import { bigAccentButton } from './trackerStyles'
 type Props = {
   saved: SavedSession
   ratePlace: PendingPlace | null // the place, when you haven't rated it yet
-  weekText: string | null // "That's 3 sessions this week, so your streak is now 7 weeks.", once the dashboard answers
+  dashboard: Dashboard | null // your numbers with this session counted, once they answer
 }
 
 const STARS = [1, 2, 3, 4, 5]
@@ -37,9 +40,9 @@ const STARS = [1, 2, 3, 4, 5]
 const recordGainClass = 'text-[15px] font-semibold text-accent-700 dark:text-accent-300'
 
 // The screen once a session is saved, top to bottom: your new records (if any), the session in a
-// card that opens it, your week, a rating for a place you haven't rated yet, then Share to Stories
-// and Done. A session without records starts at its card.
-export default function SavedView({ saved, ratePlace, weekText }: Props) {
+// card that opens it, your week, the way to your island, a rating for a place you haven't rated yet, then
+// Share to Stories and Done. A session without records starts at its card.
+export default function SavedView({ saved, ratePlace, dashboard }: Props) {
   const { t } = useTranslation()
   const [ratingWith, setRatingWith] = useState<number | null>(null) // the star you tapped, while the review is open
   const [rated, setRated] = useState<number | null>(null)
@@ -211,7 +214,10 @@ export default function SavedView({ saved, ratePlace, weekText }: Props) {
           </p>
         </Link>
 
-        {weekText && <p className="mt-3.5 text-sm text-slate-600 dark:text-slate-300">{weekText}</p>}
+        {/* "That's 3 sessions this week, so your streak is now 7 weeks." */}
+        {dashboard && <p className="mt-3.5 text-sm text-slate-600 dark:text-slate-300">{weekLine(t, dashboard, 'saved')}</p>}
+
+        <SeeIsland saved={saved} dashboard={dashboard} />
 
         {ratePlace &&
           (rated === null ? (

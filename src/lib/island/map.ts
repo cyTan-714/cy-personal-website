@@ -1,10 +1,10 @@
-import type { HiddenPlace, Island, IslandPlace, IslandSize } from '../tracker'
+import type { HiddenPlace, Island, IslandPlace, IslandSize, IslandUnlock } from '../tracker'
 
 // The map of Pip's Training Island (Part 135): where every picture, place and path is. Phones and computers
 // share it. Everything is in the pixels of the island's painting, 1448 wide and 1086 tall.
 
 export type Point = [x: number, y: number]
-type Box = [x: number, y: number, width: number, height: number]
+export type Box = [x: number, y: number, width: number, height: number]
 
 export const PAINTING = { width: 1448, height: 1086 }
 const PICTURES = '/images/island/v1' // new art goes into v2: browsers keep these for a year (public/_headers)
@@ -43,7 +43,7 @@ const GROWN_BOX: Record<IslandPlace, Box> = {
   circuit: [414, 679, 597, 278],
   peaks: [689, 0, 281, 303],
 }
-const HIDDEN_BOX: Record<HiddenPlace, Box> = {
+export const HIDDEN_BOX: Record<HiddenPlace, Box> = {
   forestTrail: [241, 75, 153, 171],
   waterfall: [966, 141, 156, 131],
   lookout: [1061, 187, 161, 135],
@@ -55,9 +55,13 @@ const HIDDEN_BOX: Record<HiddenPlace, Box> = {
 }
 // The clubhouse, its trees and the back lamps once more, to stand in front of Pip on the far side of the track
 export const FRONT_BOX: Box = [552, 712, 318, 88]
-export const behindClubhouse = (y: number) => y >= 740 && y <= 800
+export const farSide = (y: number) => y >= 740 && y <= 800
+// Where the clubhouse hides Pip
+export const behindClubhouse = ([x, y]: Point) => farSide(y) && x > FRONT_BOX[0] && x < FRONT_BOX[0] + FRONT_BOX[2]
 
-export type IslandPicture = { name: string; box: Box }
+// waiting: it isn't there yet, but its picture downloads already. new: it appears now, one after the other.
+// old: a new one takes its place.
+export type IslandPicture = { name: string; box: Box; state?: 'waiting' | 'new' | 'old'; turn?: number }
 
 export const pictureUrl = (name: string, night: boolean) => `${PICTURES}/${night ? 'night' : 'day'}/${name}.webp`
 export const STILL_PIP = `${PICTURES}/pip.webp`
@@ -66,16 +70,33 @@ export const STILL_PIP = `${PICTURES}/pip.webp`
 export const sizeOf = (island: Island | undefined, place: IslandPlace): IslandSize =>
   island?.places.find((one) => one.place === place)?.size ?? 'starter'
 
-// The pictures this member's island is made of, bottom to top
-export function picturesOf(island: Island | undefined): IslandPicture[] {
+// The pictures this member's island is made of, bottom to top. What's waiting to be shown stays hidden, and
+// what's fresh is appearing right now (lib/island/moments).
+export function picturesOf(island: Island | undefined, waiting: IslandUnlock[] = [], fresh: IslandUnlock[] = []): IslandPicture[] {
   const pictures: IslandPicture[] = [{ name: 'base', box: BASE_BOX }]
+  let turn = 0
   for (const place of PLACES) {
     const size = sizeOf(island, place)
-    if (size !== 'starter') pictures.push({ name: `${place}-${size}`, box: GROWN_BOX[place] })
+    if (size === 'starter') continue
+    const box = GROWN_BOX[place]
+    const medium: IslandUnlock = `${place}Medium`
+    const full: IslandUnlock = `${place}Full`
+    const now = { name: `${place}-${size}`, box }
+    const isIn = (list: IslandUnlock[]) => list.includes(medium) || list.includes(full)
+    const isWaiting = isIn(waiting)
+    const isFresh = !isWaiting && isIn(fresh)
+    const mine = isFresh ? turn++ : undefined
+    // From medium to full: the medium one stays until the full one covers it
+    if (size === 'full' && (isWaiting || isFresh) && ![...waiting, ...fresh].includes(medium)) {
+      pictures.push({ name: `${place}-medium`, box, state: isFresh ? 'old' : undefined, turn: mine })
+    }
+    pictures.push(isWaiting ? { ...now, state: 'waiting' } : isFresh ? { ...now, state: 'new', turn: mine } : now)
   }
   for (const name of island?.found ?? []) {
     // a hidden place this version of the site doesn't know yet is left out
-    if (name in HIDDEN_BOX) pictures.push({ name, box: HIDDEN_BOX[name] })
+    if (!(name in HIDDEN_BOX)) continue
+    const now = { name, box: HIDDEN_BOX[name] }
+    pictures.push(waiting.includes(name) ? { ...now, state: 'waiting' } : fresh.includes(name) ? { ...now, state: 'new', turn: turn++ } : now)
   }
   return pictures
 }

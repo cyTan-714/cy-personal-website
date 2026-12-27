@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { preload } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import CoachNoteButton from '../components/dashboard/CoachNoteButton'
 import CommunityTile from '../components/dashboard/CommunityTile'
@@ -27,6 +27,7 @@ import { usePendingSession } from '../hooks/usePendingSession'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { getFeed, type FeedItem } from '../lib/feed'
 import { pictureUrl } from '../lib/island/map'
+import { readJustSaved } from '../lib/island/moments'
 import { squatMove } from '../lib/pip/squat'
 import {
   dismissWelcome,
@@ -81,6 +82,7 @@ export default function Dashboard() {
   // ?tour=1 opens it again on purpose (Take the tour on More or the welcome card), for anyone
   const [searchParams, setSearchParams] = useSearchParams()
   const tourAsked = searchParams.get('tour') === '1'
+  const justSaved = readJustSaved(useLocation().state)
   const online = useOnline()
   // Phones have Pip's Training Island at the top, instead of the greeting and Up next (Part 135)
   const phone = useIsPhone()
@@ -211,15 +213,18 @@ export default function Dashboard() {
   const tourShowing = tourAsked || Boolean(data && showWelcome && tourOpen)
   const newsShowing = Boolean(data && hasNews(data.dashboard.whatsNewSeenOn)) && !newsClosed && !tourShowing && !tourClosed && !pending
   const name = user.displayName ?? user.email
+  const island = phone && data !== null
+  // Pip has something to show on the island, or cheers for a session you just saved: the coach's note then waits
+  // for the next visit too
+  const celebrating = island && ((data.dashboard.island?.unseen.length ?? 0) > 0 || justSaved !== null)
   // The accent colour button sits at the end of the greeting (Part 93), with the coach's note's sparkle
   // just before it (Part 110)
   const buttons = (
     <>
-      {data && <CoachNoteButton owner={user.isOwner} hold={tourShowing || newsShowing} />}
+      {data && <CoachNoteButton owner={user.isOwner} hold={tourShowing || newsShowing || celebrating} />}
       <AccentButton />
     </>
   )
-  const island = phone && data !== null
   const welcome = data && showWelcome && (
     <WelcomeCard setUp={data.dashboard.setUp ?? false} weighedIn={data.weight.latest !== null} onClose={closeWelcome} onTour={openTour} />
   )

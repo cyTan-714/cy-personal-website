@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useLocation, useOutletContext, useSearchParams } from 'react-router'
+import { useIslandMoments } from '../../hooks/useIslandMoments'
 import { PLACES } from '../../lib/island/map'
+import { before, isBack } from '../../lib/island/moments'
 import type { PendingSession } from '../../lib/pendingSession'
 import { formatDate, type Dashboard, type IslandPlace, type WeightOverview, type WorkoutListItem } from '../../lib/tracker'
 import type { TrackerOutlet } from '../../lib/trackerRoutes'
@@ -37,9 +39,20 @@ export default function PhoneIsland({ dashboard, weight, name, pending, upNext, 
   // or tapping the Home tab closes it
   const { key } = useLocation()
   const [mapFor, setMapFor] = useState<string | null>(null)
-  const map = mapFor === key
+  const [inSight, setInSight] = useState(false)
+  const moments = useIslandMoments({ dashboard, place, inSight, onGo })
+  const { waiting, playing } = moments
+  // Three or more things at once are shown on the whole island
+  const map = playing ? playing.place === null : mapFor === key
+  const { island } = dashboard
 
-  function goTo(next: IslandPlace) {
+  const hello = island?.places.every((one) => one.sessions === 0)
+    ? t('tracker.island.pip.first')
+    : isBack(dashboard)
+      ? t('tracker.island.pip.back')
+      : t('tracker.island.pip.hello')
+
+  function onGo(next: IslandPlace) {
     setSearchParams(
       (params) => {
         if (next === 'home') params.delete('place')
@@ -51,15 +64,37 @@ export default function PhoneIsland({ dashboard, weight, name, pending, upNext, 
     )
   }
 
+  // You go somewhere yourself, so whatever Pip was showing is over
+  function goTo(next: IslandPlace) {
+    moments.stop()
+    onGo(next)
+  }
+
+  function openMap(on: boolean) {
+    moments.stop()
+    setMapFor(on ? key : null)
+  }
+
   return (
     // isolate: the card's legs lie behind it, but not behind the page
     <div className="sign-wood isolate">
-      <IslandView island={dashboard.island} place={place} map={map} onPlace={goTo} onMap={(on) => setMapFor(on ? key : null)}>
+      <IslandView
+        island={island}
+        place={place}
+        map={map}
+        waiting={waiting}
+        playing={playing}
+        hello={moments.expecting ? null : hello}
+        onPlace={goTo}
+        onMap={openMap}
+        onSkip={moments.skip}
+        onSight={setInSight}
+      >
         <h1 className="island-hello sign-frame">
           <Trans i18nKey="tracker.island.hello" components={{ name: <Name name={name} /> }} />
         </h1>
       </IslandView>
-      <PlaceCard island={dashboard.island} place={map ? null : place} week={dashboard.thisWeek} pending={pending} upNext={upNext} onLog={openStart} />
+      <PlaceCard island={island && before(island, waiting)} place={map ? null : place} week={dashboard.thisWeek} pending={pending} upNext={upNext} onLog={openStart} />
       {welcome && <div className="mb-4">{welcome}</div>}
       <PhoneSigns dashboard={dashboard} weight={weight} onLog={() => openStart()} />
       <div className="mt-4 flex items-start justify-between gap-4 px-1">

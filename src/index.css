@@ -4033,6 +4033,107 @@
     visibility: hidden;
     transition: visibility 0s 0.6s;
   }
+  /* Something opened or grew (Part 137): each picture pops up in its turn, and what it replaces goes once it's
+     covered. Before that, its picture is loaded but not there yet. */
+  & [data-state='waiting'] {
+    visibility: hidden;
+  }
+  & [data-state='new'] {
+    transform-origin: 50% 90%;
+    animation: island-pop 0.7s calc(var(--turn) * 0.16s) backwards;
+  }
+  & [data-state='old'] {
+    animation: island-leave 0.2s calc(var(--turn) * 0.16s + 0.45s) forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & [data-state='new'] {
+      animation: none;
+    }
+    & [data-state='old'] {
+      visibility: hidden;
+    }
+  }
+}
+
+@keyframes island-pop {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+  35% {
+    opacity: 1;
+  }
+  60% {
+    scale: 1.05;
+  }
+}
+
+@keyframes island-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Sparkles around something new, or around Pip for a cheer. Each one flies its own way out: --i turns it. The
+   drawing loop moves the whole bunch along with the island. */
+@utility island-sparks {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  --reach: 7.5rem;
+  /* many at once on the whole island: each bunch stays with its own place */
+  [data-map] > & {
+    --reach: 3.75rem;
+  }
+  & span {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  & i {
+    position: absolute;
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border-radius: 0.1875rem;
+    background: var(--color-accent-500);
+    rotate: calc(var(--i) * 137.5deg);
+    opacity: 0;
+    animation: island-fly 1s calc(var(--turn) * 0.16s + 0.12s) cubic-bezier(0.15, 0.7, 0.5, 1);
+  }
+  & i:nth-child(4n + 1) {
+    background: #ffc53a;
+  }
+  & i:nth-child(4n + 2) {
+    background: #2fae74;
+  }
+  & i:nth-child(4n + 3) {
+    background: #8a6bf2;
+  }
+  /* not all as far */
+  & i:nth-child(3n) {
+    --far: 0.62;
+  }
+  & i:nth-child(5n) {
+    --far: 0.8;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@keyframes island-fly {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateX(calc(var(--far, 1) * var(--reach))) scale(1);
+  }
 }
 
 @utility island-pip {
@@ -4096,7 +4197,8 @@
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.3s, visibility 0.3s;
-  [data-map] > & {
+  /* not while Pip shows what's new: then you see the whole island */
+  [data-map]:not([data-playing]) > & {
     opacity: 1;
     visibility: visible;
   }
@@ -4253,6 +4355,29 @@
     aspect-ratio: 866 / 360;
     background: var(--sign-legs) 0 0 / 100% 100%;
     pointer-events: none;
+  }
+}
+
+/* The ? on that card (Part 137): a small round one, with a finger's room around it */
+@utility island-ask {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  margin: -0.375rem -0.5rem -0.375rem 0;
+  place-items: center;
+  border-radius: 9999px;
+  & span {
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    border-radius: 9999px;
+    background: var(--sign-pressed);
+    color: var(--sign-accent);
+    font-family: var(--font-world);
+    font-size: 1rem;
+    font-weight: 800;
   }
 }
 

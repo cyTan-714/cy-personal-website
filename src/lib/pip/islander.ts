@@ -1,9 +1,9 @@
 import type { Pip3dPose, Vec3 } from './pip3d'
 
-// Pip on the Training Island (Part 135): how Pip stands, walks, jogs, lifts and waves. Where Pip is comes
+// Pip on the Training Island (Part 135): how Pip stands, walks, jogs, lifts, waves and cheers. Where Pip is comes
 // from lib/island/walk. The island is seen from higher up than CY's World's room, and so is Pip.
 
-export type IslanderDoing = 'stand' | 'walk' | 'jog' | 'lift' | 'wave'
+export type IslanderDoing = 'stand' | 'walk' | 'jog' | 'lift' | 'wave' | 'cheer'
 
 export type IslanderMoment = {
   clock: number // seconds
@@ -66,7 +66,7 @@ export function islanderPose({ clock, since, doing, heading, night }: IslanderMo
     return pose
   }
 
-  if (doing === 'wave') {
+  if (doing === 'wave' || doing === 'cheer') {
     pose.happy = true
     pose.blush = 0.85
     pose.tilt = 0.07
@@ -74,6 +74,13 @@ export function islanderPose({ clock, since, doing, heading, night }: IslanderMo
     pose.squash = 1 + Math.sin(since * 2) * 0.01
     pose.leftHand = [0.84 + Math.sin(since * 9) * 0.07, 1.2, 0.16]
     pose.leftOut = [0.6, -1, 0]
+    if (doing === 'cheer') {
+      // both flippers up, and hopping
+      pose.tilt = 0
+      pose.bob = Math.abs(Math.sin(since * 7)) * 0.26
+      pose.rightHand = [-0.84 - Math.sin(since * 9) * 0.07, 1.2, 0.16]
+      pose.rightOut = [-0.6, -1, 0]
+    }
     return pose
   }
 

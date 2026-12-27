@@ -818,10 +818,14 @@
       "orMake": "或者创建一个训练计划",
       "sessions_other": "{{count}} 次训练",
       "grows_other": "再训练 {{count}} 次，这里就会变大",
+      "placeGrows_other": "再训练 {{count}} 次，{{place}}就会变大",
       "homeGrows_other": "再训练 {{count}} 次，Pip 的家就会变大",
       "grown": "已经是最大的样子",
+      "growing": "马上就要变大了！",
       "toFind_other": "还有 {{count}} 个地方等你发现",
       "foundAll": "所有地方都找到了",
+      "see": "看看你的小岛",
+      "somethingNew": "有新的变化等着你",
       "week": {
         "line": "本周：{{list}}",
         "lifted": "总重量 {{volume}}",
@@ -861,6 +865,11 @@
           "medium": "建到一半的健身房",
           "full": "完整的健身房"
         },
+        "home": {
+          "starter": "温馨的小木屋",
+          "medium": "更大的房子",
+          "full": "完整的大房子"
+        },
         "bay": {
           "starter": "小水池",
           "medium": "有风景的泳池",
@@ -872,12 +881,58 @@
           "full": "完整的跑道"
         }
       },
+      "hidden": {
+        "forestTrail": "森林小径",
+        "muayThaiCorner": "沙袋角",
+        "yogaGarden": "瑜伽花园",
+        "cyclingPath": "骑行小路",
+        "badmintonCourt": "羽毛球场",
+        "waterfall": "瀑布",
+        "campsite": "露营地",
+        "lookout": "瞭望台"
+      },
       "pip": {
         "first": "你好，我是 Pip！",
         "hello": "欢迎回来！",
+        "back": "又见到你了，真好！",
         "tap1": "嗨！你准备好了，我就准备好了。",
         "tap2": "见到你真好！",
         "tap3": "一起训练吧？"
+      },
+      "moments": {
+        "found": "你发现了{{place}}！",
+        "grew": "快看，变大了！",
+        "homeGrew": "快看，我们的家变大了！",
+        "many": "快看，多了这么多新东西！",
+        "firstLook": "这些都是你练出来的！",
+        "first": "我们的第一次训练！",
+        "record": "新纪录：{{what}}！",
+        "records_other": "{{count}} 项新纪录！",
+        "grade": "第一次 {{grade}}！",
+        "week": "本周目标完成！",
+        "nice": "干得漂亮！"
+      },
+      "how": {
+        "open": "小岛怎样变大",
+        "title": "这里怎样变大",
+        "titleHome": "Pip 的家怎样变大",
+        "titleMap": "你的小岛怎样变大",
+        "start": "开始",
+        "here": "你在这里",
+        "what": {
+          "peaks": "抱石和徒步会让这里变大。",
+          "gym": "健身和泰拳会让这里变大。",
+          "home": "你记录的每次训练都会让 Pip 的家变大。",
+          "bay": "游泳会让这里变大。",
+          "circuit": "跑步、骑行和羽毛球会让这里变大。"
+        },
+        "soFar_other": "你目前有 {{count}} 次训练。",
+        "places": "每个地方在相关运动满 {{medium}} 次和 {{full}} 次时变大。",
+        "homeAt": "Pip 的家计算所有训练，满 {{medium}} 次和 {{full}} 次时变大。",
+        "same": "每次训练都一样算，不论长短轻重。",
+        "keeps": "什么都不会变小，休息一阵子也不会。",
+        "find": "试试新的运动，或者坚持回来训练，也许会出现隐藏的地方。",
+        "ok": "知道了"
       }
     },
     "openSettings": "训练设置",
