@@ -3,27 +3,31 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useLocation, useOutletContext, useSearchParams } from 'react-router'
 import { PLACES } from '../../lib/island/map'
 import type { PendingSession } from '../../lib/pendingSession'
-import { formatDate, type Dashboard, type IslandPlace, type WorkoutListItem } from '../../lib/tracker'
+import { formatDate, type Dashboard, type IslandPlace, type WeightOverview, type WorkoutListItem } from '../../lib/tracker'
 import type { TrackerOutlet } from '../../lib/trackerRoutes'
 import { weekLine } from '../../lib/weekLine'
 import IslandView from './IslandView'
+import PhoneSigns from './PhoneSigns'
 import PlaceCard from './PlaceCard'
 
 type Props = {
   dashboard: Dashboard
+  weight: WeightOverview
   name: string
   pending: PendingSession | null
   upNext: WorkoutListItem | null
+  welcome: ReactNode // a new member's first steps, before the signs, which are still empty then
   buttons: ReactNode // the coach's note and the accent colour, beside your week
 }
 
 // The name is its own component, so i18next never reads what a member typed as part of the sentence
 const Name = ({ name }: { name: string }) => <b>{name}</b>
 
-// The top of Home on phones (Part 135): the island with a card for the place it shows, then your week.
+// The top of Home on phones (Parts 135 and 136): the island with a card for the place it shows, the wooden signs
+// with your numbers, then your week in a sentence.
 // The place is in the address (?place=gym), so coming back from a workout shows the same one, and tapping
 // the Home tab goes back to Pip's Home.
-export default function PhoneIsland({ dashboard, name, pending, upNext, buttons }: Props) {
+export default function PhoneIsland({ dashboard, weight, name, pending, upNext, welcome, buttons }: Props) {
   const { t } = useTranslation()
   const { openStart } = useOutletContext<TrackerOutlet>()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -48,14 +52,17 @@ export default function PhoneIsland({ dashboard, name, pending, upNext, buttons 
   }
 
   return (
-    <div>
+    // isolate: the card's legs lie behind it, but not behind the page
+    <div className="sign-wood isolate">
       <IslandView island={dashboard.island} place={place} map={map} onPlace={goTo} onMap={(on) => setMapFor(on ? key : null)}>
-        <h1 className="island-chip island-hello">
+        <h1 className="island-hello sign-frame">
           <Trans i18nKey="tracker.island.hello" components={{ name: <Name name={name} /> }} />
         </h1>
       </IslandView>
-      <PlaceCard island={dashboard.island} place={map ? null : place} pending={pending} upNext={upNext} onLog={openStart} />
-      <div className="mt-5 flex items-start justify-between gap-4 px-1">
+      <PlaceCard island={dashboard.island} place={map ? null : place} week={dashboard.thisWeek} pending={pending} upNext={upNext} onLog={openStart} />
+      {welcome && <div className="mb-4">{welcome}</div>}
+      <PhoneSigns dashboard={dashboard} weight={weight} onLog={() => openStart()} />
+      <div className="mt-4 flex items-start justify-between gap-4 px-1">
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-[0.08em] text-accent-700 uppercase dark:text-accent-400">
             {t('tracker.dashboard.weekEyebrow', { week: dashboard.thisWeek.week, weekday: formatDate(dashboard.today, { weekday: 'long' }) })}

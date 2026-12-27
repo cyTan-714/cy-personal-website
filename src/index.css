@@ -596,12 +596,13 @@
     background: linear-gradient(150deg, rgb(253 252 250 / 0.96), rgb(242 238 232 / 0.96));
     box-shadow: -4px -4px 12px rgb(255 255 255 / 0.8), 0 16px 36px rgb(110 90 70 / 0.28);
   }
-  &:where(.dark, .dark *) {
+  /* the same place, size and shape as by day, in the night's colours */
+  :root.dark & {
     left: 0.875rem;
     right: 0.875rem;
     bottom: calc(0.75rem + env(safe-area-inset-bottom));
     padding-bottom: 0;
-    border: 0;
+    border: 1px solid rgb(255 255 255 / 0.1);
     border-radius: 1.875rem;
     background: var(--night-tabs, linear-gradient(150deg, rgb(29 32 40 / 0.96), rgb(18 20 25 / 0.96)));
     box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.08), 0 18px 40px rgb(0 0 0 / 0.7);
@@ -616,7 +617,7 @@
       0 10px 22px -4px color-mix(in oklab, var(--color-accent-500) 60%, transparent),
       inset 1px 1px 0 rgb(255 255 255 / 0.4);
   }
-  &:where(.dark, .dark *) {
+  :root.dark & {
     border-radius: 9999px;
     background: linear-gradient(150deg, var(--color-accent-300), var(--color-accent-400) 45%, var(--color-accent-600));
     box-shadow: 0 0 22px var(--accent-glow), inset 1px 1px 0 rgb(255 255 255 / 0.35), 0 6px 12px rgb(0 0 0 / 0.5);
@@ -4138,8 +4139,9 @@
   min-width: 0;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.4375rem 0.5rem 0.4375rem 0.875rem;
-  border-radius: 1rem;
+  padding: 0.3125rem 0.375rem 0.375rem 0.6875rem;
+  border-width: 6px;
+  border-radius: 1.0625rem;
   font-family: var(--font-world);
   font-size: 1.375rem;
   font-weight: 800;
@@ -4228,16 +4230,340 @@
   }
 }
 
-/* The card under it, laid a little over the island's edge */
+/* The card under it (Part 136): a wooden board on two legs, laid a little over the island's edge. The legs
+   and the grass they stand in are a picture behind the board. */
 @utility island-card {
   position: relative;
-  margin-top: -0.875rem;
-  padding: 0.875rem 1rem;
-  /* phone-slab's white shadow at the top left would lie over the island like a haze */
-  :root:not(.dark) &.phone-slab {
-    box-shadow:
-      10px 14px 28px -4px rgb(110 90 70 / 0.2),
-      inset 1px 1px 0 #fff !important;
+  margin: -1.375rem 0.25rem 4rem;
+  padding: 0.6875rem 0.875rem 0.625rem;
+  border-width: 11px;
+  border-radius: 1.6875rem;
+  /* the smallest phones: more room for the words */
+  @media (width < 22rem) {
+    margin-inline: 0;
+    padding-inline: 0.5rem;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: -25px;
+    bottom: calc(-11px - 3.625rem);
+    left: -25px;
+    aspect-ratio: 866 / 360;
+    background: var(--sign-legs) 0 0 / 100% 100%;
+    pointer-events: none;
+  }
+}
+
+/* ---- The wooden signs (Part 136) ----
+   sign-wood holds their colours by day and by night: put it around the signs. A sign's board stays cream at
+   night, lit like a lantern, so everything written on one keeps its dark ink in both themes. That's why
+   these use --sign-* colours and no dark: classes. */
+@utility sign-wood {
+  --sign-board: #feedd4;
+  --sign-frame: linear-gradient(170deg, #dc9a4e, #c98238 45%, #b87330);
+  --sign-rim: #94591f;
+  --sign-inner: inset 0 3px 5px rgb(100 55 20 / 0.38);
+  --sign-pressed: #f0d6b5;
+  --sign-ink: #2a1d12;
+  --sign-ink-2: #5e4430;
+  --sign-accent: var(--color-accent-800);
+  --sign-plank: #4a2a10;
+  --sign-legs: url('/images/island/v1/day/sign-foot.webp');
+  :root.dark & {
+    --sign-board: #fedba8;
+    --sign-frame: linear-gradient(170deg, #7c564b, #7d5038 45%, #6b4536);
+    --sign-rim: #3f2b2b;
+    --sign-inner: inset 0 0 11px rgb(255 140 30 / 0.55);
+    --sign-pressed: #ecbd84;
+    --sign-plank: #f0d9bd;
+    --sign-legs: url('/images/island/v1/night/sign-foot.webp');
+  }
+}
+
+/* A cream board in a wooden frame, drawn by the browser, so it's as big as its words */
+@utility sign-frame {
+  border-style: solid;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--sign-board), var(--sign-board)) padding-box,
+    var(--sign-frame) border-box;
+  box-shadow:
+    var(--sign-inner),
+    0 4px 0 -1px var(--sign-rim);
+  color: var(--sign-ink);
+}
+
+/* The signs that are painted pictures: one across, two beside each other, one across */
+@utility signs {
+  display: flex;
+  max-width: 27rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-inline: auto;
+}
+
+/* One of them. The words lie over its empty board: the places are in % of the picture, so they fit at every
+   width (cqw is a hundredth of the sign's own width). */
+@utility sign {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  color: var(--sign-ink);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
+  & .sign-face {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  & .sign-title {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--sign-accent);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  & .sign-number {
+    font-family: var(--font-world);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  /* the whole sign as one thing to tap */
+  & .sign-tap {
+    position: absolute;
+    inset: 4% 6% 6%;
+    border-radius: 1.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  &.sign-week {
+    & .sign-face {
+      top: 27.5%;
+      left: 15.5%;
+      width: 67.2%;
+      height: 44%;
+      gap: 0.5rem;
+    }
+    & .sign-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 0.3125rem;
+    }
+    & .sign-title {
+      font-size: 1rem;
+    }
+    & .sign-number {
+      font-size: 1.25rem;
+    }
+  }
+  & .sign-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    color: var(--sign-ink-2);
+    font-size: 0.75rem;
+    text-align: center;
+    white-space: nowrap;
+    & i {
+      display: grid;
+      width: 1.6875rem;
+      height: 1.6875rem;
+      margin: 0 auto 0.1875rem;
+      place-items: center;
+      border-radius: 9999px;
+      background: var(--sign-pressed);
+      color: #1c1108;
+    }
+    & i[data-on] {
+      background: var(--color-accent-500);
+    }
+    & svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+    & [data-today] {
+      color: var(--sign-ink);
+      font-weight: 700;
+    }
+    & [data-today] i {
+      box-shadow: 0 0 0 2px var(--sign-board), 0 0 0 3.5px var(--sign-ink-2);
+    }
+  }
+  &.sign-streak {
+    z-index: 1;
+    width: 43%;
+    & .sign-face {
+      top: 31%;
+      left: 18.5%;
+      width: 63%;
+      height: 50%;
+    }
+    & .sign-title svg {
+      width: auto;
+      height: 1.25rem;
+      margin-top: -0.25rem;
+    }
+    & .sign-number {
+      margin: 0.125rem 0 0.3125rem;
+      font-size: clamp(0.9375rem, 12.2cqw, 1.625rem);
+      line-height: 1.25;
+    }
+  }
+  & .sign-weeks {
+    display: flex;
+    gap: 0.1875rem;
+    & i {
+      flex: 1;
+      height: 0.5625rem;
+      border-radius: 0.1875rem;
+      background: var(--sign-pressed);
+    }
+    & i[data-on] {
+      background: var(--color-accent-500);
+    }
+  }
+  /* how a streak counts, in a bubble over the stone's grass, wider than the stone */
+  & .sign-note {
+    position: absolute;
+    top: 84%;
+    left: 8%;
+    width: 15rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    background: var(--color-slate-900);
+    box-shadow: 0 10px 20px -8px rgb(0 0 0 / 0.5);
+    color: var(--color-white);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    :root.dark & {
+      background: var(--color-slate-100);
+      color: var(--color-slate-900);
+    }
+  }
+  &.sign-weight {
+    width: 57%;
+    & .sign-face {
+      top: 28.5%;
+      left: 27.5%;
+      width: 48.7%;
+      height: 41%;
+      align-items: center;
+      text-align: center;
+    }
+    & .sign-number {
+      font-size: clamp(1.0625rem, 10.6cqw, 1.625rem);
+      line-height: 1.3;
+    }
+    & .sign-line {
+      color: var(--sign-ink-2);
+      font-size: 0.8125rem;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    & .sign-bar {
+      width: 82%;
+      height: 0.375rem;
+      margin-top: 0.125rem;
+      overflow: hidden;
+      border-radius: 9999px;
+      background: var(--sign-pressed);
+    }
+    & .sign-bar i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--color-accent-500);
+    }
+  }
+  /* The signpost: a title plank and three arrows */
+  &.sign-recent {
+    margin-top: 0.375rem;
+    & h2 {
+      position: absolute;
+      top: 9.4%;
+      left: 20%;
+      width: 58.5%;
+      height: 16.6%;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+    & h2 a {
+      display: flex;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      color: var(--sign-plank);
+      white-space: nowrap;
+    }
+    & :is(h2 a, li a, li button) {
+      position: relative;
+      /* the whole plank and a little around it, at least 44px tall */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -5px -18% -5px -5%;
+      }
+    }
+    & li {
+      position: absolute;
+      top: 28.1%;
+      left: 25%;
+      width: 55%;
+      height: 14.2%;
+    }
+    & li:nth-child(2) {
+      top: 46.5%;
+    }
+    & li:nth-child(3) {
+      top: 64.8%;
+    }
+    & li :is(a, button) {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      gap: 0.5625rem;
+      text-align: left;
+    }
+    & li i {
+      display: grid;
+      width: 1.8125rem;
+      height: 1.8125rem;
+      flex: none;
+      place-items: center;
+      border-radius: 0.625rem;
+      color: #fff;
+    }
+    & li span {
+      min-width: 0;
+      line-height: 1.2;
+    }
+    & :is(b, small) {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    & b {
+      font-weight: 700;
+    }
+    & small {
+      color: var(--sign-ink-2);
+      font-size: 0.75rem;
+    }
   }
 }
 

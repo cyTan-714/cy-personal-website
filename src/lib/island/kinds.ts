@@ -11,3 +11,11 @@ export const KINDS_AT: Record<Exclude<IslandPlace, 'home'>, PlaceKind[]> = {
   bay: [{ type: 'activity', sport: 'swimming' }],
   circuit: [{ type: 'run' }, { type: 'activity', sport: 'cycling' }, { type: 'activity', sport: 'badminton' }],
 }
+
+// Where a kind of session belongs. Yoga, your own activities and "I trained today" are at Pip's Home.
+export function placeOf(type: SessionType, sport?: Sport | null): IslandPlace {
+  for (const place of ['peaks', 'gym', 'bay', 'circuit'] as const) {
+    if (KINDS_AT[place].some((kind) => kind.type === type && (type !== 'activity' || kind.sport === sport))) return place
+  }
+  return 'home'
+}

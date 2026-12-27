@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { addDays, daysBetween, formatDate, formatDistance, formatMetres, formatVolume, gradeLabel, type WeekSummary } from '../../lib/tracker'
+import { formatDate, formatDistance, formatMetres, formatVolume, gradeLabel, type WeekSummary } from '../../lib/tracker'
+import { weekDays } from '../../lib/weekDays'
 import DashTile from './DashTile'
 
 type Props = {
@@ -41,7 +42,6 @@ export default function ThisWeekTile({ week, today, className }: Props) {
   const { t } = useTranslation()
   const range = `${formatDate(week.from, { day: 'numeric', month: 'short' })} – ${formatDate(week.to, { day: 'numeric', month: 'short' })}`
   const share = week.target > 0 ? Math.min(1, week.sessions / week.target) : 0
-  const todayIndex = daysBetween(week.from, today)
 
   // "8% more than last week" when you've lifted more; otherwise last week's total, to aim for
   let comparison = null
@@ -147,14 +147,7 @@ export default function ThisWeekTile({ week, today, className }: Props) {
       </div>
 
       <ol className="mt-5 grid grid-cols-7 gap-1">
-        {week.sessionsByDay.map((count, index) => {
-          const day = formatDate(addDays(week.from, index), { weekday: 'short' })
-          const isToday = index === todayIndex
-          const trained = count > 0
-          const later = index > todayIndex
-          let label = later ? day : t('tracker.dashboard.rest', { day })
-          if (trained) label = t('tracker.dashboard.trained', { day })
-          if (isToday) label = trained ? t('tracker.dashboard.todayTrained', { day }) : t('tracker.dashboard.today', { day })
+        {weekDays(t, week, today).map(({ day, label, isToday, later, trained }, index) => {
           return (
             <li key={index} className="flex flex-col items-center gap-1.5">
               <span

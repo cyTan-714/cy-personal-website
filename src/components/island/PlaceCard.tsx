@@ -4,31 +4,34 @@ import { useSessionClock } from '../../hooks/useSessionClock'
 import { useStartSession } from '../../hooks/useStartSession'
 import { KINDS_AT } from '../../lib/island/kinds'
 import { sizeOf } from '../../lib/island/map'
+import { placeWeek } from '../../lib/island/placeWeek'
 import { pendingTitle, resumePath, type PendingSession } from '../../lib/pendingSession'
 import { sessionProgress } from '../../lib/sessionProgress'
-import { kindName, type Island, type IslandPlace, type WorkoutListItem } from '../../lib/tracker'
+import { kindName, type Island, type IslandPlace, type WeekSummary, type WorkoutListItem } from '../../lib/tracker'
 import { workoutLine } from '../../lib/upNext'
 import { accentButton } from '../buttonStyles'
-import { formError } from '../formStyles'
 
 type Props = {
   island: Island | undefined // missing from an older API: then there are no numbers
   place: IslandPlace | null // null for the whole map
+  week: WeekSummary
   pending: PendingSession | null // a session in progress on this device: the card offers that instead
   upNext: WorkoutListItem | null // null when you have no workouts, or they didn't load
   onLog: (place?: IslandPlace) => void // opens the start sheet, with only what you do at that place
 }
 
-const eyebrow = 'text-xs font-semibold text-accent-700 dark:text-accent-400'
-const title = 'mt-0.5 truncate font-world text-xl leading-tight font-extrabold text-slate-900 dark:text-white'
-const line = 'mt-0.5 truncate text-[13px] text-slate-500 dark:text-slate-400'
+// The sign's own colours (sign-wood in index.css), the same by day and by night
+const eyebrow = 'text-xs font-semibold text-(--sign-accent)'
+const title = 'mt-0.5 truncate font-world text-xl leading-tight font-extrabold'
+const line = 'mt-0.5 truncate text-[13px] text-(--sign-ink-2)'
 
-// The card under the island on phones (Part 135): what you can start at the place it shows, and how far
-// that place has grown. Pip's Home has your next workout; the map, how much of the island you've found.
-export default function PlaceCard({ island, place, pending, upNext, onLog }: Props) {
+// The card under the island on phones, a wooden board on two legs (Parts 135 and 136): what you can start at
+// the place it shows, what you did there this week, and how far that place has grown. Pip's Home has your next
+// workout; the map, how much of the island you've found.
+export default function PlaceCard({ island, place, week, pending, upNext, onLog }: Props) {
   const { t } = useTranslation()
   return (
-    <section aria-label={place ? t(`tracker.island.names.${place}`) : t('tracker.island.yours')} className="island-card phone-slab border">
+    <section aria-label={place ? t(`tracker.island.names.${place}`) : t('tracker.island.yours')} className="island-card sign-frame">
       <div className="flex min-h-17 items-center gap-3">
         {pending ? (
           <Continue session={pending} />
@@ -50,7 +53,10 @@ export default function PlaceCard({ island, place, pending, upNext, onLog }: Pro
             <div className="min-w-0 flex-1">
               {island && <p className={eyebrow}>{t('tracker.island.sessions', { count: sessionsAt(island, place) })}</p>}
               <p className={title}>{t(`tracker.island.sizes.${place}.${sizeOf(island, place)}`)}</p>
-              <p className={line}>{KINDS_AT[place].map((kind) => kindName(kind)).join(t('tracker.activity.listComma'))}</p>
+              {/* this week's numbers, or what you can do here. Sends and a hike together may need two lines. */}
+              <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-(--sign-ink-2)">
+                {placeWeek(t, place, week) || KINDS_AT[place].map((kind) => kindName(kind)).join(t('tracker.activity.listComma'))}
+              </p>
             </div>
             <LogButton onLog={() => onLog(place)} />
           </>
@@ -84,7 +90,7 @@ function UpNext({ workout, onLog }: { workout: WorkoutListItem | null; onLog: ()
         <div className="min-w-0 flex-1">
           <p className={eyebrow}>{t('tracker.start.upNext')}</p>
           <p className={title}>{t('tracker.logSession')}</p>
-          <Link to="/dashboard/workouts/new" className="-my-2.5 inline-flex min-h-11 items-center text-[13px] text-slate-600 underline underline-offset-2 dark:text-slate-300">
+          <Link to="/dashboard/workouts/new" className="-my-2.5 inline-flex min-h-11 items-center text-[13px] text-(--sign-ink-2) underline underline-offset-2">
             {t('tracker.island.orMake')}
           </Link>
         </div>
@@ -98,7 +104,7 @@ function UpNext({ workout, onLog }: { workout: WorkoutListItem | null; onLog: ()
         <p className={eyebrow}>{t('tracker.start.upNext')}</p>
         <p className={title}>{workout.name}</p>
         {error ? (
-          <p role="alert" className={formError}>
+          <p role="alert" className="mt-0.5 text-[13px] leading-snug font-medium text-red-800">
             {error}
           </p>
         ) : (
@@ -142,7 +148,7 @@ function Growth({ island, place }: { island: Island; place: IslandPlace | null }
   const here = island.places.find((one) => one.place === place)
   const nextAt = here?.nextAt ?? null
   return (
-    <div className="mt-2.5 border-t border-slate-900/8 pt-2.5 text-[13px] text-slate-600 dark:border-white/10 dark:text-slate-300">
+    <div className="mt-2 border-t-2 border-dotted border-(--sign-pressed) pt-2 text-[13px] text-(--sign-ink-2)">
       {!here
         ? island.toFind > 0
           ? t('tracker.island.toFind', { count: island.toFind })
@@ -151,8 +157,8 @@ function Growth({ island, place }: { island: Island; place: IslandPlace | null }
           ? t('tracker.island.grown')
           : t(place === 'home' ? 'tracker.island.homeGrows' : 'tracker.island.grows', { count: nextAt - here.sessions })}
       {here && (
-        <div aria-hidden="true" className="phone-inset mt-1.5 h-2.5 overflow-hidden rounded-full border bg-slate-100 dark:bg-slate-800">
-          <div className="h-full rounded-full bg-accent-500 dark:bg-accent-400" style={{ width: `${nextAt === null ? 100 : (here.sessions / nextAt) * 100}%` }} />
+        <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-(--sign-pressed)">
+          <div className="h-full rounded-full bg-accent-500" style={{ width: `${nextAt === null ? 100 : (here.sessions / nextAt) * 100}%` }} />
         </div>
       )}
     </div>

@@ -268,7 +268,8 @@ Version numbers are names, not the order we build in.
 **Doing: Pip's Training Island** (API branch island-api, site branch island; plan in the project's Claude Doc "Pip's Training Island: technical assessment", art and prototypes in the project files portal-playful/island). Home becomes Pip's island: five places that grow with your sessions, eight hidden places to find, and wooden signs in place of the tiles. Parts 135 to 140 go live together.
 - Part 134, API, done: what has opened on each member's island (`island_unlocks`), the growth rules in one file, the island at the end of `GET /api/dashboard`, and remembering what Pip has shown you. Migration AddIslandUnlocks.
 - Part 135, site, done: the island on phones. Swipe or use the arrows for the next place, open the Map for all of it, and Pip walks there along the paths. Each place has a card with its sessions, how many more until it grows, and Log for what you do there.
-- Part 136, site, next: the wooden signs on phones. Then the moments when something opens (137), tablets and computers (138, 139), and Pip's welcome with the What's new entry (140).
+- Part 136, site, done: wooden signs on phones in place of four tiles. A board for your week, a stone for your streak, a scale for your body weight and a signpost to your three latest sessions, lit like lanterns at night. Each place's card also tells what you did there this week.
+- Part 137, site, next: the moments when something opens or grows. Then tablets and computers (138, 139), and Pip's welcome with the What's new entry (140).
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 

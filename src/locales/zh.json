@@ -822,6 +822,20 @@
       "grown": "已经是最大的样子",
       "toFind_other": "还有 {{count}} 个地方等你发现",
       "foundAll": "所有地方都找到了",
+      "week": {
+        "line": "本周：{{list}}",
+        "lifted": "总重量 {{volume}}",
+        "liftedMore": "总重量 {{volume}}，多了 {{percent}}%",
+        "hiked": "徒步 {{distance}}",
+        "ran": "跑步 {{distance}}"
+      },
+      "signs": {
+        "ofTarget": "{{done}} / {{target}}",
+        "nothingYet": "还没有训练",
+        "logFirst": "记录第一次训练",
+        "example": "看看示例",
+        "exampleLine": "分享出来是什么样子"
+      },
       "names": {
         "peaks": "探险山峰",
         "gym": "训练场",

@@ -806,6 +806,20 @@
       "toFind_one": "{{count}} place still to find",
       "toFind_other": "{{count}} places still to find",
       "foundAll": "You found every place",
+      "week": {
+        "line": "This week: {{list}}",
+        "lifted": "{{volume}} lifted",
+        "liftedMore": "{{volume}} lifted, up {{percent}}%",
+        "hiked": "{{distance}} hiked",
+        "ran": "{{distance}} run"
+      },
+      "signs": {
+        "ofTarget": "{{done}} / {{target}}",
+        "nothingYet": "No sessions yet",
+        "logFirst": "Log your first one",
+        "example": "See an example",
+        "exampleLine": "What sharing looks like"
+      },
       "names": {
         "peaks": "Adventure Peaks",
         "gym": "Training Grounds",

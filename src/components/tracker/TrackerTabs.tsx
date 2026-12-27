@@ -93,8 +93,8 @@ function useTab(pending: PendingSession | null) {
   }
 }
 
-// Phones: fixed to the bottom of the screen, with Log raised in the middle. In dark mode it floats as a
-// rounded bar with a round glowing Log (phone-tabbar in index.css, Part 92). The bottom padding of the
+// Phones: fixed to the bottom of the screen, with Log raised in the middle. It floats as a
+// rounded bar with a round glowing Log, by day and by night (phone-tabbar in index.css, Part 92). The bottom padding of the
 // safe-area inset keeps the labels clear of the iPhone's home bar (index.html's viewport-fit=cover makes
 // that value work). The comment doesn't spell the class out: Tailwind reads comments too, and a class
 // written with "..." in it becomes a CSS rule the build warns about.

@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { addDays, type ActivityDay, type StreakSummary } from '../../lib/tracker'
+import { useDismiss } from '../../hooks/useDismiss'
+import { streakRule, weeklySessions } from '../../lib/streak'
+import type { ActivityDay, StreakSummary } from '../../lib/tracker'
 import DashTile from './DashTile'
 
 type Props = {
@@ -18,37 +20,13 @@ const WEEKS_SHOWN = 10
 // wide, so the sentence about the rule hides behind an ⓘ button that shows it in a bubble.
 export default function StreakTile({ streak, target, days, thisWeek, className }: Props) {
   const { t } = useTranslation()
-  const byDay = new Map(days.map((day) => [day.date, day.sessions]))
-  const counts = Array.from({ length: WEEKS_SHOWN }, (_, index) => {
-    const monday = addDays(thisWeek, (index - (WEEKS_SHOWN - 1)) * 7)
-    return Array.from({ length: 7 }, (_, day) => byDay.get(addDays(monday, day)) ?? 0).reduce((sum, count) => sum + count, 0)
-  })
+  const counts = weeklySessions(days, thisWeek, WEEKS_SHOWN)
   const highest = Math.max(target, ...counts, 1)
-  const rule = `${streak.weeks > 0 ? t('tracker.dashboard.streakRule', { count: target }) : t('tracker.dashboard.streakStart', { count: target })}${
-    streak.best > streak.weeks ? ` ${t('tracker.dashboard.bestRun', { count: streak.best })}` : ''
-  }`
+  const rule = streakRule(t, streak, target)
 
   // The bubble on phones, and the box around the number, ⓘ and bubble: a tap outside it closes the bubble
   const [explaining, setExplaining] = useState(false)
-  const explainer = useRef<HTMLDivElement>(null)
-
-  // While the bubble is open, a tap anywhere else or Escape closes it. The listeners only exist while
-  // it's open, and the cleanup removes them (like removeEventListener in plain JavaScript).
-  useEffect(() => {
-    if (!explaining) return
-    function tapped(event: PointerEvent) {
-      if (!explainer.current?.contains(event.target as Node)) setExplaining(false)
-    }
-    function pressed(event: KeyboardEvent) {
-      if (event.key === 'Escape') setExplaining(false)
-    }
-    document.addEventListener('pointerdown', tapped)
-    document.addEventListener('keydown', pressed)
-    return () => {
-      document.removeEventListener('pointerdown', tapped)
-      document.removeEventListener('keydown', pressed)
-    }
-  }, [explaining])
+  const explainer = useDismiss<HTMLDivElement>(explaining, () => setExplaining(false))
 
   return (
     <DashTile

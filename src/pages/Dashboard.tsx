@@ -220,6 +220,9 @@ export default function Dashboard() {
     </>
   )
   const island = phone && data !== null
+  const welcome = data && showWelcome && (
+    <WelcomeCard setUp={data.dashboard.setUp ?? false} weighedIn={data.weight.latest !== null} onClose={closeWelcome} onTour={openTour} />
+  )
 
   // From 1024px (desk-home in index.css, Part 97) Home is a grid: the gym scene fixed in the middle with the
   // greeting, Up next and Recent sessions floating on its left and This week, Streak and Body weight on
@@ -234,7 +237,15 @@ export default function Dashboard() {
           screen readers skip it. */}
       <div aria-hidden="true" className="desk-dio hidden" />
       {island ? (
-        <PhoneIsland dashboard={data.dashboard} name={name} pending={pending} upNext={upNext} buttons={buttons} />
+        <PhoneIsland
+          dashboard={data.dashboard}
+          weight={data.weight}
+          name={name}
+          pending={pending}
+          upNext={upNext}
+          welcome={welcome}
+          buttons={buttons}
+        />
       ) : (
         <header className="desk-greet flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
@@ -260,9 +271,7 @@ export default function Dashboard() {
       )}
       {resumeBar}
 
-      {data && showWelcome && (
-        <WelcomeCard setUp={data.dashboard.setUp ?? false} weighedIn={data.weight.latest !== null} onClose={closeWelcome} onTour={openTour} />
-      )}
+      {!island && welcome}
       {/* Asked for, it opens at once; Set up my week shows once Home knows you haven't set up */}
       {tourShowing && <TrackerTour setUp={data?.dashboard.setUp ?? true} onClose={closeTour} />}
       {newsShowing && <WhatsNew onClose={() => setNewsClosed(true)} />}
@@ -285,7 +294,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {data && <DashboardTiles dashboard={data.dashboard} weight={data.weight} />}
+      {data && <DashboardTiles dashboard={data.dashboard} weight={data.weight} signs={island} />}
 
       {/* The newest sessions everyone shared, with See all for the Community page */}
       {data && community && <CommunityTile items={community} className="desk-com" />}
