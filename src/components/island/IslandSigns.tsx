@@ -5,6 +5,7 @@ import { useDismiss } from '../../hooks/useDismiss'
 import { useIsDark } from '../../hooks/useIsDark'
 import { placeOf } from '../../lib/island/kinds'
 import { PLACE_ON_MAP, pictureUrl } from '../../lib/island/map'
+import type { PendingSession } from '../../lib/pendingSession'
 import { streakRule, weeklySessions } from '../../lib/streak'
 import {
   dayLabel,
@@ -18,9 +19,12 @@ import {
   type Dashboard,
   type SessionListItem,
   type WeightOverview,
+  type WorkoutListItem,
 } from '../../lib/tracker'
 import { weekDays } from '../../lib/weekDays'
 import TypeGlyph from '../tracker/TypeGlyph'
+import IslandHello from './IslandHello'
+import { Continue, UpNext } from './StartActions'
 
 type Props = {
   dashboard: Dashboard
@@ -32,8 +36,10 @@ const STREAK_WEEKS = 7 // the stone has room for this many
 const PLANKS = 3 // the signpost has three arrows
 
 // The wooden signs of Pip's island (Part 136): this week, your streak, your body weight and your latest sessions.
-// They stand under it on phones and tablets, and on both sides of it on computers (IslandDesk). Each sign is a painted picture with an empty board, and the words are ordinary text laid
-// over the board, sized to the sign (sign-* in index.css), so they work in both languages and for a screen reader.
+// They stand under it on phones and tablets, and on both sides of it on computers (IslandDesk), with two more for the
+// greeting and what's up next (Part 139). Each sign is a painted picture with an empty board, and the words are
+// ordinary text laid over the board, sized to the sign (sign-* in index.css), so they work in both languages and for
+// a screen reader.
 export default function IslandSigns({ dashboard, weight, onLog }: Props) {
   return (
     <div className="signs">
@@ -47,13 +53,30 @@ export default function IslandSigns({ dashboard, weight, onLog }: Props) {
 
 // One sign: its picture by day or by night. When the theme changes, the old picture stays until the other has
 // downloaded.
-function Sign({ name, width, height, children }: { name: 'week' | 'streak' | 'weight' | 'recent'; width: number; height: number; children: ReactNode }) {
+function Sign({ name, width, height, children }: { name: 'hi' | 'next' | 'week' | 'streak' | 'weight' | 'recent'; width: number; height: number; children: ReactNode }) {
   const dark = useIsDark()
   return (
     <section aria-labelledby={`sign-${name}`} className={`sign sign-${name}`}>
       <img src={pictureUrl(`sign-${name}`, dark)} width={width} height={height} alt="" draggable={false} />
       {children}
     </section>
+  )
+}
+
+// Computers only: phones and tablets have the greeting and what's up next on their own boards
+export function HelloSign({ name }: { name: string }) {
+  return (
+    <Sign name="hi" width={864} height={560}>
+      <IslandHello name={name} sign />
+    </Sign>
+  )
+}
+
+export function NextSign({ pending, upNext, onLog }: { pending: PendingSession | null; upNext: WorkoutListItem | null; onLog: () => void }) {
+  return (
+    <Sign name="next" width={862} height={918}>
+      <div className="sign-face">{pending ? <Continue sign session={pending} /> : <UpNext sign workout={upNext} onLog={onLog} />}</div>
+    </Sign>
   )
 }
 

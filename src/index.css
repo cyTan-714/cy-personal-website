@@ -457,7 +457,6 @@
   --cover-hue: 0deg;
 }
 
-
 /* The dark phone look: only in dark mode and below 640px (max-sm), so desktop and light mode stay as
    they were. phone-slab: a tile becomes a dark slab with big round corners, a faint light top-left edge
    and a deep soft shadow. phone-inset: a box pressed into its tile. phone-glow: an accent button or
@@ -686,18 +685,6 @@
     box-shadow: 0 0 14px var(--accent-glow), 0 6px 14px rgb(0 0 0 / 0.5);
     &::before {
       background: linear-gradient(150deg, #262a34, #14161c);
-    }
-  }
-}
-
-/* An accent line or ring glowing in the dark phone look (the This-week ring, the weight line) */
-@utility phone-arc {
-  @media (width < 40rem) {
-    :root:not(.dark) & {
-      filter: drop-shadow(0 3px 5px color-mix(in oklab, var(--color-accent-500) 45%, transparent));
-    }
-    &:where(.dark, .dark *) {
-      filter: drop-shadow(0 0 3px var(--color-accent-400)) drop-shadow(0 0 9px var(--accent-glow));
     }
   }
 }
@@ -977,19 +964,8 @@
   }
 }
 
-@utility desk-rest {
-  @media (width >= 40rem) {
-    :root:not(.dark) .phone-page & {
-      background: #e6d6c0;
-      box-shadow: inset 2px 2px 4px rgb(120 86 50 / 0.18), inset -2px -2px 4px rgb(255 255 255 / 0.8);
-    }
-  }
-}
-
-/* Home from 1024px (Part 97): a 12-column grid. The gym scene (desk-dio) stays fixed in the middle of
-   the screen behind the tiles that float around it; the rest of Home follows below. Pieces
-   are placed by their desk-* names (Dashboard and DashboardTiles), and some details step aside on
-   this layout (desk-hide, the second line of Recent sessions, its route pictures) so the scene shows. */
+/* Home from 1024px (Part 97): a 12-column grid, with Pip's island over its whole width and then the rest. Pieces are
+   placed by their desk-* names (Dashboard and DashboardTiles). */
 @utility desk-home {
   @media (width >= 64rem) {
     display: grid;
@@ -1020,232 +996,12 @@
     & > .desk-words {
       grid-area: w;
     }
-    & > picture {
-      display: contents;
-    }
-    /* the tiles inside DashboardTiles' rows (xl:contents) aren't direct children, so they're lifted
-       above the scene by name too */
-    & :is(.desk-up, .desk-tw, .desk-st, .desk-bw, .desk-rc, .desk-act, .desk-gp, .desk-pr, .desk-com) {
+    /* the tiles inside DashboardTiles' rows (xl:contents) aren't direct children, so they're named too */
+    & :is(.desk-act, .desk-gp, .desk-pr) {
       position: relative;
       z-index: 1;
     }
-    /* Fixed to the screen, so the tiles scroll over it and it's always there behind them. Centred on
-       the page's content (desk-main's left padding is 7rem more than its right). */
-    & .desk-dio {
-      display: block;
-      position: fixed;
-      top: calc(50% + 2.25rem);
-      left: calc(50% + 3.5rem - 57px);
-      z-index: 0;
-      /* small enough that the whole scene fits on the screen under the header, with room around it */
-      width: min(48rem, calc((100vh - 8rem) * 1.08));
-      max-width: none;
-      aspect-ratio: 1201 / 1110;
-      transform: translate(-50%, -50%);
-      background: url('/images/home/gym-diorama.webp') center / contain no-repeat;
-      pointer-events: none;
-      mask-image:
-        linear-gradient(to right, transparent 0, #000 6%, #000 93%, transparent 100%),
-        linear-gradient(to bottom, #000 88%, transparent 100%);
-      mask-composite: intersect;
-    }
-    /* the night gym (Part 101), lit by its own lamps */
-    &:where(.dark, .dark *) .desk-dio {
-      background-image: url('/images/home/gym-diorama-night.webp');
-    }
-    /* like the generated image: empty space above and below the tiles around the scene */
-    & .desk-greet {
-      grid-area: g;
-      align-self: start;
-      /* wider and shorter, higher up over the gym's top edge (CY's marked spot) */
-      margin-top: -2.5rem;
-      margin-right: -7.5rem;
-      border: 1px solid rgb(255 255 255 / 0.8);
-      border-radius: 1.75rem;
-      padding: 0.85rem 1.4rem;
-      background: linear-gradient(150deg, #f8eee0, #f2e6d4 60%, #ecdcc6);
-      box-shadow: -8px -8px 20px rgb(255 250 240 / 0.8), 0 2px 0 #e2d1b9, 0 6px 0 #d6c3a8, 18px 30px 50px -12px rgb(120 86 50 / 0.3);
-      & h1 {
-        font-size: 1.9rem;
-      }
-      & p {
-        margin-top: 0.35rem;
-        font-size: 0.9rem;
-      }
-      & p:first-child {
-        margin: 0 0 0.5rem;
-        font-size: 0.72rem;
-      }
-    }
-    &:where(.dark, .dark *) .desk-greet {
-      border-color: rgb(255 255 255 / 0.06);
-      background: linear-gradient(150deg, var(--night-hi, #1e222b), var(--night-mid, #15181e) 55%, var(--night-lo, #101217));
-      box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.07), 0 2px 0 #0b0c10, 0 6px 0 #07080b, 0 30px 60px -14px rgb(0 0 0 / 0.75);
-    }
-    /* "No workouts yet" stands in Up next's place */
-    & .desk-none {
-      grid-area: u;
-      align-self: center;
-      max-width: none;
-      flex-wrap: wrap;
-      & > a {
-        width: 100%;
-        justify-content: center;
-      }
-    }
-    & .desk-up {
-      grid-area: u;
-      align-self: center;
-      & > div {
-        max-width: none;
-      }
-      & .desk-cover {
-        display: block;
-        order: 9;
-        width: 5rem;
-        height: 5rem;
-      }
-      & .desk-cover-icon {
-        display: none;
-      }
-    }
-    & .desk-tw {
-      grid-area: t;
-      /* just a little lower than the greeting */
-      margin-top: -1.25rem;
-    }
-    /* Up next, This week and Streak laid out like the generated image (gym-3D-2) */
-    & .desk-up section {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 5.5rem;
-      align-items: start;
-      column-gap: 0.75rem;
-      overflow: hidden;
-      padding: 1.4rem 1.5rem;
-      & > div {
-        grid-column: 1;
-        grid-row: 1;
-      }
-      & > div p:nth-child(2) {
-        font-size: 1.6rem;
-        line-height: 1.2;
-      }
-      & > button {
-        grid-column: 1;
-        grid-row: 2;
-        justify-self: start;
-        margin-top: 1rem;
-        padding-inline: 1.5rem;
-      }
-      & .desk-cover {
-        grid-column: 2;
-        grid-row: 1 / 3;
-        align-self: center;
-        width: 5.5rem;
-        height: 7rem;
-        margin-right: -0.5rem;
-        border-radius: 1rem;
-        object-fit: cover;
-        mask-image: linear-gradient(to left, #000 55%, transparent);
-      }
-    }
-    & .desk-tw {
-      position: relative;
-      margin-left: -2.5rem;
-      & > div:first-child {
-        min-height: 2.5rem;
-        padding-right: 7.5rem;
-      }
-      /* the ring moves to the top right corner; the numbers sit side by side under the title */
-      & > div:last-child > div:first-child {
-        display: block;
-      }
-      & > div:last-child > div:first-child > div:first-child {
-        position: absolute;
-        top: 1.1rem;
-        right: 1.1rem;
-        width: 6.75rem;
-        height: 6.75rem;
-      }
-      & > div:last-child > div:first-child > div:first-child span.font-display {
-        font-size: 1.6rem;
-      }
-      & > div:last-child > div:first-child > div:first-child span.text-xs {
-        display: none;
-      }
-      & dl {
-        flex-direction: row;
-        gap: 0.6rem;
-        max-width: calc(100% - 7.5rem);
-        & > div {
-          flex: 1 1 0;
-          min-width: 0;
-          padding: 0.55rem 0.75rem;
-        }
-        & dt {
-          font-size: 0.75rem;
-        }
-        & dd > :not(:first-child) {
-          display: none;
-        }
-        & dd > span:first-child {
-          font-size: 1.25rem;
-          white-space: nowrap;
-        }
-      }
-      & ol {
-        margin-top: 1.25rem;
-      }
-    }
-    & .desk-st {
-      justify-self: end;
-      width: 17rem;
-      padding: 1rem 1.25rem !important;
-      & > div:first-child > span {
-        width: 1.75rem;
-        height: 1.75rem;
-      }
-      & > div:last-child {
-        margin-top: 0.4rem;
-      }
-      & > div:last-child > div:first-child p span.font-display:first-child {
-        font-size: 1.9rem;
-      }
-      & > div:last-child > div:first-child p span.font-display:not(:first-child) {
-        font-size: 1rem;
-      }
-      & > div:last-child > div:last-child {
-        padding-top: 0.6rem;
-        & > div {
-          height: 1.9rem;
-        }
-      }
-    }
-    & .desk-st {
-      grid-area: s;
-    }
-    & .desk-bw {
-      grid-area: b;
-      justify-self: end;
-      align-self: end;
-      width: 18rem;
-      margin-bottom: 5rem;
-    }
-    & .desk-rc {
-      grid-area: r;
-      align-self: end;
-      margin-bottom: 5rem;
-      & li:nth-child(n + 4),
-      & .desk-row-meta,
-      & .desk-row-route {
-        display: none;
-      }
-      & li a {
-        min-height: 3rem;
-        padding-block: 0.35rem;
-      }
-    }
-    /* Below the scene (Part 98): narrower tiles, staggered like cards on a table */
+    /* Below the island (Part 98): narrower tiles, staggered like cards on a table */
     & .desk-act {
       grid-area: a;
       /* narrower still (CY): the grid scrolls, starting at the latest weeks, like on phones */
@@ -1288,53 +1044,13 @@
       height: 12.5rem;
       margin-top: 0.5rem;
     }
-    & .desk-hide {
-      display: none;
-    }
   }
-  /* 1024-1279px (Part 99): a smaller gym and slimmer side tiles, so the scene still shows */
+  /* 1024-1279px (Part 99) */
   @media (64rem <= width < 80rem) {
     column-gap: 1rem;
     /* desk-main's left padding is 6rem more than its right here, so the window's middle is 3rem further left */
     & > .island-stage {
       margin-left: calc(50% - 50vw - 3rem);
-    }
-    & .desk-dio {
-      width: min(38rem, calc((100vh - 8rem) * 1.08));
-      left: calc(50% + 2.9rem - 57px);
-    }
-    & .desk-greet {
-      margin-right: -4rem;
-      & h1 {
-        font-size: 1.6rem;
-      }
-    }
-    & .desk-tw,
-    & .desk-st {
-      margin-left: -1.5rem;
-    }
-    & .desk-tw > div:first-child {
-      padding-right: 6rem;
-    }
-    & .desk-tw > div:last-child > div:first-child > div:first-child {
-      width: 5.5rem;
-      height: 5.5rem;
-    }
-    & .desk-tw dl {
-      max-width: calc(100% - 6rem);
-    }
-    & .desk-st {
-      width: 14.5rem;
-    }
-    & .desk-bw {
-      width: 15rem;
-    }
-    & .desk-up section {
-      grid-template-columns: minmax(0, 1fr) 4.5rem;
-    }
-    & .desk-up .desk-cover {
-      width: 4.5rem;
-      height: 5.75rem;
     }
   }
 }
@@ -1627,6 +1343,40 @@
     pointer-events: none;
     background: url('/images/home/gym-diorama.webp') center / contain no-repeat;
     z-index: 1;
+    &:where(.dark, .dark *) {
+      background-image: url('/images/home/gym-diorama-night.webp');
+    }
+  }
+}
+
+/* The gym scene beside the Workouts page's heading, on computers (Part 139). It was the middle of Home before the
+   island. The heading keeps clear of it, and the workouts begin under it. */
+@utility gym-beside {
+  @media (width >= 64rem) {
+    position: relative;
+    max-width: 56rem;
+    & > header {
+      max-width: 31rem;
+    }
+  }
+}
+@utility gym-scene {
+  display: none;
+  @media (width >= 64rem) {
+    display: block;
+    position: absolute;
+    top: -2.75rem;
+    right: 0;
+    width: 22rem;
+    aspect-ratio: 1201 / 1110;
+    margin: 0;
+    pointer-events: none;
+    background: url('/images/home/gym-diorama.webp') center / contain no-repeat;
+    /* the picture's own shadow is cut off at its edges, so it fades out there */
+    mask-image:
+      linear-gradient(to right, transparent 0, #000 7%, #000 96%, transparent 100%),
+      linear-gradient(to bottom, #000 90%, transparent 100%);
+    mask-composite: intersect;
     &:where(.dark, .dark *) {
       background-image: url('/images/home/gym-diorama-night.webp');
     }
@@ -4393,10 +4143,6 @@
     border-radius: 1.3rem;
     font-size: 1.75rem;
   }
-  @media (64rem <= width < 80rem) {
-    border-width: 7px;
-    font-size: 1.375rem;
-  }
 }
 
 @utility island-map {
@@ -4651,27 +4397,6 @@
   }
   .island-stage:not([data-map]) > & + & {
     translate: 4rem 0;
-  }
-  /* Up next, as narrow as the signs: its button goes under the words */
-  & .island-card {
-    width: calc(var(--u) * 1.04);
-    margin: 0 0 3.25rem 0.75rem;
-    & > div:first-child {
-      flex-wrap: wrap;
-      row-gap: 0.5rem;
-      & > :first-child {
-        flex: 1 0 100%;
-      }
-      & > :nth-child(2) {
-        flex: 1;
-        justify-content: center;
-      }
-    }
-    &::after {
-      right: -20px;
-      bottom: calc(-11px - 3rem);
-      left: -20px;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -5083,6 +4808,98 @@
 
 /* On both sides of the island (Part 138) a sign is smaller, so its words follow its own width */
 @utility island-side-signs {
+  /* The greeting (Part 139): a long name is written smaller, and then cut short */
+  & .sign-hi {
+    width: calc(var(--u) * 0.98);
+    & .sign-face {
+      top: 30%;
+      left: 22.5%;
+      width: 58.5%;
+      height: 40%;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.25em;
+      font-family: var(--font-world);
+      font-size: clamp(1rem, calc(82cqw / max(var(--letters) + 5, 9.5)), 2.125rem);
+      font-weight: 800;
+      white-space: nowrap;
+      rotate: -1.5deg;
+    }
+    & b {
+      min-width: 0;
+      overflow: hidden;
+      padding: 0 0.3em;
+      border-radius: 0.35em;
+      background: var(--color-accent-400);
+      color: #1c1108;
+      font-weight: 800;
+      text-overflow: ellipsis;
+    }
+  }
+  /* What's up next (Part 139): the words in the middle, and the button as wide as the board */
+  & .sign-next {
+    width: calc(var(--u) * 0.92);
+    & .sign-face {
+      top: 22.5%;
+      left: 25%;
+      width: 54%;
+      height: 57%;
+      align-items: center;
+      gap: clamp(0.25rem, 2.6cqw, 0.625rem);
+      text-align: center;
+    }
+    & .sign-words {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+    }
+    & .sign-title {
+      font-size: clamp(0.75rem, 5.2cqw, 1rem);
+      text-wrap: balance;
+      white-space: normal;
+    }
+    & .sign-number {
+      display: -webkit-box;
+      overflow: hidden;
+      max-width: 100%;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      font-size: clamp(1rem, 8.4cqw, 1.625rem);
+      line-height: 1.12;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+      white-space: normal;
+    }
+    & .sign-line {
+      color: var(--sign-ink-2);
+      font-size: clamp(0.75rem, 4.9cqw, 0.9375rem);
+      line-height: 1.25;
+      text-decoration: none;
+    }
+    & .sign-link {
+      position: relative;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -0.5rem;
+      }
+    }
+    & .sign-error {
+      color: var(--color-red-800);
+      font-weight: 500;
+    }
+    & .sign-button {
+      width: 100%;
+      min-height: 2.75rem;
+      flex: none;
+      justify-content: center;
+      padding: 0;
+      font-size: clamp(0.9375rem, 6cqw, 1.125rem);
+    }
+  }
   & .sign-week {
     width: calc(var(--u) * 1.13);
     & .sign-face {

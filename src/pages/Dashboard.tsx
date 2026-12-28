@@ -46,9 +46,8 @@ import { hasNews } from '../lib/whatsNew'
 const COMMUNITY_SHOWN = 3
 
 // The Home tab: Pip's Training Island with what's up next and your week, streak, body weight and recent sessions on
-// its signs (Parts 135 to 138), then a year of activity, the grade pyramid and records, and the newest sessions from
-// the Community. Your account, the visitor stats and the other
-// tracker pages are under More; the Log tab starts anything else.
+// its signs (Parts 135 to 139), then a year of activity, the grade pyramid and records, and the newest sessions from
+// the Community. Your account, the visitor stats and the other tracker pages are under More; the Log tab starts anything else.
 // Home waits for all of it (squatting Pip) and then shows everything at once, instead of filling in
 // piece by piece. Only the numbers must load; workouts and Community just leave their part out if they fail.
 // RequireAuth (in App.tsx) only lets a signed-in user in.
@@ -213,8 +212,8 @@ export default function Dashboard() {
   // Pip has something to show on the island, or cheers for a session you just saved: the coach's note then waits
   // for the next visit too
   const celebrating = data !== null && ((data.dashboard.island?.unseen.length ?? 0) > 0 || justSaved !== null)
-  // The accent colour button sits at the end of the greeting (Part 93), with the coach's note's sparkle
-  // just before it (Part 110)
+  // The accent colour button (Part 93), with the coach's note's sparkle just before it (Part 110): in the menu bar on
+  // computers, over the island on tablets and under the signs on phones
   const buttons = (
     <>
       {data && <CoachNoteButton owner={user.isOwner} hold={tourShowing || newsShowing || celebrating} />}

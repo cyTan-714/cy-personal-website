@@ -1,19 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import { useSessionClock } from '../../hooks/useSessionClock'
-import { useStartSession } from '../../hooks/useStartSession'
 import { KINDS_AT } from '../../lib/island/kinds'
 import { sizeOf } from '../../lib/island/map'
 import { placeWeek } from '../../lib/island/placeWeek'
-import { pendingTitle, resumePath, type PendingSession } from '../../lib/pendingSession'
-import { sessionProgress } from '../../lib/sessionProgress'
+import type { PendingSession } from '../../lib/pendingSession'
 import { kindName, type Island, type IslandPlace, type WeekSummary, type WorkoutListItem } from '../../lib/tracker'
-import { workoutLine } from '../../lib/upNext'
-import { accentButton } from '../buttonStyles'
 import AskButton from './AskButton'
+import { boardEyebrow as eyebrow, boardLine as line, boardTitle as title } from './boardStyles'
 import HowItGrows from './HowItGrows'
 import PlaceSizes from './PlaceSizes'
+import { Continue, LogButton, UpNext } from './StartActions'
 
 type Props = {
   look: 'card' | 'board' | 'panel'
@@ -25,11 +21,7 @@ type Props = {
   onLog: (place?: IslandPlace) => void // opens the start sheet, with only what you do at that place
 }
 
-// The sign's own colours (sign-wood in index.css), the same by day and by night
-const eyebrow = 'text-xs font-semibold text-(--sign-accent)'
-const title = 'mt-0.5 truncate font-world text-xl leading-tight font-extrabold'
 const titleWrapped = title.replace('truncate', 'text-balance')
-const line = 'mt-0.5 truncate text-[13px] text-(--sign-ink-2)'
 
 // What you can start at the place the island shows, what you did there this week, and how far it has grown.
 // Pip's Home has your next workout. It's a wooden board, in one of three looks:
@@ -130,79 +122,6 @@ function Found({ island }: { island: Island }) {
 }
 
 const sessionsAt = (island: Island, place: IslandPlace) => island.places.find((one) => one.place === place)?.sessions ?? 0
-
-function LogButton({ onLog }: { onLog: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <button type="button" onClick={onLog} aria-haspopup="dialog" className={`${accentButton} min-h-12 shrink-0`}>
-      {t('tracker.island.log')}
-    </button>
-  )
-}
-
-// Pip's Home: the workout you did longest ago, or a way to log anything when you have no workouts
-function UpNext({ workout, onLog }: { workout: WorkoutListItem | null; onLog: () => void }) {
-  const { t } = useTranslation()
-  const { start, startingId, error } = useStartSession()
-  const starting = startingId !== null
-
-  if (!workout) {
-    return (
-      <>
-        <div className="min-w-0 flex-1">
-          <p className={eyebrow}>{t('tracker.start.upNext')}</p>
-          <p className={title}>{t('tracker.logSession')}</p>
-          <Link to="/dashboard/workouts/new" className="-my-2.5 inline-flex min-h-11 items-center text-[13px] text-(--sign-ink-2) underline underline-offset-2">
-            {t('tracker.island.orMake')}
-          </Link>
-        </div>
-        <LogButton onLog={onLog} />
-      </>
-    )
-  }
-  return (
-    <>
-      <div className="min-w-0 flex-1">
-        <p className={eyebrow}>{t('tracker.start.upNext')}</p>
-        <p className={title}>{workout.name}</p>
-        {error ? (
-          <p role="alert" className="mt-0.5 text-[13px] leading-snug font-medium text-red-800">
-            {error}
-          </p>
-        ) : (
-          <p className={line}>{starting ? t('tracker.log.starting') : workoutLine(t, workout)}</p>
-        )}
-      </div>
-      <button
-        type="button"
-        disabled={starting}
-        onClick={() => start('live', workout)}
-        aria-label={t('tracker.workouts.startLabel', { name: workout.name })}
-        className={`${accentButton} min-h-12 shrink-0`}
-      >
-        {t('tracker.workouts.start')}
-      </button>
-    </>
-  )
-}
-
-// A session in progress comes first, at every place
-function Continue({ session }: { session: PendingSession }) {
-  const { t } = useTranslation()
-  const clock = useSessionClock(session)
-  return (
-    <>
-      <div className="min-w-0 flex-1">
-        <p className={eyebrow}>{sessionProgress(t, session)}</p>
-        <p className={title}>{pendingTitle(session)}</p>
-        {clock && <p className={`${line} tabular-nums`}>{clock}</p>}
-      </div>
-      <Link to={resumePath(session)} className={`${accentButton} min-h-12 shrink-0`}>
-        {t('tracker.log.continue')}
-      </Link>
-    </>
-  )
-}
 
 // How many more sessions until this place grows, or how many hidden places are left on the whole map, with a ?
 // that explains it (Part 137), unless the explanation is right there already

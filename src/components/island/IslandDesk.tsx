@@ -2,14 +2,15 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext } from 'react-router'
 import { useIslandPlace } from '../../hooks/useIslandPlace'
+import { useMedia } from '../../hooks/useMedia'
 import { before } from '../../lib/island/moments'
 import type { PendingSession } from '../../lib/pendingSession'
 import type { Dashboard, WeightOverview, WorkoutListItem } from '../../lib/tracker'
 import type { TrackerOutlet } from '../../lib/trackerRoutes'
+import BarTools from '../BarTools'
 import AskButton from './AskButton'
 import HowItGrows from './HowItGrows'
-import IslandHello from './IslandHello'
-import { RecentSign, StreakSign, WeekSign, WeightSign } from './IslandSigns'
+import { HelloSign, NextSign, RecentSign, StreakSign, WeekSign, WeightSign } from './IslandSigns'
 import IslandView from './IslandView'
 import PlaceCard from './PlaceCard'
 
@@ -22,7 +23,7 @@ type Props = {
   buttons: ReactNode // the coach's note and the accent colour
 }
 
-// The top of Home on computers (Part 138): the whole island fills the first screen, with your signs on both
+// The top of Home on computers (Parts 138 and 139): the whole island fills the first screen, with your signs on both
 // sides of it. Choosing a place flies there; the signs step aside, and a panel tells about that place.
 export default function IslandDesk({ dashboard, weight, name, pending, upNext, buttons }: Props) {
   const { t } = useTranslation()
@@ -30,18 +31,20 @@ export default function IslandDesk({ dashboard, weight, name, pending, upNext, b
   const { place, map, moments, onSight, goTo, openMap } = useIslandPlace(dashboard, true)
   const [asked, setAsked] = useState(false)
   const island = dashboard.island && before(dashboard.island, moments.waiting)
+  const barHasRoom = useMedia('(width >= 80rem)') // the menu bar, for the two round buttons
   const card = { island, week: dashboard.thisWeek, pending, upNext, onLog: openStart }
 
   return (
     <div className="island-stage sign-wood" data-map={map ? '' : undefined}>
+      {barHasRoom && <BarTools>{buttons}</BarTools>}
       <IslandView dashboard={dashboard} place={place} map={map} wide moments={moments} onPlace={goTo} onMap={openMap} onSight={onSight} />
       {/* inert: while they've stepped aside, the keyboard and screen readers skip them too */}
       <div className="island-side island-side-signs" inert={!map}>
-        <div className="flex items-center gap-3">
-          <IslandHello name={name} />
-          <span className="flex shrink-0 gap-2">{buttons}</span>
+        <div className="flex items-center gap-1">
+          <HelloSign name={name} />
+          {!barHasRoom && <span className="flex shrink-0 gap-2">{buttons}</span>}
         </div>
-        <PlaceCard look="card" place="home" {...card} />
+        <NextSign pending={pending} upNext={upNext} onLog={() => openStart()} />
         <RecentSign sessions={dashboard.recentSessions} onLog={() => openStart()} />
       </div>
       <div className="island-side island-side-signs" inert={!map}>
