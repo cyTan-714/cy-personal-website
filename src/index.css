@@ -6454,6 +6454,732 @@
   }
 }
 
+/* ----- Weight goal: Pip's trail (Part 149) ----- */
+
+/* --p is one pixel of the painted picture, and everything on it is placed in those. Phones and tablets have the hill
+   with the choices on one wooden board under it; from 80rem the mountain, with the choices on its four boards. The painted
+   wood stays cream at night, so what's on it keeps its dark ink in both themes. */
+@utility goal {
+  container-type: inline-size;
+  position: relative;
+  margin-inline: -1rem;
+  color: #43210c;
+  font-family: var(--font-world);
+  & > * {
+    --p: calc(100cqw / 1254);
+  }
+  & a,
+  & button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  & h2 {
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: inherit;
+  }
+  @media (40rem <= width < 64rem) {
+    margin-inline: 0;
+    & > * {
+      --p: calc(100vw / 1254);
+    }
+  }
+  /* small computers and tablets on their side: the hill beside the board */
+  @media (64rem <= width < 80rem) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 1.25rem;
+    margin-inline: 0;
+    padding-block: 1.5rem 3rem;
+    & > * {
+      --p: calc((50cqw - 0.625rem) / 1254);
+    }
+  }
+  /* never smaller than the words on the boards need, and otherwise as tall as the window has room for. The first board
+     starts beside the menu, so it only gets bigger than that on very wide windows, where it stands under the menu. */
+  @media (width >= 80rem) {
+    height: calc(var(--trail) * 922);
+    margin-inline: 0;
+    --most: 0.898px;
+    --trail: clamp(0.8px, (100svh - 5.25rem) / 830, min(100vw / 1560, var(--most)));
+    & > * {
+      --p: var(--trail);
+    }
+  }
+  @media (width >= 140rem) {
+    --most: calc(100vw / 2000);
+  }
+}
+@utility goal-scene {
+  position: relative;
+  height: calc(var(--p) * 1130);
+  @media (40rem <= width < 64rem) {
+    height: calc(var(--p) * 850);
+  }
+  @media (64rem <= width < 80rem) {
+    height: calc(var(--p) * 1254);
+  }
+  /* from here, the middle of the picture is the middle of the window */
+  @media (width >= 80rem) {
+    position: absolute;
+    inset: calc(var(--p) * -70) auto auto calc(50% - var(--p) * 793);
+    width: calc(var(--p) * 1586);
+    height: calc(var(--p) * 992);
+  }
+}
+@utility goal-picture {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--p) * 1254);
+  max-width: none;
+  mask-image: linear-gradient(#000 93%, transparent);
+  /* tablets: from edge to edge, without the empty sky at the top */
+  @media (40rem <= width < 64rem) {
+    top: calc(var(--p) * -130);
+    left: calc(50% - var(--p) * 627);
+  }
+  @media (64rem <= width < 80rem) {
+    border: 0.625rem solid #c97f2c;
+    border-radius: 2rem;
+    mask-image: none;
+  }
+  /* the wide picture goes on for another 830 of its pixels on both sides, to the edges of any window */
+  @media (width >= 80rem) {
+    left: calc(var(--p) * -830);
+    width: calc(var(--p) * 3246);
+    mask-image: linear-gradient(#000 96%, transparent);
+  }
+}
+@utility goal-title {
+  position: absolute;
+  top: 0.875rem;
+  left: 50%;
+  translate: -50%;
+  padding: 0.3rem 1.1rem 0.4rem;
+  border: 0.25rem solid #c97f2c;
+  border-radius: 99px;
+  background: linear-gradient(#fff3df, #fbe0bb);
+  box-shadow: 0 3px 6px rgb(60 30 0 / 0.3);
+  font-family: var(--font-world);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: inherit;
+  @media (width < 22.5rem) {
+    font-size: 1.125rem;
+  }
+  @media (40rem <= width < 80rem) {
+    top: 1.5rem;
+    font-size: 1.75rem;
+  }
+  /* on the painted sign */
+  @media (width >= 80rem) {
+    inset: calc(var(--p) * 143) auto auto calc(var(--p) * 565);
+    display: grid;
+    place-items: center;
+    width: calc(var(--p) * 454);
+    height: calc(var(--p) * 72);
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-size: calc(var(--p) * 47);
+    translate: none;
+  }
+}
+@utility goal-back {
+  position: absolute;
+  top: 0.875rem;
+  left: 0.75rem;
+  display: grid;
+  grid-auto-flow: column;
+  place-items: center;
+  gap: 0.4rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  border: 0.1875rem solid #c97f2c;
+  border-radius: 99px;
+  background: linear-gradient(#fff3df, #fbdfb6);
+  box-shadow: 0 3px 6px rgb(60 30 0 / 0.3);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  & svg {
+    width: 1.125rem;
+  }
+  /* only the arrow where the title needs the room; its name is still read out */
+  @media (width < 40rem), (64rem <= width < 80rem) {
+    & span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (40rem <= width < 80rem) {
+    top: 1.5rem;
+    left: 1.25rem;
+  }
+  @media (40rem <= width < 64rem), (width >= 80rem) {
+    padding: 0 1rem 0 0.75rem;
+  }
+  @media (width >= 80rem) {
+    inset: calc(var(--p) * 130) auto auto calc(var(--p) * 224);
+  }
+}
+/* Pip's feet are at --x, --y on the phones' picture and --wide-x, --wide-y on the computers' */
+@utility goal-pip {
+  --side: calc(var(--p) * var(--size));
+  position: absolute;
+  top: calc(var(--p) * var(--y) - var(--side) * 0.95);
+  left: calc(var(--p) * var(--x) - var(--side) / 2);
+  width: var(--side);
+  height: var(--side);
+  @media (40rem <= width < 64rem) {
+    top: calc(var(--p) * (var(--y) - 130) - var(--side) * 0.95);
+  }
+  /* always drawn at one size here and made smaller on the way up, so the walk stays smooth */
+  @media (width >= 80rem) {
+    --side: calc(var(--p) * 180);
+    top: calc(var(--p) * var(--wide-y) - var(--side) * 0.95);
+    left: calc(var(--p) * var(--wide-x) - var(--side) / 2);
+    transform-origin: 50% 95%;
+    scale: calc(var(--wide-size) / 166);
+  }
+}
+@utility goal-tag {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  padding: 0.25rem 0.6rem 0.3rem;
+  border: 0.1875rem solid #c97f2c;
+  border-radius: 0.75rem;
+  background: linear-gradient(#fff6e6, #fbe0bb);
+  box-shadow: 0 3px 6px rgb(50 30 0 / 0.3);
+  line-height: 1.1;
+  white-space: nowrap;
+  translate: -50%;
+  pointer-events: none;
+  & span {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #6b4022;
+  }
+  & b {
+    font-size: 1.0625rem;
+    font-weight: 800;
+  }
+  :root.dark & {
+    border-color: #9a5420;
+    background: linear-gradient(#fcd9ae, #f6c592);
+  }
+  @media (width >= 80rem) {
+    border-width: max(2px, var(--p) * 4);
+    & span {
+      font-size: max(0.6875rem, var(--p) * 15);
+    }
+    & b {
+      font-size: calc(var(--p) * 21);
+    }
+  }
+}
+@utility goal-tag-start {
+  top: calc(var(--p) * 896);
+  left: calc(var(--p) * 200);
+  @media (40rem <= width < 64rem) {
+    top: calc(var(--p) * 766);
+  }
+}
+@utility goal-tag-target {
+  top: calc(var(--p) * 578);
+  left: calc(var(--p) * 1050);
+  @media (40rem <= width < 64rem) {
+    top: calc(var(--p) * 448);
+  }
+}
+/* On the mountain these two are painted signs, so only the words are left */
+@media (width >= 80rem) {
+  .goal-tag-start.goal-tag,
+  .goal-tag-target.goal-tag {
+    top: calc(var(--p) * 519);
+    left: calc(var(--p) * 319);
+    align-content: center;
+    width: calc(var(--p) * 91);
+    height: calc(var(--p) * 60);
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    translate: none;
+  }
+  .goal-tag-target.goal-tag {
+    top: calc(var(--p) * 249);
+    left: calc(var(--p) * 1197);
+    width: calc(var(--p) * 86);
+    height: calc(var(--p) * 57);
+  }
+}
+@utility goal-tag-now {
+  z-index: 2;
+  top: calc(var(--p) * (var(--y) + 20));
+  left: calc(var(--p) * (var(--x) - var(--aside)));
+  @media (40rem <= width < 64rem) {
+    top: calc(var(--p) * (var(--y) - 110));
+  }
+  @media (width >= 80rem) {
+    top: calc(var(--p) * (var(--wide-y) + 9));
+    left: calc(var(--p) * var(--wide-x));
+  }
+}
+@utility goal-tag-over {
+  @media (width < 80rem) {
+    translate: -50% calc(-100% - var(--p) * (var(--size) * 0.86 + 24));
+  }
+}
+
+/* The four choices. One board under the hill, or each on its own painted board. */
+@utility goal-board {
+  position: relative;
+  z-index: 1;
+  margin: 0 0.75rem 2rem;
+  padding: 1.625rem 1.5rem 1.375rem;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 2.125rem solid transparent;
+    border-image: url('/images/island/v1/day/weigh-board.webp') 112 fill / 2.125rem;
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 18px rgb(30 50 0 / 0.28);
+    :root.dark & {
+      border-image-source: url('/images/island/v1/night/weigh-board.webp');
+    }
+  }
+  & > section + section:not(.goal-later + *) {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1.5px solid rgb(160 95 35 / 0.28);
+  }
+  @media (40rem <= width < 64rem) {
+    width: 32rem;
+    margin-inline: auto;
+    padding: 2rem 2.25rem 1.75rem;
+  }
+  @media (64rem <= width < 80rem) {
+    margin: 0;
+  }
+  @media (width >= 80rem) {
+    position: absolute;
+    inset: calc(var(--p) * -70) auto auto calc(50% - var(--p) * 793);
+    width: calc(var(--p) * 1586);
+    height: 0;
+    margin: 0;
+    padding: 0;
+    &::before {
+      display: none;
+    }
+    & > section {
+      position: absolute;
+      top: calc(var(--p) * 708);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: calc(var(--p) * 154);
+    }
+    & > section + section:not(.goal-later + *) {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    & h2 {
+      font-size: calc(var(--p) * 22);
+    }
+  }
+}
+/* Before your first weigh-in: only the names of the painted boards */
+@utility goal-later {
+  opacity: 0.55;
+  text-align: center;
+  @media (width < 80rem) {
+    display: none;
+  }
+}
+@utility goal-aim {
+  & > div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.625rem;
+  }
+  & button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.2rem;
+    min-height: 4.125rem;
+    border-radius: 1rem;
+    background: linear-gradient(#fff9ee, #fdebcf);
+    box-shadow:
+      0 2px 4px rgb(140 80 20 / 0.32),
+      inset 0 1px 0 #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    transition: translate 0.12s;
+    &:active {
+      translate: 0 2px;
+    }
+    & svg {
+      width: 1.5rem;
+      color: #a5692f;
+    }
+    &[aria-pressed='true'] {
+      background: linear-gradient(170deg, #e25a10, #c74703);
+      box-shadow:
+        0 2px 4px rgb(140 60 10 / 0.45),
+        inset 0 1.5px 1px rgb(255 200 160 / 0.6);
+      color: #fff;
+      & svg {
+        color: inherit;
+      }
+    }
+  }
+  @media (width >= 80rem) {
+    left: calc(var(--p) * 215);
+    width: calc(var(--p) * 292);
+    text-align: center;
+    & button {
+      gap: 0;
+      min-height: max(2.75rem, var(--p) * 82);
+      font-size: calc(var(--p) * 18);
+      & svg {
+        width: calc(var(--p) * 26);
+      }
+    }
+  }
+}
+@utility goal-target {
+  & p {
+    margin-top: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: center;
+    color: #6b4022;
+  }
+  & .goal-caption-off {
+    font-weight: 600;
+    color: #43210c;
+  }
+  @media (width >= 80rem) {
+    left: calc(var(--p) * 574);
+    width: calc(var(--p) * 275);
+    text-align: center;
+    & p {
+      margin-top: calc(var(--p) * 4);
+      font-size: max(0.75rem, var(--p) * 14.5);
+      line-height: 1.25;
+    }
+  }
+}
+@utility goal-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+  & button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: linear-gradient(#fff9ee, #fdebcf);
+    box-shadow:
+      0 3px 6px rgb(140 80 20 / 0.35),
+      inset 0 1px 0 #fff;
+    color: #b4460a;
+    transition: translate 0.12s;
+    &:active {
+      translate: 0 2px;
+    }
+    &:disabled {
+      opacity: 0.4;
+    }
+    & svg {
+      width: 46%;
+    }
+  }
+  & div {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 0;
+    font-size: 3.125rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  & input {
+    min-width: 0;
+    padding: 0;
+    border-radius: 0.75rem;
+    background: transparent;
+    font: inherit;
+    letter-spacing: -0.03em;
+    text-align: center;
+    color: inherit;
+    &::placeholder {
+      color: rgb(90 64 40 / 0.4);
+    }
+    &[aria-invalid='true'] {
+      box-shadow: 0 0 0 2px #c21f1f;
+    }
+  }
+  & span {
+    font-size: 1.25rem;
+    color: #6b4022;
+  }
+  @media (width < 22.5rem) {
+    & div {
+      font-size: 2.625rem;
+    }
+  }
+  @media (width >= 80rem) {
+    margin-top: calc(var(--p) * 4);
+    & button {
+      width: max(2.75rem, var(--p) * 52);
+      height: max(2.75rem, var(--p) * 52);
+    }
+    & div {
+      font-size: calc(var(--p) * 50);
+      line-height: 1.05;
+    }
+    & span {
+      font-size: 0.42em;
+    }
+  }
+}
+@utility goal-date {
+  & > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  & p {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #6b4022;
+  }
+  & button {
+    grid-area: 1 / 2 / 3;
+    padding: 0.375rem 0;
+    & span {
+      display: block;
+      width: 3.375rem;
+      height: 2rem;
+      padding: 0.25rem;
+      border-radius: 99px;
+      background: #b78a5c;
+      box-shadow: inset 0 2px 4px rgb(90 40 0 / 0.4);
+      transition: background 0.15s;
+      &::before {
+        content: '';
+        display: block;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        background: #fff8ec;
+        box-shadow: 0 1px 3px rgb(80 30 0 / 0.5);
+        transition: translate 0.15s;
+      }
+    }
+    &[aria-checked='true'] span {
+      background: #cf5210;
+      &::before {
+        translate: 1.375rem;
+      }
+    }
+  }
+  & input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 2.875rem;
+    margin-top: 0.625rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.8125rem;
+    background: #fff6e4;
+    box-shadow: inset 0 1px 4px rgb(130 70 10 / 0.35);
+    /* 16px, or iPhones zoom in */
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    color: inherit;
+    color-scheme: light;
+    appearance: none;
+    /* iPhones and iPads only: they put the date at the top of its box */
+    @supports (-webkit-touch-callout: none) {
+      display: flex;
+      align-items: center;
+      &::-webkit-date-and-time-value {
+        margin: 0;
+        text-align: left;
+      }
+    }
+  }
+  @media (width >= 80rem) {
+    left: calc(var(--p) * 910);
+    width: calc(var(--p) * 234);
+    & p {
+      font-size: max(0.75rem, var(--p) * 14);
+    }
+    & input {
+      height: 2.75rem;
+      margin-top: calc(var(--p) * 8);
+      font-size: max(0.875rem, var(--p) * 16);
+    }
+  }
+}
+@utility goal-finish {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  & p {
+    margin-top: 0.25rem;
+    color: #6b4022;
+  }
+  & [role='alert'] {
+    font-weight: 600;
+    color: #a11212;
+  }
+  & .goal-summary {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #43210c;
+  }
+  @media (width >= 80rem) {
+    &.goal-finish.goal-finish {
+      top: calc(var(--p) * 613);
+      left: calc(var(--p) * 1212);
+      width: calc(var(--p) * 278);
+      height: calc(var(--p) * 245);
+      font-size: max(0.75rem, var(--p) * 13.5);
+      line-height: 1.3;
+    }
+    & .goal-summary {
+      font-size: max(0.8125rem, var(--p) * 17);
+      line-height: 1.3;
+    }
+  }
+}
+@utility goal-save {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 0.875rem;
+  border-radius: 1rem;
+  background: linear-gradient(#e25a10, #c74703);
+  box-shadow:
+    0 3px 0 #96380a,
+    0 7px 12px rgb(130 50 0 / 0.3),
+    inset 0 1.5px 1px rgb(255 200 160 / 0.6);
+  font-family: var(--font-world);
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: #fff;
+  &:active {
+    translate: 0 2px;
+  }
+  &:disabled {
+    background: #a9713f;
+    box-shadow: none;
+    translate: none;
+  }
+  @media (width >= 80rem) {
+    min-height: max(2.75rem, var(--p) * 56);
+    margin-top: calc(var(--p) * 9);
+    font-size: calc(var(--p) * 23);
+  }
+}
+@utility goal-remove {
+  display: block;
+  min-height: 2.75rem;
+  margin: 0.375rem auto -0.25rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #a11212;
+  @media (width >= 80rem) {
+    position: relative;
+    min-height: 1.75rem;
+    margin: calc(var(--p) * 5) auto 0;
+    /* a finger's worth of room, without pushing the words up */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -0.25rem 0 -0.75rem;
+    }
+  }
+}
+@utility goal-remove-yes {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(#fff9ee, #fdebcf);
+  box-shadow: 0 2px 4px rgb(140 80 20 / 0.32);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #a11212;
+}
+
+/* The page around the picture goes on in its sky and its grass */
+:root .phone-page.phone-page:has(.goal) {
+  overflow-x: clip;
+  background: linear-gradient(#86cdf9 10rem, #9ec722 20rem);
+  & > header {
+    border-color: transparent;
+    background: rgb(134 205 249 / 0.85);
+  }
+  & main {
+    padding-top: 0;
+  }
+  & .world-footer {
+    color: #2a1d12;
+  }
+  /* the menu lies over the picture's sky */
+  @media (40rem <= width < 64rem) {
+    & .desk-rail {
+      position: relative;
+      z-index: 1;
+    }
+  }
+  @media (width >= 80rem) {
+    background: linear-gradient(#86cdf9 20rem, #77a82a 40rem);
+  }
+}
+:root.dark .phone-page.phone-page:has(.goal) {
+  background: linear-gradient(#0a1748 10rem, #04333b 20rem);
+  & > header {
+    background: rgb(8 18 62 / 0.85);
+  }
+  & .world-footer {
+    color: #e6efe9;
+  }
+}
+
 /* ----- More: Pip's notice board (Part 148) ----- */
 
 /* One painted picture with a live list on its board: a tall board on phones, a wide one from 640px up. --p is one pixel of
