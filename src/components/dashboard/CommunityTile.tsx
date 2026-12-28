@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { type FeedItem } from '../../lib/feed'
-import { authorPage } from '../../lib/publicTracker'
+import { feedAuthor, type FeedItem } from '../../lib/feed'
 import { formatDay, placeName, sessionNumber, sessionTitle } from '../../lib/tracker'
 import MemberAvatar from '../publicTracker/MemberAvatar'
 import DashTile from './DashTile'
@@ -17,18 +16,11 @@ function ThumbIcon() {
   )
 }
 
-// Who wrote it: "You", their name, or "A member" without one; and their page, if they have a handle
-function useAuthor(item: FeedItem) {
-  const { t } = useTranslation()
-  const { author, isYours } = item
-  return { name: isYours ? t('community.you') : (author.name ?? t('publicTracker.aMember')), page: authorPage(author) }
-}
-
 // One line of the Community tile: who, which session, when and its number, and its kudos
 function CommunityRow({ item }: { item: FeedItem }) {
   const { t } = useTranslation()
   const { session, author } = item
-  const { name, page } = useAuthor(item)
+  const { name, page } = feedAuthor(t, item)
   const kudos = session.kudosCount ?? 0
   const meta = [formatDay(session.startedAt), sessionNumber(session), session.place ? placeName(session.place) : null].filter(Boolean)
   return (
@@ -59,56 +51,15 @@ function CommunityRow({ item }: { item: FeedItem }) {
   )
 }
 
-// The same session as a small tilted postcard, on Home from 1024px (Part 98): who and when at the top,
-// the session's number big, then its title and kudos. desk-postcards in index.css fans the three out
-// and lifts the one under the mouse.
-function CommunityCard({ item }: { item: FeedItem }) {
-  const { t } = useTranslation()
-  const { session, author } = item
-  const { name, page } = useAuthor(item)
-  const kudos = session.kudosCount ?? 0
-  return (
-    <li className="desk-card">
-      <span aria-hidden="true" className="desk-tape" />
-      <div className="flex items-center gap-2.5">
-        <MemberAvatar name={author.name} avatar={author.avatar} />
-        <div className="min-w-0">
-          <p className="truncate text-sm">
-            {page ? (
-              <Link to={page} className={nameLink}>
-                {name}
-              </Link>
-            ) : (
-              <span className="font-semibold text-slate-900 dark:text-white">{name}</span>
-            )}
-          </p>
-          <p className="truncate text-xs text-slate-500 dark:text-slate-400">{formatDay(session.startedAt)}</p>
-        </div>
-      </div>
-      <p className="phone-glow-text desk-big my-2.5 truncate font-display text-[1.6rem] leading-tight font-bold text-accent-700 dark:text-accent-300">{sessionNumber(session)}</p>
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-[13px] font-semibold text-slate-500 dark:text-slate-400">{sessionTitle(session)}</span>
-        {kudos > 0 && (
-          <span className="desk-inset inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-accent-700 dark:text-accent-300">
-            <ThumbIcon />
-            <span aria-hidden="true">{kudos}</span>
-            <span className="sr-only">{t('community.kudosCount', { count: kudos })}</span>
-          </span>
-        )}
-      </div>
-    </li>
-  )
-}
-
-// Home's Community section: the newest sessions anyone shared, and See all for the feed. Home loads
-// them (along with everything else) before it shows; if they couldn't load, Home leaves this out.
-export default function CommunityTile({ items, className }: { items: FeedItem[]; className?: string }) {
+// Home's Community section on phones and tablets (computers have it in Pip's garden, GardenStall): the newest
+// sessions anyone shared, and See all for the feed. Home loads them (along with everything else) before it shows;
+// if they couldn't load, Home leaves this out.
+export default function CommunityTile({ items }: { items: FeedItem[] }) {
   const { t } = useTranslation()
 
   return (
     <DashTile
       title={t('community.title')}
-      className={className}
       aside={
         <Link to="/dashboard/feed" className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-accent-700 hover:underline dark:text-accent-400">
           {t('community.seeAll')}
@@ -117,19 +68,11 @@ export default function CommunityTile({ items, className }: { items: FeedItem[];
     >
       {items.length === 0 && <p className="text-sm leading-relaxed">{t('community.homeEmpty')}</p>}
       {items.length > 0 && (
-        <>
-          {/* A list, or from 1024px on Home three postcards instead (desk-home shows one or the other) */}
-          <ul className="desk-list -my-3 divide-y divide-slate-100 dark:divide-slate-800">
-            {items.map((item) => (
-              <CommunityRow key={item.session.id} item={item} />
-            ))}
-          </ul>
-          <ul className="desk-postcards hidden">
-            {items.map((item) => (
-              <CommunityCard key={item.session.id} item={item} />
-            ))}
-          </ul>
-        </>
+        <ul className="-my-3 divide-y divide-slate-100 dark:divide-slate-800">
+          {items.map((item) => (
+            <CommunityRow key={item.session.id} item={item} />
+          ))}
+        </ul>
       )}
     </DashTile>
   )

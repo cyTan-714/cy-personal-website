@@ -8,9 +8,9 @@ import CommunityTile from '../components/dashboard/CommunityTile'
 import AccentButton from '../components/dashboard/AccentButton'
 import DashboardTiles from '../components/dashboard/DashboardTiles'
 import WelcomeCard from '../components/dashboard/WelcomeCard'
+import GardenStall from '../components/island/GardenStall'
 import IslandColumn from '../components/island/IslandColumn'
 import IslandDesk from '../components/island/IslandDesk'
-import WeekLine from '../components/island/WeekLine'
 import OfflineCard from '../components/OfflineCard'
 import PipLoader from '../components/pip/PipLoader'
 import RepCard from '../components/pip/RepCard'
@@ -42,12 +42,12 @@ import { markTourSeen, tourSeen } from '../lib/tour'
 import { upNextWorkout } from '../lib/upNext'
 import { hasNews } from '../lib/whatsNew'
 
-// How many of the newest shared sessions the Community tile shows
+// How many of the newest shared sessions Home shows
 const COMMUNITY_SHOWN = 3
 
 // The Home tab: Pip's Training Island with what's up next and your week, streak, body weight and recent sessions on
 // its signs (Parts 135 to 139), then a year of activity, the grade pyramid and records, and the newest sessions from
-// the Community. Your account, the visitor stats and the other tracker pages are under More; the Log tab starts anything else.
+// the Community: in tiles, or on computers on Pip's garden stall (Part 141). Your account, the visitor stats and the other tracker pages are under More; the Log tab starts anything else.
 // Home waits for all of it (squatting Pip) and then shows everything at once, instead of filling in
 // piece by piece. Only the numbers must load; workouts and Community just leave their part out if they fail.
 // RequireAuth (in App.tsx) only lets a signed-in user in.
@@ -60,7 +60,7 @@ export default function Dashboard() {
   // Your workouts, for Up next. If they don't load, Home still works, just without Up next.
   const [workouts, setWorkouts] = useState<WorkoutListItem[] | null>(null)
   const [workoutsDone, setWorkoutsDone] = useState(false)
-  // The Community tile's sessions; null if they couldn't load (then the tile isn't there)
+  // The newest shared sessions; null if they couldn't load (then the tile isn't there, and the garden says so)
   const [community, setCommunity] = useState<FeedItem[] | null>(null)
   const [communityDone, setCommunityDone] = useState(false)
   // The dashboard's numbers, and the body-weight page's data for the small weight chart
@@ -226,8 +226,8 @@ export default function Dashboard() {
 
   const island = data && { dashboard: data.dashboard, weight: data.weight, name, pending, upNext, buttons }
 
-  // From 1024px (desk-home in index.css, Part 97) Home is a grid: the island over the whole width, then the rest.
-  // The desk-* names on the pieces say where each goes; below 1024px they mean nothing and Home stays a column.
+  // From 1024px (desk-home in index.css) Home is the island over the whole width, then Pip's garden stall. Below that
+  // it stays a column.
   return (
     <div className={`space-y-8 ${data ? 'desk-home' : ''}`}>
       <meta name="robots" content="noindex" />
@@ -235,10 +235,8 @@ export default function Dashboard() {
         screen === 'desk' ? (
           <>
             <IslandDesk {...island} />
-            <div className="desk-words space-y-6">
-              {welcome}
-              <WeekLine dashboard={island.dashboard} />
-            </div>
+            {welcome}
+            <GardenStall dashboard={island.dashboard} community={community} />
           </>
         ) : (
           <IslandColumn {...island} tablet={screen === 'tablet'} welcome={welcome} />
@@ -272,10 +270,14 @@ export default function Dashboard() {
         </div>
       )}
 
-      {data && <DashboardTiles dashboard={data.dashboard} />}
-
-      {/* The newest sessions everyone shared, with See all for the Community page */}
-      {data && community && <CommunityTile items={community} className="desk-com" />}
+      {/* Phones and tablets: a year of activity, the grade pyramid and records, then the newest sessions everyone
+          shared, with See all for the Community page. Computers have them all on Pip's garden stall. */}
+      {data && screen !== 'desk' && (
+        <>
+          <DashboardTiles dashboard={data.dashboard} />
+          {community && <CommunityTile items={community} />}
+        </>
+      )}
     </div>
   )
 }

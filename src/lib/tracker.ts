@@ -793,7 +793,7 @@ export function secondsBetween(startIso: string, endIso: string) {
   return Math.max(0, Math.round((Date.parse(endIso) - Date.parse(startIso)) / 1000))
 }
 
-const FASTEST_KINDS: readonly SportRecord['kind'][] = ['fastest1k', 'fastest5k', 'fastest10k']
+export const FASTEST_KINDS: readonly SportRecord['kind'][] = ['fastest1k', 'fastest5k', 'fastest10k']
 
 // The run, hike, swim and ride records a session set
 export function sportRecords(session: { onFootRecords?: OnFootRecord[]; activityRecords?: ActivityRecord[] }): SportRecord[] {

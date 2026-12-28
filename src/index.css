@@ -964,148 +964,33 @@
   }
 }
 
-/* Home from 1024px (Part 97): a 12-column grid, with Pip's island over its whole width and then the rest. Pieces are
-   placed by their desk-* names (Dashboard and DashboardTiles). */
+/* Home from 1024px (Part 97): Pip's island over the whole width, then Pip's garden stall (Part 141) */
 @utility desk-home {
   @media (width >= 64rem) {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-areas:
-      'i i i i i i i i i i i i'
-      'w w w w w w w w w w w w'
-      'a a a a a a a a p p p p'
-      '. y y y y y . . p p p p'
-      '. . . c c c c c c c c .';
-    column-gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 2.25rem;
     & > * {
       position: relative;
       z-index: 1;
-      grid-column: 1 / -1;
       margin: 0;
     }
     /* The island (Part 138): right under the menu bar and as wide as the window */
     & > .island-stage {
-      grid-area: i;
       width: 100vw;
       margin: -3rem 0 0 calc(50% - 50vw);
       main:has(> [role='status']:not(:empty)) & {
         margin-top: 0;
       }
     }
-    & > .desk-words {
-      grid-area: w;
-    }
-    /* the tiles inside DashboardTiles' rows (xl:contents) aren't direct children, so they're named too */
-    & :is(.desk-act, .desk-gp, .desk-pr) {
-      position: relative;
-      z-index: 1;
-    }
-    /* Below the island (Part 98): narrower tiles, staggered like cards on a table */
-    & .desk-act {
-      grid-area: a;
-      /* narrower still (CY): the grid scrolls, starting at the latest weeks, like on phones */
-      width: 76.5%;
-    }
-    & .desk-gp {
-      grid-area: y;
-      align-self: start;
-      margin-top: 3rem;
-      & .flex-1 {
-        flex: none;
-      }
-      & [role='img'] {
-        gap: 0.45rem;
-      }
-      & [role='img'] > div {
-        grid-template-columns: 3.25rem minmax(0, 1fr) 1.25rem;
-      }
-      & [role='img'] .h-5 {
-        height: 0.9rem;
-      }
-    }
-    & .desk-pr {
-      grid-area: p;
-      align-self: start;
-      margin-top: 4.5rem;
-    }
-    & .desk-com {
-      grid-area: c;
-      width: 85%;
-      margin-top: -1rem;
-      margin-left: 5rem;
-    }
-    & .desk-list {
-      display: none;
-    }
-    & .desk-postcards {
-      position: relative;
-      display: block;
-      height: 12.5rem;
-      margin-top: 0.5rem;
-    }
   }
   /* 1024-1279px (Part 99) */
   @media (64rem <= width < 80rem) {
-    column-gap: 1rem;
     /* desk-main's left padding is 6rem more than its right here, so the window's middle is 3rem further left */
     & > .island-stage {
       margin-left: calc(50% - 50vw - 3rem);
     }
   }
-}
-
-@utility desk-card {
-  position: absolute;
-  top: 0.5rem;
-  width: 32%;
-  border: 1px solid rgb(255 250 240 / 0.85);
-  border-radius: 1.25rem;
-  padding: 1rem 1.1rem;
-  background: linear-gradient(160deg, #f9efe2, #efe2cf);
-  box-shadow: 0 2px 0 #e2d1b9, 14px 22px 34px -10px rgb(120 86 50 / 0.35);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  &:nth-child(1) {
-    left: 0;
-    z-index: 1;
-    transform: rotate(-5deg);
-  }
-  &:nth-child(2) {
-    top: 1.4rem;
-    left: 34%;
-    z-index: 3;
-    transform: rotate(2.5deg);
-  }
-  &:nth-child(3) {
-    right: 0;
-    z-index: 2;
-    transform: rotate(-1.5deg);
-  }
-  &:hover,
-  &:focus-within {
-    z-index: 4;
-    transform: translateY(-0.5rem) scale(1.03);
-    box-shadow: 0 2px 0 #e2d1b9, 18px 30px 44px -10px rgb(120 86 50 / 0.45);
-  }
-  &:where(.dark, .dark *) {
-    border-color: rgb(255 255 255 / 0.07);
-    background: linear-gradient(160deg, #242933, #171a21);
-    box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.06), 0 22px 40px -10px rgb(0 0 0 / 0.8);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-@utility desk-tape {
-  position: absolute;
-  top: -0.55rem;
-  left: 50%;
-  width: 3.5rem;
-  height: 1.1rem;
-  border-radius: 0.2rem;
-  background: color-mix(in oklab, var(--color-accent-300) 45%, transparent);
-  transform: translateX(-50%) rotate(-3deg);
 }
 
 /* The Activity tile's dots (Part 100), every size: rest days pressed in, trained days slightly raised,
@@ -5049,4 +4934,389 @@
   .world-print-flat .world-slot-icon {
     display: none;
   }
+}
+
+/* Pip's garden stall (Part 141), the bottom of Home on computers: one painted picture (2480 x 1742) with empty boards,
+   and the words laid over them. Everything is placed in % and sized in cqw, hundredths of the stall's width, so words
+   and boards grow together. Its colours come from sign-wood, like the island's signs. */
+@utility stall {
+  --wide: min(77.5rem, calc(100vw - 14rem));
+  container-type: inline-size;
+  aspect-ratio: 2480 / 1742;
+  width: var(--wide);
+  color: var(--sign-ink);
+  .desk-home > & {
+    margin-left: calc(50% - var(--wide) / 2);
+  }
+  @media (width < 80rem) {
+    --wide: calc(100% + 1.5rem);
+  }
+  & > img {
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+  & small {
+    color: var(--sign-ink-2);
+    font-size: clamp(0.6875rem, 0.98cqw, 0.8125rem);
+    line-height: 1.25;
+  }
+  & a {
+    border-radius: 0.5rem;
+    outline-offset: 2px;
+  }
+}
+@utility stall-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  h2 {
+    font-family: var(--font-world);
+    font-size: clamp(0.9375rem, 1.75cqw, 1.375rem);
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  & ul {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    margin-top: 0.5cqw;
+  }
+  & li b,
+  & li small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & li b {
+    font-family: var(--font-world);
+    font-size: clamp(0.78rem, 1.16cqw, 0.9375rem);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  & strong {
+    font-family: var(--font-world);
+    font-size: clamp(0.8125rem, 1.28cqw, 1.0625rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+@utility stall-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1cqw;
+  & > p {
+    color: var(--sign-ink-2);
+    font-size: clamp(0.6875rem, 0.98cqw, 0.8125rem);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  & > a {
+    /* 44px to tap, without pushing the title down */
+    margin: -1rem -0.5rem;
+    padding: 1rem 0.5rem;
+    color: var(--sign-accent);
+    font-size: clamp(0.75rem, 1.08cqw, 0.875rem);
+    font-weight: 700;
+    line-height: 0.75rem;
+    white-space: nowrap;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+@utility stall-empty {
+  margin: auto 0;
+  color: var(--sign-ink-2);
+  font-size: clamp(0.8125rem, 1.2cqw, 0.9375rem);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+@utility stall-week {
+  top: 3.7%;
+  left: 29%;
+  width: 42.2%;
+  height: 9.4%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  & > :first-child {
+    color: var(--sign-accent);
+    font-size: clamp(0.6875rem, 1cqw, 0.8125rem);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  & > :last-child {
+    font-family: var(--font-world);
+    font-size: clamp(0.8125rem, 1.42cqw, 1.125rem);
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
+@utility stall-year {
+  top: 24.6%;
+  left: 12.8%;
+  width: 74.6%;
+  height: 22.4%;
+  & .stall-reading {
+    flex: 1;
+    color: var(--sign-ink);
+    font-weight: 600;
+    text-align: center;
+    &:empty {
+      display: none;
+    }
+  }
+  & .stall-count b {
+    color: var(--sign-ink);
+    font-family: var(--font-world);
+    font-size: clamp(0.875rem, 1.6cqw, 1.25rem);
+    font-weight: 800;
+  }
+}
+@utility stall-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  & > svg {
+    width: clamp(0.75rem, 1.3cqw, 1rem);
+    height: clamp(0.75rem, 1.3cqw, 1rem);
+  }
+}
+@utility stall-weeks {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-rows: auto auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 0.7cqw;
+  margin-top: 0.4cqw;
+  color: var(--sign-ink-2);
+  font-size: clamp(0.65rem, 0.92cqw, 0.75rem);
+  line-height: 1.2;
+  & > svg {
+    display: block;
+    overflow: visible;
+    width: 100%;
+    touch-action: pan-y;
+  }
+}
+@utility stall-months {
+  position: relative;
+  height: 1.35em;
+  grid-column: 2;
+  & > span {
+    position: absolute;
+    white-space: nowrap;
+  }
+}
+@utility stall-weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  & > span {
+    align-self: center;
+    line-height: 1;
+  }
+}
+@utility stall-soil {
+  fill: color-mix(in oklab, var(--sign-ink-2) 26%, var(--sign-board));
+}
+@utility stall-today {
+  fill: none;
+  stroke: var(--sign-ink-2);
+  stroke-width: 1.6;
+}
+@utility stall-active {
+  fill: rgb(255 255 255 / 0.55);
+  stroke: var(--sign-ink);
+  stroke-width: 1.4;
+}
+/* The plants come up week by week the first time you scroll to them */
+@utility stall-plant {
+  pointer-events: none;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: 50% 80%;
+    .stall[data-seen] & {
+      transform: none;
+      transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) calc(var(--week) * 14ms + 200ms);
+    }
+  }
+}
+@utility stall-pyramid {
+  top: 53.2%;
+  left: 12.2%;
+  width: 22.4%;
+  height: 31.4%;
+}
+@utility stall-grades {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 0.4cqw;
+  & > div {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: clamp(2.5rem, 4.2cqw, 3.4rem) minmax(0, 1fr) 1.2rem;
+    align-items: center;
+    gap: 0.5cqw;
+    font-size: clamp(0.6875rem, 1.04cqw, 0.8125rem);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  &[data-many] > div {
+    font-size: clamp(0.625rem, 0.95cqw, 0.75rem);
+  }
+  & b {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  & b:last-child {
+    text-align: right;
+  }
+  & span {
+    display: flex;
+    height: 82%;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5px;
+  }
+  /* a climbing hold: a rounded lump, lit from above */
+  & i {
+    width: min(1.5cqw, calc(100% / var(--most) - 1.5px));
+    height: min(1.35cqw, 100%);
+    border-radius: 45% 55% 50% 50% / 55% 50% 50% 45%;
+    background: var(--hold);
+    box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.45), 0 1.5px 2px rgb(80 40 10 / 0.35);
+    &[data-bar] {
+      min-width: 0.3rem;
+      border-radius: 99px;
+    }
+  }
+}
+@utility stall-foot {
+  padding-top: 0.4cqw;
+  color: var(--sign-ink-2);
+  font-size: clamp(0.6875rem, 0.98cqw, 0.8125rem);
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  & span {
+    display: block;
+  }
+  & b {
+    color: var(--sign-ink);
+  }
+}
+@utility stall-records {
+  top: 53.2%;
+  left: 38.9%;
+  width: 22.8%;
+  height: 31.4%;
+  & li {
+    display: flex;
+    min-height: 0;
+    max-height: 4.6cqw;
+    flex: 1;
+  }
+  & li > a {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 0.7cqw;
+    &:hover b {
+      color: var(--sign-accent);
+    }
+    & > span {
+      min-width: 0;
+      flex: 1;
+    }
+  }
+  & svg {
+    height: min(80%, 2.7cqw);
+    flex: none;
+  }
+  /* four on small laptops, so each stays 44px tall */
+  @media (width < 85rem) {
+    & li {
+      max-height: none;
+    }
+    & li:nth-child(5) {
+      display: none;
+    }
+  }
+}
+@utility stall-community {
+  top: 53.2%;
+  left: 65.9%;
+  width: 22.4%;
+  height: 31.4%;
+  & ul {
+    gap: 0.7cqw;
+  }
+  & li {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    align-items: center;
+    gap: 0.7cqw;
+    padding: 0 0.9cqw;
+    border-radius: 0.8cqw;
+    background: #fffaf2;
+    box-shadow: 0 2px 4px rgb(120 70 30 / 0.18);
+    :root.dark & {
+      background: #fff0d6;
+    }
+  }
+  /* a member's picture in dark mode is light on a see-through colour, so it gets a dark disc on these light cards */
+  :root.dark & li > :first-child {
+    background-image: linear-gradient(#2c2233, #2c2233);
+  }
+  /* one post doesn't fill the whole board */
+  & li:only-child {
+    max-height: 50%;
+  }
+  & li > span:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+  }
+  /* a long title takes a second line */
+  & li > span:nth-child(2) > small {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  & li > span:last-child {
+    text-align: right;
+  }
+  & li b a:hover {
+    color: var(--sign-accent);
+    text-decoration: underline;
+  }
+  & strong {
+    color: var(--sign-accent);
+    font-size: clamp(0.8125rem, 1.4cqw, 1.1875rem);
+  }
+}
+@utility stall-pip {
+  position: absolute;
+  bottom: 9%;
+  left: 1.6%;
+  width: 10.5%;
+  aspect-ratio: 1;
+  cursor: pointer;
 }

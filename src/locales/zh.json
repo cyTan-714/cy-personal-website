@@ -915,6 +915,16 @@
         "week": "本周目标完成！",
         "nice": "干得漂亮！"
       },
+      "garden": {
+        "faster": "快 {{time}}",
+        "label": "Pip 的花园",
+        "year": "一年花开",
+        "yearLabel_other": "一年花开：最近 12 个月 {{count}} 次训练。每个训练日都是一株植物，训练越久，花越大。",
+        "empty": "每练一天，这里就会长出一点东西。",
+        "days_other": "{{count}} 天",
+        "noCommunity": "社区这次没能加载。",
+        "wave": "和 Pip 打个招呼"
+      },
       "how": {
         "open": "小岛怎样变大",
         "title": "这里怎样变大",
