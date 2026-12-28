@@ -99,7 +99,7 @@ export default function ScreenGallery({ title, intro, screens }: Props) {
       </div>
 
       <div className="relative px-6 pb-6 sm:px-8 sm:pb-8">
-        <div className="flex items-center justify-center gap-1">
+        <div className="flex items-center justify-center sm:gap-1">
           <button type="button" onClick={() => go(-1)} aria-label={t('projects.gallery.previous')} className={arrowButton}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="m15 18-6-6 6-6" />
@@ -137,4 +137,4 @@ export default function ScreenGallery({ title, intro, screens }: Props) {
 }
 
 // The round arrow buttons either side of the dots
-const arrowButton = 'world-gallery-arrow'
+const arrowButton = 'world-gallery-arrow shrink-0'
