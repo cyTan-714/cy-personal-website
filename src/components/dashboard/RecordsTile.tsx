@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { exerciseName } from '../../lib/builtInNames'
-import { dayLabel, formatKg, gradeLabel, sportRecordGain, sportRecordValue, type PersonalRecord } from '../../lib/tracker'
+import { recordGain, recordKey, recordName, recordValue } from '../../lib/records'
+import { dayLabel, type PersonalRecord } from '../../lib/tracker'
 import DashTile from './DashTile'
 
 type Props = {
@@ -16,18 +16,6 @@ const SHOWN = 5
 export default function RecordsTile({ records, className }: Props) {
   const { t } = useTranslation()
 
-  // What it beat by: "+2.5 kg", "+1 rep", "first 7 dots", or "1:00 faster than your best"
-  function gain(record: PersonalRecord) {
-    if (record.type === 'sport') return sportRecordGain(t, record)
-    if (record.type === 'bouldering') {
-      return t('tracker.dashboard.firstGrade', { grade: gradeLabel(t, record.gradeSystem, record.grade) })
-    }
-    const kg = Math.round((record.weightKg - record.previousWeightKg) * 100) / 100
-    return kg > 0
-      ? t('tracker.dashboard.recordKg', { value: formatKg(kg) })
-      : t('tracker.dashboard.recordReps', { count: record.reps - record.previousReps })
-  }
-
   return (
     <DashTile
       title={t('tracker.dashboard.records')}
@@ -39,7 +27,7 @@ export default function RecordsTile({ records, className }: Props) {
       ) : (
         <ul className="-my-1.5">
           {records.slice(0, SHOWN).map((record) => (
-            <li key={`${record.sessionId}-${record.type === 'gym' ? record.exerciseId : record.type === 'sport' ? record.kind : 'climb'}`}>
+            <li key={recordKey(record)}>
               <Link to={`/dashboard/sessions/${record.sessionId}`} className="group flex min-h-12 items-center gap-3 py-1.5">
                 <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -53,24 +41,16 @@ export default function RecordsTile({ records, className }: Props) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium text-slate-900 group-hover:text-accent-700 dark:text-white dark:group-hover:text-accent-400">
-                    {record.type === 'gym'
-                      ? exerciseName(record.exerciseId, record.name)
-                      : record.type === 'sport'
-                        ? t(`tracker.foot.records.${record.kind}`)
-                        : t('tracker.dashboard.hardestSendRecord')}
+                    {recordName(t, record)}
                   </span>
                   {/* When it doesn't fit on one line, it breaks between the day and the gain, not inside them */}
                   <span className="block text-xs text-slate-500 dark:text-slate-400">
                     <span className="whitespace-nowrap">{dayLabel(record.startedAt)}</span> ·{' '}
-                    <span className="whitespace-nowrap">{gain(record)}</span>
+                    <span className="whitespace-nowrap">{recordGain(t, record)}</span>
                   </span>
                 </span>
                 <span className="font-display font-semibold whitespace-nowrap text-slate-900 tabular-nums dark:text-white">
-                  {record.type === 'gym'
-                    ? t('tracker.dashboard.setValue', { weight: formatKg(record.weightKg), reps: record.reps })
-                    : record.type === 'sport'
-                      ? sportRecordValue(record.kind, record.value)
-                      : gradeLabel(t, record.gradeSystem, record.grade)}
+                  {recordValue(t, record)}
                 </span>
               </Link>
             </li>

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { addDays, formatDate, formatMinutes, type ActivityDay, type Dashboard } from '../../lib/tracker'
+import { activityYear, dayLevel, describeDay, type DayLevel } from '../../lib/activityYear'
+import type { Dashboard } from '../../lib/tracker'
 
 type Props = {
   activity: Dashboard['activity']
   today: string // today in Malaysia, like "2026-12-03"
 }
 
-const WEEKS = 52
 // A week's column: a 12px dot plus a 4px gap. A page can make the dots smaller with --act-dot and
 // --act-gap (the public tracker does, so the whole year fits); the month names follow.
 const COLUMN = 16
@@ -23,17 +23,7 @@ const SHADES = [
 ]
 const NO_LENGTH = 'border-[1.5px] border-accent-500 bg-transparent dark:border-accent-400'
 
-// A day's level: 0 rest, 1-4 by length, or 'unknown' when every session was added without a length
-function levelOf(day: ActivityDay | undefined): number | 'unknown' {
-  if (!day || day.sessions === 0) return 0
-  if (day.minutes === 0) return 'unknown'
-  if (day.minutes < 50) return 1
-  if (day.minutes < 75) return 2
-  if (day.minutes < 105) return 3
-  return 4
-}
-
-function dotClass(level: number | 'unknown') {
+function dotClass(level: DayLevel) {
   if (level === 'unknown') return NO_LENGTH
   if (level === 0) return 'act-rest'
   return `act-on ${SHADES[level]} ${level === 4 ? 'act-max' : ''}`
@@ -75,34 +65,7 @@ export default function ActivityGrid({ activity, today }: Props) {
     scroller.current?.scrollBy({ left: direction * COLUMN * 8, behavior: 'smooth' })
   }
 
-  const byDate = new Map(activity.days.map((day) => [day.date, day]))
-  const weeks = Array.from({ length: WEEKS }, (_, week) => Array.from({ length: 7 }, (_, day) => addDays(activity.from, week * 7 + day)))
-  // A month's name over the week its first day is in, skipped when it would crowd the one before
-  const monthLabels: { week: number; label: string }[] = []
-  weeks.forEach((days, week) => {
-    const first = days.find((day) => day.endsWith('-01'))
-    if (!first) return
-    const previous = monthLabels[monthLabels.length - 1]
-    if (previous && week - previous.week < 3) return
-    monthLabels.push({ week, label: formatDate(first, { month: 'short' }) })
-  })
-  const weekdayNames = weeks[0].map((day) => formatDate(day, { weekday: 'short' }))
-
-  // "Mon, Nov 30 · 52 min", "Wed, Dec 2 · 2 sessions · 1 h 50 min", "· length not recorded" or "· rest day"
-  function describe(date: string) {
-    const day = byDate.get(date)
-    const parts = [formatDate(date)]
-    if (!day) {
-      parts.push(t('tracker.dashboard.restDay'))
-    } else {
-      if (day.sessions > 1) parts.push(t('tracker.dashboard.sessionCount', { count: day.sessions }))
-      if (day.minutes > 0) parts.push(formatMinutes(day.minutes))
-      if (day.untimed > 0) {
-        parts.push(day.minutes > 0 ? t('tracker.dashboard.plusUntimed', { count: day.untimed }) : t('tracker.log.noLength'))
-      }
-    }
-    return parts.join(' · ')
-  }
+  const { byDate, weeks, monthLabels, weekdayNames } = activityYear(activity)
 
   // A mouse leaving the grid clears the reading. A finger lifting off doesn't, so a tap keeps it.
   function handlePointerLeave(event: PointerEvent<HTMLDivElement>) {
@@ -155,7 +118,7 @@ export default function ActivityGrid({ activity, today }: Props) {
                         key={date}
                         onPointerEnter={later ? undefined : () => setActive(date)}
                         onPointerDown={later ? undefined : () => setActive(date)}
-                        className={`act-dot block rounded-full transition-transform ${later ? '' : dotClass(levelOf(byDate.get(date)))} ${
+                        className={`act-dot block rounded-full transition-transform ${later ? '' : dotClass(dayLevel(byDate.get(date)))} ${
                           date === today ? 'outline-2 outline-offset-1 outline-accent-500' : ''
                         } ${date === active ? 'scale-125 outline-1 outline-offset-1 outline-slate-900 dark:outline-white' : ''}`}
                       />
@@ -175,7 +138,7 @@ export default function ActivityGrid({ activity, today }: Props) {
       {/* The day you point at or tap, in place of the legend */}
       <div className="mt-3 flex min-h-5 flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-slate-500 dark:text-slate-400">
         <p aria-live="polite" className={active ? 'text-[13px] font-medium text-slate-900 dark:text-white' : 'sr-only'}>
-          {active ? describe(active) : ''}
+          {active ? describeDay(t, active, byDate.get(active)) : ''}
         </p>
         {!active && (
           <>

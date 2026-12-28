@@ -901,6 +901,26 @@
         "week": "That's your week done!",
         "nice": "Nice one!"
       },
+      "garden": {
+        "tabs": {
+          "year": "Year",
+          "grades": "Grades",
+          "records": "Records",
+          "community": "Community"
+        },
+        "faster": "{{time}} faster",
+        "label": "Pip's garden",
+        "count_one": "{{count}} session in the last 12 months",
+        "count_other": "{{count}} sessions in the last 12 months",
+        "year": "Your year in bloom",
+        "yearLabel_one": "Your year in bloom: {{count}} session in the last 12 months. Every day you trained is a plant, and longer sessions are bigger flowers.",
+        "yearLabel_other": "Your year in bloom: {{count}} sessions in the last 12 months. Every day you trained is a plant, and longer sessions are bigger flowers.",
+        "empty": "Every day you train, something grows here.",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "noCommunity": "The Community couldn't load this time.",
+        "wave": "Wave to Pip"
+      },
       "how": {
         "open": "How the island grows",
         "title": "How this place grows",

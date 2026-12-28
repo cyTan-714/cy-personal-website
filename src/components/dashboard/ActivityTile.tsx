@@ -8,16 +8,14 @@ type Props = {
   activity: Dashboard['activity']
   today: string // today in Malaysia, like "2026-12-03"
   aside?: ReactNode // beside the title instead of the session count, as on members' pages
-  className?: string // where it sits on Home
 }
 
 // A year of training in a dashboard tile, with how many sessions there were beside the title
-export default function ActivityTile({ activity, today, aside, className }: Props) {
+export default function ActivityTile({ activity, today, aside }: Props) {
   const { t } = useTranslation()
 
   return (
     <DashTile
-      className={className}
       title={t('tracker.dashboard.activity')}
       aside={
         aside ?? (
