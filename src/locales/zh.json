@@ -916,8 +916,15 @@
         "nice": "干得漂亮！"
       },
       "garden": {
+        "tabs": {
+          "year": "花开",
+          "grades": "难度",
+          "records": "纪录",
+          "community": "社区"
+        },
         "faster": "快 {{time}}",
         "label": "Pip 的花园",
+        "count_other": "最近 12 个月 {{count}} 次训练",
         "year": "一年花开",
         "yearLabel_other": "一年花开：最近 12 个月 {{count}} 次训练。每个训练日都是一株植物，训练越久，花越大。",
         "empty": "每练一天，这里就会长出一点东西。",

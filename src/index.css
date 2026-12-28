@@ -5146,7 +5146,7 @@
     transform: scale(0);
     transform-box: fill-box;
     transform-origin: 50% 80%;
-    .stall[data-seen] & {
+    [data-seen] & {
       transform: none;
       transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) calc(var(--week) * 14ms + 200ms);
     }
@@ -5319,4 +5319,259 @@
   width: 10.5%;
   aspect-ratio: 1;
   cursor: pointer;
+}
+
+/* Pip's garden on phones (Part 142): the painted roof on top, a wooden frame with one board and four tabs, and the
+   painted base with the rocks, over the frame's foot. Sized in cqw, hundredths of the garden's width, wherever the
+   pictures and the frame must meet. The boards themselves are the stall's (stall-*), with room for a finger. */
+@utility garden {
+  position: relative;
+  container-type: inline-size;
+  max-width: 30rem;
+  margin-inline: max(-1.5rem, calc((100% - 30rem) / 2));
+  color: var(--sign-ink);
+  & small {
+    color: var(--sign-ink-2);
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+  & a,
+  & button {
+    border-radius: 0.5rem;
+    outline-offset: 2px;
+  }
+}
+@utility garden-roof {
+  position: relative;
+  z-index: 2;
+  width: 98cqw;
+  max-width: none;
+  margin-inline: 1cqw;
+  user-select: none;
+}
+@utility garden-sign {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 17%;
+  display: grid;
+  width: 66%;
+  height: 17.6cqw;
+  border-width: 2.4cqw;
+  border-radius: 5.6cqw;
+  padding: 0 0.4rem;
+  place-content: center;
+  text-align: center;
+  & h2 {
+    font-family: var(--font-world);
+    font-size: clamp(1rem, 4.7cqw, 1.3rem);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  & p {
+    color: var(--sign-ink-2);
+    font-size: clamp(0.6875rem, 3.1cqw, 0.85rem);
+    line-height: 1.25;
+  }
+}
+@utility garden-wood {
+  position: relative;
+  display: grid;
+  gap: 2.8cqw;
+  margin: -5cqw 3.3cqw 0;
+  padding: 0 3.2cqw 19.5cqw;
+  background: var(--sign-frame);
+  box-shadow: inset 3px 0 4px rgb(255 220 170 / 0.25), inset -4px 0 6px rgb(80 40 10 / 0.35);
+}
+@utility garden-boards {
+  display: grid;
+  overflow: hidden;
+  border-radius: 0 0 1.05rem 1.05rem;
+  background: var(--sign-board);
+  box-shadow: 0 0 0 1px var(--sign-rim);
+  touch-action: pan-y;
+}
+@utility garden-board {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  padding: 8.5cqw 3.8cqw 3.6cqw;
+  background: var(--sign-board);
+  box-shadow: inset 0 -2px 5px rgb(100 55 20 / 0.2), inset 0 0 6px rgb(100 55 20 / 0.25);
+  transition: translate 0.35s cubic-bezier(0.3, 0.9, 0.3, 1), visibility 0.35s;
+  &[data-side] {
+    visibility: hidden;
+  }
+  &[data-side='before'] {
+    translate: -100% 0;
+  }
+  &[data-side='after'] {
+    translate: 100% 0;
+  }
+  &[data-board='records'] {
+    background: #cbe5ed;
+    :root.dark & {
+      background: #b9d2cb;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+  & .stall-panel {
+    position: static;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex: 1;
+    h2 {
+      font-size: 1.2rem;
+    }
+    & ul {
+      margin-top: 0.25rem;
+    }
+    & li b {
+      font-size: 0.94rem;
+    }
+    & strong {
+      font-size: 1.03rem;
+    }
+  }
+  & .stall-head {
+    & > p {
+      font-size: 0.78rem;
+    }
+    & > a {
+      margin-block: -1rem;
+      padding: 1rem 0.5rem;
+      font-size: 0.86rem;
+    }
+  }
+  & .stall-empty {
+    font-size: 0.94rem;
+  }
+  /* the year: its title, two flower beds, then the legend or the day you tapped. The sign has the count. */
+  & .stall-year {
+    & .stall-head {
+      display: contents;
+    }
+    & :is(.stall-legend, .stall-reading) {
+      flex: none;
+      order: 1;
+      justify-content: center;
+      min-height: 1.25rem;
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      white-space: normal;
+    }
+    & .stall-count {
+      display: none;
+    }
+    & .stall-weeks {
+      grid-template-columns: minmax(0, 1fr);
+      flex: none;
+      margin-top: 0.55rem;
+      font-size: 0.72rem;
+    }
+    & .stall-months {
+      grid-column: 1;
+    }
+    & .stall-weekdays {
+      display: none;
+    }
+  }
+  & .stall-grades {
+    margin-top: 0.5rem;
+    & > div {
+      max-height: 1.9rem;
+      grid-template-columns: 3.6rem minmax(0, 1fr) 1.5rem;
+      font-size: 0.82rem;
+    }
+    & i {
+      width: min(1.3rem, calc(100% / var(--most) - 1.5px));
+      height: min(1.05rem, 100%);
+    }
+  }
+  & .stall-foot {
+    padding-top: 0.5rem;
+    font-size: 0.8rem;
+  }
+  & .stall-records {
+    & li {
+      max-height: 3.5rem;
+      min-height: 2.875rem;
+    }
+    & li:nth-child(5) {
+      display: flex;
+    }
+    & li > a {
+      gap: 0.7rem;
+    }
+    & svg {
+      width: 2.05rem;
+      height: 2.2rem;
+    }
+  }
+  & .stall-community {
+    & ul {
+      gap: 0.5rem;
+      margin-top: 0.55rem;
+    }
+    & li {
+      min-height: 3.9rem;
+      max-height: 5rem;
+      gap: 0.7rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 0.8rem;
+    }
+  }
+}
+@utility garden-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.8cqw;
+  & > button {
+    display: grid;
+    min-height: 3.35rem;
+    border-radius: 0.9rem;
+    justify-items: center;
+    align-content: center;
+    gap: 0.15rem;
+    background: var(--sign-pressed);
+    box-shadow: 0 2px 0 var(--sign-rim);
+    font-size: clamp(0.6875rem, 3cqw, 0.8125rem);
+    font-weight: 700;
+    line-height: 1.15;
+    & > svg {
+      width: 1.6rem;
+      height: 1.6rem;
+    }
+    &[aria-selected='true'] {
+      background: var(--sign-board);
+      box-shadow: 0 2px 0 var(--sign-rim), inset 0 0 0 2.5px var(--color-accent-600);
+    }
+  }
+}
+/* The base is wider than the garden, so the bushes at its ends stand beside the frame's posts */
+@utility garden-base {
+  position: relative;
+  z-index: 1;
+  height: 13cqw;
+  margin-top: -9.5cqw;
+  padding-bottom: 0;
+  pointer-events: none;
+  & > img {
+    position: absolute;
+    bottom: 0;
+    left: -8.9cqw;
+    width: 117.8cqw;
+    max-width: none;
+    user-select: none;
+  }
+  & > .stall-pip {
+    bottom: 1.5cqw;
+    left: 41%;
+    width: 20cqw;
+    pointer-events: auto;
+  }
 }

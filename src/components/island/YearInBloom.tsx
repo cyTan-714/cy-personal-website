@@ -6,6 +6,7 @@ import type { Dashboard } from '../../lib/tracker'
 type Props = {
   activity: Dashboard['activity']
   today: string // today in Malaysia, like "2026-12-28"
+  beds?: 1 | 2 // the whole year in one row, or half a year in each of two, for phones
 }
 
 const CELL = 20 // a day's square in the drawing
@@ -20,16 +21,17 @@ const FLOWERS = [4, 5, 6.1]
 // The year on the garden stall (Part 141): what ActivityGrid shows as dots grows here. A day you trained is a plant,
 // from a sprout for a short session to a big flower for a long one, a rest day is a bit of soil, and a day without a
 // length is a closed bud. Point at a day to read it, in place of the legend.
-export default function YearInBloom({ activity, today }: Props) {
+export default function YearInBloom({ activity, today, beds = 1 }: Props) {
   const { t } = useTranslation()
   const [active, setActive] = useState<string | null>(null)
   const { byDate, weeks, monthLabels, weekdayNames } = activityYear(activity)
   const empty = activity.sessions === 0
+  const across = WEEKS / beds // weeks in a bed
 
   // One listener for the whole drawing instead of 364: which square is the pointer over?
-  function point(event: PointerEvent<SVGSVGElement>) {
+  function point(event: PointerEvent<SVGSVGElement>, from: number) {
     const box = event.currentTarget.getBoundingClientRect()
-    const week = Math.floor(((event.clientX - box.left) / box.width) * WEEKS)
+    const week = from + Math.floor(((event.clientX - box.left) / box.width) * across)
     const date = weeks[week]?.[Math.floor(((event.clientY - box.top) / box.height) * 7)]
     setActive(date && date <= today ? date : null)
   }
@@ -51,49 +53,54 @@ export default function YearInBloom({ activity, today }: Props) {
           <b>{t('tracker.dashboard.sessionCount', { count: activity.sessions })}</b> {t('tracker.dashboard.inLastYear')}
         </p>
       </div>
-      <div className="stall-weeks">
-        <div aria-hidden="true" className="stall-months">
-          {monthLabels.map(({ week, label }) => (
-            <span key={week} style={{ left: `${(week / WEEKS) * 100}%` }}>
-              {label}
-            </span>
-          ))}
+      {Array.from({ length: beds }, (_, bed) => bed * across).map((from) => (
+        <div key={from} className="stall-weeks">
+          <div aria-hidden="true" className="stall-months">
+            {monthLabels
+              .filter(({ week }) => week >= from && week < from + across)
+              .map(({ week, label }) => (
+                <span key={week} style={{ left: `${((week - from) / across) * 100}%` }}>
+                  {label}
+                </span>
+              ))}
+          </div>
+          <div aria-hidden="true" className="stall-weekdays">
+            {weekdayNames.map((name, index) => (
+              <span key={index}>{index % 2 === 0 && index < 6 ? name : ''}</span>
+            ))}
+          </div>
+          <svg
+            role="img"
+            aria-hidden={from > 0}
+            aria-label={t('tracker.island.garden.yearLabel', { count: activity.sessions })}
+            viewBox={`0 0 ${across * CELL} ${7 * CELL}`}
+            onPointerMove={(event) => point(event, from)}
+            onPointerDown={(event) => point(event, from)}
+            onPointerLeave={leave}
+          >
+            {from === 0 && <Plants />}
+            {weeks.slice(from, from + across).map((days, week) =>
+              days.map((date, day) => {
+                if (date > today) return null
+                const level = dayLevel(byDate.get(date))
+                const x = week * CELL
+                const y = day * CELL
+                return (
+                  <g key={date}>
+                    {date === today && <circle cx={x + CELL / 2} cy={y + CELL / 2} r={CELL / 2 + 0.5} className="stall-today" />}
+                    {date === active && <circle cx={x + CELL / 2} cy={y + CELL / 2} r={CELL / 2 + 1} className="stall-active" />}
+                    {level === 0 ? (
+                      <circle cx={x + CELL / 2} cy={y + CELL / 2} r={2.9} className="stall-soil" />
+                    ) : (
+                      <use href={plant(level)} x={x} y={y} width={CELL} height={CELL} className="stall-plant" style={{ color: petalsOf(date), '--week': from + week } as CSSProperties} />
+                    )}
+                  </g>
+                )
+              }),
+            )}
+          </svg>
         </div>
-        <div aria-hidden="true" className="stall-weekdays">
-          {weekdayNames.map((name, index) => (
-            <span key={index}>{index % 2 === 0 && index < 6 ? name : ''}</span>
-          ))}
-        </div>
-        <svg
-          role="img"
-          aria-label={t('tracker.island.garden.yearLabel', { count: activity.sessions })}
-          viewBox={`0 0 ${WEEKS * CELL} ${7 * CELL}`}
-          onPointerMove={point}
-          onPointerDown={point}
-          onPointerLeave={leave}
-        >
-          <Plants />
-          {weeks.map((days, week) =>
-            days.map((date, day) => {
-              if (date > today) return null
-              const level = dayLevel(byDate.get(date))
-              const x = week * CELL
-              const y = day * CELL
-              return (
-                <g key={date}>
-                  {date === today && <circle cx={x + CELL / 2} cy={y + CELL / 2} r={CELL / 2 + 0.5} className="stall-today" />}
-                  {date === active && <circle cx={x + CELL / 2} cy={y + CELL / 2} r={CELL / 2 + 1} className="stall-active" />}
-                  {level === 0 ? (
-                    <circle cx={x + CELL / 2} cy={y + CELL / 2} r={2.9} className="stall-soil" />
-                  ) : (
-                    <use href={plant(level)} x={x} y={y} width={CELL} height={CELL} className="stall-plant" style={{ color: petalsOf(date), '--week': week } as CSSProperties} />
-                  )}
-                </g>
-              )
-            }),
-          )}
-        </svg>
-      </div>
+      ))}
     </section>
   )
 }

@@ -2,8 +2,8 @@ import type { TFunction } from 'i18next'
 import { exerciseName } from './builtInNames'
 import { FASTEST_KINDS, formatClock, formatKg, gradeLabel, sportRecordGain, sportRecordValue, type PersonalRecord } from './tracker'
 
-// What a personal record says, wherever it's listed: the tile on phones and tablets (RecordsTile) and Pip's
-// garden on computers (GardenStall)
+// What a personal record says, wherever it's listed: the tile on tablets (RecordsTile) and Pip's garden on
+// computers and phones (GardenBoards)
 
 export function recordKey(record: PersonalRecord) {
   return `${record.sessionId}-${record.type === 'gym' ? record.exerciseId : record.type === 'sport' ? record.kind : 'climb'}`

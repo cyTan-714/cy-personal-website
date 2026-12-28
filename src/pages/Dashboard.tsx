@@ -9,6 +9,7 @@ import AccentButton from '../components/dashboard/AccentButton'
 import DashboardTiles from '../components/dashboard/DashboardTiles'
 import WelcomeCard from '../components/dashboard/WelcomeCard'
 import GardenStall from '../components/island/GardenStall'
+import GardenTabs from '../components/island/GardenTabs'
 import IslandColumn from '../components/island/IslandColumn'
 import IslandDesk from '../components/island/IslandDesk'
 import OfflineCard from '../components/OfflineCard'
@@ -47,7 +48,7 @@ const COMMUNITY_SHOWN = 3
 
 // The Home tab: Pip's Training Island with what's up next and your week, streak, body weight and recent sessions on
 // its signs (Parts 135 to 139), then a year of activity, the grade pyramid and records, and the newest sessions from
-// the Community: in tiles, or on computers on Pip's garden stall (Part 141). Your account, the visitor stats and the other tracker pages are under More; the Log tab starts anything else.
+// the Community: in tiles on tablets, and in Pip's garden on computers (Part 141) and phones (Part 142). Your account, the visitor stats and the other tracker pages are under More; the Log tab starts anything else.
 // Home waits for all of it (squatting Pip) and then shows everything at once, instead of filling in
 // piece by piece. Only the numbers must load; workouts and Community just leave their part out if they fail.
 // RequireAuth (in App.tsx) only lets a signed-in user in.
@@ -270,9 +271,10 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Phones and tablets: a year of activity, the grade pyramid and records, then the newest sessions everyone
-          shared, with See all for the Community page. Computers have them all on Pip's garden stall. */}
-      {data && screen !== 'desk' && (
+      {/* A year of activity, the grade pyramid, records and the newest sessions everyone shared: on phones in Pip's
+          garden, one board at a time, and on tablets in tiles. Computers have them all on Pip's garden stall. */}
+      {data && screen === 'phone' && <GardenTabs dashboard={data.dashboard} community={community} />}
+      {data && screen === 'tablet' && (
         <>
           <DashboardTiles dashboard={data.dashboard} />
           {community && <CommunityTile items={community} />}

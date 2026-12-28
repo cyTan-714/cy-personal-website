@@ -51,7 +51,7 @@ function CommunityRow({ item }: { item: FeedItem }) {
   )
 }
 
-// Home's Community section on phones and tablets (computers have it in Pip's garden, GardenStall): the newest
+// Home's Community section on tablets (computers and phones have it in Pip's garden): the newest
 // sessions anyone shared, and See all for the feed. Home loads them (along with everything else) before it shows;
 // if they couldn't load, Home leaves this out.
 export default function CommunityTile({ items }: { items: FeedItem[] }) {
