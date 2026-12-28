@@ -136,6 +136,10 @@ export const isThisWeek = (startedAt: string, { thisWeek }: Dashboard) => localD
 
 // ----- Coming back -----
 
+// Nothing logged yet: Pip asks for a first session, and the button for it glows (Part 140). An API from before
+// Part 134 doesn't say, so then nothing does.
+export const isFirst = ({ island }: Dashboard) => island !== undefined && island.places.every((one) => one.sessions === 0)
+
 const BREAK_DAYS = 14
 
 // Whether your last session was two weeks ago or more. Pip is only happy to see you: how long it was is never said.

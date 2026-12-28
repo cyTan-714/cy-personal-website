@@ -7,6 +7,7 @@ import { updateIcon } from './updateIcons'
 import { getUpdates, markNewsSeen } from '../../lib/whatsNew'
 import { accentButton, secondaryButton } from '../buttonStyles'
 import Dialog from '../Dialog'
+import IslandStill from '../island/IslandStill'
 import LineIcon from './LineIcon'
 
 type Props = {
@@ -89,22 +90,26 @@ export default function WhatsNew({ onClose, history = false }: Props) {
         <p className="mx-auto inline-flex rounded-full bg-white px-3 py-1 text-xs font-semibold text-accent-700 shadow-sm dark:bg-slate-950 dark:text-accent-400">
           {t('tracker.news.eyebrow', { month: month(update.date) })}
         </p>
-        <div aria-hidden="true" className="mt-5 flex justify-center gap-2.5">
-          {update.icons.map((name, index) => {
-            const icon = updateIcon(name)
-            return (
-              <span
-                key={name}
-                className={`flex size-13 items-center justify-center rounded-2xl bg-white shadow-md dark:bg-slate-950 ${inkOf(icon.colour)} ${
-                  index % 2 === 1 ? '-translate-y-2' : 'translate-y-1'
-                }`}
-              >
-                <LineIcon path={icon.path} size={28} />
-              </span>
-            )
-          })}
-        </div>
-        <h2 ref={title} tabIndex={-1} className="mt-5 font-display text-2xl leading-tight font-semibold text-slate-900 outline-none dark:text-white">
+        {update.top === 'island' ? (
+          <IslandStill className="mx-auto mt-2 aspect-4/3 w-full max-w-68" />
+        ) : (
+          <div aria-hidden="true" className="mt-5 mb-5 flex justify-center gap-2.5">
+            {update.top.map((name, index) => {
+              const icon = updateIcon(name)
+              return (
+                <span
+                  key={name}
+                  className={`flex size-13 items-center justify-center rounded-2xl bg-white shadow-md dark:bg-slate-950 ${inkOf(icon.colour)} ${
+                    index % 2 === 1 ? '-translate-y-2' : 'translate-y-1'
+                  }`}
+                >
+                  <LineIcon path={icon.path} size={28} />
+                </span>
+              )
+            })}
+          </div>
+        )}
+        <h2 ref={title} tabIndex={-1} className="font-display text-2xl leading-tight font-semibold text-slate-900 outline-none dark:text-white">
           {update.title}
         </h2>
         <p className="mt-1 text-[15px] text-slate-600 dark:text-slate-300">{update.intro}</p>

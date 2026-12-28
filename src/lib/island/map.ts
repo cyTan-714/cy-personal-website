@@ -35,7 +35,7 @@ export const PLACE_ON_MAP: Record<IslandPlace, PlaceOnMap> = {
 // The base is the whole starter island. A place that has grown, and a hidden place that was found, is a
 // cut-out laid over it. The files are named after the API's words.
 
-const BASE_BOX: Box = [64, 18, 1296, 1047]
+export const BASE_BOX: Box = [64, 18, 1296, 1047]
 const GROWN_BOX: Record<IslandPlace, Box> = {
   gym: [159, 374, 367, 339],
   home: [569, 384, 243, 218],
@@ -62,6 +62,14 @@ export const behindClubhouse = ([x, y]: Point) => farSide(y) && x > FRONT_BOX[0]
 // waiting: it isn't there yet, but its picture downloads already. new: it appears now, one after the other.
 // old: a new one takes its place.
 export type IslandPicture = { name: string; box: Box; state?: 'waiting' | 'new' | 'old'; turn?: number }
+
+// Where a cut-out sits in the island, in % of the painting: the style of an <img> laid over it
+export const boxStyle = ([x, y, width, height]: Box) => ({
+  left: `${(x / PAINTING.width) * 100}%`,
+  top: `${(y / PAINTING.height) * 100}%`,
+  width: `${(width / PAINTING.width) * 100}%`,
+  height: `${(height / PAINTING.height) * 100}%`,
+})
 
 export const pictureUrl = (name: string, night: boolean) => `${PICTURES}/${night ? 'night' : 'day'}/${name}.webp`
 export const STILL_PIP = `${PICTURES}/pip.webp`

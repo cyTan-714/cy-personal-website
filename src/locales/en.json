@@ -880,7 +880,7 @@
         "lookout": "the lookout"
       },
       "pip": {
-        "first": "Hi, I'm Pip!",
+        "first": "Log a session and watch this place grow!",
         "hello": "Welcome back!",
         "back": "Good to see you again!",
         "tap1": "Hi! Ready when you are.",
@@ -1103,6 +1103,10 @@
       "setUp": "Set up my week",
       "setUpTime": "30 seconds",
       "openSettings": "Open Settings",
+      "welcome": {
+        "title": "Welcome to your island",
+        "text": "It starts small, and every session you log helps it grow. Try something new, or keep coming back, and hidden places appear."
+      },
       "question": {
         "title": "What do you train?",
         "text": "Pick one and the tour shows the parts that fit. You can log both kinds any time.",
@@ -1136,6 +1140,7 @@
         "text": "Change your weekly target, the rest timer, weight steps and who sees new sessions. Your picture, name and page address are there too, under Sharing."
       },
       "pic": {
+        "hello": "Hi, I'm Pip!",
         "exercise": "Bench press",
         "setOf": "Set {{set}} of {{total}}",
         "set": "Set {{set}} · {{kg}} kg × {{reps}}",

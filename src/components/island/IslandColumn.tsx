@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useOutletContext } from 'react-router'
 import { useIslandPlace } from '../../hooks/useIslandPlace'
-import { before } from '../../lib/island/moments'
+import { before, isFirst } from '../../lib/island/moments'
 import type { PendingSession } from '../../lib/pendingSession'
 import type { Dashboard, WeightOverview, WorkoutListItem } from '../../lib/tracker'
 import type { TrackerOutlet } from '../../lib/trackerRoutes'
@@ -31,7 +31,7 @@ export default function IslandColumn({ tablet, dashboard, weight, name, pending,
 
   return (
     // isolate: the card's legs lie behind it, but not behind the page
-    <div className="sign-wood isolate">
+    <div className="sign-wood isolate" data-first={isFirst(dashboard) && !pending ? '' : undefined}>
       <IslandView
         dashboard={dashboard}
         place={place}

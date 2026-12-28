@@ -18,7 +18,7 @@ const words = (sign: boolean) => ({
   eyebrow: sign ? 'sign-title' : boardEyebrow,
   title: sign ? 'sign-number' : boardTitle,
   line: sign ? 'sign-line' : boardLine,
-  button: sign ? `${accentButton} sign-button` : `${accentButton} min-h-12 shrink-0`,
+  button: `${accentButton} first-glow ${sign ? 'sign-button' : 'min-h-12 shrink-0'}`,
   id: sign ? 'sign-next' : undefined, // names the sign for a screen reader
 })
 

@@ -5,6 +5,7 @@ import type { IslandMoments } from '../../hooks/useIslandMoments'
 import { glide, lookAt, lookAtFound, readRoom, toPainting, toWindow, type Camera, type Window } from '../../lib/island/camera'
 import {
   behindClubhouse,
+  boxStyle,
   farSide,
   FRONT_BOX,
   HIDDEN_BOX,
@@ -18,7 +19,7 @@ import {
   type IslandPicture,
   type Point,
 } from '../../lib/island/map'
-import { before, isBack } from '../../lib/island/moments'
+import { before, isBack, isFirst } from '../../lib/island/moments'
 import { createWalker } from '../../lib/island/walk'
 import { islanderPose, type IslanderDoing } from '../../lib/pip/islander'
 import { createPace, fitCanvas } from '../../lib/pip/pace'
@@ -54,14 +55,6 @@ const STROLL = { first: 5000, rest: 9000, laps: 18000 } // ms before Pip walks o
 const SPARKS = Array.from({ length: 16 }, (_, i) => i)
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// Where a cut-out sits in the island, in % of the painting
-const boxStyle = ([x, y, width, height]: IslandPicture['box']): CSSProperties => ({
-  left: `${(x / PAINTING.width) * 100}%`,
-  top: `${(y / PAINTING.height) * 100}%`,
-  width: `${(width / PAINTING.width) * 100}%`,
-  height: `${(height / PAINTING.height) * 100}%`,
-})
 
 const namesOf = (pictures: IslandPicture[]) => pictures.map(({ name }) => name).join()
 
@@ -143,11 +136,16 @@ export default function IslandView({ dashboard, place, map, wide, moments, onPla
   const popping = pictures.filter((picture) => picture.state === 'new')
   const sparksAt: (IslandPicture | null)[] = !showing ? [] : popping.length > 0 ? popping : [null]
 
+  // Before your first session Pip keeps telling you what the island is for, wherever that's Pip's Home (Part 140)
+  const invite = isFirst(dashboard) && (map || place === 'home') ? t('tracker.island.pip.first') : null
+  // The whole island has a name above and below Pip, so there the bubble stands beside Pip, who waits with it
+  const beside = invite !== null && wide && map
+
   // What the drawing loop needs to know, kept in a ref so the loop runs on without restarting
-  const live = useRef({ place, map, dark, found: null as HiddenPlace | null, sparksAt, strolls: false, hello: 0, cheer: 0, finger: 0, holding: false })
+  const live = useRef({ place, map, dark, found: null as HiddenPlace | null, sparksAt, strolls: false, beside: false, hello: 0, cheer: 0, finger: 0, holding: false })
   useEffect(() => {
     // Pip stays put while there's something to celebrate
-    Object.assign(live.current, { place, map, dark, found, sparksAt, strolls: wide && map && !playing })
+    Object.assign(live.current, { place, map, dark, found, sparksAt, beside, strolls: wide && map && !playing && !beside })
   })
   useEffect(() => {
     if (showing) live.current.cheer = performance.now()
@@ -173,13 +171,13 @@ export default function IslandView({ dashboard, place, map, wide, moments, onPla
   const painted = loaded[theme] || !loaded[other] ? theme : other
   const ready = loaded.day !== '' || loaded.night !== ''
   const inSight = inView && loaded[theme] === namesOf(pictures)
-  const line = playing?.showing ? playing.line : says
+  const line = playing?.showing ? playing.line : (says ?? invite)
 
   const tellSight = useEffectEvent(onSight)
   useEffect(() => tellSight(inSight), [inSight])
 
   function hello() {
-    if (island?.places.every((one) => one.sessions === 0)) return t('tracker.island.pip.first')
+    if (isFirst(dashboard)) return null // the invitation says it
     return t(isBack(dashboard) ? 'tracker.island.pip.back' : 'tracker.island.pip.hello')
   }
 
@@ -320,10 +318,12 @@ export default function IslandView({ dashboard, place, map, wide, moments, onPla
 
       const bubble = bubbleRef.current
       if (bubble) {
-        const left = Math.max(12, Math.min(size.width - bubble.offsetWidth - 12, x - bubble.offsetWidth / 2))
+        const from = s.beside ? x + wide * 0.75 : x - bubble.offsetWidth / 2
+        const left = Math.max(12, Math.min(size.width - bubble.offsetWidth - 12, from))
         const above = y - wide * 0.86 - bubble.offsetHeight
         // no room above Pip's head: below its feet
-        bubble.style.transform = `translate(${left.toFixed(1)}px, ${(above < 62 ? y + wide * 0.16 : above).toFixed(1)}px)`
+        const top = s.beside ? y - wide * 0.5 : above < 62 ? y + wide * 0.16 : above
+        bubble.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`
       }
 
       // about 30 pictures of Pip a second: as smooth as Pip needs, at half the work

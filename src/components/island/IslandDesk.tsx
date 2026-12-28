@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useOutletContext } from 'react-router'
 import { useIslandPlace } from '../../hooks/useIslandPlace'
 import { useMedia } from '../../hooks/useMedia'
-import { before } from '../../lib/island/moments'
+import { before, isFirst } from '../../lib/island/moments'
 import type { PendingSession } from '../../lib/pendingSession'
 import type { Dashboard, WeightOverview, WorkoutListItem } from '../../lib/tracker'
 import type { TrackerOutlet } from '../../lib/trackerRoutes'
@@ -35,7 +35,7 @@ export default function IslandDesk({ dashboard, weight, name, pending, upNext, b
   const card = { island, week: dashboard.thisWeek, pending, upNext, onLog: openStart }
 
   return (
-    <div className="island-stage sign-wood" data-map={map ? '' : undefined}>
+    <div className="island-stage sign-wood" data-map={map ? '' : undefined} data-first={isFirst(dashboard) && !pending ? '' : undefined}>
       {barHasRoom && <BarTools>{buttons}</BarTools>}
       <IslandView dashboard={dashboard} place={place} map={map} wide moments={moments} onPlace={goTo} onMap={openMap} onSight={onSight} />
       {/* inert: while they've stepped aside, the keyboard and screen readers skip them too */}
