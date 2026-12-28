@@ -1231,130 +1231,6 @@
   }
 }
 
-/* The More page on phones (Part 106): its own look, glass over a climbing wall. The wall is a
-   code-drawn stand-in (public/images/more/wall.svg) until a real picture replaces it. */
-@utility more-bg {
-  @media (width < 40rem) {
-    isolation: isolate;
-    &::before {
-      content: '';
-      position: fixed;
-      inset: -1.5rem;
-      z-index: -2;
-      background: url('/images/more/wall.svg') center / cover no-repeat;
-      filter: blur(2.5px) saturate(1.15);
-    }
-    &::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(180deg, rgb(242 238 232 / 0.35), rgb(242 238 232 / 0.6) 55%, rgb(242 238 232 / 0.8));
-    }
-    &:where(.dark, .dark *)::after {
-      background: linear-gradient(180deg, rgb(6 9 20 / 0.45), rgb(6 9 20 / 0.62) 55%, rgb(6 9 20 / 0.8));
-    }
-    & h1 {
-      text-shadow: 0 1px 12px rgb(255 255 255 / 0.7);
-    }
-    &:where(.dark, .dark *) h1 {
-      text-shadow: 0 1px 14px rgb(0 0 0 / 0.7);
-    }
-  }
-}
-/* From sm up the sections follow one another, 2rem apart like the page's other sections (space-y-8).
-   Not display: contents, which drops the wrapper's own margin and leaves its sections no gap. */
-@utility more-top {
-  @media (width >= 40rem) {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-  @media (width < 40rem) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.75rem;
-    align-items: start;
-  }
-}
-@utility more-stack {
-  @media (width >= 40rem) {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-  @media (width < 40rem) {
-    display: grid;
-    gap: 0.75rem;
-  }
-}
-@utility more-panel {
-  @media (width < 40rem) {
-    border-radius: 1.25rem !important;
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    backdrop-filter: blur(16px) saturate(1.4);
-    :root:not(.dark) & {
-      border-color: rgb(255 255 255 / 0.7) !important;
-      background: rgb(255 255 255 / 0.66) !important;
-      box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.9),
-        0 12px 28px -10px rgb(40 50 80 / 0.35) !important;
-    }
-    &:where(.dark, .dark *) {
-      border-color: rgb(255 255 255 / 0.1) !important;
-      background: rgb(22 28 48 / 0.62) !important;
-      box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.08),
-        0 14px 30px -10px rgb(0 0 0 / 0.6) !important;
-    }
-    :root:not(.dark) &, &:where(.dark, .dark *) {
-      --tw-divide-opacity: 1;
-    }
-    & > li + li {
-      border-color: rgb(120 130 160 / 0.15) !important;
-    }
-  }
-}
-/* a section heading as a pill in its colour */
-@utility more-pill {
-  @media (width < 40rem) {
-    display: inline-block;
-    margin-bottom: 0.5rem;
-    padding: 0.2rem 0.7rem;
-    border-radius: 999px;
-    color: #fff !important;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--pill) 80%, white), var(--pill));
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.35),
-      0 4px 10px -3px color-mix(in srgb, var(--pill) 70%, transparent);
-    font-size: 0.6875rem;
-    letter-spacing: 0.05em;
-  }
-}
-/* a glossy little 3D tile: a lit top, the colour, a darker base, a shine and a soft shadow */
-@utility more-icon {
-  @media (width < 40rem) {
-    position: relative;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.75rem !important;
-    color: #fff !important;
-    background:
-      radial-gradient(120% 80% at 30% 15%, rgb(255 255 255 / 0.55), transparent 55%),
-      linear-gradient(160deg, color-mix(in srgb, var(--tone) 70%, white), var(--tone) 55%, color-mix(in srgb, var(--tone) 75%, black)) !important;
-    box-shadow:
-      inset 0 -2px 0 color-mix(in srgb, var(--tone) 60%, black),
-      inset 0 1px 0 rgb(255 255 255 / 0.5),
-      0 5px 10px -3px color-mix(in srgb, var(--tone) 60%, transparent) !important;
-    & svg {
-      filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
-      width: 18px;
-      height: 18px;
-      stroke-width: 2.1;
-    }
-  }
-}
-
 /* The project gallery with a wide desktop screen in front (Part 107): the phones either side move
    further out, by --wide-shift (read by coverflowStyle), so they still peek out from behind it */
 @utility gallery-wide {
@@ -6575,5 +6451,479 @@
     & .world-footer {
       color: #e6efe9;
     }
+  }
+}
+
+/* ----- More: Pip's notice board (Part 148) ----- */
+
+/* One painted picture with a live list on its board: a tall board on phones, a wide one from 640px up. --p is one pixel of
+   the picture on this screen, and --u is what the words and tiles count in. The board stays cream at night, so its ink
+   stays dark in both themes. */
+@utility notice {
+  position: relative;
+  display: flow-root;
+  container-type: inline-size;
+  margin-inline: -1rem;
+  & > * {
+    --p: calc(109.2cqw / 984);
+    --u: var(--p);
+  }
+  /* the wide board is as wide as the page's content, so its middle is the middle of the other pages */
+  @media (width >= 40rem) {
+    margin-inline: 0;
+    & > * {
+      --p: calc(100cqw / 1056);
+      --u: 0.42px;
+    }
+  }
+  @media (width >= 64rem) {
+    & > * {
+      /* the second size is for windows wider than the painted trees */
+      --p: max(min(61rem, 100cqw) / 1056, 100vw / 4100);
+      --u: 0.5px;
+    }
+  }
+  color: #43210c;
+  font-family: var(--font-world);
+  & a,
+  & button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  & h2 {
+    margin: 0 0 max(0.4rem, var(--u) * 20) calc(var(--u) * 6);
+    font-family: var(--font-world);
+    font-size: max(0.9375rem, var(--u) * 38);
+    font-weight: 800;
+    line-height: 1.1;
+    color: inherit;
+  }
+}
+
+/* The picture in three pieces. The middle one, --cut to --rest, has nothing in it but plain board and the same few colours
+   beside it, so it can stretch when the list is longer than the painted board (an owner's links, Install the app). The
+   wide picture is 1586 by 992, and goes on for 1260 of its pixels on both sides. */
+@utility notice-art {
+  --picture: url('/images/island/v1/day/more-phone.webp');
+  --wide: 984;
+  --high: 1599;
+  --cut: 900;
+  --rest: 1200;
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: calc(var(--p) * var(--wide));
+  translate: -50%;
+  pointer-events: none;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/more-phone.webp');
+  }
+  @media (width >= 40rem) {
+    --picture: url('/images/island/v1/day/more-wide.webp');
+    --wide: 4106;
+    --high: 992;
+    --cut: 345;
+    --rest: 405;
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/more-wide.webp');
+    }
+  }
+  & i {
+    position: absolute;
+    inset-inline: 0;
+    background: var(--picture) 0 0 / 100% auto no-repeat;
+  }
+  /* tablets: the treetops go on behind the tabs, as the picture upside down without its sign */
+  @media (40rem <= width < 64rem) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -6rem 0 auto;
+      height: calc(6rem + 1px);
+      background: var(--picture) 0 0 / 100% auto no-repeat;
+      transform: scaleY(-1);
+      mask-image: linear-gradient(90deg, #000 calc(50% - var(--p) * 455), transparent calc(50% - var(--p) * 425) calc(50% + var(--p) * 425), #000 calc(50% + var(--p) * 455));
+    }
+  }
+  & i:nth-child(1) {
+    top: 0;
+    height: calc(var(--p) * var(--cut));
+  }
+  & i:nth-child(2) {
+    /* 1px under its neighbours, so no line shows between them */
+    top: calc(var(--p) * var(--cut) - 1px);
+    bottom: calc(var(--p) * (var(--high) - var(--rest)) - 1px);
+    z-index: -1;
+    background-size: 100% calc(100% * var(--high) / (var(--rest) - var(--cut)));
+    background-position: 0 calc(100% * var(--cut) / (var(--high) - var(--rest) + var(--cut)));
+  }
+  & i:nth-child(3) {
+    bottom: 0;
+    height: calc(var(--p) * (var(--high) - var(--rest)));
+    background-position: 0 100%;
+    /* the grass ends softly in the page's own colour */
+    mask-image: linear-gradient(#000 calc(100% - 4rem), transparent);
+  }
+}
+@utility notice-title {
+  position: absolute;
+  inset: calc(var(--p) * 48) 0 auto;
+  display: grid;
+  place-items: center;
+  height: calc(var(--p) * 108);
+  font-family: var(--font-world);
+  font-size: calc(var(--p) * 78);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: inherit;
+  @media (width >= 40rem) {
+    height: calc(var(--p) * 98);
+    font-size: calc(var(--p) * 66);
+  }
+}
+/* What's on the board */
+@utility notice-face {
+  position: relative;
+  width: calc(var(--p) * 774);
+  margin: calc(var(--p) * 232) auto calc(var(--p) * 274);
+  padding: calc(var(--u) * 44) calc(var(--u) * 44) calc(var(--u) * 58);
+  /* a thin line between the parts */
+  & > * + * {
+    margin-top: calc(var(--u) * 25);
+    padding-top: calc(var(--u) * 25);
+    border-top: 1.5px solid #dfb57a;
+  }
+  /* The wide board: Your training and Account on the left, the rest on the right */
+  @media (width >= 40rem) {
+    display: grid;
+    grid-template: auto auto auto 1fr / minmax(0, 1.7fr) minmax(0, 1fr);
+    column-gap: calc(var(--p) * 44);
+    width: calc(var(--p) * 984);
+    min-height: calc(var(--p) * 549); /* the painted board's own height */
+    /* not auto, which stops in the middle once the board is wider than the page's content */
+    margin: calc(var(--p) * 211) calc(50% - var(--p) * 492) calc(var(--p) * 232);
+    padding: calc(var(--p) * 40) calc(var(--p) * 58) calc(var(--p) * 24);
+    & > * + * {
+      margin-top: 0;
+      padding-top: calc(var(--u) * 26 * var(--air, 1));
+    }
+    & > * {
+      padding-bottom: calc(var(--u) * 28 * var(--air, 1));
+    }
+    & > .notice-training {
+      grid-area: 1 / 1 / 3;
+    }
+    & > .notice-owner {
+      grid-area: 3 / 1;
+    }
+    & > .notice-account {
+      grid-area: 3 / 1 / 5;
+    }
+    & > .notice-owner ~ .notice-account {
+      grid-row: 4;
+    }
+    & > .notice-community {
+      grid-area: 1 / 2;
+      padding-top: 0;
+      border-top: 0;
+    }
+    & > .notice-site {
+      grid-area: 2 / 2 / 5;
+    }
+    /* a member's shorter list gets more air, so it fills the board */
+    &:not(:has(.notice-owner)) {
+      --air: 1.9;
+    }
+    & > .notice-owner .notice-rows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* the line between the two sides */
+    &::before {
+      content: '';
+      grid-area: 1 / 2 / 5;
+      margin-left: calc(var(--p) * -22);
+      border-left: 1.5px solid #dfb57a;
+    }
+  }
+}
+@utility notice-links {
+  & li > * {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border-radius: 0.9rem;
+    line-height: 1.12;
+    transition: transform 0.12s;
+    &:active {
+      transform: scale(0.96);
+    }
+    @media (hover: hover) {
+      &:hover .notice-tile {
+        filter: brightness(1.08);
+        transform: translateY(-2px);
+      }
+    }
+  }
+}
+/* Three in a row, with the title under the tile */
+@utility notice-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--u) * 26) 0.25rem;
+  font-size: max(0.71875rem, var(--u) * 29);
+  & li > * {
+    flex-direction: column;
+    gap: calc(var(--u) * 12);
+    text-align: center;
+  }
+  /* computers: two in a row, with the title and a line about it beside the tile */
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(0.85rem * var(--air, 1)) 1.25rem;
+    font-size: 1.0625rem;
+    & li > * {
+      flex-direction: row;
+      gap: 0.75rem;
+      text-align: left;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    row-gap: calc(var(--u) * 26 * var(--air, 1));
+  }
+}
+/* The website's five pages, smaller */
+@utility notice-small {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-inline: calc(var(--u) * -14);
+  font-size: max(0.65625rem, var(--u) * 26);
+  & li > * {
+    flex-direction: column;
+    gap: calc(var(--u) * 11);
+    text-align: center;
+  }
+  & .notice-tile {
+    width: calc(var(--u) * 94);
+    height: calc(var(--u) * 83);
+  }
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(0.6rem * var(--air, 1)) 0.25rem;
+    margin-inline: 0;
+    font-size: 0.75rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 0.8125rem;
+  }
+}
+/* One or two in a row, with the title beside the tile */
+@utility notice-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(40%, 1fr));
+  gap: calc(var(--u) * 14) 0.5rem;
+  padding-left: calc(var(--u) * 8);
+  font-size: max(0.8125rem, var(--u) * 33);
+  & li > * {
+    gap: calc(var(--u) * 24);
+    min-height: 2.75rem;
+    text-align: left;
+  }
+  & .notice-tile {
+    width: calc(var(--u) * 95);
+    height: calc(var(--u) * 85);
+  }
+  .notice-tiles + & {
+    margin-top: calc(var(--u) * 26);
+  }
+  @media (width >= 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 0;
+  }
+  @media (width >= 64rem) {
+    gap: 0.6rem;
+    font-size: 1rem;
+    & li > * {
+      gap: 0.75rem;
+    }
+  }
+}
+/* A clay tile: lit from above, with a soft shadow on the board */
+@utility notice-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--u) * 108);
+  height: calc(var(--u) * 97);
+  border-radius: calc(var(--u) * 30);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--tone) 80%, white), var(--tone) 55%, color-mix(in srgb, var(--tone) 88%, black));
+  box-shadow:
+    0 2px 1px color-mix(in srgb, var(--tone) 60%, #3a1c00),
+    0 4px 7px rgb(110 60 10 / 0.28),
+    inset 0 1.5px 1.5px rgb(255 255 255 / 0.45);
+  color: #fff;
+  transition: transform 0.15s, filter 0.15s;
+  & svg {
+    height: 62%;
+  }
+}
+@utility notice-words {
+  min-width: 0;
+  & b {
+    display: block;
+    font-weight: 700;
+  }
+  & em {
+    display: inline-block;
+    margin-top: 0.2rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 99px;
+    background: #c2410c;
+    color: #fff;
+    font: 700 0.6875rem / 1.3 var(--font-sans);
+    white-space: nowrap;
+  }
+  /* computers have room for it beside the title */
+  @media (width >= 64rem) {
+    & b:has(+ em) {
+      display: inline;
+    }
+    & em {
+      margin: 0 0 0 0.4rem;
+    }
+  }
+  & small {
+    display: none;
+    margin-top: 0.15rem;
+    font: 500 0.8125rem / 1.3 var(--font-sans);
+    color: #7a4a26;
+    @media (width >= 64rem) {
+      display: block;
+    }
+  }
+}
+@utility notice-who {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-left: calc(var(--u) * 10);
+  & p {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  & p > * {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & b {
+    font-size: max(0.875rem, var(--u) * 35);
+    font-weight: 700;
+  }
+  & p > span {
+    font-family: var(--font-sans);
+    font-size: max(0.6875rem, var(--u) * 28);
+    font-weight: 500;
+    color: #7a4a26;
+  }
+}
+@utility notice-avatar {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgb(120 60 10 / 0.35);
+  /* the pictures' night colours are see-through, for a dark page */
+  &:where(.dark, .dark *) {
+    background: #2a2036;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -0.25rem;
+  }
+  & > span:last-child {
+    position: absolute;
+    right: -0.25rem;
+    bottom: -0.25rem;
+    display: grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: #fff8ea;
+    box-shadow: 0 1px 3px rgb(120 60 10 / 0.4);
+  }
+}
+@utility notice-button {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.95rem;
+  background: linear-gradient(#fff9ee, #fdebcf);
+  box-shadow:
+    0 2px 3px rgb(140 80 20 / 0.3),
+    0 4px 8px rgb(140 80 20 / 0.15),
+    inset 0 1px 0 #fff;
+  font-size: max(0.8125rem, var(--u) * 31);
+  font-weight: 700;
+  transition: transform 0.12s;
+  &:active {
+    transform: translateY(2px);
+  }
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}
+@utility notice-error {
+  margin-top: 0.6rem;
+  font: 600 0.8125rem / 1.35 var(--font-sans);
+  color: #a11212;
+}
+/* Pip on the grass between the board's posts */
+@utility notice-pip {
+  position: absolute;
+  bottom: calc(var(--p) * 60);
+  left: 50%;
+  width: calc(var(--p) * 300);
+  height: calc(var(--p) * 300);
+  translate: -50%;
+  @media (width >= 40rem) {
+    bottom: calc(var(--p) * 60);
+    left: 66%;
+    width: calc(var(--p) * 200);
+    height: calc(var(--p) * 200);
+  }
+}
+
+/* The page around the picture goes on in its sky and its grass */
+:root .phone-page.phone-page:has(.notice) {
+  overflow-x: clip;
+  background: linear-gradient(#79c1ff 20rem, #86bd12 40rem);
+  & > header {
+    border-color: transparent;
+    background: rgb(121 193 255 / 0.85);
+  }
+  & main {
+    padding-top: 0;
+  }
+  & .world-footer {
+    color: #2a1d12;
+  }
+  @media (40rem <= width < 64rem) {
+    & .desk-rail {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}
+:root.dark .phone-page.phone-page:has(.notice) {
+  background: linear-gradient(#150c30 20rem, #125850 40rem);
+  & > header {
+    background: rgb(21 12 48 / 0.85);
+  }
+  & .world-footer {
+    color: #e6efe9;
   }
 }
