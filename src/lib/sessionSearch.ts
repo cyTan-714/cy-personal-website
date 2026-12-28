@@ -1,7 +1,7 @@
 import i18n from '../i18n'
 import en from '../locales/en.json'
 import { builtInName } from './builtInNames'
-import { formatKg, type SessionMatch } from './tracker'
+import { shortSet, type SessionMatch } from './tracker'
 
 // What the API accepts
 export const SEARCH_MAX = 60
@@ -27,8 +27,7 @@ export function storedNames(text: string): string[] {
 export function matchLine({ kind, text, weightKg, reps }: SessionMatch) {
   if (kind !== 'exercise') return text
   const name = builtInName(text)
-  if (!reps) return name
-  return weightKg ? `${name} ${i18n.t('tracker.log.setText', { weight: formatKg(weightKg), reps })}` : `${name} × ${reps}`
+  return reps ? `${name} ${shortSet(weightKg ?? 0, reps)}` : name
 }
 
 // A text cut at the words you searched for, to mark them. Every second piece is one: "Incline ", "bench", " press".

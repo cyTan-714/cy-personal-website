@@ -10,21 +10,20 @@ export type SessionQuery = {
   kind: SessionKind | null // null for every kind
   text?: string // what you searched for
   month?: string | null // start at this month ("2026-12") instead of the newest session
-  withMonths?: boolean // also count the sessions in each month
 }
 
 type List = {
   key: string // what it's the answer to
   sessions: SessionListItem[]
   hasMore: boolean
-  months: MonthCount[] | null // null when not asked for, or they didn't load
+  months: MonthCount[] | null // null when they didn't load
 }
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
 // Your saved sessions for History, 20 at a time. When you change what you're looking for, the old answer stays
 // until the new one is here (`stale`), so the list doesn't jump while you type.
-export function useSessionList({ kind, text = '', month = null, withMonths = false }: SessionQuery) {
+export function useSessionList({ kind, text = '', month = null }: SessionQuery) {
   const key = JSON.stringify([kind, text, month])
   const [list, setList] = useState<List | null>(null)
   const [error, setError] = useState<{ key: string; text: string } | null>(null)
@@ -45,7 +44,7 @@ export function useSessionList({ kind, text = '', month = null, withMonths = fal
     Promise.all([
       getSessions(kind, undefined, { ...find, before: month ? endOfMonth(month) : undefined }),
       // the list is worth showing without its counts
-      withMonths ? getSessionMonths(kind, find).catch(() => null) : null,
+      getSessionMonths(kind, find).catch(() => null),
     ])
       .then(([sessions, months]) => {
         if (cancelled) return
@@ -58,7 +57,7 @@ export function useSessionList({ kind, text = '', month = null, withMonths = fal
     return () => {
       cancelled = true
     }
-  }, [key, kind, text, month, withMonths, round])
+  }, [key, kind, text, month, round])
 
   // The next 20, older than the last one shown
   async function loadMore() {

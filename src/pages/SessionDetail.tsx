@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import BackLink from '../components/BackLink'
 import { accentButton, rowIconButton, secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
@@ -67,6 +67,8 @@ export default function SessionDetail() {
   const navigate = useNavigate()
   const { id } = useParams()
   const sessionId = Number(id)
+  // Opened from History: back to the same search, kind and month there
+  const history = `/dashboard/sessions${(useLocation().state as { history?: string } | null)?.history ?? ''}`
   const validId = Number.isInteger(sessionId) && sessionId > 0
   const [session, setSession] = useState<Session | null>(null)
   const [notFound, setNotFound] = useState(false)
@@ -159,14 +161,18 @@ export default function SessionDetail() {
     setDeleteError(null)
     try {
       await deleteSession(current.id)
-      navigate('/dashboard/sessions')
+      // The same search, but no longer with this session on the board
+      const [path, query] = history.split('?')
+      const params = new URLSearchParams(query)
+      params.delete('session')
+      navigate(`${path}?${params}`)
     } catch (err) {
       setDeleteError(err instanceof Error ? err.message : String(err))
       setDeleting(false)
     }
   }
 
-  const back = <BackLink to="/dashboard/sessions">{t('tracker.session.back')}</BackLink>
+  const back = <BackLink to={history}>{t('tracker.session.back')}</BackLink>
 
   if (!validId || notFound) {
     return (

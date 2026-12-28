@@ -280,7 +280,8 @@ Version numbers are names, not the order we build in.
 **Now: the island's look on History, Weight and More** (API branch history-api, site branch history-trail; sketches in the project files portal-playful/island/part144). History comes first: your sessions along Pip's trail, with a search and a way to jump to a month.
 - Part 144, API, done: searching your sessions by exercise, place, title or note, with why each one was found, and how many sessions each month has. No migration.
 - Part 145, site, done: History on phones and tablets is Pip's trail, with the place on the island where you trained at each stop, a search box, "Go to a month" and the island for a new member.
-- Part 146, site: History on computers, with the session you pick open beside the trail.
+- Part 146, site, done: History on computers is the same trail and search, with the session you pick open on a wooden board beside it.
+- Next: a What's new entry when History goes live, then Weight and More.
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 

@@ -1812,7 +1812,6 @@
     },
     "sessions": {
       "title": "历史",
-      "intro": "你保存的每次训练，最新的在前。打开一次训练可以修改谁能看到、编辑或删除。",
       "loadingTitle": "正在加载你的训练",
       "pipCard": "翻看你的记录",
       "pipPage": "第 {{page}} 页",
@@ -1882,6 +1881,7 @@
       "adding": "添加中…",
       "deleteComment": "删除这条评论",
       "deleteCommentConfirm": "删除这条评论？",
+      "open": "打开训练",
       "edit": "编辑训练",
       "delete": "删除训练",
       "deleteConfirm": "删除这次训练？它的组或线路以及评论都会一起删除，而且无法恢复。",

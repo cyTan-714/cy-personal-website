@@ -170,6 +170,11 @@ export function formatKg(kg: number) {
   return kg.toLocaleString(i18n.language, { maximumFractionDigits: 2 })
 }
 
+// A set in short: "82.5 kg × 5", or "× 12" for a bodyweight set, which is saved as 0 kg
+export function shortSet(weightKg: number, reps: number) {
+  return weightKg > 0 ? i18n.t('tracker.log.setText', { weight: formatKg(weightKg), reps }) : `× ${reps}`
+}
+
 // A time from the API (UTC) as a short day in your own time zone, like "Sat, Nov 28"
 export function formatDay(isoDateTime: string) {
   return new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }).format(

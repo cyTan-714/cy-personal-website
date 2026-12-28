@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useIsDark } from '../../hooks/useIsDark'
 import { pictureUrl } from '../../lib/island/map'
 import { stopPicture } from '../../lib/island/stops'
@@ -12,14 +12,17 @@ import TrailPath, { TRAIL_X } from './TrailPath'
 type Props = {
   session: SessionListItem
   index: number // the stops take turns, a little left and a little right of the path's middle
+  boardLink?: string // on computers, the address that opens it on the board beside the trail; it goes to its page otherwise
+  open?: boolean // it's on the board now
   words: string[] // what you searched for, marked where it was found; empty for the plain list
 }
 
-// One session on the trail, linking to its page: a round picture of the place on the island you trained at, over
+// One session on the trail, linking to its page or the board: a round picture of the place on the island you trained at, over
 // the edge of a card with its title, the day, how long or where, who can see it, and its number. In a search the
 // card says why it was found instead of how long or where.
-export default function TrailStop({ session, index, words }: Props) {
+export default function TrailStop({ session, index, boardLink, open = false, words }: Props) {
   const { t } = useTranslation()
+  const { search } = useLocation()
   const night = useIsDark()
   const records = session.recordCount ?? 0
   const route = session.routeOutline && session.routeOutline.length > 0 ? session.routeOutline : null
@@ -37,7 +40,14 @@ export default function TrailStop({ session, index, words }: Props) {
   return (
     <li className="trail-row">
       <TrailPath bend={bend} />
-      <Link to={`/dashboard/sessions/${session.id}`} className="trail-card">
+      <Link
+        to={boardLink ?? `/dashboard/sessions/${session.id}`}
+        // The board changes without a step for Back; a session's page brings you back to this search
+        replace={boardLink !== undefined}
+        state={{ history: search }}
+        aria-current={open || undefined}
+        className="trail-card"
+      >
         <span className="trail-picture" style={{ left: bend }}>
           <img src={pictureUrl(stopPicture(session), night)} alt="" loading="lazy" draggable={false} />
         </span>
