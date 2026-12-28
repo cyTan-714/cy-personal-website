@@ -737,6 +737,8 @@
    Each rule waits for .phone-page (Layout puts it on tracker pages only), so the website's own pages
    keep their look. */
 @utility desk-page {
+  /* Home's island is as wide as the window, scrollbar included (Part 138) */
+  overflow-x: clip;
   @media (width >= 40rem) {
     :root:not(.dark) & {
       /* CY's World's peach sky at the top, fading into the page's own beige (Part 120) */
@@ -822,13 +824,16 @@
   }
 }
 
-/* The page's width on tracker pages from 1024px: wider, and clear of the rail on the left */
+/* The space around tracker pages from 640px */
 @utility desk-main {
-  @media (width >= 64rem) {
-    max-width: 82rem;
-    padding-left: 8.5rem;
+  /* tablets: less space above the menu, so the island gets more (Part 138) */
+  @media (40rem <= width < 64rem) {
+    &:has(.desk-rail) {
+      padding-top: 1.25rem;
+    }
   }
-  /* 1024-1279px (Part 99): full width, a slimmer gutter for the smaller rail */
+  /* 1024-1279px (Part 99): full width, with room for the rail on the left. Wider than that, the page is centred
+     (Layout's max-w-5xl) and the rail stands beside it. */
   @media (64rem <= width < 80rem) {
     max-width: none !important;
     padding-left: 7.25rem !important;
@@ -877,6 +882,13 @@
    a round raised button with its label under it, the current one pressed in, and Log a round accent
    button (desk-rail-log) */
 @utility desk-rail {
+  /* tablets: in the middle, above the island (Part 138) */
+  @media (40rem <= width < 64rem) {
+    text-align: center;
+    :has(> * > .sign-wood) > & {
+      margin-bottom: 0.75rem;
+    }
+  }
   @media (width >= 40rem) {
     & > ul {
       border-radius: 1.5rem !important;
@@ -904,11 +916,15 @@
   @media (width >= 64rem) {
     position: fixed;
     top: 50%;
-    /* beside the content (main is 82rem wide, centred, with an 8.5rem left gutter), next to the gym */
+    /* beside the content, which is centred */
     left: max(1.5rem, calc(50% - 41rem));
     z-index: 30;
     margin: 0 !important;
     transform: translateY(-50%);
+    /* on Home it moves out on wide screens, to make room for the island's signs (Part 138) */
+    :has(> .desk-home > .island-stage) > & {
+      left: max(1.25rem, calc(50% - 51.25rem));
+    }
     & > ul {
       flex-direction: column;
       gap: 0.5rem;
@@ -979,11 +995,8 @@
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-areas:
+      'i i i i i i i i i i i i'
       'w w w w w w w w w w w w'
-      'g g g g d d d d t t t t'
-      'u u u u d d d d t t t t'
-      'u u u u d d d d s s s s'
-      'r r r r d d d d b b b b'
       'a a a a a a a a p p p p'
       '. y y y y y . . p p p p'
       '. . . c c c c c c c c .';
@@ -994,6 +1007,18 @@
       z-index: 1;
       grid-column: 1 / -1;
       margin: 0;
+    }
+    /* The island (Part 138): right under the menu bar and as wide as the window */
+    & > .island-stage {
+      grid-area: i;
+      width: 100vw;
+      margin: -3rem 0 0 calc(50% - 50vw);
+      main:has(> [role='status']:not(:empty)) & {
+        margin-top: 0;
+      }
+    }
+    & > .desk-words {
+      grid-area: w;
     }
     & > picture {
       display: contents;
@@ -1270,6 +1295,10 @@
   /* 1024-1279px (Part 99): a smaller gym and slimmer side tiles, so the scene still shows */
   @media (64rem <= width < 80rem) {
     column-gap: 1rem;
+    /* desk-main's left padding is 6rem more than its right here, so the window's middle is 3rem further left */
+    & > .island-stage {
+      margin-left: calc(50% - 50vw - 3rem);
+    }
     & .desk-dio {
       width: min(38rem, calc((100vh - 8rem) * 1.08));
       left: calc(50% + 2.9rem - 57px);
@@ -3895,7 +3924,8 @@
 }
 
 /* ---------- Pip's Training Island (Part 135) ----------
-   Home's island on phones. The island itself is moved by IslandView's drawing loop; these are the looks:
+   Home's island. The phone's looks come first; tablets and computers (Part 138) change them from 640px and
+   1024px up. The island itself is moved by IslandView's drawing loop; these are the looks:
    the window it's seen through, the pictures by day and by night, and the buttons on top. The window has no
    sky of its own, so the page's colours run on behind the island. */
 
@@ -3905,6 +3935,12 @@
   position: relative;
   height: clamp(17.5rem, 100svh - 20.75rem - env(safe-area-inset-bottom), 33.75rem);
   margin: -1.5rem -1rem 0;
+  /* what the greeting, the buttons and the card take from the window: the island is centred in the rest
+     (readRoom in lib/island/camera.ts). Everything in here is laid over the window, so this moves nothing else. */
+  padding: 0 0 8px;
+  &[data-map] {
+    padding: 87px 6px 43px;
+  }
   overflow: hidden;
   touch-action: pan-y;
   user-select: none;
@@ -3916,6 +3952,32 @@
   & button {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+  }
+  &[data-pointing] {
+    cursor: pointer;
+  }
+  @media (40rem <= width < 64rem) {
+    height: clamp(29rem, 100svh - 26.5rem, 46rem);
+    margin: 0 -1.5rem;
+    padding: 0 0 1.75rem;
+    &[data-map] {
+      padding: 4.25rem 1.25rem 2.5rem;
+    }
+  }
+  /* on computers it fills the stage, between the signs or beside the panel */
+  @media (width >= 64rem) {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+    padding: 0 var(--right) var(--low) var(--left);
+    &[data-map] {
+      padding: 1.5rem var(--right) 4.5rem var(--left);
+    }
+    /* a close-up runs out softly into the page below it */
+    &:not([data-map]) {
+      mask-image: linear-gradient(#000 88%, transparent);
+    }
   }
 }
 
@@ -4183,13 +4245,55 @@
     position: absolute;
     inset: -6px;
   }
-  & span {
+  & > span:first-child {
     display: grid;
     width: 1.5625rem;
     height: 1.5625rem;
     place-items: center;
     border-radius: 9999px;
     color: #fff;
+  }
+  @media (width >= 40rem) {
+    min-height: 2.5rem;
+    gap: 0.4375rem;
+    padding-right: 0.9375rem;
+    font-size: 0.9375rem;
+    & > span:first-child {
+      width: 1.875rem;
+      height: 1.875rem;
+      transition: scale 0.2s;
+    }
+    &:is(:hover, [data-near]) > span:first-child {
+      scale: 1.14;
+    }
+  }
+  @media (width >= 80rem) {
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    text-align: left;
+    & small {
+      display: block;
+      color: var(--color-slate-600);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    :root.dark & small {
+      color: var(--color-slate-300);
+    }
+  }
+}
+
+/* A place's short name, or its full one where there's room */
+@utility island-short {
+  @media (width >= 80rem) {
+    display: none;
+  }
+}
+
+@utility island-full {
+  @media (width < 80rem) {
+    display: none;
   }
 }
 
@@ -4201,6 +4305,8 @@
   [data-map]:not([data-playing]) > & {
     opacity: 1;
     visibility: visible;
+    /* at once, so the keyboard can go straight to one */
+    transition: opacity 0.3s;
   }
 }
 
@@ -4223,9 +4329,13 @@
   &[data-on] {
     opacity: 1;
   }
+  @media (width >= 40rem) {
+    max-width: 15rem;
+    font-size: 0.9375rem;
+  }
 }
 
-/* The greeting and the Map button */
+/* The greeting and the Map button, or Whole island on wider screens */
 @utility island-top {
   position: absolute;
   z-index: 3;
@@ -4234,6 +4344,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  @media (width >= 40rem) {
+    inset: 0.5rem 1.5rem auto;
+  }
+  @media (width >= 64rem) {
+    inset: 1rem auto auto calc(var(--rail) + 0.5rem);
+  }
+}
+
+/* The coach's note and the accent colour, in the corner of a tablet's whole island. Up close, Whole island
+   takes their place. */
+@utility island-tools {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  .island-view:not([data-map]) & {
+    display: none;
+  }
 }
 
 @utility island-hello {
@@ -4261,6 +4388,15 @@
     text-overflow: ellipsis;
     rotate: -2deg;
   }
+  @media (width >= 40rem) {
+    border-width: 8px;
+    border-radius: 1.3rem;
+    font-size: 1.75rem;
+  }
+  @media (64rem <= width < 80rem) {
+    border-width: 7px;
+    font-size: 1.375rem;
+  }
 }
 
 @utility island-map {
@@ -4278,9 +4414,17 @@
     background: var(--color-accent-400);
     color: #1c1108;
   }
+  /* wider screens: Whole island, only up close */
+  @media (width >= 40rem) {
+    gap: 0.25rem;
+    padding: 0 1.125rem 0 0.75rem;
+    [data-map] & {
+      display: none;
+    }
+  }
 }
 
-/* The place's name between the two arrows */
+/* The place's name between the two arrows. On computers the panel has the name, so there it's only the dots. */
 @utility island-places {
   position: absolute;
   inset: auto 0.75rem 1.625rem;
@@ -4292,14 +4436,63 @@
     opacity: 0;
     visibility: hidden;
   }
+  @media (width >= 40rem) {
+    right: auto;
+    bottom: 2.6rem;
+    left: 50%;
+    width: max-content;
+    gap: 1rem;
+    translate: -50% 0;
+  }
+  @media (width >= 64rem) {
+    bottom: calc(2.25rem + var(--low));
+    gap: 0.75rem;
+  }
+  @media (width >= 80rem) {
+    gap: 1.375rem;
+  }
 }
 
+/* On computers an arrow says where it leads. All of them are as wide, so they stay under your mouse while you
+   click through the places. */
 @utility island-arrow {
   display: grid;
   width: 2.875rem;
   height: 2.875rem;
   place-items: center;
   border-radius: 9999px;
+  & > span {
+    display: none;
+  }
+  @media (width >= 64rem) {
+    display: flex;
+    width: 6.5rem;
+    height: 3.25rem;
+    align-items: center;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    & > span {
+      flex: 1;
+      text-align: center;
+    }
+    & > svg {
+      flex: none;
+    }
+    & > .island-short {
+      display: block;
+    }
+  }
+  @media (width >= 80rem) {
+    width: 11.75rem;
+    & > .island-short {
+      display: none;
+    }
+    & > .island-full {
+      display: block;
+    }
+  }
 }
 
 @utility island-name {
@@ -4330,6 +4523,29 @@
     background: var(--color-accent-500);
     opacity: 1;
   }
+  @media (width >= 64rem) {
+    padding: 0.75rem 1rem;
+    border-radius: 9999px;
+    & h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    & span {
+      margin: 0;
+      gap: 0.4375rem;
+    }
+    & i {
+      width: 0.5rem;
+      height: 0.5rem;
+    }
+    & i[data-on] {
+      width: 1.375rem;
+    }
+  }
 }
 
 /* The card under it (Part 136): a wooden board on two legs, laid a little over the island's edge. The legs
@@ -4355,6 +4571,159 @@
     aspect-ratio: 866 / 360;
     background: var(--sign-legs) 0 0 / 100% 100%;
     pointer-events: none;
+  }
+  /* a tablet's is twice as wide, with something to read on both halves */
+  &.island-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 46rem;
+    margin: -1.6rem auto 6.4rem;
+    padding: 0.9rem 1.25rem;
+    border-width: 13px;
+    border-radius: 2rem;
+    & > * {
+      align-self: center;
+      padding-right: 1.25rem;
+    }
+    & > :nth-child(2) {
+      padding: 0 0 0 1.25rem;
+      border-left: 2px dotted var(--sign-pressed);
+    }
+    &::after {
+      bottom: -6.2rem;
+      height: 13rem;
+      aspect-ratio: auto;
+    }
+  }
+}
+
+/* ----- The island on computers (Part 138) -----
+   The first screen: the island in the middle, the signs on both sides of it. The numbers here say how much
+   of it they take, and the island fills what's left:
+   --rail: where the signs may start, right of the tabs. --u: the common size of the signs, so three of them
+   fit above each other. --left and --right: the room beside the island (padding of island-view). The island is
+   round, so the signs may stand a little over the corners of its square. */
+@utility island-stage {
+  --edge: max(1.25rem, calc(50vw - 51.25rem));
+  --rail: calc(var(--edge) + 6.75rem);
+  --tall: max(42rem, calc(100svh - 5.25rem)); /* the menu bar is 5.25rem */
+  --u: min(clamp(14rem, 20vw, 21.5rem), calc((var(--tall) - 6rem) / 2.42));
+  --low: calc(var(--tall) - (100svh - 5.25rem)); /* how much of it a short window can't show at once */
+  --panel: clamp(20rem, 26vw, 25rem);
+  --left: calc(var(--rail) + var(--u) * 0.96);
+  --right: calc(var(--edge) + var(--u) * 0.72);
+  position: relative;
+  height: var(--tall);
+  @media (width < 80rem) {
+    --edge: 1rem;
+    --rail: 7rem;
+    --panel: 19rem;
+  }
+  /* up close the signs step aside, for the panel */
+  &:not([data-map]) {
+    --left: var(--rail);
+    --right: calc(var(--edge) + var(--panel) + 1rem);
+  }
+}
+
+@utility island-side {
+  position: absolute;
+  z-index: 3;
+  inset: 0.75rem auto 1.5rem var(--rail);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+  transition: translate 0.55s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.35s, visibility 0.55s;
+  & > * {
+    pointer-events: auto;
+  }
+  & + & {
+    right: var(--edge);
+    left: auto;
+    align-items: flex-end;
+  }
+  .island-stage:not([data-map]) > & {
+    opacity: 0;
+    visibility: hidden;
+    translate: -4rem 0;
+  }
+  .island-stage:not([data-map]) > & + & {
+    translate: 4rem 0;
+  }
+  /* Up next, as narrow as the signs: its button goes under the words */
+  & .island-card {
+    width: calc(var(--u) * 1.04);
+    margin: 0 0 3.25rem 0.75rem;
+    & > div:first-child {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+      & > :first-child {
+        flex: 1 0 100%;
+      }
+      & > :nth-child(2) {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+    &::after {
+      right: -20px;
+      bottom: calc(-11px - 3rem);
+      left: -20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The wooden panel beside a place */
+@utility island-panel {
+  position: absolute;
+  z-index: 4;
+  top: calc((100% - var(--low)) / 2);
+  right: var(--edge);
+  width: var(--panel);
+  max-height: calc(100% - var(--low) - 2rem);
+  overflow-y: auto;
+  padding: 1rem 1.25rem 1.125rem;
+  border-width: 13px;
+  border-radius: 2.25rem;
+  transform: translateY(-50%);
+  animation: island-panel 0.5s cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
+  @media (width < 80rem) {
+    padding-inline: 0.875rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes island-panel {
+  from {
+    opacity: 0;
+    translate: 4rem 0;
+  }
+}
+
+/* "5 of 8 places found ?" under the whole island */
+@utility island-found {
+  position: absolute;
+  z-index: 3;
+  bottom: 1.25rem;
+  left: calc((100% + var(--left) - var(--right)) / 2);
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.375rem 0 1.125rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  translate: -50% 0;
+  & .island-ask {
+    margin: 0;
   }
 }
 
@@ -4427,6 +4796,26 @@
   flex-wrap: wrap;
   align-items: flex-end;
   margin-inline: auto;
+  /* tablets: two columns, the smaller two under the wider two */
+  @media (width >= 40rem) {
+    max-width: 46rem;
+    justify-content: space-between;
+    row-gap: 0.5rem;
+    & > :is(.sign-week, .sign-recent) {
+      width: 49%;
+      margin-top: 0;
+    }
+    & > .sign-streak {
+      order: 1;
+      width: 40%;
+      margin-left: 4%;
+    }
+    & > .sign-weight {
+      order: 2;
+      width: 47%;
+      margin-right: 1%;
+    }
+  }
 }
 
 /* One of them. The words lie over its empty board: the places are in % of the picture, so they fit at every
@@ -4688,6 +5077,71 @@
     & small {
       color: var(--sign-ink-2);
       font-size: 0.75rem;
+    }
+  }
+}
+
+/* On both sides of the island (Part 138) a sign is smaller, so its words follow its own width */
+@utility island-side-signs {
+  & .sign-week {
+    width: calc(var(--u) * 1.13);
+    & .sign-face {
+      gap: 2.2cqw;
+    }
+    & .sign-title {
+      font-size: clamp(0.8125rem, 5cqw, 1.0625rem);
+    }
+    & .sign-number {
+      font-size: clamp(1.0625rem, 6.6cqw, 1.5rem);
+    }
+    & .sign-days {
+      font-size: clamp(0.6875rem, 3.8cqw, 0.875rem);
+    }
+    & .sign-days i {
+      width: 8.4cqw;
+      height: 8.4cqw;
+    }
+  }
+  & .sign-streak {
+    width: calc(var(--u) * 0.8);
+    & .sign-title {
+      font-size: clamp(0.75rem, 6.6cqw, 1rem);
+    }
+    & .sign-number {
+      font-size: clamp(1.0625rem, 12.2cqw, 2rem);
+    }
+    /* towards the page, not off the screen */
+    & .sign-note {
+      right: 4%;
+      left: auto;
+    }
+  }
+  & .sign-weight {
+    width: var(--u);
+    & .sign-title {
+      font-size: clamp(0.75rem, 5cqw, 1rem);
+    }
+    & .sign-number {
+      font-size: clamp(1.0625rem, 10cqw, 2rem);
+    }
+  }
+  & .sign-recent {
+    width: calc(var(--u) * 1.06);
+    & h2 {
+      font-size: clamp(0.8125rem, 4.9cqw, 1rem);
+    }
+    & li :is(a, button) {
+      gap: 2.4cqw;
+    }
+    & li i {
+      width: clamp(1.375rem, 9.4cqw, 2rem);
+      height: clamp(1.375rem, 9.4cqw, 2rem);
+    }
+    & b {
+      font-size: clamp(0.8125rem, 5cqw, 1rem);
+    }
+    & small {
+      font-size: clamp(0.6875rem, 4.1cqw, 0.8125rem);
     }
   }
 }

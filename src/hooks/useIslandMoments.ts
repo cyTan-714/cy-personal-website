@@ -21,13 +21,14 @@ function countsOf({ island, thisWeek }: Dashboard) {
 type Options = {
   dashboard: Dashboard
   place: IslandPlace // the one the island shows
+  whole: boolean // it shows the whole island instead (wider screens, before you choose a place)
   inSight: boolean // the island and all its pictures are there, and you're looking at it
-  onGo: (place: IslandPlace) => void
+  onGo: (place: IslandPlace | null) => void // null for the whole island
 }
 
 // Plays what opened or grew on the island, one after the other, or Pip's cheer for a session you just saved
 // (Part 137). What's still waiting isn't on the island yet, so it can appear in front of you.
-export function useIslandMoments({ dashboard, place, inSight, onGo }: Options) {
+export function useIslandMoments({ dashboard, place, whole, inSight, onGo }: Options) {
   const { t } = useTranslation()
   const justSaved = readJustSaved(useLocation().state)
   const [shown, setShown] = useState<IslandUnlock[]>([]) // on this visit; the API remembers it for the next one
@@ -55,10 +56,10 @@ export function useIslandMoments({ dashboard, place, inSight, onGo }: Options) {
   const begin = useEffectEvent(() => {
     if (!next) return
     setCheered(counts)
-    setPlaying({ ...next, far: next.place !== place, showing: false })
+    setPlaying({ ...next, far: whole ? next.place !== null : next.place !== place, showing: false })
     // Also when it's the same place: it takes what the saved screen sent out of the address, so reloading the
     // page doesn't cheer again
-    onGo(next.place ?? place)
+    onGo(next.place)
   })
 
   function show(unlocks: IslandUnlock[]) {
@@ -77,7 +78,7 @@ export function useIslandMoments({ dashboard, place, inSight, onGo }: Options) {
       if (document.visibilityState === 'visible' && !document.querySelector('dialog[open]')) begin()
     }, BEAT)
     return () => clearInterval(timer)
-  }, [nextKey, inSight, place])
+  }, [nextKey, inSight, place, whole])
 
   const step = useEffectEvent((now: Playing) => {
     if (now.showing) return setPlaying(null)
@@ -108,3 +109,5 @@ export function useIslandMoments({ dashboard, place, inSight, onGo }: Options) {
     },
   }
 }
+
+export type IslandMoments = ReturnType<typeof useIslandMoments>

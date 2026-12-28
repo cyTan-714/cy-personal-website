@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsDark } from '../../hooks/useIsDark'
-import type { Playing } from '../../hooks/useIslandMoments'
-import { glide, lookAt, lookAtFound, toPainting, toWindow, type Camera, type Window } from '../../lib/island/camera'
+import type { IslandMoments } from '../../hooks/useIslandMoments'
+import { glide, lookAt, lookAtFound, readRoom, toPainting, toWindow, type Camera, type Window } from '../../lib/island/camera'
 import {
   behindClubhouse,
   farSide,
@@ -18,31 +18,30 @@ import {
   type IslandPicture,
   type Point,
 } from '../../lib/island/map'
-import { before } from '../../lib/island/moments'
+import { before, isBack } from '../../lib/island/moments'
 import { createWalker } from '../../lib/island/walk'
 import { islanderPose, type IslanderDoing } from '../../lib/pip/islander'
 import { createPace, fitCanvas } from '../../lib/pip/pace'
 import type { Pip3d } from '../../lib/pip/pip3d'
-import type { HiddenPlace, Island, IslandPlace, IslandUnlock } from '../../lib/tracker'
+import type { Dashboard, HiddenPlace, IslandPlace } from '../../lib/tracker'
 import PlaceIcon from './PlaceIcon'
 
 type Props = {
-  island: Island | undefined // from the dashboard; missing from an older API
+  dashboard: Dashboard
   place: IslandPlace // the place it shows up close, and where Pip is
   map: boolean // the whole island instead
-  waiting: IslandUnlock[] // what opened but hasn't been shown yet: it isn't on the island before its moment
-  playing: Playing | null // the moment that's on now (hooks/useIslandMoments)
-  hello: string | null // what Pip says when the page opens; null when a moment comes first
+  wide: boolean // tablets and computers (Part 138): the whole island is where you start, and Pip strolls over it
+  moments: IslandMoments // what's waiting to be shown isn't on the island before its moment
   onPlace: (place: IslandPlace) => void
   onMap: (on: boolean) => void
-  onSkip: () => void // a tap during a moment
   onSight: (inSight: boolean) => void // whether the island and all its pictures are there, and in view
-  children: ReactNode // the greeting, at the top left
+  children?: ReactNode // the greeting and its buttons, at the top
 }
 
 // The island is laid out near its close-up size and only made bigger or smaller from there, so the browser
 // can slide it around as one finished picture
 const LAID_OUT = 0.9
+const REDRAW = 300 // ms the browser gets to draw the island again, sharper
 const PIP_BOX = 96 // the square Pip is drawn in, in px before it's scaled to the island
 const WAVE = 3.2 // seconds
 const SAYS = 3.6
@@ -50,6 +49,8 @@ const SWIPE = 42 // px; a shorter one slides back
 const TAP = 8 // px; a finger that moved less than this tapped
 const HELLOS = 3 // tracker.island.pip.tap has this many lines
 const CHEER = 2600 // ms
+const NEAR_PLACE = 260 // painting px around a place where the mouse means that place
+const STROLL = { first: 5000, rest: 9000, laps: 18000 } // ms before Pip walks on, with the whole island in view
 const SPARKS = Array.from({ length: 16 }, (_, i) => i)
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -91,6 +92,17 @@ function Pictures({ night, showing, pictures, onReady }: { night: boolean; showi
   )
 }
 
+// Where an arrow goes, written on it on computers. A narrower one has only room for the short name.
+function LeadsTo({ place }: { place: IslandPlace }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <span className="island-short">{t(`tracker.island.short.${place}`)}</span>
+      <span className="island-full">{t(`tracker.island.names.${place}`)}</span>
+    </>
+  )
+}
+
 // Pip's Training Island (Part 135): the painted island, seen from above. It shows one place up close; swipe
 // or use the arrows for the next, or open the map for all of it. Pip walks there along the paths.
 // Like CY's World's room, one drawing loop moves everything through refs, without React rendering: React
@@ -98,8 +110,12 @@ function Pictures({ night, showing, pictures, onReady }: { night: boolean; showi
 // and a screen reader.
 // When something opened or grew (Part 137), the island first looks as it did before. Then the new picture pops
 // up with sparkles, while Pip cheers and says what it is.
-export default function IslandView({ island, place, map, waiting, playing, hello, onPlace, onMap, onSkip, onSight, children }: Props) {
+// Wider screens (Part 138) start with the whole island: click a place to fly there. The phone's map is a small
+// version of the same thing.
+export default function IslandView({ dashboard, place, map, wide, moments, onPlace, onMap, onSight, children }: Props) {
   const { t } = useTranslation()
+  const { island } = dashboard // missing from an older API
+  const { waiting, playing } = moments
   const dark = useIsDark()
   // The names of the pictures that are there, for each theme
   const [loaded, setLoaded] = useState({ day: '', night: '' })
@@ -115,6 +131,7 @@ export default function IslandView({ island, place, map, waiting, playing, hello
   const bubbleRef = useRef<HTMLDivElement>(null)
   const pinsRef = useRef<HTMLDivElement>(null)
   const sparksRef = useRef<HTMLDivElement>(null)
+  const wholeRef = useRef<HTMLButtonElement>(null)
   // Most of the island is on the screen, so you'd see something happen
   const [inView, setInView] = useState(false)
 
@@ -127,15 +144,20 @@ export default function IslandView({ island, place, map, waiting, playing, hello
   const sparksAt: (IslandPicture | null)[] = !showing ? [] : popping.length > 0 ? popping : [null]
 
   // What the drawing loop needs to know, kept in a ref so the loop runs on without restarting
-  const live = useRef({ place, map, dark, found: null as HiddenPlace | null, sparksAt, hello: 0, cheer: 0, finger: 0, holding: false })
+  const live = useRef({ place, map, dark, found: null as HiddenPlace | null, sparksAt, strolls: false, hello: 0, cheer: 0, finger: 0, holding: false })
   useEffect(() => {
-    Object.assign(live.current, { place, map, dark, found, sparksAt })
+    // Pip stays put while there's something to celebrate
+    Object.assign(live.current, { place, map, dark, found, sparksAt, strolls: wide && map && !playing })
   })
   useEffect(() => {
     if (showing) live.current.cheer = performance.now()
   }, [showing])
+  const wideRef = useRef(wide)
+  useEffect(() => {
+    wideRef.current = wide
+  }, [wide])
   // What a tap needs to know from the loop: where things are now
-  const now = useRef({ camera: { x: 0, y: 0, scale: 1 } as Camera, window: { width: 0, height: 0 } as Window, pip: [0, 0] as Point })
+  const now = useRef({ camera: { x: 0, y: 0, scale: 1 } as Camera, window: { width: 0, height: 0, room: { top: 0, right: 0, bottom: 0, left: 0 } } as Window, pip: [0, 0] as Point })
   const press = useRef<{ x: number; y: number; far: number } | null>(null)
 
   // Pip's line goes away by itself
@@ -156,12 +178,18 @@ export default function IslandView({ island, place, map, waiting, playing, hello
   const tellSight = useEffectEvent(onSight)
   useEffect(() => tellSight(inSight), [inSight])
 
+  function hello() {
+    if (island?.places.every((one) => one.sessions === 0)) return t('tracker.island.pip.first')
+    return t(isBack(dashboard) ? 'tracker.island.pip.back' : 'tracker.island.pip.hello')
+  }
+
   function onReady(which: 'day' | 'night', names: string) {
     setLoaded((others) => ({ ...others, [which]: names }))
     if (live.current.hello) return
     // the first time: Pip says hello, and a moment later the other theme's pictures may download
-    live.current.hello = hello ? performance.now() : -Infinity
-    setSays(hello)
+    // unless a moment comes first
+    live.current.hello = moments.expecting ? -Infinity : performance.now()
+    if (!moments.expecting) setSays(hello())
     window.setTimeout(() => setBoth(true), 1500)
   }
 
@@ -169,18 +197,23 @@ export default function IslandView({ island, place, map, waiting, playing, hello
     const jump = reducedMotion()
     const view = viewRef.current
     if (!view) return
-    const size: Window = { width: view.clientWidth, height: view.clientHeight }
+    const size: Window = { width: view.clientWidth, height: view.clientHeight, room: readRoom(view) }
+    let roomFor = live.current.map // the whole island has other buttons around it than a close-up
     const goal = () => {
       const { map, place, found } = live.current
       return found && !map ? lookAtFound(place, HIDDEN_BOX[found], size) : lookAt(map ? null : place, size)
     }
     const camera = goal()
-    const walker = createWalker(PLACE_ON_MAP[live.current.place].stand)
+    let at = live.current.place // where Pip is, or is going
+    let walkOn = Infinity // when Pip strolls on to somewhere else
+    const walker = createWalker(PLACE_ON_MAP[at].stand)
     const pace = createPace()
     let frame = 0
     let last = performance.now()
     let lastDrawn = 0
     let cheer = { asked: 0, from: -Infinity } // Pip cheers once it stands still
+    let drawnFor = 0 // the biggest size the island was drawn for: bigger than that, it's a stretched and blurry picture
+    let redrawing = 0 // when the browser was asked to draw it again
     let stoodStill = '' // for less motion: what was drawn last, so it's only drawn again when that changes
 
     // The 3D code downloads after the page, so it never holds the page up
@@ -208,6 +241,7 @@ export default function IslandView({ island, place, map, waiting, playing, hello
     const resized = new ResizeObserver(() => {
       size.width = view.clientWidth
       size.height = view.clientHeight
+      size.room = readRoom(view)
       Object.assign(camera, goal())
     })
     resized.observe(view)
@@ -219,13 +253,18 @@ export default function IslandView({ island, place, map, waiting, playing, hello
       if (!visible) return pace.pause()
       pace.frame(time)
       const s = live.current
+      // data-map is on the page by now, so the padding is the new one
+      if (roomFor !== s.map && view.hasAttribute('data-map') === s.map) {
+        roomFor = s.map
+        size.room = readRoom(view)
+      }
 
       // letting go: the island keeps the spot the finger left it at, and glides on from there
       if (!s.holding && s.finger !== 0) {
         camera.x -= s.finger / camera.scale
         s.finger = 0
       }
-      glide(camera, goal(), seconds, jump)
+      const gliding = glide(camera, goal(), seconds, jump)
       const seen: Camera = { ...camera, x: camera.x - s.finger / camera.scale }
       const float = s.map && !jump ? Math.sin(time / 900) * 4 : 0 // the whole island hovers a little
       const move = (element: HTMLElement | null, at: Point, scale: number) => {
@@ -233,20 +272,43 @@ export default function IslandView({ island, place, map, waiting, playing, hello
       }
       move(islandRef.current, toWindow([0, 0], seen, size), seen.scale / LAID_OUT)
       move(frontRef.current, toWindow([FRONT_BOX[0], FRONT_BOX[1]], seen, size), seen.scale / LAID_OUT)
+      // `will-change` makes the browser slide and stretch the picture it already has, which keeps the flight smooth.
+      // When the island is bigger than it was ever drawn, letting go of it for a moment gets it drawn again: once
+      // when the camera is nearly there, so nobody looks at a blurry place, and once at the exact size.
+      const ground = islandRef.current
+      const pixels = camera.scale * devicePixelRatio
+      if (ground && redrawing && time - redrawing > REDRAW) {
+        ground.style.willChange = ''
+        redrawing = 0
+      } else if (ground && !redrawing && pixels > drawnFor * (gliding ? 1.02 : 1.0005) && (!gliding || Math.abs(goal().scale / camera.scale - 1) < 0.005)) {
+        ground.style.willChange = 'auto'
+        drawnFor = pixels
+        redrawing = time
+      }
       PLACES.forEach((name, i) => {
         const pin = pinsRef.current?.children[i] as HTMLElement | undefined
         const [x, y] = toWindow(PLACE_ON_MAP[name].pin, seen, size)
         if (pin) pin.style.transform = `translate(${x.toFixed(1)}px, ${(y + float).toFixed(1)}px) translate(-50%, -50%)`
       })
 
-      walker.goTo(PLACE_ON_MAP[s.place].stand, jump)
+      if (!s.strolls || jump) {
+        // the whole island on a wider screen doesn't ask for a place: Pip stays where you last were
+        if (!wideRef.current || !s.map) at = s.place
+        walkOn = Infinity
+      } else if (walkOn === Infinity) walkOn = time + STROLL.first
+      else if (time > walkOn && walker.moving !== 'walk') {
+        const others = PLACES.filter((name) => name !== at)
+        at = others[Math.floor(Math.random() * others.length)]
+        walkOn = time + (at === 'circuit' ? STROLL.laps : STROLL.rest)
+      }
+      walker.goTo(PLACE_ON_MAP[at].stand, jump)
       const hidden = behindClubhouse(walker.at)
       if (s.cheer > cheer.asked && walker.moving !== 'walk' && !hidden) cheer = { asked: s.cheer, from: time }
       const cheering = time - cheer.from < CHEER
       walker.step(seconds, jump, cheering)
       if (frontRef.current) frontRef.current.style.visibility = farSide(walker.at[1]) ? 'visible' : 'hidden'
       const [x, y] = toWindow(walker.at, seen, size)
-      const wide = Math.max(86 * seen.scale, 50) // on the whole map Pip stays big enough to find
+      const wide = Math.max(86 * seen.scale, wideRef.current ? 60 : 50) // on the whole map Pip stays big enough to find
       move(pipRef.current, [x - wide / 2, y - wide * 0.87], wide / PIP_BOX)
       Object.assign(now.current, { camera: seen, window: size, pip: [x, y - wide * 0.45] })
 
@@ -278,11 +340,11 @@ export default function IslandView({ island, place, map, waiting, playing, hello
         if (hello < WAVE) {
           doing = 'wave'
           since = hello
-        } else if (s.place === 'gym') doing = 'lift'
-        else if (s.place !== 'home' && stood < WAVE) doing = 'wave'
+        } else if (at === 'gym') doing = 'lift'
+        else if (at !== 'home' && stood < WAVE) doing = 'wave'
       }
       if (jump) {
-        const state = `${s.place} ${s.dark} ${doing}`
+        const state = `${at} ${s.dark} ${doing}`
         if (state === stoodStill) return
         stoodStill = state
         since = doing === 'cheer' ? 0 : 0.2 // both feet on the ground
@@ -316,13 +378,16 @@ export default function IslandView({ island, place, map, waiting, playing, hello
   // Sideways moves the island; up and down still scrolls the page (touch-action in island-view), and the
   // browser then cancels the press.
   function onDown(event: PointerEvent) {
-    if (event.target instanceof Element && event.target.closest('button')) return
+    if (event.button !== 0 || (event.target instanceof Element && event.target.closest('button'))) return
     press.current = { x: event.clientX, y: event.clientY, far: 0 }
   }
 
   function onMove(event: PointerEvent) {
     const from = press.current
-    if (!from) return
+    if (!from) {
+      if (wide && event.pointerType === 'mouse') point(event)
+      return
+    }
     const across = event.clientX - from.x
     from.far = Math.max(from.far, Math.abs(across), Math.abs(event.clientY - from.y))
     if (map || from.far < TAP) return
@@ -336,7 +401,7 @@ export default function IslandView({ island, place, map, waiting, playing, hello
     const from = press.current
     onCancel()
     if (!from) return
-    if (from.far < TAP) return playing ? onSkip() : tap(event)
+    if (from.far < TAP) return playing ? moments.skip() : tap(event)
     const across = event.clientX - from.x
     if (!map && Math.abs(across) > SWIPE) next(across < 0 ? 1 : -1)
   }
@@ -358,11 +423,66 @@ export default function IslandView({ island, place, map, waiting, playing, hello
       setSays(t(`tracker.island.pip.tap${line}`))
       return
     }
-    const [x, y] = toPainting(at, camera, size)
+    const [nearest, far] = nearestTo(toPainting(at, camera, size))
+    // a wider screen has sky around the island
+    if (map ? !wide || far < NEAR_PLACE : nearest !== place && far < 220) goTo(nearest)
+  }
+
+  function nearestTo([x, y]: Point): [IslandPlace, number] {
     const far = (name: IslandPlace) => Math.hypot(x - PLACE_ON_MAP[name].see.at[0], (y - PLACE_ON_MAP[name].see.at[1]) * 1.2)
     const nearest = PLACES.reduce((best, name) => (far(name) < far(best) ? name : best), place)
-    if (map || (nearest !== place && far(nearest) < 220)) goTo(nearest)
+    return [nearest, far(nearest)]
   }
+
+  // The place under the mouse on the whole island: its name lights up, and a click goes there
+  function point(event: PointerEvent) {
+    const view = viewRef.current
+    if (!view) return
+    const { left, top } = view.getBoundingClientRect()
+    const { camera, window: size } = now.current
+    const [nearest, far] = nearestTo(toPainting([event.clientX - left, event.clientY - top], camera, size))
+    const under = map && far < NEAR_PLACE ? nearest : null
+    view.toggleAttribute('data-pointing', under !== null)
+    PLACES.forEach((name, i) => pinsRef.current?.children[i].toggleAttribute('data-near', name === under))
+  }
+
+  // ----- Keys, on wider screens -----
+  // The arrows go from place to place, and Escape goes back to the whole island. Not while a pop-up is open,
+  // or while you're typing or choosing something.
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (map || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || document.querySelector('dialog[open]')) return
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [role="listbox"], [role="menu"]')) return
+    if (event.key === 'ArrowRight') next(1)
+    else if (event.key === 'ArrowLeft') next(-1)
+    else if (event.key === 'Escape') showAll()
+    else return
+    event.preventDefault()
+  })
+  useEffect(() => {
+    if (!wide) return
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [wide])
+
+  // The buttons of the whole island and of a close-up take turns, so the focus moves along with them
+  const refocus = useRef(false)
+  function choose(name: IslandPlace) {
+    refocus.current = wide
+    goTo(name)
+  }
+  function showAll() {
+    refocus.current = true
+    onMap(true)
+  }
+  const focusOn = useEffectEvent(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    const button = map ? pinsRef.current?.children[PLACES.indexOf(place)] : wholeRef.current
+    if (button instanceof HTMLElement) button.focus({ preventScroll: true })
+  })
+  useEffect(() => focusOn(), [map])
+
+  const arrow = (step: 1 | -1) => PLACES[(PLACES.indexOf(place) + step + PLACES.length) % PLACES.length]
 
   return (
     <section
@@ -403,11 +523,17 @@ export default function IslandView({ island, place, map, waiting, playing, hello
 
       <div ref={pinsRef} className="island-pins">
         {PLACES.map((name) => (
-          <button key={name} type="button" onClick={() => goTo(name)} aria-label={t(`tracker.island.names.${name}`)} className="island-chip island-pin">
+          <button key={name} type="button" onClick={() => choose(name)} aria-label={t(`tracker.island.names.${name}`)} className="island-chip island-pin">
             <span style={{ background: PLACE_ON_MAP[name].colour }}>
               <PlaceIcon place={name} />
             </span>
-            {t(`tracker.island.short.${name}`)}
+            <span className="island-short">{t(`tracker.island.short.${name}`)}</span>
+            {wide && (
+              <span className="island-full">
+                {t(`tracker.island.names.${name}`)}
+                {island && <small>{t('tracker.island.sessions', { count: island.places.find((one) => one.place === name)?.sessions ?? 0 })}</small>}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -422,7 +548,7 @@ export default function IslandView({ island, place, map, waiting, playing, hello
         ))}
       </div>
 
-      <div ref={bubbleRef} aria-hidden="true" className="island-chip island-bubble" data-on={line && ready && (!map || playing) ? '' : undefined}>
+      <div ref={bubbleRef} aria-hidden="true" className="island-chip island-bubble" data-on={line && ready && (!map || wide || playing) ? '' : undefined}>
         {line}
       </div>
       {/* the bubble itself is only a picture of what Pip says */}
@@ -432,16 +558,26 @@ export default function IslandView({ island, place, map, waiting, playing, hello
 
       <div className="island-top">
         {children}
-        <button type="button" aria-pressed={map} onClick={() => onMap(!map)} className="island-chip island-map">
-          {t('tracker.island.map')}
-        </button>
+        {wide ? (
+          <button ref={wholeRef} type="button" onClick={showAll} className="island-chip island-map">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            {t('tracker.island.whole')}
+          </button>
+        ) : (
+          <button type="button" aria-pressed={map} onClick={() => onMap(!map)} className="island-chip island-map">
+            {t('tracker.island.map')}
+          </button>
+        )}
       </div>
 
       <div className="island-places">
-        <button type="button" onClick={() => next(-1)} aria-label={t('tracker.island.previous')} className="island-chip island-arrow">
+        <button type="button" onClick={() => next(-1)} aria-label={wide ? t('tracker.island.previousTo', { place: t(`tracker.island.names.${arrow(-1)}`) }) : t('tracker.island.previous')} className="island-chip island-arrow">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="m15 18-6-6 6-6" />
           </svg>
+          {wide && <LeadsTo place={arrow(-1)} />}
         </button>
         <div className="island-chip island-name">
           <h2 aria-live="polite">{t(`tracker.island.names.${place}`)}</h2>
@@ -451,7 +587,8 @@ export default function IslandView({ island, place, map, waiting, playing, hello
             ))}
           </span>
         </div>
-        <button type="button" onClick={() => next(1)} aria-label={t('tracker.island.next')} className="island-chip island-arrow">
+        <button type="button" onClick={() => next(1)} aria-label={wide ? t('tracker.island.nextTo', { place: t(`tracker.island.names.${arrow(1)}`) }) : t('tracker.island.next')} className="island-chip island-arrow">
+          {wide && <LeadsTo place={arrow(1)} />}
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="m9 18 6-6-6-6" />
           </svg>

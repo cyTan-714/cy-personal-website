@@ -11,9 +11,12 @@ import { sessionProgress } from '../../lib/sessionProgress'
 import { kindName, type Island, type IslandPlace, type WeekSummary, type WorkoutListItem } from '../../lib/tracker'
 import { workoutLine } from '../../lib/upNext'
 import { accentButton } from '../buttonStyles'
+import AskButton from './AskButton'
 import HowItGrows from './HowItGrows'
+import PlaceSizes from './PlaceSizes'
 
 type Props = {
+  look: 'card' | 'board' | 'panel'
   island: Island | undefined // missing from an older API: then there are no numbers
   place: IslandPlace | null // null for the whole map
   week: WeekSummary
@@ -25,15 +28,22 @@ type Props = {
 // The sign's own colours (sign-wood in index.css), the same by day and by night
 const eyebrow = 'text-xs font-semibold text-(--sign-accent)'
 const title = 'mt-0.5 truncate font-world text-xl leading-tight font-extrabold'
+const titleWrapped = title.replace('truncate', 'text-balance')
 const line = 'mt-0.5 truncate text-[13px] text-(--sign-ink-2)'
 
-// The card under the island on phones, a wooden board on two legs (Parts 135 and 136): what you can start at
-// the place it shows, what you did there this week, and how far that place has grown. Pip's Home has your next
-// workout; the map, how much of the island you've found.
-export default function PlaceCard({ island, place, week, pending, upNext, onLog }: Props) {
+// What you can start at the place the island shows, what you did there this week, and how far it has grown.
+// Pip's Home has your next workout. It's a wooden board, in one of three looks:
+// - card, under the island on phones (Parts 135 and 136). On the map it tells how much of the island you've found.
+// - board, twice as wide on tablets (Part 138). Its other half shows the place's three sizes, or what you've found.
+// - panel, beside the place on computers (Part 138), with the sizes and the rules the ? has.
+export default function PlaceCard({ look, island, place: chosen, week, pending, upNext, onLog }: Props) {
   const { t } = useTranslation()
-  return (
-    <section aria-label={place ? t(`tracker.island.names.${place}`) : t('tracker.island.yours')} className="island-card sign-frame">
+  const map = chosen === null
+  const label = t(chosen ? `tracker.island.names.${chosen}` : 'tracker.island.yours')
+  // only the card has something of its own to say about the whole map; the others offer your next workout there
+  const place = chosen ?? (look === 'card' ? null : 'home')
+  const start = (
+    <>
       <div className="flex min-h-17 items-center gap-3">
         {pending ? (
           <Continue session={pending} />
@@ -54,7 +64,7 @@ export default function PlaceCard({ island, place, week, pending, upNext, onLog 
           <>
             <div className="min-w-0 flex-1">
               {island && <p className={eyebrow}>{t('tracker.island.sessions', { count: sessionsAt(island, place) })}</p>}
-              <p className={title}>{t(`tracker.island.sizes.${place}.${sizeOf(island, place)}`)}</p>
+              <p className={look === 'panel' ? titleWrapped : title}>{t(`tracker.island.sizes.${place}.${sizeOf(island, place)}`)}</p>
               {/* this week's numbers, or what you can do here. Sends and a hike together may need two lines. */}
               <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-(--sign-ink-2)">
                 {placeWeek(t, place, week) || KINDS_AT[place].map((kind) => kindName(kind)).join(t('tracker.activity.listComma'))}
@@ -64,8 +74,58 @@ export default function PlaceCard({ island, place, week, pending, upNext, onLog 
           </>
         )}
       </div>
-      {island && <Growth island={island} place={place} />}
+      {island && <Growth island={island} place={place} explained={look === 'panel'} />}
+    </>
+  )
+  if (look === 'card') {
+    return (
+      <section aria-label={label} className="island-card sign-frame">
+        {start}
+      </section>
+    )
+  }
+  if (look === 'board') {
+    return (
+      <section aria-label={label} className="island-card island-board sign-frame">
+        <div>{start}</div>
+        {island && (map || !place ? <Found island={island} /> : <PlaceSizes island={island} place={place} />)}
+      </section>
+    )
+  }
+  if (!place) return null
+  return (
+    // the key: each place's panel slides in anew
+    <section key={place} aria-label={label} className="island-panel sign-frame">
+      <p className="mb-3 font-world text-[1.75rem] leading-tight font-extrabold">{label}</p>
+      {start}
+      {island && (
+        <>
+          <PlaceSizes island={island} place={place} className="mt-4" />
+          <p className="mt-4 border-t-2 border-dotted border-(--sign-pressed) pt-3 text-[13px] leading-relaxed text-(--sign-ink-2)">
+            {t('tracker.dashboard.join.space', { first: t(`tracker.island.how.what.${place}`), second: t('tracker.island.how.keeps') })}
+            {island.toFind > 0 && <span className="mt-1 block">{t('tracker.island.how.find')}</span>}
+          </p>
+        </>
+      )}
     </section>
+  )
+}
+
+// The other half of a tablet's board: the eight hidden places as eight dots, filled in once you've found them
+function Found({ island }: { island: Island }) {
+  const { t } = useTranslation()
+  const total = island.found.length + island.toFind
+  return (
+    <div>
+      <p className={eyebrow}>{t('tracker.island.yours')}</p>
+      <p className={title}>{t('tracker.island.found', { found: island.found.length, total })}</p>
+      <p className={line}>{t('tracker.island.tapPlace')}</p>
+      <p aria-hidden="true" className="mt-2.5 flex gap-1.5">
+        {Array.from({ length: total }, (_, i) => (
+          <i key={i} className={`size-5 rounded-full ${i < island.found.length ? 'bg-accent-500' : 'bg-(--sign-pressed)'}`} />
+        ))}
+      </p>
+    </div>
   )
 }
 
@@ -145,8 +205,8 @@ function Continue({ session }: { session: PendingSession }) {
 }
 
 // How many more sessions until this place grows, or how many hidden places are left on the whole map, with a ?
-// that explains it (Part 137)
-function Growth({ island, place }: { island: Island; place: IslandPlace | null }) {
+// that explains it (Part 137), unless the explanation is right there already
+function Growth({ island, place, explained }: { island: Island; place: IslandPlace | null; explained: boolean }) {
   const { t } = useTranslation()
   const [asked, setAsked] = useState(false)
   const here = island.places.find((one) => one.place === place)
@@ -169,9 +229,7 @@ function Growth({ island, place }: { island: Island; place: IslandPlace | null }
           </div>
         )}
       </div>
-      <button type="button" onClick={() => setAsked(true)} aria-haspopup="dialog" aria-label={t('tracker.island.how.open')} className="island-ask">
-        <span aria-hidden="true">?</span>
-      </button>
+      {!explained && <AskButton onAsk={() => setAsked(true)} />}
       {asked && <HowItGrows island={island} place={place} onClose={() => setAsked(false)} />}
     </div>
   )

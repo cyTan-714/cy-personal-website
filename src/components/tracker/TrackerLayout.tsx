@@ -1,6 +1,5 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { useIsPhone } from '../../hooks/useIsPhone'
 import { usePendingSession } from '../../hooks/usePendingSession'
 import { syncPush } from '../../lib/push'
 import type { IslandPlace } from '../../lib/tracker'
@@ -20,7 +19,6 @@ export default function TrackerLayout() {
   const { pathname } = location
   const pending = usePendingSession()
   const active = tabFor(pathname)
-  const phone = useIsPhone()
   // The sheet belongs to the page it was opened on (each visit to a page has its own key), so it's
   // gone once you go anywhere, like starting a session, without an effect to close it
   const [sheet, setSheet] = useState<{ page: string; place?: IslandPlace } | null>(null)
@@ -43,9 +41,9 @@ export default function TrackerLayout() {
 
   if (isFocusPath(pathname)) return page
 
-  // The start page (the Log tab) offers to continue or discard the session itself, and on phones Home's
+  // The start page (the Log tab) offers to continue or discard the session itself, and Home's
   // island card offers to continue it (Part 135)
-  const showResume = pending !== null && active !== 'log' && !(phone && active === 'home')
+  const showResume = pending !== null && active !== 'log' && active !== 'home'
 
   // On phones the bottom padding keeps the end of the page clear of the fixed bars (phone-pad in
   // index.css: a little more in dark mode, where the tab bar floats)

@@ -31,10 +31,10 @@ type Props = {
 const STREAK_WEEKS = 7 // the stone has room for this many
 const PLANKS = 3 // the signpost has three arrows
 
-// The wooden signs under the island on phones (Part 136): this week, your streak, your body weight and your
-// latest sessions. Each sign is a painted picture with an empty board, and the words are ordinary text laid
+// The wooden signs of Pip's island (Part 136): this week, your streak, your body weight and your latest sessions.
+// They stand under it on phones and tablets, and on both sides of it on computers (IslandDesk). Each sign is a painted picture with an empty board, and the words are ordinary text laid
 // over the board, sized to the sign (sign-* in index.css), so they work in both languages and for a screen reader.
-export default function PhoneSigns({ dashboard, weight, onLog }: Props) {
+export default function IslandSigns({ dashboard, weight, onLog }: Props) {
   return (
     <div className="signs">
       <WeekSign dashboard={dashboard} />
@@ -57,7 +57,7 @@ function Sign({ name, width, height, children }: { name: 'week' | 'streak' | 'we
   )
 }
 
-function WeekSign({ dashboard }: { dashboard: Dashboard }) {
+export function WeekSign({ dashboard }: { dashboard: Dashboard }) {
   const { t } = useTranslation()
   const { thisWeek } = dashboard
   return (
@@ -93,7 +93,7 @@ function WeekSign({ dashboard }: { dashboard: Dashboard }) {
 }
 
 // The stone: tap it for how a streak counts
-function StreakSign({ dashboard }: { dashboard: Dashboard }) {
+export function StreakSign({ dashboard }: { dashboard: Dashboard }) {
   const { t } = useTranslation()
   const { streak, thisWeek, activity } = dashboard
   const [explaining, setExplaining] = useState(false)
@@ -149,7 +149,7 @@ function Flame({ lit }: { lit: boolean }) {
 }
 
 // The scale: your latest weigh-in, with a small bar for the way to your goal. It opens the body-weight page.
-function WeightSign({ weight }: { weight: WeightOverview }) {
+export function WeightSign({ weight }: { weight: WeightOverview }) {
   const { t } = useTranslation()
   const { latest, goal } = weight
   const progress = latest && goal && goal.direction !== 'keep' ? goalProgress(goal, latest.weightKg) : null
@@ -182,7 +182,7 @@ function WeightSign({ weight }: { weight: WeightOverview }) {
 }
 
 // The signpost: your three latest sessions, each an arrow to its page. Its title opens History.
-function RecentSign({ sessions, onLog }: { sessions: SessionListItem[]; onLog: () => void }) {
+export function RecentSign({ sessions, onLog }: { sessions: SessionListItem[]; onLog: () => void }) {
   const { t } = useTranslation()
   return (
     <Sign name="recent" width={866} height={720}>

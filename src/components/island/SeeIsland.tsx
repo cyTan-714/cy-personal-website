@@ -27,8 +27,7 @@ export default function SeeIsland({ saved, dashboard }: Props) {
     <Link
       to={place === 'home' ? '/dashboard' : `/dashboard?place=${place}`}
       state={{ justSaved }}
-      // Phones only until the island is on wider screens too (Part 138)
-      className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-slate-300 sm:hidden dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+      className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
     >
       <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full text-white" style={{ background: PLACE_ON_MAP[trainedAt].colour }}>
         <PlaceIcon place={trainedAt} />
