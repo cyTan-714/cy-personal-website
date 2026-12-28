@@ -5,7 +5,7 @@ type Props = {
   variant?: 'default' | 'inverted'
 }
 
-// Full class names written out, so Tailwind can find them (same idea as TagList)
+// Full class names written out, so Tailwind can find them
 const variantClasses = {
   default: 'text-slate-500 dark:text-slate-400',
   // For the dark Contact tile on the homepage, which turns light in dark mode

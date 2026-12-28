@@ -3,7 +3,6 @@ import type { Profile } from '../types'
 export const profile: Profile = {
   name: 'Tan Chee Yang',
   initials: 'CY',
-  photo: '/images/my_photo_1.jpg',
   headline: {
     title: 'Software Engineer',
     focus: 'PHP/Laravel & .NET',

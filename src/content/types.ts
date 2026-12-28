@@ -16,8 +16,7 @@ export type SkillGroup = {
 
 export type Profile = {
   name: string
-  initials: string // shown in the photo circle until a photo is added
-  photo?: string // a file in /public, e.g. '/photo.jpg'
+  initials: string // shown in the menu bar's logo
   // Shown under the name: "Software Engineer · PHP/Laravel & .NET".
   // Two parts, so the homepage can colour the second part.
   headline: {
