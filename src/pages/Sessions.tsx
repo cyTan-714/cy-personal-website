@@ -9,17 +9,18 @@ import { secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
 import NoSessionsCard from '../components/tracker/NoSessionsCard'
 import SessionRow from '../components/tracker/SessionRow'
+import HistoryTrail from '../components/history/HistoryTrail'
+import KindFilter, { type Filter } from '../components/history/KindFilter'
 import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
+import { useScreen } from '../hooks/useScreen'
+import { useSessionList } from '../hooks/useSessionList'
 import { phoneMove } from '../lib/pip/phone'
 import { SPORTS } from '../lib/activities'
-import { SESSION_TYPES, getSessionKinds, getSessions, localDay, type SessionKind, type SessionListItem } from '../lib/tracker'
-
-// The API sends this many sessions at a time
-const PAGE_SIZE = 20
-
-type Filter = 'all' | SessionKind
+import { sessionsByMonth } from '../lib/sessionMonths'
+import { SEARCH_MAX, isMonth, monthName } from '../lib/sessionSearch'
+import { SESSION_TYPES, getSessionKinds, type SessionKind } from '../lib/tracker'
 
 // ?type=gym, ?type=badminton and so on in the address; anything else shows every session
 function readFilter(value: string | null): Filter {
@@ -52,72 +53,51 @@ function useKinds() {
   return kinds
 }
 
-type Month = { key: string; label: string; sessions: SessionListItem[] }
-
-// The sessions grouped by the month they were in, where you are, newest first: "December 2026"
-function byMonth(sessions: SessionListItem[], language: string): Month[] {
-  const format = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' })
-  const months: Month[] = []
-  for (const session of sessions) {
-    const started = new Date(session.startedAt)
-    const key = localDay(started).slice(0, 7)
-    const month = months.at(-1)
-    if (month && month.key === key) {
-      month.sessions.push(session)
-    } else {
-      months.push({ key, label: format.format(started), sessions: [session] })
-    }
-  }
-  return months
-}
-
 // The History tab: every session you've saved, of every kind, newest first and grouped by month,
 // with All and the kinds you've logged to narrow it down, the most logged first. Each one opens its page,
-// where you can change who sees it, edit it or delete it. The filter lives in the address (like a query string in Laravel),
-// so Back and a shared link keep it.
+// where you can change who sees it, edit it or delete it. What you're looking at lives in the address (like a query
+// string in Laravel), so Back and a shared link keep it: ?type=gym&q=bench&month=2026-10.
+// Phones and tablets have Pip's trail, with the search and the months; computers follow in Part 146.
 export default function Sessions() {
   const { t } = useTranslation()
   usePageMeta({ title: t('tracker.sessions.title') })
+  const screen = useScreen()
   const [params, setParams] = useSearchParams()
   const filter = readFilter(params.get('type'))
+  const text = (params.get('q') ?? '').slice(0, SEARCH_MAX)
+  const month = params.get('month')
   const kinds = useKinds()
   // The chosen one always has its button, even from a link to a kind you haven't logged
   const filters: Filter[] = ['all', ...kinds, ...(filter === 'all' || kinds.includes(filter) ? [] : [filter])]
 
-  // replace: switching the filter doesn't add a step to Back
-  function choose(next: Filter) {
-    setParams(next === 'all' ? {} : { type: next }, { replace: true })
+  // replace: narrowing the list down doesn't add a step to Back. A new search or kind starts at the newest again.
+  function show(next: { type?: Filter; q?: string; month?: string | null }) {
+    const { type, q, month: from } = { type: filter, q: text, month: null, ...next }
+    setParams({ ...(type !== 'all' && { type }), ...(q && { q }), ...(from && { month: from }) }, { replace: true })
+  }
+
+  if (screen !== 'desk') {
+    return (
+      <>
+        <meta name="robots" content="noindex" />
+        <HistoryTrail
+          filters={filters}
+          filter={filter}
+          text={text}
+          month={isMonth(month) ? month : null}
+          onChoose={(type) => show({ type })}
+          onSearch={(q) => show({ q })}
+          onMonth={(from) => show({ month: from })}
+        />
+      </>
+    )
   }
 
   return (
     <div className="space-y-6">
       <meta name="robots" content="noindex" />
       <PageHeader title={t('tracker.sessions.title')} intro={t('tracker.sessions.intro')} />
-
-      {/* One row that scrolls sideways on a narrow phone, rather than wrapping onto a second line */}
-      {/* On phones (dark and light) the row is pressed into the page, and the chosen kind glows */}
-      <div
-        role="group"
-        aria-label={t('tracker.sessions.show')}
-        className="phone-inset -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0 max-sm:mx-0 max-sm:gap-0.5 max-sm:rounded-full max-sm:p-1"
-      >
-        {filters.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={filter === option}
-            onClick={() => choose(option)}
-            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm whitespace-nowrap transition ${
-              filter === option
-                ? 'border-slate-900 bg-slate-900 font-semibold text-white dark:border-white dark:bg-white dark:text-slate-900 max-sm:border-transparent max-sm:bg-accent-600 max-sm:dark:bg-accent-400 max-sm:dark:text-slate-950 phone-glow'
-                : 'border-slate-200 bg-white font-medium text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 max-sm:border-transparent max-sm:bg-transparent max-sm:dark:border-transparent max-sm:dark:bg-transparent max-sm:dark:text-slate-400'
-            }`}
-          >
-            {t(`tracker.sessions.filter.${option}`)}
-          </button>
-        ))}
-      </div>
-
+      <KindFilter filters={filters} chosen={filter} onChoose={(type) => show({ type, q: '' })} />
       {/* key: a new filter starts a fresh list, so nothing from the last one is left behind */}
       <SessionList key={filter} filter={filter} />
     </div>
@@ -125,57 +105,11 @@ export default function Sessions() {
 }
 
 function SessionList({ filter }: { filter: Filter }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const kind = filter === 'all' ? null : filter
-  const [sessions, setSessions] = useState<SessionListItem[] | null>(null)
-  const [hasMore, setHasMore] = useState(false)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  // Goes up when you come back after a while, which makes the effect below load the list again
-  const [round, setRound] = useState(0)
+  const { sessions, hasMore, error, loadingMore, loadMore, reload } = useSessionList({ kind })
   const online = useOnline()
-
-  function reload() {
-    setError(null)
-    setRound((count) => count + 1)
-  }
-
-  useRefreshOnReturn(reload)
-
-  useEffect(() => {
-    let cancelled = false
-    getSessions(kind)
-      .then((page) => {
-        if (cancelled) return
-        setSessions(page)
-        setHasMore(page.length === PAGE_SIZE)
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [kind, round])
-
-  // The next 20, older than the last one shown
-  async function loadMore(current: SessionListItem[]) {
-    const last = current.at(-1)
-    if (!last) return
-    setLoadingMore(true)
-    setError(null)
-    try {
-      const page = await getSessions(kind, last)
-      setSessions([...current, ...page])
-      setHasMore(page.length === PAGE_SIZE)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setLoadingMore(false)
-    }
-  }
-
-  const months = sessions ? byMonth(sessions, i18n.language) : []
+  const months = sessions ? sessionsByMonth(sessions) : []
 
   return (
     <>
@@ -197,7 +131,7 @@ function SessionList({ filter }: { filter: Filter }) {
               id={`month-${month.key}`}
               className="flex justify-between gap-3 font-sans text-xs font-semibold tracking-[0.06em] text-slate-500 uppercase dark:text-slate-400 max-sm:mb-3"
             >
-              <span className="phone-eyebrow">{month.label}</span>
+              <span className="phone-eyebrow">{monthName(month.key)}</span>
               {complete && (
                 <span className="font-medium tracking-normal normal-case">{t('tracker.sessions.monthCount', { count: month.sessions.length })}</span>
               )}
@@ -226,7 +160,7 @@ function SessionList({ filter }: { filter: Filter }) {
         <button
           type="button"
           disabled={loadingMore}
-          onClick={() => loadMore(sessions)}
+          onClick={loadMore}
           className={`${secondaryButton} disabled:cursor-wait disabled:opacity-60`}
         >
           {loadingMore ? t('tracker.sessions.loadingMore') : t('tracker.sessions.loadMore')}

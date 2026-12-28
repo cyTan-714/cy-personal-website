@@ -277,6 +277,11 @@ Version numbers are names, not the order we build in.
 - Part 142, site, done: Pip's garden on phones. The same stall, narrow, with one board at a time: tap a tab or swipe for the year in bloom, the grade pyramid, records or the Community. Home on phones is much shorter now, and Pip waves from the flowers at the foot.
 - Part 143, site (branch tracker-screenshots), done: new screenshots of the tracker on its project page, in English and Chinese, by day and by night. They show the island, the peach look and the other sports, with a new picture of Pip's garden, and the phones on Home and Projects follow along.
 
+**Now: the island's look on History, Weight and More** (API branch history-api, site branch history-trail; sketches in the project files portal-playful/island/part144). History comes first: your sessions along Pip's trail, with a search and a way to jump to a month.
+- Part 144, API, done: searching your sessions by exercise, place, title or note, with why each one was found, and how many sessions each month has. No migration.
+- Part 145, site, done: History on phones and tablets is Pip's trail, with the place on the island where you trained at each stop, a search box, "Go to a month" and the island for a new member.
+- Part 146, site: History on computers, with the session you pick open beside the trail.
+
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 
 ## Copyright

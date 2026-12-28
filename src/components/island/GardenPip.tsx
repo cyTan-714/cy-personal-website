@@ -9,9 +9,9 @@ import { createPace, fitCanvas } from '../../lib/pip/pace'
 const WAVES = 2800 // milliseconds
 const ABOVE = 0.14 // the stall is painted from the front, so Pip is seen from lower than on the island
 
-// Pip on the flat rock beside the garden stall. Pip waves when the stall comes into view and when you tap, and is
+// Pip on the flat rock beside the garden stall, and at the start of History's trail. Pip waves when that comes into view and when you tap, and is
 // only drawn while you can see it. A still picture stands in until the 3D is ready.
-export default function GardenPip({ visible }: { visible: boolean }) {
+export default function GardenPip({ visible, className = 'stall-pip' }: { visible: boolean; className?: string }) {
   const { t } = useTranslation()
   const dark = useIsDark()
   const pip = usePip3d()
@@ -53,7 +53,7 @@ export default function GardenPip({ visible }: { visible: boolean }) {
       onClick={() => {
         tapped.current = true
       }}
-      className="stall-pip group"
+      className={`${className} group`}
     >
       <img src="/images/world/pip-still.webp" width={320} height={320} alt="" draggable={false} className="block size-full group-data-ready:invisible" />
       <canvas ref={canvasRef} className="invisible absolute inset-0 size-full group-data-ready:visible" />
