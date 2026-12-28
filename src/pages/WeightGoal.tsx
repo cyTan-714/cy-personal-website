@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import BackLink from '../components/BackLink'
-import PageHeader from '../components/PageHeader'
-import { accentButton, secondaryButton } from '../components/buttonStyles'
-import { fieldLabel, formError, textInput } from '../components/formStyles'
-import { plainTile } from '../components/layoutStyles'
+import { formError } from '../components/formStyles'
+import PipLoader from '../components/pip/PipLoader'
+import ScaleCard from '../components/pip/ScaleCard'
 import KgStepper from '../components/tracker/KgStepper'
+import GoalWalk from '../components/weight/GoalWalk'
+import { useIsDark } from '../hooks/useIsDark'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { trailShare } from '../lib/goalTrail'
 import { today } from '../lib/pendingSession'
+import { scaleMove } from '../lib/pip/scale'
 import {
   GOAL_DIRECTIONS,
   addDays,
@@ -30,13 +32,10 @@ const DIRECTION_ICONS: Record<GoalDirection, string> = {
   keep: 'M5 9h14M5 15h14',
 }
 
-const directionButton = 'flex h-21 flex-col items-center justify-center gap-1.5 rounded-2xl border text-[15px] font-semibold transition'
-const directionChosen = 'border-accent-600 bg-accent-50 text-slate-900 dark:border-accent-400 dark:bg-accent-400/10 dark:text-white'
-const directionIdle =
-  'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700'
-
 // Setting or changing your body-weight goal: gain, lose or keep, a target weight, and a date if you
 // like. Nothing is suggested: a new goal's target starts at your current weight, and you move it.
+// The page is one painted trail (Part 149): Pip walks from your start to the flag at your target, and the choices are on
+// wooden boards. Phones and tablets have a hill with one board under it, computers a mountain with four boards in front.
 export default function WeightGoal() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -51,6 +50,7 @@ export default function WeightGoal() {
   const [error, setError] = useState<string | null>(null)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [todayDate] = useState(() => today())
+  const pictures = `/images/island/v1/${useIsDark() ? 'night' : 'day'}`
 
   useEffect(() => {
     let cancelled = false
@@ -142,6 +142,10 @@ export default function WeightGoal() {
     return goal ? t('tracker.goal.startsAgain', from) : t('tracker.goal.startsFrom', from)
   }
 
+  // The sign at the start of the trail: this goal's own start, or your latest weigh-in for a new goal or direction
+  const startKg = goal && goal.direction === direction ? goal.startKg : current
+  const note = canSave ? startNote() : null
+
   async function save() {
     if (!canSave || direction === null || targetKg === null) return
     setSaving(true)
@@ -168,176 +172,156 @@ export default function WeightGoal() {
   }
 
   return (
-    <div className="space-y-6">
+    <>
       <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard/weight">{t('tracker.weight.title')}</BackLink>
-      <PageHeader title={t('tracker.goal.title')} intro={t('tracker.goal.intro')} />
-
-      {!overview && loadError && (
-        <p role="alert" className={formError}>
-          {loadError}
-        </p>
-      )}
-      {!overview && !loadError && (
-        <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
-          <p>{t('tracker.weight.loading')}</p>
-          <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
-        </div>
-      )}
-
-      {overview && !latest && (
-        <div className="max-w-2xl space-y-4">
-          <p>{t('tracker.goal.needWeighIn')}</p>
-          <Link to="/dashboard/weight" className={accentButton}>
-            {t('tracker.goal.logFirst')}
-          </Link>
-        </div>
-      )}
-
-      {overview && latest && (
-        <div className="max-w-2xl space-y-4">
-          <section aria-labelledby="direction-label">
-            <h2 id="direction-label" className="font-sans font-medium text-slate-900 dark:text-white">
-              {t('tracker.goal.aimingFor')}
-            </h2>
-            <div role="group" aria-labelledby="direction-label" className="mt-2 grid grid-cols-3 gap-2">
-              {GOAL_DIRECTIONS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={direction === option}
-                  onClick={() => setDirection(option)}
-                  className={`${directionButton} ${direction === option ? directionChosen : directionIdle}`}
-                >
-                  <svg
-                    aria-hidden="true"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={direction === option ? 'text-accent-700 dark:text-accent-400' : 'text-slate-400'}
-                  >
-                    <path d={DIRECTION_ICONS[option]} />
-                  </svg>
-                  {t(`tracker.goal.direction.${option}`)}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section aria-labelledby="target-label" className={`${plainTile} p-5`}>
-            <h2 id="target-label" className="font-sans text-sm font-medium text-slate-700 dark:text-slate-300">
-              {direction === 'keep' ? t('tracker.goal.keepLabel') : t('tracker.goal.targetLabel')}
-            </h2>
-            <div className="mt-2">
-              <KgStepper
-                id="goal-target"
-                label={direction === 'keep' ? t('tracker.goal.keepLabel') : t('tracker.goal.targetLabel')}
-                value={target}
-                step={0.5}
-                start={current}
-                invalid={targetKg === null}
-                describedBy="goal-caption"
-                onChange={setTarget}
-              />
-            </div>
-            <p
-              id="goal-caption"
-              className={`mt-3 text-center text-sm ${fits || direction === null ? 'text-slate-500 dark:text-slate-400' : 'font-medium text-slate-900 dark:text-white'}`}
-            >
-              {caption()}
+      {!overview && (
+        <div className="space-y-6 py-6">
+          <h1 className="sr-only">{t('tracker.goal.title')}</h1>
+          {loadError ? (
+            <p role="alert" className={formError}>
+              {loadError}
             </p>
-          </section>
+          ) : (
+            <PipLoader move={scaleMove} title={t('tracker.weight.loadingTitle')}>
+              <ScaleCard />
+            </PipLoader>
+          )}
+        </div>
+      )}
 
-          <section className={plainTile}>
-            <div className="flex items-center gap-3 py-3 pr-3 pl-5">
-              <div className="min-w-0 flex-1">
-                <p id="date-switch-label" className="font-medium text-slate-900 dark:text-white">
-                  {t('tracker.goal.targetDate')}
-                </p>
-                <p className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.goal.optional')}</p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={dateOn}
-                aria-labelledby="date-switch-label"
-                onClick={() => setDateOn(!dateOn)}
-                className="inline-flex h-11 w-16 shrink-0 items-center justify-center rounded-full"
-              >
-                <span className={`relative block h-8 w-13 rounded-full transition ${dateOn ? 'bg-accent-700 dark:bg-accent-400' : 'bg-slate-300 dark:bg-slate-700'}`}>
-                  <span className={`absolute top-1 left-1 size-6 rounded-full bg-white shadow transition-transform ${dateOn ? 'translate-x-5' : ''}`} />
-                </span>
-              </button>
-            </div>
-            {dateOn && (
-              <div className="border-t border-slate-200 px-5 pt-3 pb-5 dark:border-slate-800">
-                <label htmlFor="goal-date" className={fieldLabel}>
-                  {t('tracker.goal.reachBy')}
-                </label>
-                <input
-                  id="goal-date"
-                  type="date"
-                  value={date}
-                  min={addDays(todayDate, 1)}
-                  max={addDays(todayDate, 3650)}
-                  onChange={(event) => setDate(event.target.value)}
-                  className={textInput}
-                />
-              </div>
+      {overview && (
+        <div className="goal">
+          <div className="goal-scene">
+            <picture>
+              <source media="(width >= 80rem)" srcSet={`${pictures}/goal-wide.webp`} />
+              <img src={`${pictures}/goal-phone.webp`} alt="" className="goal-picture" />
+            </picture>
+            <h1 className="goal-title">{t('tracker.goal.title')}</h1>
+            <Link to="/dashboard/weight" className="goal-back">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+              <span>{t('tracker.weight.title')}</span>
+            </Link>
+            {latest && (
+              <GoalWalk
+                share={trailShare(direction, startKg, targetKg, current, fits)}
+                start={formatWeight(startKg)}
+                now={formatWeight(current)}
+                target={targetKg === null ? '–' : formatWeight(targetKg)}
+              />
             )}
-          </section>
-
-          <div role="status" className="flex gap-3 rounded-2xl bg-accent-50 px-4 py-3.5 dark:bg-accent-400/10">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-accent-700 dark:text-accent-400">
-              <circle cx="12" cy="12" r="10" />
-              <circle cx="12" cy="12" r="6" />
-              <circle cx="12" cy="12" r="2" />
-            </svg>
-            <div>
-              <p className="leading-relaxed text-slate-900 dark:text-white">{summary()}</p>
-              {canSave && startNote() && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{startNote()}</p>}
-            </div>
           </div>
 
-          {error && (
-            <p role="alert" className={formError}>
-              {error}
-            </p>
+          {!latest && (
+            <div className="goal-board">
+              {/* what the painted boards on computers are for */}
+              <section className="goal-aim goal-later">
+                <h2>{t('tracker.goal.aimingFor')}</h2>
+              </section>
+              <section className="goal-target goal-later">
+                <h2>{t('tracker.goal.targetLabel')}</h2>
+              </section>
+              <section className="goal-date goal-later">
+                <h2>{t('tracker.goal.targetDate')}</h2>
+              </section>
+              <section className="goal-finish">
+                <p className="goal-summary">{t('tracker.goal.needWeighIn')}</p>
+                <Link to="/dashboard/weight" className="goal-save">
+                  {t('tracker.goal.logFirst')}
+                </Link>
+              </section>
+            </div>
           )}
 
-          <button type="button" disabled={!canSave} onClick={save} className={`${accentButton} w-full`}>
-            {saving ? t('tracker.goal.saving') : t('tracker.goal.save')}
-          </button>
+          {latest && (
+            <div className="goal-board">
+              <section aria-labelledby="direction-label" className="goal-aim">
+                <h2 id="direction-label">{t('tracker.goal.aimingFor')}</h2>
+                <div role="group" aria-labelledby="direction-label">
+                  {GOAL_DIRECTIONS.map((option) => (
+                    <button key={option} type="button" aria-pressed={direction === option} onClick={() => setDirection(option)}>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={DIRECTION_ICONS[option]} />
+                      </svg>
+                      {t(`tracker.goal.direction.${option}`)}
+                    </button>
+                  ))}
+                </div>
+              </section>
 
-          {goal &&
-            (confirmRemove ? (
-              <div className="rounded-xl bg-red-50 p-4 dark:bg-red-950/40">
-                <p className="text-sm text-slate-900 dark:text-white">{t('tracker.goal.removeConfirm')}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" disabled={saving} onClick={remove} className={secondaryButton}>
-                    {t('tracker.goal.removeYes')}
-                  </button>
-                  <button type="button" autoFocus onClick={() => setConfirmRemove(false)} className={secondaryButton}>
-                    {t('tracker.goal.removeNo')}
+              <section aria-labelledby="target-label" className="goal-target">
+                <h2 id="target-label">{direction === 'keep' ? t('tracker.goal.keepLabel') : t('tracker.goal.targetLabel')}</h2>
+                <KgStepper
+                  id="goal-target"
+                  label={direction === 'keep' ? t('tracker.goal.keepLabel') : t('tracker.goal.targetLabel')}
+                  value={target}
+                  step={0.5}
+                  start={current}
+                  invalid={targetKg === null}
+                  describedBy="goal-caption"
+                  onChange={setTarget}
+                />
+                <p id="goal-caption" className={fits || direction === null ? '' : 'goal-caption-off'}>
+                  {caption()}
+                </p>
+              </section>
+
+              <section aria-labelledby="date-switch-label" className="goal-date">
+                <div>
+                  <h2 id="date-switch-label">{t('tracker.goal.targetDate')}</h2>
+                  <p>{t('tracker.goal.optional')}</p>
+                  <button type="button" role="switch" aria-checked={dateOn} aria-labelledby="date-switch-label" onClick={() => setDateOn(!dateOn)}>
+                    <span />
                   </button>
                 </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmRemove(true)}
-                className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-red-700 hover:underline dark:text-red-400"
-              >
-                {t('tracker.goal.remove')}
-              </button>
-            ))}
+                {dateOn && (
+                  <input
+                    type="date"
+                    aria-label={t('tracker.goal.reachBy')}
+                    value={date}
+                    min={addDays(todayDate, 1)}
+                    max={addDays(todayDate, 3650)}
+                    onChange={(event) => setDate(event.target.value)}
+                  />
+                )}
+              </section>
+
+              <section className="goal-finish">
+                {goal && confirmRemove ? (
+                  <>
+                    <p className="goal-summary">{t('tracker.goal.removeConfirm')}</p>
+                    {error && <p role="alert">{error}</p>}
+                    {/* its own key, so it's a new button: the focus only moves to one that has just appeared */}
+                    <button key="keep" type="button" autoFocus onClick={() => setConfirmRemove(false)} className="goal-save">
+                      {t('tracker.goal.removeNo')}
+                    </button>
+                    <button type="button" disabled={saving} onClick={remove} className="goal-remove-yes">
+                      {t('tracker.goal.removeYes')}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div role="status">
+                      <p className="goal-summary">{summary()}</p>
+                      {note && !error && <p>{note}</p>}
+                    </div>
+                    {error && <p role="alert">{error}</p>}
+                    <button type="button" disabled={!canSave} onClick={save} className="goal-save">
+                      {saving ? t('tracker.goal.saving') : t('tracker.goal.save')}
+                    </button>
+                    {goal && (
+                      <button type="button" onClick={() => setConfirmRemove(true)} className="goal-remove">
+                        {t('tracker.goal.remove')}
+                      </button>
+                    )}
+                  </>
+                )}
+              </section>
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </>
   )
 }

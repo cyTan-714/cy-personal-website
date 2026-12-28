@@ -1795,7 +1795,11 @@
     },
     "goal": {
       "title": "Body-weight goal",
-      "intro": "Pick the direction and the weight yourself. The tracker never suggests an amount.",
+      "trail": {
+        "start": "Start",
+        "now": "Now",
+        "goal": "Goal"
+      },
       "needWeighIn": "Log your weight first, so the goal has a starting point.",
       "logFirst": "Log your weight",
       "aimingFor": "What are you aiming for?",
