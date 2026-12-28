@@ -5875,3 +5875,705 @@
   object-fit: cover;
   object-position: 50% 45%;
 }
+
+/* ----- Weight: Pip's weigh-in (Part 147) ----- */
+
+/* One painted picture, edge to edge on phones and beside the menu on computers. The scene works out --p, one pixel of
+   the picture, from its own width, and everything on it is placed in that (lib/weighScene.ts). --u is the same for the
+   words. So it all fits any screen. The painted boards stay cream at night, so what's on them keeps its dark ink in
+   both themes. */
+@utility weigh {
+  max-width: 36rem;
+  margin-inline: auto;
+  @media (width < 40rem) {
+    max-width: none;
+    margin-inline: -1rem;
+  }
+  /* computers: in the middle, where the other pages have their content. The painted trees and sky go on past it. */
+  @media (width >= 64rem) {
+    --scene: min(64.5rem, 100% + 1.25rem);
+    max-width: none;
+  }
+  @media (width >= 80rem) {
+    --scene: max(64.5rem, 39.8vw);
+  }
+}
+@utility weigh-scene {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: var(--ratio);
+  color: #2a1d12;
+  font-family: var(--font-world);
+  & > * {
+    --p: calc(100cqw / var(--w));
+    --u: calc(var(--p) * var(--scale));
+  }
+  @media (width >= 64rem) {
+    width: var(--scene);
+    margin-left: calc((100% - var(--scene)) / 2);
+  }
+  /* small computers: never under the menu */
+  @media (64rem <= width < 80rem) {
+    margin-left: max(0px, (100% - var(--scene)) / 2);
+  }
+  & > :not(section),
+  & > section > * {
+    position: absolute;
+  }
+  & a,
+  & button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* small painted buttons get a finger's worth of room around them */
+  & section button::after {
+    content: '';
+    position: absolute;
+    inset: calc(-5 * var(--u)) -0.25rem;
+  }
+}
+@utility weigh-picture {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* the grass ends softly in the page's own colour */
+  mask-image: linear-gradient(#000 97.5%, transparent);
+  @media (40rem <= width < 64rem) {
+    border-radius: 2rem 2rem 0 0;
+  }
+}
+/* The wide picture goes on for another 1200 of its pixels on both sides, behind the menu and out to the window's edges */
+@utility weigh-wide {
+  inset: 0 auto auto calc(var(--p) * -1200);
+  width: calc(var(--p) * 3986);
+  max-width: none;
+}
+@utility weigh-title {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-world);
+  font-size: calc(var(--u) * 82);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: inherit;
+}
+@utility weigh-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: max(0.6875rem, var(--u) * 28);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #5a4028;
+  & h2 {
+    font: inherit;
+    color: inherit;
+  }
+  & button {
+    position: relative;
+    flex: none;
+    color: #bd3c04;
+    &::after {
+      inset: -0.9rem -0.5rem;
+    }
+  }
+}
+@utility weigh-step {
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--u) * 26);
+  background: linear-gradient(#fff3df, #fbe3c4);
+  box-shadow:
+    0 calc(var(--u) * 7) calc(var(--u) * 12) rgb(150 95 45 / 0.35),
+    inset 0 2px 0 #fff;
+  transition: transform 0.12s;
+  touch-action: manipulation;
+  &:active {
+    transform: translateY(2px);
+  }
+  &:disabled {
+    color: rgb(42 29 18 / 0.3);
+  }
+  & svg {
+    width: 48%;
+  }
+}
+@utility weigh-number {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: calc(var(--u) * 10);
+  font-size: calc(var(--u) * 100);
+  font-weight: 800;
+  line-height: calc(var(--u) * 110);
+  & input {
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border-radius: calc(var(--u) * 20);
+    background: transparent;
+    font: inherit;
+    letter-spacing: -0.03em;
+    text-align: center;
+    color: inherit;
+    &::placeholder {
+      color: rgb(90 64 40 / 0.4);
+    }
+    &[aria-invalid='true'] {
+      box-shadow: 0 0 0 2px #c21f1f;
+    }
+  }
+  & span {
+    font-size: calc(var(--u) * 42);
+    color: #5a4028;
+  }
+}
+/* 100 kg and up: a little smaller, so "kg" keeps clear of the + */
+@utility weigh-number-long {
+  font-size: calc(var(--u) * 86);
+}
+
+/* The slider: a real range input over a painted groove. --share is how far along the knob is, 0 to 1. */
+@utility weigh-slider {
+  --knob: calc(var(--u) * 62);
+  --end: calc(var(--u) * 18);
+  & input {
+    position: absolute;
+    inset: calc(var(--u) * 0) calc(var(--end) - var(--knob) / 2) auto;
+    width: calc(100% - 2 * var(--end) + var(--knob));
+    height: calc(var(--u) * 88);
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: grab;
+    touch-action: pan-y;
+    &:active {
+      cursor: grabbing;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--knob);
+      height: var(--knob);
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 30%, #ff8a3e, #ee4f08 70%);
+      box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 10) rgb(120 50 10 / 0.4);
+    }
+    &::-moz-range-thumb {
+      width: var(--knob);
+      height: var(--knob);
+      border: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 30%, #ff8a3e, #ee4f08 70%);
+      box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 10) rgb(120 50 10 / 0.4);
+    }
+  }
+  /* the groove, filled up to the knob */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--u) * 32) 0 auto;
+    height: calc(var(--u) * 24);
+    border-radius: 99px;
+    background: linear-gradient(#ff7a2c, #ee4f08) 0 0 / calc(var(--end) + (100% - 2 * var(--end)) * var(--share)) 100% no-repeat #dcb688;
+    box-shadow: inset 0 2px 4px rgb(120 70 30 / 0.35);
+  }
+}
+@utility weigh-ticks {
+  position: absolute;
+  inset: calc(var(--u) * 78) var(--end) auto;
+  display: flex;
+  justify-content: space-between;
+  & i {
+    width: 2px;
+    height: calc(var(--u) * 14);
+    margin-inline: -1px;
+    border-radius: 2px;
+    background: #7a5a38;
+    &:nth-child(4n + 1) {
+      height: calc(var(--u) * 20);
+    }
+  }
+}
+@utility weigh-kgs {
+  position: absolute;
+  inset: calc(var(--u) * 106) var(--end) auto;
+  display: flex;
+  justify-content: space-between;
+  font-size: max(0.6875rem, var(--u) * 27);
+  line-height: 1.2;
+  color: #5a4028;
+  & b {
+    display: flex;
+    width: 0;
+    justify-content: center;
+  }
+}
+@utility weigh-save {
+  border-radius: calc(var(--u) * 28);
+  background: linear-gradient(#ee5507, #d14200);
+  box-shadow:
+    0 calc(var(--u) * 6) calc(var(--u) * 10) rgb(150 60 15 / 0.4),
+    inset 0 2px 0 rgb(255 190 140 / 0.7);
+  color: #fff;
+  font-size: calc(var(--u) * 41);
+  font-weight: 700;
+  transition: transform 0.12s;
+  &:active {
+    transform: translateY(2px);
+  }
+  &:disabled {
+    background: #e0a578;
+    box-shadow: none;
+  }
+}
+/* A paper note on the deck, under the scale */
+@utility weigh-note {
+  z-index: 1;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #fff7ea;
+  box-shadow: 0 3px 8px rgb(90 50 20 / 0.35);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  &[role='alert'] {
+    color: #a11212;
+  }
+  &:empty {
+    visibility: hidden;
+  }
+}
+@utility weigh-goal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  & b {
+    font-size: calc(var(--u) * 35);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  & span:not(.sr-only) {
+    font-size: max(0.6875rem, var(--u) * 30);
+    font-weight: 600;
+    color: #6b4a30;
+  }
+}
+@utility weigh-chart-title {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-world);
+  font-size: calc(var(--u) * 47);
+  font-weight: 800;
+  color: inherit;
+}
+@utility weigh-chart-reading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+  & b {
+    font-size: calc(var(--u) * 47);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  & span {
+    font-size: max(0.6875rem, var(--u) * 26);
+    font-weight: 600;
+    line-height: 1.2;
+    color: #5a4028;
+  }
+}
+@utility weigh-chart-empty {
+  display: grid;
+  place-items: center;
+  padding-inline: 1.5rem 2.5rem;
+  font-family: var(--font-sans);
+  font-size: max(0.875rem, var(--u) * 34);
+  text-align: center;
+  text-wrap: balance;
+  color: #5a4028;
+}
+@utility weigh-chart {
+  font-size: max(0.6875rem, var(--u) * 27);
+  font-weight: 700;
+  line-height: 1;
+  color: #5a4028;
+}
+@utility weigh-chart-kg {
+  position: absolute;
+  inset-inline: 0;
+  height: 0;
+  border-top: 1px solid #e3c9a6;
+  & > b {
+    position: absolute;
+    right: calc(100% + var(--u) * 26);
+    translate: 0 -50%;
+  }
+}
+@utility weigh-chart-month {
+  position: absolute;
+  top: calc(100% + var(--u) * 18);
+  translate: -50%;
+  white-space: nowrap;
+}
+@utility weigh-chart-lines {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  & path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  & .weigh-line-day {
+    stroke: #c59a68;
+    stroke-width: 1px;
+  }
+  & .weigh-line-dots {
+    stroke: #d3ad7c;
+    stroke-width: 5.5px;
+  }
+  & .weigh-line {
+    stroke: #ee4f08;
+    stroke-width: 3.5px;
+  }
+  & .weigh-line-ring {
+    stroke: #fff;
+    stroke-width: 16px;
+  }
+  & .weigh-line-end {
+    stroke: #ee4f08;
+    stroke-width: 10.5px;
+  }
+  & .weigh-line-point {
+    stroke: #5a4028;
+    stroke-width: 7px;
+  }
+}
+/* The weigh-ins under the picture, on a board of their own. Its frame is the painted chart board's, cut out and stretched
+   to any size (border-image). --f is how big its wood is, next to the picture file's. */
+@utility weigh-recent {
+  padding: 0.75rem 0.75rem 3.5rem;
+  color: #2a1d12;
+  /* as wide as the scene above it */
+  @media (width >= 64rem) {
+    width: var(--scene);
+    margin-left: calc((100% - var(--scene)) / 2);
+    padding: 0.75rem 0 6rem;
+  }
+  @media (64rem <= width < 80rem) {
+    margin-left: max(0px, (100% - var(--scene)) / 2);
+  }
+}
+@utility weigh-board {
+  --f: 0.46;
+  --stone: url('/images/island/v1/day/weigh-stone.webp');
+  --flower: url('/images/island/v1/day/weigh-flower.webp');
+  position: relative;
+  z-index: 0;
+  padding: 2.75rem 1.875rem;
+  /* the frame, on its legs and a patch of grass */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: calc(112px * var(--f)) solid transparent;
+    border-image: url('/images/island/v1/day/weigh-board.webp') 112 fill / calc(112px * var(--f));
+    border-radius: calc(82px * var(--f));
+    box-shadow: 0 10px 18px rgb(30 50 0 / 0.22);
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto -0.5rem -2.25rem;
+    z-index: -2;
+    height: 5rem;
+    border-radius: 2.5rem 2.5rem 50% 50% / 2.5rem 2.5rem 1.75rem 1.75rem;
+    background:
+      linear-gradient(90deg, #a75f1f, #dd9034 45%, #a75f1f) 22% 0 / 1.75rem 3.9rem no-repeat,
+      linear-gradient(90deg, #a75f1f, #dd9034 45%, #a75f1f) 78% 0 / 1.75rem 3.9rem no-repeat,
+      linear-gradient(#8dbb12, #b9dc22);
+  }
+  & h2 {
+    font-family: var(--font-world);
+    font-size: 1.3125rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  & > ul {
+    color: #2a1d12;
+    & > li {
+      display: flex;
+      align-items: center;
+      break-inside: avoid;
+      border-top: 1px solid rgb(120 65 15 / 0.2);
+    }
+  }
+  @media (width < 26rem) {
+    padding-inline: 1.375rem;
+  }
+  @media (width < 22.5rem) {
+    padding-inline: 1.125rem;
+  }
+  @media (width >= 64rem) {
+    --f: 0.625;
+    margin-inline: 3.6%;
+    padding: 3.125rem 3.25rem 2.75rem;
+    &::before {
+      box-shadow: 0 10px 18px rgb(30 50 0 / 0.38);
+    }
+    /* the page is grass already */
+    &::after {
+      background:
+        linear-gradient(90deg, #a75f1f, #dd9034 45%, #a75f1f) 21% 0 / 2.875rem 4.75rem no-repeat,
+        linear-gradient(90deg, #a75f1f, #dd9034 45%, #a75f1f) 79% 0 / 2.875rem 4.75rem no-repeat;
+    }
+    & h2 {
+      font-size: 1.75rem;
+    }
+    & > ul {
+      columns: 2;
+      column-gap: 2.25rem;
+    }
+  }
+  @media (width >= 80rem) {
+    padding-inline: 4.875rem;
+    & > ul {
+      column-gap: 4rem;
+    }
+  }
+  :root.dark & {
+    --stone: url('/images/island/v1/night/weigh-stone.webp');
+    --flower: url('/images/island/v1/night/weigh-flower.webp');
+    &::before {
+      border-image-source: url('/images/island/v1/night/weigh-board.webp');
+    }
+    &::after {
+      --leg: linear-gradient(90deg, #6f3612, #b3682a 45%, #6f3612);
+      background:
+        var(--leg) 22% 0 / 1.75rem 3.9rem no-repeat,
+        var(--leg) 78% 0 / 1.75rem 3.9rem no-repeat,
+        linear-gradient(#0f4a4a, #17625d);
+      @media (width >= 64rem) {
+        background:
+          var(--leg) 21% 0 / 2.875rem 4.75rem no-repeat,
+          var(--leg) 79% 0 / 2.875rem 4.75rem no-repeat;
+      }
+    }
+  }
+}
+/* A stone and two flowers at the board's foot */
+@utility weigh-board-garden {
+  position: absolute;
+  inset: auto 0 -1.5rem;
+  height: 2.5rem;
+  pointer-events: none;
+  background:
+    var(--stone) 1.25rem 100% / 3.75rem no-repeat,
+    var(--flower) 5.375rem 100% / 2rem no-repeat,
+    var(--flower) calc(100% - 5.75rem) 100% / 2rem no-repeat;
+  @media (width >= 64rem) {
+    bottom: -2.875rem;
+    height: 5rem;
+    background:
+      var(--stone) 7% 100% / 7.375rem no-repeat,
+      var(--flower) calc(7% + 7.75rem) 92% / 3.625rem no-repeat,
+      var(--flower) 82% 100% / 3.625rem no-repeat;
+  }
+}
+@utility weigh-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.25rem;
+  & p {
+    font-size: 0.8125rem;
+    color: #5a4028;
+  }
+  @media (width >= 64rem) {
+    & p {
+      font-size: 0.9rem;
+    }
+  }
+}
+/* The names over the numbers: one set on phones and tablets, one for each column on computers */
+@utility weigh-board-names {
+  display: grid;
+  column-gap: 2.25rem;
+  margin-top: 0.375rem;
+  @media (width >= 64rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (width >= 80rem) {
+    column-gap: 4rem;
+  }
+  & > p {
+    min-height: 1.875rem;
+    font-size: 0.78rem;
+    @media (width < 22.5rem) {
+      font-size: 0.68rem;
+    }
+    color: #5a4028;
+    padding-right: 2.25rem;
+    &:nth-child(n + 2) {
+      display: none;
+    }
+    & > span:nth-child(n + 2) {
+      font-weight: 500;
+      text-align: right;
+      white-space: nowrap;
+    }
+    @media (width >= 64rem) {
+      &:nth-child(2) {
+        display: grid;
+      }
+    }
+  }
+}
+@utility weigh-board-row {
+  display: grid;
+  min-width: 0;
+  min-height: 3rem;
+  flex: 1;
+  grid-template-columns: 1fr auto 4.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  & > b {
+    font-family: var(--font-world);
+    font-size: 1.125rem;
+    font-weight: 800;
+    text-align: right;
+  }
+  & > span:nth-of-type(2) {
+    text-align: right;
+    color: #5a4028;
+  }
+  @media (width < 26rem) {
+    grid-template-columns: 1fr auto 4rem;
+    gap: 0.5rem;
+  }
+  @media (width < 22.5rem) {
+    grid-template-columns: 1fr auto 3.4rem;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    & > b {
+      font-size: 1rem;
+    }
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 1fr auto 4.25rem;
+    & > b {
+      font-size: 1.19rem;
+    }
+  }
+  @media (width >= 80rem) {
+    grid-template-columns: 1fr auto 6.5rem;
+    gap: 1.125rem;
+    font-size: 0.97rem;
+  }
+}
+@utility weigh-board-bin {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  margin-right: -0.5rem;
+  border-radius: 0.75rem;
+  color: #80593a;
+  &:hover {
+    color: #b3260e;
+  }
+}
+@utility weigh-board-button {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 0.875rem;
+  background: linear-gradient(#fff7ea, #fbe3c2);
+  box-shadow:
+    0 2px 0 #d9a868,
+    0 4px 8px rgb(120 60 10 / 0.25);
+  color: #2a1d12;
+  font-family: var(--font-world);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  &:active {
+    translate: 0 2px;
+  }
+}
+@utility weigh-board-all {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  @media (width >= 64rem) {
+    width: max-content;
+    margin: 1rem auto 0;
+  }
+}
+
+/* The page around the picture takes the picture's own colour, and the picture starts right under the bar */
+@media (width < 40rem) {
+  :root .phone-page.phone-page:has(.weigh) {
+    background: #ffd8b6;
+    & > header {
+      border-color: transparent;
+      background: rgb(255 216 182 / 0.85);
+    }
+    & main {
+      padding-top: 0;
+    }
+  }
+  :root.dark .phone-page.phone-page:has(.weigh) {
+    background: #1a1626;
+    & > header {
+      background: rgb(26 22 38 / 0.85);
+    }
+  }
+}
+/* On tablets the picture stands in the middle, on a page of that same colour */
+@media (40rem <= width < 64rem) {
+  :root .phone-page.phone-page:has(.weigh) {
+    background: #ffd8b6;
+  }
+  :root.dark .phone-page.phone-page:has(.weigh) {
+    background: #1a1626;
+  }
+}
+/* On computers that's the sky above it, and the grass from there down */
+@media (width >= 64rem) {
+  :root .phone-page.phone-page:has(.weigh) {
+    overflow-x: clip;
+    background: linear-gradient(#8fcffc 26rem, #a4c918 26rem 46rem, #7fae10);
+    & main {
+      padding-top: 0;
+    }
+    & > .world-header {
+      background: rgb(143 207 252 / 0.8);
+    }
+    & .world-footer {
+      color: #2a1d12;
+    }
+  }
+  :root.dark .phone-page.phone-page:has(.weigh) {
+    background: linear-gradient(#150d2b 26rem, #0f5452 26rem 46rem, #0b3f45);
+    & > .world-header {
+      background: rgb(21 13 43 / 0.8);
+    }
+    & .world-footer {
+      color: #e6efe9;
+    }
+  }
+}

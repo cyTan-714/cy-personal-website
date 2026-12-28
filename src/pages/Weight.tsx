@@ -1,39 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
+import { preload } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import PageHeader from '../components/PageHeader'
-import SectionHeading from '../components/SectionHeading'
 import PipLoader from '../components/pip/PipLoader'
 import ScaleCard from '../components/pip/ScaleCard'
-import { accentButton, rowIconButton, secondaryButton } from '../components/buttonStyles'
 import { formError } from '../components/formStyles'
-import { plainTile } from '../components/layoutStyles'
-import KgStepper from '../components/tracker/KgStepper'
-import PastDayPicker from '../components/tracker/PastDayPicker'
-import WeightChart from '../components/tracker/WeightChart'
+import ChartBoard from '../components/weight/ChartBoard'
+import DaySheet from '../components/weight/DaySheet'
+import GoalSign from '../components/weight/GoalSign'
+import RecentWeighIns from '../components/weight/RecentWeighIns'
+import WeighPip from '../components/weight/WeighPip'
+import WeightSlider from '../components/weight/WeightSlider'
+import { useIsDark } from '../hooks/useIsDark'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useScreen } from '../hooks/useScreen'
 import { today } from '../lib/pendingSession'
 import { scaleMove } from '../lib/pip/scale'
 import {
+  MAX_WEIGHT,
+  MIN_WEIGHT,
   dayLabel,
   daysBetween,
   deleteWeighIn,
   formatDate,
+  formatKg,
   formatWeight,
   formatWeightChange,
   getWeight,
-  goalProgress,
   readWeight,
   saveWeighIn,
   type WeighIn,
   type WeightOverview,
 } from '../lib/tracker'
+import { WEIGH_SCENES, place, sceneStyle, weighPicture } from '../lib/weighScene'
 
-// How many weigh-ins the Recent list shows
-const RECENT_COUNT = 7
-
-// Your body weight: today's weigh-in (or another day's), your goal, the last 12 weeks as a chart
-// and your recent weigh-ins. One weigh-in a day: saving the same day again replaces it.
+// Your body weight as Pip's weigh-in (Part 147): one painted picture, with today's weigh-in (or another day's) on the
+// scale, your goal on the sign, the last 12 weeks on the board and your recent weigh-ins under it. One weigh-in a
+// day: saving the same day again replaces it. Where everything goes is in lib/weighScene.ts.
 export default function Weight() {
   const { t } = useTranslation()
   usePageMeta({ title: t('tracker.weight.title') })
@@ -47,9 +49,12 @@ export default function Weight() {
   const [error, setError] = useState<string | null>(null)
   // After a save: the change since the weigh-in before it, like "+0.3 kg since Tuesday."
   const [change, setChange] = useState<string | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
-  const [deleting, setDeleting] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  const dark = useIsDark()
+  const wide = useScreen() === 'desk'
+  const scene = WEIGH_SCENES[wide ? 'wide' : 'phone']
+  // The picture downloads while your weigh-ins do
+  preload(weighPicture(scene, dark), { as: 'image', type: 'image/webp' })
 
   useEffect(() => {
     let cancelled = false
@@ -101,6 +106,12 @@ export default function Weight() {
     if (existing) setValue(formatWeight(existing.weightKg))
   }
 
+  // Closing the days without choosing one goes back to today, so there's always a day to save
+  function closeDays() {
+    if (day === '') pickDay(today())
+    setPickingDay(false)
+  }
+
   // From the Recent list: that day's weigh-in goes into the form above, to change it
   function editWeighIn(entry: WeighIn) {
     pickDay(entry.date)
@@ -134,252 +145,143 @@ export default function Weight() {
   }
 
   async function remove(date: string) {
-    setDeleting(true)
-    setError(null)
-    try {
-      setOverview(await deleteWeighIn(date))
-      setConfirmDelete(null)
-      if (date === day) {
-        setStatus('idle')
-        setChange(null)
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setDeleting(false)
+    setOverview(await deleteWeighIn(date))
+    if (date === day) {
+      setStatus('idle')
+      setChange(null)
     }
   }
 
-  // "Today · Thu, Dec 3", "Yesterday · Wed, Dec 2", or just "Mon, Nov 30"
+  // "Today · Dec 3", "Yesterday · Dec 2", or just "Mon, Nov 30"
   const label = day === '' ? '' : dayLabel(day)
-  const header = day === '' ? t('tracker.weight.pickDay') : label === formatDate(day) ? label : `${label} · ${formatDate(day)}`
+  const header = day === '' ? t('tracker.weight.pickDay') : label === formatDate(day) ? label : `${label} · ${formatDate(day, { day: 'numeric', month: 'short' })}`
+  const digits = value.replace(/\D/g, '').length
   const savedAlready = overview?.entries.some((entry) => entry.date === day) ?? false
-  const recent = overview ? [...overview.entries].reverse().slice(0, RECENT_COUNT) : []
-  const goal = overview?.goal ?? null
   const latest = overview?.latest ?? null
-  const progress = goal && latest ? goalProgress(goal, latest.weightKg) : null
+  const current = readWeight(value) ?? latest?.weightKg ?? null
+  // Half a number ("6" on the way to "65") leaves the slider where it is
+  const pointed = readWeight(value) ?? (value.trim() === '' ? (latest?.weightKg ?? null) : null)
 
-  // "3.6 kg to go" or "Reached" for gain and lose; for keep, how far you are from it
-  function distance() {
-    if (!goal || !progress) return ''
-    if (goal.direction !== 'keep') {
-      return progress.toGo > 0 ? t('tracker.weight.toGo', { weight: formatWeight(progress.toGo) }) : t('tracker.weight.reached')
-    }
-    if (progress.offBy === 0) return t('tracker.weight.onIt')
-    const weight = formatWeight(Math.abs(progress.offBy))
-    return progress.offBy > 0 ? t('tracker.weight.above', { weight }) : t('tracker.weight.below', { weight })
+  function type(next: string) {
+    setValue(next)
+    setStatus('idle')
+    setChange(null)
+  }
+
+  // − and +: 0.1 kg down or up
+  function bump(by: number) {
+    if (current !== null) type(formatWeight(Math.min(MAX_WEIGHT, Math.max(MIN_WEIGHT, Math.round((current + by) * 10) / 10))))
+  }
+
+  // The note hanging under the scale: what went wrong, how it went, or how to give your first number
+  function note() {
+    if (error) return error
+    if (status === 'saving') return t('auth.wakeNote')
+    if (status === 'saved') return change
+    return !latest && value.trim() === '' ? t('tracker.weight.firstHint') : null
   }
 
   return (
-    <div className="space-y-6">
+    <>
       <meta name="robots" content="noindex" />
-      <PageHeader title={t('tracker.weight.title')} intro={t('tracker.weight.intro')} />
-
-      {!overview && loadError && (
-        <p role="alert" className={formError}>
-          {loadError}
-        </p>
-      )}
-      {/* Pip weighing in until your weigh-ins arrive */}
-      {!overview && !loadError && (
-        <PipLoader move={scaleMove} title={t('tracker.weight.loadingTitle')}>
-          <ScaleCard />
-        </PipLoader>
-      )}
-
-      {overview && (
-        <div className="max-w-2xl space-y-6">
-          <section aria-labelledby="weigh-in-day" className={`${plainTile} p-5`}>
-            <div className="flex flex-wrap items-center justify-between gap-x-3">
-              <h2 id="weigh-in-day" className="font-sans text-sm font-medium text-slate-500 dark:text-slate-400">
-                {header}
-              </h2>
-              <button
-                type="button"
-                aria-expanded={pickingDay}
-                onClick={() => setPickingDay(!pickingDay)}
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-700 hover:underline dark:text-accent-400"
-              >
-                {t('tracker.weight.changeDay')}
-              </button>
-            </div>
-            {pickingDay && (
-              <div className="mt-2 mb-4">
-                <PastDayPicker value={day} onChange={pickDay} />
-              </div>
-            )}
-            <div className="mt-2">
-              <KgStepper
-                id="weigh-in"
-                label={t('tracker.weight.weightOn', { day: header })}
-                value={value}
-                step={0.1}
-                start={latest?.weightKg}
-                invalid={error === t('tracker.weight.badWeight')}
-                inputRef={input}
-                onChange={(next) => {
-                  setValue(next)
-                  setStatus('idle')
-                  setChange(null)
-                }}
-              />
-            </div>
-            {/* Before your first weigh-in there's no number to start from, so say how to give one */}
-            {!latest && value.trim() === '' && (
-              <p className="mt-1 text-center text-sm text-slate-500 dark:text-slate-400">{t('tracker.weight.firstHint')}</p>
-            )}
-            <button
-              type="button"
-              onClick={save}
-              disabled={status === 'saving' || value.trim() === ''}
-              className={`${accentButton} mt-4 w-full`}
-            >
-              {status === 'saving'
-                ? t('tracker.weight.saving')
-                : status === 'saved'
-                  ? t('tracker.weight.saved')
-                  : savedAlready
-                    ? t('tracker.weight.update')
-                    : t('tracker.weight.save')}
-            </button>
-            {status === 'saved' && change && (
-              <p role="status" className="mt-3 text-center text-sm font-medium text-accent-700 dark:text-accent-400">
-                {change}
-              </p>
-            )}
-            {status === 'saving' && <p className="mt-3 text-center text-sm text-slate-500 dark:text-slate-400">{t('auth.wakeNote')}</p>}
-            {error && (
-              <p role="alert" className={`mt-3 ${formError}`}>
-                {error}
-              </p>
-            )}
-          </section>
-
-          {latest &&
-            (goal && progress ? (
-              <section aria-labelledby="goal-line">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-                  <h2 id="goal-line" className="font-sans font-medium text-slate-900 dark:text-white">
-                    {t(`tracker.weight.goalLine.${goal.direction}`, { weight: formatWeight(goal.targetKg) })}
-                  </h2>
-                  <span className="flex items-baseline gap-3">
-                    <span className="text-slate-500 dark:text-slate-400">{distance()}</span>
-                    <Link
-                      to="/dashboard/weight/goal"
-                      className="-my-3 inline-flex min-h-11 items-center font-semibold text-accent-700 hover:underline dark:text-accent-400"
-                    >
-                      {t('tracker.weight.changeGoal')}
-                    </Link>
-                  </span>
-                </div>
-                {goal.direction !== 'keep' && (
-                  <div
-                    role="img"
-                    aria-label={t('tracker.dashboard.goalProgress', {
-                      percent: Math.round(progress.share * 100),
-                      start: formatWeight(goal.startKg),
-                      target: formatWeight(goal.targetKg),
-                    })}
-                    className="mt-2 h-2 rounded-full bg-accent-100 dark:bg-accent-400/15"
-                  >
-                    <div className="h-full rounded-full bg-accent-600 dark:bg-accent-400" style={{ width: `${Math.round(progress.share * 100)}%` }} />
-                  </div>
-                )}
-                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                  {t('tracker.weight.started', {
-                    weight: formatWeight(goal.startKg),
-                    date: formatDate(goal.startDate, { day: 'numeric', month: 'short' }),
-                  })}
-                  {goal.targetDate &&
-                    ` · ${t('tracker.weight.by', { date: formatDate(goal.targetDate, { day: 'numeric', month: 'short', year: 'numeric' }) })}`}
-                </p>
-              </section>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                <p>{t('tracker.weight.noGoal')}</p>
-                <Link to="/dashboard/weight/goal" className={secondaryButton}>
-                  {t('tracker.weight.setGoal')}
-                </Link>
-              </div>
-            ))}
-
-          {/* A goal starts from your latest weigh-in, so there's nothing to set before the first */}
-          {!latest && <p className="text-sm">{t('tracker.weight.goalAfterFirst')}</p>}
-
-          <section className={`${plainTile} p-5`}>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <SectionHeading>{t('tracker.weight.chartTitle')}</SectionHeading>
-              {overview.entries.length > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                  <span aria-hidden="true" className="h-0.5 w-3.5 rounded-full bg-accent-600 dark:bg-accent-400" />
-                  {t('tracker.weight.average')}
-                </span>
-              )}
-            </div>
-            <WeightChart entries={overview.entries} from={overview.from} to={overview.to} />
-          </section>
-
-          {/* Nothing to list before your first weigh-in: the chart above already says so */}
-          {latest && (
-            <section aria-labelledby="recent-weigh-ins">
-              <h2 id="recent-weigh-ins" className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
-                {t('tracker.weight.recent')}
-              </h2>
-              {recent.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.weight.noEntries')}</p>
-              ) : (
-                <ul className={`${plainTile} mt-2 divide-y divide-slate-200 dark:divide-slate-800`}>
-                  {recent.map((entry) => (
-                    <li key={entry.date} className="px-4">
-                      {confirmDelete === entry.date ? (
-                        <div className="py-3">
-                          <p className="text-sm text-slate-900 dark:text-white">
-                            {t('tracker.weight.deleteConfirm', { day: dayLabel(entry.date) })}
-                          </p>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            <button type="button" disabled={deleting} onClick={() => remove(entry.date)} className={secondaryButton}>
-                              {t('tracker.weight.deleteYes')}
-                            </button>
-                            <button type="button" autoFocus onClick={() => setConfirmDelete(null)} className={secondaryButton}>
-                              {t('tracker.weight.deleteNo')}
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => editWeighIn(entry)}
-                            className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 text-left"
-                          >
-                            <span className="text-sm">{dayLabel(entry.date)}</span>
-                            <span className="font-display font-semibold text-slate-900 tabular-nums dark:text-white">
-                              {t('tracker.weight.pointValue', { weight: formatWeight(entry.weightKg) })}
-                            </span>
-                            <span className="sr-only">{t('tracker.weight.editHint')}</span>
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={t('tracker.weight.delete', { day: dayLabel(entry.date) })}
-                            onClick={() => setConfirmDelete(entry.date)}
-                            className={`${rowIconButton} -mr-2`}
-                          >
-                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M3 6h18" />
-                              <path d="M8 6V4h8v2" />
-                              <path d="M19 6l-1 14H6L5 6" />
-                            </svg>
-                          </button>
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+      {!overview && (
+        <div className="space-y-6 py-6">
+          <h1 className="sr-only">{t('tracker.weight.title')}</h1>
+          {loadError ? (
+            <p role="alert" className={formError}>
+              {loadError}
+            </p>
+          ) : (
+            // Pip weighing in until your weigh-ins arrive
+            <PipLoader move={scaleMove} title={t('tracker.weight.loadingTitle')}>
+              <ScaleCard />
+            </PipLoader>
           )}
         </div>
       )}
-    </div>
+
+      {overview && (
+        <div className="weigh">
+          <div className="weigh-scene" style={sceneStyle(scene)}>
+            <img src={weighPicture(scene, dark)} alt="" className={`weigh-picture ${wide ? 'weigh-wide' : ''}`} />
+            <h1 className="weigh-title" style={place(scene.title)}>
+              {t('tracker.weight.sign')}
+            </h1>
+            <WeighPip scene={scene} />
+
+            <section aria-labelledby="weigh-in-day">
+              <div className="weigh-day" style={place(scene.day)}>
+                <h2 id="weigh-in-day">{header}</h2>
+                <button type="button" aria-haspopup="dialog" onClick={() => setPickingDay(true)}>
+                  {t('tracker.weight.changeDay')}
+                </button>
+              </div>
+              <button
+                type="button"
+                aria-label={t('tracker.weight.down', { value: formatKg(0.1) })}
+                disabled={current === null || current <= MIN_WEIGHT}
+                onClick={() => bump(-0.1)}
+                className="weigh-step"
+                style={place(scene.down)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+                  <path d="M5 12h14" />
+                </svg>
+              </button>
+              <div className={`weigh-number ${digits > 3 ? 'weigh-number-long' : ''}`} style={place(scene.number)}>
+                <input
+                  id="weigh-in"
+                  ref={input}
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  aria-label={t('tracker.weight.weightOn', { day: header })}
+                  aria-invalid={error === t('tracker.weight.badWeight')}
+                  aria-describedby="weigh-note"
+                  value={value}
+                  placeholder="0.0"
+                  onChange={(event) => type(event.target.value)}
+                  // as wide as its number, so "kg" stays right beside it
+                  style={{ width: `${Math.max(3, digits) * 0.57 + 0.24}em` }}
+                />
+                <span aria-hidden="true">kg</span>
+              </div>
+              <button
+                type="button"
+                aria-label={t('tracker.weight.up', { value: formatKg(0.1) })}
+                disabled={current === null || current >= MAX_WEIGHT}
+                onClick={() => bump(0.1)}
+                className="weigh-step"
+                style={place(scene.up)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+                  <path d="M5 12h14M12 5v14" />
+                </svg>
+              </button>
+              <WeightSlider value={pointed} onPick={(kg) => type(formatWeight(kg))} style={place(scene.slider)} />
+              <button type="button" onClick={save} disabled={status === 'saving' || value.trim() === ''} className="weigh-save" style={place(scene.save)}>
+                {status === 'saving'
+                  ? t('tracker.weight.saving')
+                  : status === 'saved'
+                    ? t('tracker.weight.saved')
+                    : savedAlready
+                      ? t('tracker.weight.update')
+                      : t('tracker.weight.save')}
+              </button>
+              <p id="weigh-note" role={error ? 'alert' : 'status'} className="weigh-note" style={place(scene.note)}>
+                {note()}
+              </p>
+            </section>
+
+            <GoalSign goal={overview.goal} latest={latest} scene={scene} />
+            <ChartBoard entries={overview.entries} from={overview.from} to={overview.to} scene={scene} />
+          </div>
+
+          {/* Nothing to list before your first weigh-in: the board already says so */}
+          {latest && <RecentWeighIns overview={overview} onEdit={editWeighIn} onDelete={remove} />}
+        </div>
+      )}
+      {pickingDay && <DaySheet day={day} onPick={pickDay} onClose={closeDays} />}
+    </>
   )
 }
