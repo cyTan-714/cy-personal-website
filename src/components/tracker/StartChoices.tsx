@@ -2,8 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useStartSession } from '../../hooks/useStartSession'
+import { KINDS_AT } from '../../lib/island/kinds'
 import { daysAgo } from '../../lib/pendingSession'
-import { dayLabel, formatDate, getPlaces, getWorkouts, kindName, localDay, placeName, type PlaceListItem, type TrainedAs, type WorkoutListItem } from '../../lib/tracker'
+import { dayLabel, formatDate, getPlaces, getWorkouts, kindName, localDay, placeName, type IslandPlace, type PlaceListItem, type TrainedAs, type WorkoutListItem } from '../../lib/tracker'
 import { placeLine, recentPlaces, startOrder, workoutLine } from '../../lib/upNext'
 import { formError } from '../formStyles'
 import CoverArt from './CoverArt'
@@ -15,6 +16,7 @@ import WorkoutChooser from './WorkoutChooser'
 type Props = {
   headingLevel: 2 | 3 // h3 in the start sheet (its title is the h2), h2 on the start page
   detailsFor?: DetailsFor // opens on adding details to a day you marked as trained
+  place?: IslandPlace // only what you do at this place of the island (Part 135)
 }
 
 type When = 'now' | 'earlier'
@@ -117,7 +119,7 @@ function FootAction({ how }: { how: 'file' | 'hand' }) {
 // What you can start: "I trained today" with nothing to fill in, a gym workout or a bouldering place, now or done earlier, a run or hike (always
 // added afterwards), another sport (always afterwards too), plus a way to log your weight instead. The start sheet (the Log tab) and the start
 // page (/dashboard/log) share it.
-export default function StartChoices({ headingLevel, detailsFor }: Props) {
+export default function StartChoices({ headingLevel, detailsFor, place }: Props) {
   const { t } = useTranslation()
   const [when, setWhen] = useState<When>(detailsFor ? 'earlier' : 'now')
   // The day you marked as trained and now say more about: what you pick below starts on that day
@@ -132,8 +134,11 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
   const { start, startBouldering, startFoot, startActivity, startingId, startingPlaceId, startingFoot, startingActivity, error: startError } =
     useStartSession(details?.day)
   const mode = when === 'now' ? 'live' : 'past'
-  const shows = (kind: 'gym' | 'bouldering' | 'run' | 'hike') => only === null || only === kind
-  const footType = only === 'hike' ? 'hike' : 'run'
+  // Everything counts at Pip's Home, so that's the whole list
+  const kindsHere = place && place !== 'home' ? KINDS_AT[place] : null
+  const shows = (kind: 'gym' | 'bouldering' | 'run' | 'hike') => (only ? only === kind : !kindsHere || kindsHere.some((one) => one.type === kind))
+  const footType = shows('run') ? 'run' : 'hike'
+  const sportsHere = kindsHere?.flatMap((one) => one.sport ?? [])
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
   useEffect(() => {
@@ -218,8 +223,9 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
           </button>
         ))}
       </div>
-      {/* While adding details, the day is known already, so there's nothing to explain */}
-      {!details && (
+      {/* While adding details, the day is known already, so there's nothing to explain. The hint is about
+          workouts and climbing places, so it needs one of those to be there. */}
+      {!details && (shows('gym') || shows('bouldering')) && (
         <p className="mt-1.5 flex gap-2 px-0.5 text-[13px] text-slate-500 max-sm:mt-3 max-sm:px-1.5 max-sm:text-sm dark:text-slate-400">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-px hidden shrink-0 max-sm:block">
             <circle cx="12" cy="12" r="9" />
@@ -250,7 +256,7 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
         </div>
       ) : (
         // key: Now and Done earlier each start afresh
-        <TrainedChoice key={when} when={when} disabled={busy} onAddDetails={addDetails} />
+        <TrainedChoice key={when} when={when} only={kindsHere} disabled={busy} onAddDetails={addDetails} />
       )}
 
       {shows('gym') && (
@@ -419,7 +425,7 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
       )}
 
       {/* Another sport's form opens without coming here, so details for one kind never need these */}
-      {!only && (
+      {!only && sportsHere?.length !== 0 && (
         <>
           <Heading className={groupHeading}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -430,19 +436,21 @@ export default function StartChoices({ headingLevel, detailsFor }: Props) {
           </Heading>
           {/* Like a run, another sport is added afterwards, so Now needs a word about it */}
           {when === 'now' && <p className="text-[13px] leading-snug text-slate-600 dark:text-slate-400">{t('tracker.activity.startHint')}</p>}
-          <OtherActivities disabled={busy} starting={startingActivity} onStart={startActivity} />
-
-          <Link
-            to="/dashboard/weight"
-            className="start-weight phone-slab mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-slate-100 max-sm:mt-5 max-sm:border text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="5" r="3" />
-              <path d="M6.5 8a2 2 0 0 0-1.9 1.5L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.9-2.5L19.4 9.5A2 2 0 0 0 17.5 8Z" />
-            </svg>
-            {t('tracker.start.logWeight')}
-          </Link>
+          <OtherActivities only={sportsHere} disabled={busy} starting={startingActivity} onStart={startActivity} />
         </>
+      )}
+
+      {!only && !kindsHere && (
+        <Link
+          to="/dashboard/weight"
+          className="start-weight phone-slab mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-slate-100 max-sm:mt-5 max-sm:border text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="5" r="3" />
+            <path d="M6.5 8a2 2 0 0 0-1.9 1.5L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.9-2.5L19.4 9.5A2 2 0 0 0 17.5 8Z" />
+          </svg>
+          {t('tracker.start.logWeight')}
+        </Link>
       )}
 
       {choosingWorkout && (

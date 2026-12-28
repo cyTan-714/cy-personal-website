@@ -785,6 +785,146 @@
         }
       }
     },
+    "island": {
+      "label": "Your training island",
+      "hello": "Hi, <name/>",
+      "map": "Map",
+      "previous": "Previous place",
+      "next": "Next place",
+      "previousTo": "Previous place: {{place}}",
+      "nextTo": "Next place: {{place}}",
+      "whole": "Whole island",
+      "log": "Log",
+      "yours": "Your island",
+      "found": "{{found}} of {{total}} places found",
+      "tapPlace": "Tap a place to go there",
+      "orMake": "Or make a workout",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "grows_one": "{{count}} more session and it grows",
+      "grows_other": "{{count}} more sessions and it grows",
+      "placeGrows_one": "{{count}} more session and {{place}} grows",
+      "placeGrows_other": "{{count}} more sessions and {{place}} grows",
+      "homeGrows_one": "{{count}} more session and Pip's Home grows",
+      "homeGrows_other": "{{count}} more sessions and Pip's Home grows",
+      "grown": "Fully grown",
+      "growing": "It's about to grow!",
+      "toFind_one": "{{count}} place still to find",
+      "toFind_other": "{{count}} places still to find",
+      "foundAll": "You found every place",
+      "see": "See your island",
+      "somethingNew": "Something new is waiting",
+      "week": {
+        "line": "This week: {{list}}",
+        "lifted": "{{volume}} lifted",
+        "liftedMore": "{{volume}} lifted, up {{percent}}%",
+        "hiked": "{{distance}} hiked",
+        "ran": "{{distance}} run"
+      },
+      "signs": {
+        "ofTarget": "{{done}} / {{target}}",
+        "nothingYet": "No sessions yet",
+        "logFirst": "Log your first one",
+        "example": "See an example",
+        "exampleLine": "What sharing looks like"
+      },
+      "names": {
+        "peaks": "Adventure Peaks",
+        "gym": "Training Grounds",
+        "home": "Pip's Home",
+        "bay": "Bluewater Bay",
+        "circuit": "The Green Circuit"
+      },
+      "short": {
+        "peaks": "Peaks",
+        "gym": "Gym",
+        "home": "Home",
+        "bay": "Pool",
+        "circuit": "Track"
+      },
+      "sizes": {
+        "peaks": {
+          "starter": "A first boulder",
+          "medium": "A bigger boulder",
+          "full": "The climbing wall"
+        },
+        "gym": {
+          "starter": "A small shelter",
+          "medium": "A half-built gym",
+          "full": "The whole gym"
+        },
+        "home": {
+          "starter": "A cosy cabin",
+          "medium": "A bigger house",
+          "full": "The whole house"
+        },
+        "bay": {
+          "starter": "A little pool",
+          "medium": "A pool with a view",
+          "full": "The full pool"
+        },
+        "circuit": {
+          "starter": "A sandy path",
+          "medium": "A marked track",
+          "full": "The running track"
+        }
+      },
+      "hidden": {
+        "forestTrail": "the forest trail",
+        "muayThaiCorner": "the heavy bag corner",
+        "yogaGarden": "the yoga garden",
+        "cyclingPath": "the cycling path",
+        "badmintonCourt": "the badminton court",
+        "waterfall": "the waterfall",
+        "campsite": "the campsite",
+        "lookout": "the lookout"
+      },
+      "pip": {
+        "first": "Log a session and watch this place grow!",
+        "hello": "Welcome back!",
+        "back": "Good to see you again!",
+        "tap1": "Hi! Ready when you are.",
+        "tap2": "Nice to see you!",
+        "tap3": "Shall we train?"
+      },
+      "moments": {
+        "found": "You found {{place}}!",
+        "grew": "Look, it grew!",
+        "homeGrew": "Look, our home grew!",
+        "many": "Look at everything that's new!",
+        "firstLook": "Your training built all this!",
+        "first": "Our first session!",
+        "record": "New record: {{what}}!",
+        "records_one": "{{count}} new record!",
+        "records_other": "{{count}} new records!",
+        "grade": "Your first {{grade}}!",
+        "week": "That's your week done!",
+        "nice": "Nice one!"
+      },
+      "how": {
+        "open": "How the island grows",
+        "title": "How this place grows",
+        "titleHome": "How Pip's Home grows",
+        "titleMap": "How your island grows",
+        "start": "Start",
+        "here": "You're here",
+        "what": {
+          "peaks": "Bouldering and hikes grow this place.",
+          "gym": "Gym and Muay Thai sessions grow this place.",
+          "home": "Every session you log grows Pip's Home.",
+          "bay": "Swims grow this place.",
+          "circuit": "Runs, rides and badminton grow this place."
+        },
+        "soFar_one": "You have {{count}} session so far.",
+        "soFar_other": "You have {{count}} sessions so far.",
+        "places": "Each place grows at {{medium}} and {{full}} sessions of its own sports.",
+        "homeAt": "Pip's Home counts every session, and grows at {{medium}} and {{full}}.",
+        "same": "Every session counts the same, short or long, light or heavy.",
+        "keeps": "Nothing ever shrinks, even after a break.",
+        "find": "Try something new, or keep coming back, and a hidden place may appear.",
+        "ok": "Got it"
+      }
+    },
     "openSettings": "Tracker settings",
     "stepValue": "+{{value}} kg",
     "volumeTonnes": "{{value}} t",
@@ -963,6 +1103,10 @@
       "setUp": "Set up my week",
       "setUpTime": "30 seconds",
       "openSettings": "Open Settings",
+      "welcome": {
+        "title": "Welcome to your island",
+        "text": "It starts small, and every session you log helps it grow. Try something new, or keep coming back, and hidden places appear."
+      },
       "question": {
         "title": "What do you train?",
         "text": "Pick one and the tour shows the parts that fit. You can log both kinds any time.",
@@ -996,6 +1140,7 @@
         "text": "Change your weekly target, the rest timer, weight steps and who sees new sessions. Your picture, name and page address are there too, under Sharing."
       },
       "pic": {
+        "hello": "Hi, I'm Pip!",
         "exercise": "Bench press",
         "setOf": "Set {{set}} of {{total}}",
         "set": "Set {{set}} · {{kg}} kg × {{reps}}",
@@ -1514,16 +1659,6 @@
       "tryAgain": "Try again",
       "thisWeek": "This week",
       "ringLabel": "{{done}} of {{target}} sessions this week",
-      "sessionsWord_one": "session",
-      "sessionsWord_other": "sessions",
-      "lifted": "Lifted",
-      "moreThanLastWeek": "{{percent}}% more than last week",
-      "lastWeek": "Last week: {{volume}}",
-      "sameAsLastWeek": "Same as last week",
-      "bouldersSent": "Boulders sent",
-      "onFoot": "Ran and hiked",
-      "ran": "run",
-      "hiked": "hiked",
       "hardest": "hardest {{grade}}",
       "trained": "{{day}}: trained",
       "rest": "{{day}}: rest",
@@ -1539,21 +1674,8 @@
       "bestRun_one": "Your best run is {{count}} week.",
       "bestRun_other": "Your best run is {{count}} weeks.",
       "streakInfo": "How your streak counts",
-      "weeksChart": "Sessions per week over the last 10 weeks: {{counts}}, and {{current}} so far this week.",
       "bodyWeight": "Body weight",
-      "goalPill": {
-        "gain": "Goal: gain",
-        "lose": "Goal: lose",
-        "keep": "Goal: keep"
-      },
-      "sinceStart": "{{change}} kg since {{date}}",
-      "loggedOn": "Last weigh-in: {{day}}",
-      "noWeighIns": "No weigh-ins yet. Log one to start your chart and set a goal.",
-      "startKg": "Start {{weight}} kg",
-      "goalKg": "Goal {{weight}} kg",
       "goalProgress": "{{percent}} percent of the way from {{start}} kg to {{target}} kg",
-      "keepAround": "Keeping around {{weight}} kg",
-      "trendLabel": "Your 7-day average over the last 12 weeks, from {{from}} kg to {{to}} kg",
       "openWeight": "Open body weight",
       "activity": "Activity",
       "sessionCount_one": "{{count}} session",
@@ -1587,10 +1709,6 @@
       "noRecords": "No records yet. Beat your best set of an exercise, or send a grade for the first time, and it shows up here.",
       "recent": "Recent sessions",
       "seeAll": "See all",
-      "noSessions": "No sessions yet. Log your first one and it shows up here.",
-      "noWorkouts": "No workouts yet",
-      "noWorkoutsLine": "Make one and it shows up here.",
-      "makeWorkout": "Make one",
       "join": {
         "space": "{{first}} {{second}}",
         "comma": "{{first}}, {{second}}",

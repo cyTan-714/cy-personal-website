@@ -1,48 +1,18 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
 import { Link } from 'react-router'
-import { counts, pendingTitle, resumePath, type PendingSession } from '../../lib/pendingSession'
-import { formatClock } from '../../lib/tracker'
+import { useSessionClock } from '../../hooks/useSessionClock'
+import { pendingTitle, resumePath, type PendingSession } from '../../lib/pendingSession'
+import { sessionProgress } from '../../lib/sessionProgress'
 
 type Props = {
   session: PendingSession
-}
-
-// The second line: how far the session has got. "In progress · 5 of 12 sets done"
-function progressOf(t: TFunction, session: PendingSession) {
-  if (session.reviewing) return t('tracker.log.readyToSave')
-  if (session.mode === 'past') return t('tracker.log.beingAdded')
-  const inProgress = t('tracker.resumeBar.inProgress')
-  if (session.type === 'bouldering') {
-    const problems = session.climbs.length
-    return problems > 0 ? `${inProgress} · ${t('tracker.resumeBar.problems', { count: problems })}` : inProgress
-  }
-  let all = 0
-  let done = 0
-  for (const exercise of session.exercises) {
-    all += exercise.sets.length
-    done += exercise.sets.filter((set) => counts(session.mode, set)).length
-  }
-  return all > 0 ? `${inProgress} · ${t('tracker.resumeBar.setsDone', { done, count: all })}` : inProgress
 }
 
 // A dark bar that takes you back to the session in progress on this device, from any tracker page.
 // On phones it floats just above the tab bar; from 640px wide it sits at the top of the page.
 export default function ResumeBar({ session }: Props) {
   const { t } = useTranslation()
-  const startedAt = session.mode === 'live' && !session.reviewing ? session.startedAt : null
-  const [now, setNow] = useState(() => Date.now())
-
-  // A running session's clock moves on once a second. setNow runs in the timer's callback, not in
-  // the effect itself, so it only draws again when the second changes.
-  useEffect(() => {
-    if (startedAt === null) return
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [startedAt])
-
-  const clock = startedAt === null ? null : formatClock(Math.max(0, Math.floor((now - Date.parse(startedAt)) / 1000)))
+  const clock = useSessionClock(session)
 
   return (
     <Link
@@ -55,7 +25,7 @@ export default function ResumeBar({ session }: Props) {
           {pendingTitle(session)}
           {clock && <span className="tabular-nums"> · {clock}</span>}
         </span>
-        <span className="block truncate text-xs text-slate-300 dark:text-slate-600">{progressOf(t, session)}</span>
+        <span className="block truncate text-xs text-slate-300 dark:text-slate-600">{sessionProgress(t, session)}</span>
       </span>
       <span className="inline-flex min-h-10 shrink-0 items-center rounded-xl bg-accent-400 px-3.5 text-sm font-semibold text-slate-950 dark:bg-accent-700 dark:text-white">
         {t('tracker.resumeBar.resume')}

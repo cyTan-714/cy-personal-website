@@ -121,7 +121,9 @@ export default function Navbar() {
             ))}
           </ul>
 
-          <div className="flex items-center gap-2">
+          <div className="relative flex items-center gap-2">
+            {/* A page's own buttons (BarTools). They hang outside the row, so the links don't move for them. */}
+            <div id="bar-tools" className="absolute right-full mr-2 hidden gap-2 xl:flex" />
             <LanguageToggle world />
             <ThemeToggle world />
             <button

@@ -1,24 +1,39 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TourCard } from '../../lib/tour'
+import type { TourStep } from '../../lib/tour'
+import IslandStill from '../island/IslandStill'
 import { recordBadge } from './trackerStyles'
 
-// The small drawing at the top of each tour card: a few rows that look like the real screen, not a
+// The picture at the top of each tour card. The welcome has the island itself, with Pip. The others are small
+// drawings: a few rows that look like the real screen, not a
 // screenshot, so they stay readable at this size and follow the theme. They're pictures, so screen
 // readers skip them; the card's title and text say the same thing in words.
-export default function TourPicture({ card }: { card: TourCard }) {
+export default function TourPicture({ step }: { step: Exclude<TourStep, 'question'> }) {
+  if (step === 'welcome') return <Welcome />
   return (
     <div
       aria-hidden="true"
       className="flex h-46 flex-col justify-center gap-2 overflow-hidden rounded-[20px] border border-accent-200 bg-accent-50 p-3.5 dark:border-accent-400/25 dark:bg-accent-400/10"
     >
-      {card === 'gym' && <GymPicture />}
-      {card === 'boulder' && <BoulderPicture />}
-      {card === 'when' && <WhenPicture />}
-      {card === 'progress' && <ProgressPicture />}
-      {card === 'share' && <SharePicture />}
-      {card === 'settings' && <SettingsPicture />}
+      {step === 'gym' && <GymPicture />}
+      {step === 'boulder' && <BoulderPicture />}
+      {step === 'when' && <WhenPicture />}
+      {step === 'progress' && <ProgressPicture />}
+      {step === 'share' && <SharePicture />}
+      {step === 'settings' && <SettingsPicture />}
     </div>
+  )
+}
+
+// Pip at home on the small island, saying hello
+function Welcome() {
+  const { t } = useTranslation()
+  return (
+    <IslandStill close className="h-46 rounded-[20px] border border-accent-200 bg-accent-50 dark:border-accent-400/25 dark:bg-accent-400/10">
+      <span className="island-chip absolute top-[14%] left-[max(50%-1.25rem,9rem)] -translate-x-full whitespace-nowrap rounded-2xl rounded-br-sm px-3 py-2 text-[13px] leading-snug font-bold">
+        {t('tracker.tour.pic.hello')}
+      </span>
+    </IslandStill>
   )
 }
 

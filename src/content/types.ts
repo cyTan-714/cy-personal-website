@@ -147,13 +147,13 @@ export type Update = {
   date: string
   title: string
   intro: string // one short line under the title
-  icons: UpdateIcon[] // up to five, across the top
+  top: UpdateIcon[] | 'island' // what's across the top: up to five icons, or a picture of the island
   points: { icon: UpdateIcon; title: string; text: string }[] // up to three
   button: { label: string; to: string } // where to try it
 }
 
 // The pictures an entry can use: a sport's own, or one of these. Add more in components/tracker/updateIcons.ts.
-export type UpdateIcon = Sport | 'add' | 'trained' | 'sparkle'
+export type UpdateIcon = Sport | 'add' | 'trained' | 'sparkle' | 'grow' | 'find' | 'before'
 
 // The words of an entry in another language. The date, icons and link come from the English one.
 export type UpdateWords = {

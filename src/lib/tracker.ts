@@ -1034,6 +1034,22 @@ export type PersonalRecord = { sessionId: number; startedAt: string } & (
   | ({ type: 'sport' } & SportRecord)
 )
 
+// ----- Pip's Training Island (Part 134 in the API) -----
+//
+// The API decides how big each place is and which hidden places are found; the site only shows it.
+// unseen: what opened or grew since you last looked.
+export type IslandPlace = 'gym' | 'peaks' | 'bay' | 'circuit' | 'home'
+export type IslandSize = 'starter' | 'medium' | 'full'
+export type HiddenPlace = 'forestTrail' | 'muayThaiCorner' | 'yogaGarden' | 'cyclingPath' | 'badmintonCourt' | 'waterfall' | 'campsite' | 'lookout'
+export type IslandUnlock = HiddenPlace | `${IslandPlace}${'Medium' | 'Full'}`
+export type Island = {
+  weeksTrained: number
+  places: { place: IslandPlace; sessions: number; size: IslandSize; nextAt: number | null }[] // nextAt: the number of sessions it grows at, null once it's full
+  found: HiddenPlace[]
+  toFind: number
+  unseen: IslandUnlock[]
+}
+
 // Everything the dashboard shows, from GET /api/dashboard. Days are Malaysian days.
 export type Dashboard = {
   today: string
@@ -1055,9 +1071,14 @@ export type Dashboard = {
   // The date of the newest "What's new" you've seen (lib/whatsNew): null for none yet, missing from an
   // older API
   whatsNewSeenOn?: string | null
+  // Missing from an API before Part 134, which reads as a starter island without numbers
+  island?: Island
 }
 
 export const getDashboard = () => apiFetch<Dashboard>('/api/dashboard')
+
+// What Pip has shown you on the island, so it's only new once, on every device
+export const markIslandSeen = (unlocks: IslandUnlock[]) => apiFetch<void>('/api/dashboard/island/seen', { method: 'POST', body: { unlocks } })
 
 // Closes the welcome card for good, on every device
 export const dismissWelcome = () => apiFetch<void>('/api/dashboard/welcome/dismiss', { method: 'POST' })

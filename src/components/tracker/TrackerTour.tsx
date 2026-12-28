@@ -2,7 +2,7 @@ import { useRef, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { AVATAR_ICONS } from '../../lib/avatars'
-import { tourCards, type Training } from '../../lib/tour'
+import { tourSteps, type Training } from '../../lib/tour'
 import Dialog from '../Dialog'
 import TourPicture from './TourPicture'
 import { accentLink } from './trackerStyles'
@@ -23,9 +23,9 @@ type Props = {
   onClose: () => void // any way out: Skip, Esc, Start tracking or Set up my week
 }
 
-// The first-time tour on Home: what do you train, then a card for each thing the tracker does, ending on
-// "Set up my week". A sheet from the bottom on phones and a window in the middle from sm up (Dialog
-// does both, and Esc). Step 0 is the question; steps 1 on are the cards for your answer. On a phone you
+// The first-time tour on Home: Pip welcomes you to your island, asks what you train, and then there's a card for
+// each thing the tracker does, ending on "Set up my week". A sheet from the bottom on phones and a window in the middle from sm up (Dialog
+// does both, and Esc). The steps are in lib/tour; the cards among them are the ones for your answer. On a phone you
 // can also swipe: the card follows your finger, slides away when you let go far or fast enough, and
 // springs back when you don't.
 export default function TrackerTour({ setUp, onClose }: Props) {
@@ -41,10 +41,12 @@ export default function TrackerTour({ setUp, onClose }: Props) {
   // 'none' follows the finger exactly, 'back' springs home, 'away' slides off before the next card
   const [offset, setOffset] = useState(0)
   const [glide, setGlide] = useState<'none' | 'back' | 'away'>('none')
-  const cards = tourCards(training)
-  const card = step > 0 ? cards[step - 1] : null
-  const last = step === cards.length
-  const canGoOn = !last && (step > 0 || training !== null)
+  const steps = tourSteps(training)
+  const now = steps[step]
+  const asking = now === 'question'
+  const card = now === 'welcome' || now === 'question' ? null : now
+  const last = step === steps.length - 1
+  const canGoOn = !last && (!asking || training !== null)
   const canGoBack = step > 0
 
   function goTo(next: number) {
@@ -54,10 +56,10 @@ export default function TrackerTour({ setUp, onClose }: Props) {
     setGlide('none')
   }
 
-  // Answering moves straight on to the first card; Back returns here with the answer still chosen
+  // Answering moves straight on to the first card; Back returns to the question with the answer still chosen
   function choose(answer: Training) {
     setTraining(answer)
-    goTo(1)
+    goTo(step + 1)
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -83,7 +85,7 @@ export default function TrackerTour({ setUp, onClose }: Props) {
     }
     // With less motion asked for, the card stays still and simply changes when you let go
     if (prefersLessMotion()) return
-    // Pulling where there's no card to go to (before the question, past the last card) gives way
+    // Pulling where there's no card to go to (before the welcome, past the last card) gives way
     // only a little, like a rubber band
     const free = dx < 0 ? canGoOn : canGoBack
     setGlide('none')
@@ -123,13 +125,8 @@ export default function TrackerTour({ setUp, onClose }: Props) {
     setOffset(0)
   }
 
-  const title = card ? t(`tracker.tour.${card}.title`) : t('tracker.tour.question.title')
-  const text =
-    card === 'when' && training !== 'boulder'
-      ? t('tracker.tour.when.textGym')
-      : card
-        ? t(`tracker.tour.${card}.text`)
-        : t('tracker.tour.question.text')
+  const title = t(`tracker.tour.${now}.title`)
+  const text = now === 'when' && training !== 'boulder' ? t('tracker.tour.when.textGym') : t(`tracker.tour.${now}.text`)
 
   return (
     <Dialog sheet bare rise title={t('tracker.tour.title')} onClose={onClose}>
@@ -144,7 +141,7 @@ export default function TrackerTour({ setUp, onClose }: Props) {
           </button>
         )}
         <p className="min-h-5 pr-16 text-xs font-semibold tracking-[0.08em] text-accent-700 uppercase dark:text-accent-400">
-          {card ? t('tracker.tour.eyebrowCard', { step, total: cards.length }) : t('tracker.tour.eyebrowQuestion')}
+          {card ? t('tracker.tour.eyebrowCard', { step: step - 1, total: steps.length - 2 }) : t('tracker.tour.eyebrowQuestion')}
         </p>
 
         {/* Cuts off a card pulled sideways at the window's edges, without adding a sideways scrollbar */}
@@ -152,7 +149,7 @@ export default function TrackerTour({ setUp, onClose }: Props) {
           {/* key: a new card is a new element, so it slides in again each time. touch-pan-y: the browser
               keeps up-and-down scrolling and leaves sideways moves to the swipe. */}
           <div
-            key={card ?? 'question'}
+            key={now}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -165,8 +162,8 @@ export default function TrackerTour({ setUp, onClose }: Props) {
             }}
             className={`mt-3 touch-pan-y select-none ${direction === 'next' ? 'motion-safe:tour-in' : 'motion-safe:tour-back'}`}
           >
-            {card ? (
-              <TourPicture card={card} />
+            {!asking ? (
+              <TourPicture step={now} />
             ) : (
               <div role="group" aria-labelledby="tour-title" className="flex h-46 flex-col justify-center gap-2">
                 <Choice icon="dumbbell" label={t('tracker.tour.question.gym')} chosen={training === 'gym'} onClick={() => choose('gym')} />
@@ -212,10 +209,10 @@ export default function TrackerTour({ setUp, onClose }: Props) {
           >
             {t('tracker.tour.back')}
           </button>
-          <div aria-hidden="true" className="flex flex-1 justify-center gap-1.5">
-            {[null, ...cards].map((dot, index) => (
+          <div aria-hidden="true" className="flex flex-1 justify-center gap-1.5 max-[22rem]:gap-0.5">
+            {steps.map((dot, index) => (
               <span
-                key={dot ?? 'question'}
+                key={dot}
                 className={`h-2 rounded-full transition-all ${index === step ? 'w-5.5 bg-accent-700 dark:bg-accent-400' : 'w-2 bg-slate-300 dark:bg-slate-600'}`}
               />
             ))}
@@ -228,7 +225,7 @@ export default function TrackerTour({ setUp, onClose }: Props) {
               last && !setUp
                 ? 'border border-accent-200 text-accent-800 hover:bg-accent-50 dark:border-accent-400/30 dark:text-accent-300 dark:hover:bg-accent-400/10'
                 : 'accent-fill bg-accent-700 text-white hover:bg-accent-800 dark:bg-accent-400 dark:text-slate-950 dark:hover:bg-accent-300'
-            } ${step === 0 && !training ? 'invisible' : ''}`}
+            } ${asking && !training ? 'invisible' : ''}`}
             // On the question, Next only shows once there's an answer (after coming Back to it)
           >
             {last ? t('tracker.tour.start') : t('tracker.tour.next')}

@@ -805,6 +805,139 @@
         }
       }
     },
+    "island": {
+      "label": "你的训练岛",
+      "hello": "你好，<name/>",
+      "map": "地图",
+      "previous": "上一个地方",
+      "next": "下一个地方",
+      "previousTo": "上一个地方：{{place}}",
+      "nextTo": "下一个地方：{{place}}",
+      "whole": "整座小岛",
+      "log": "记录",
+      "yours": "你的小岛",
+      "found": "已发现 {{found}} / {{total}} 个地方",
+      "tapPlace": "点一个地方就能过去",
+      "orMake": "或者创建一个训练计划",
+      "sessions_other": "{{count}} 次训练",
+      "grows_other": "再训练 {{count}} 次，这里就会变大",
+      "placeGrows_other": "再训练 {{count}} 次，{{place}}就会变大",
+      "homeGrows_other": "再训练 {{count}} 次，Pip 的家就会变大",
+      "grown": "已经是最大的样子",
+      "growing": "马上就要变大了！",
+      "toFind_other": "还有 {{count}} 个地方等你发现",
+      "foundAll": "所有地方都找到了",
+      "see": "看看你的小岛",
+      "somethingNew": "有新的变化等着你",
+      "week": {
+        "line": "本周：{{list}}",
+        "lifted": "总重量 {{volume}}",
+        "liftedMore": "总重量 {{volume}}，多了 {{percent}}%",
+        "hiked": "徒步 {{distance}}",
+        "ran": "跑步 {{distance}}"
+      },
+      "signs": {
+        "ofTarget": "{{done}} / {{target}}",
+        "nothingYet": "还没有训练",
+        "logFirst": "记录第一次训练",
+        "example": "看看示例",
+        "exampleLine": "分享出来是什么样子"
+      },
+      "names": {
+        "peaks": "探险山峰",
+        "gym": "训练场",
+        "home": "Pip 的家",
+        "bay": "碧水湾",
+        "circuit": "绿茵跑道"
+      },
+      "short": {
+        "peaks": "山峰",
+        "gym": "健身房",
+        "home": "家",
+        "bay": "泳池",
+        "circuit": "跑道"
+      },
+      "sizes": {
+        "peaks": {
+          "starter": "第一块岩石",
+          "medium": "更大的岩石",
+          "full": "完整的攀岩墙"
+        },
+        "gym": {
+          "starter": "小小的棚子",
+          "medium": "建到一半的健身房",
+          "full": "完整的健身房"
+        },
+        "home": {
+          "starter": "温馨的小木屋",
+          "medium": "更大的房子",
+          "full": "完整的大房子"
+        },
+        "bay": {
+          "starter": "小水池",
+          "medium": "有风景的泳池",
+          "full": "完整的泳池"
+        },
+        "circuit": {
+          "starter": "沙土小路",
+          "medium": "画好线的跑道",
+          "full": "完整的跑道"
+        }
+      },
+      "hidden": {
+        "forestTrail": "森林小径",
+        "muayThaiCorner": "沙袋角",
+        "yogaGarden": "瑜伽花园",
+        "cyclingPath": "骑行小路",
+        "badmintonCourt": "羽毛球场",
+        "waterfall": "瀑布",
+        "campsite": "露营地",
+        "lookout": "瞭望台"
+      },
+      "pip": {
+        "first": "记录一次训练，看看这里怎样变大！",
+        "hello": "欢迎回来！",
+        "back": "又见到你了，真好！",
+        "tap1": "嗨！你准备好了，我就准备好了。",
+        "tap2": "见到你真好！",
+        "tap3": "一起训练吧？"
+      },
+      "moments": {
+        "found": "你发现了{{place}}！",
+        "grew": "快看，变大了！",
+        "homeGrew": "快看，我们的家变大了！",
+        "many": "快看，多了这么多新东西！",
+        "firstLook": "这些都是你练出来的！",
+        "first": "我们的第一次训练！",
+        "record": "新纪录：{{what}}！",
+        "records_other": "{{count}} 项新纪录！",
+        "grade": "第一次 {{grade}}！",
+        "week": "本周目标完成！",
+        "nice": "干得漂亮！"
+      },
+      "how": {
+        "open": "小岛怎样变大",
+        "title": "这里怎样变大",
+        "titleHome": "Pip 的家怎样变大",
+        "titleMap": "你的小岛怎样变大",
+        "start": "开始",
+        "here": "你在这里",
+        "what": {
+          "peaks": "抱石和徒步会让这里变大。",
+          "gym": "健身和泰拳会让这里变大。",
+          "home": "你记录的每次训练都会让 Pip 的家变大。",
+          "bay": "游泳会让这里变大。",
+          "circuit": "跑步、骑行和羽毛球会让这里变大。"
+        },
+        "soFar_other": "你目前有 {{count}} 次训练。",
+        "places": "每个地方在相关运动满 {{medium}} 次和 {{full}} 次时变大。",
+        "homeAt": "Pip 的家计算所有训练，满 {{medium}} 次和 {{full}} 次时变大。",
+        "same": "每次训练都一样算，不论长短轻重。",
+        "keeps": "什么都不会变小，休息一阵子也不会。",
+        "find": "试试新的运动，或者坚持回来训练，也许会出现隐藏的地方。",
+        "ok": "知道了"
+      }
+    },
     "openSettings": "训练设置",
     "stepValue": "+{{value}} kg",
     "volumeTonnes": "{{value}} 吨",
@@ -981,6 +1114,10 @@
       "setUp": "设定我的一周",
       "setUpTime": "30 秒",
       "openSettings": "打开设置",
+      "welcome": {
+        "title": "欢迎来到你的小岛",
+        "text": "小岛开始时很小，你记录的每次训练都会让它变大。试试新的运动，或者坚持回来训练，隐藏的地方就会出现。"
+      },
       "question": {
         "title": "你练什么？",
         "text": "选一个，介绍会显示适合你的部分。两种随时都能记录。",
@@ -1014,6 +1151,7 @@
         "text": "修改每周目标、休息计时、重量幅度，以及谁能看到新的训练。你的头像、名称和页面地址也在那里，在分享下面。"
       },
       "pic": {
+        "hello": "你好，我是 Pip！",
         "exercise": "卧推",
         "setOf": "第 {{set}}/{{total}} 组",
         "set": "第 {{set}} 组 · {{kg}} kg × {{reps}}",
@@ -1507,15 +1645,6 @@
       "tryAgain": "重试",
       "thisWeek": "本周",
       "ringLabel": "本周 {{target}} 次中完成 {{done}} 次",
-      "sessionsWord_other": "次",
-      "lifted": "总重量",
-      "moreThanLastWeek": "比上周多 {{percent}}%",
-      "lastWeek": "上周：{{volume}}",
-      "sameAsLastWeek": "和上周一样",
-      "bouldersSent": "抱石完攀",
-      "onFoot": "跑步和徒步",
-      "ran": "跑步",
-      "hiked": "徒步",
       "hardest": "最难 {{grade}}",
       "trained": "{{day}}：有训练",
       "rest": "{{day}}：休息",
@@ -1527,21 +1656,8 @@
       "streakStart_other": "一周练满 {{count}} 次就能开始。",
       "bestRun_other": "你的最长纪录是 {{count}} 周。",
       "streakInfo": "连续周数怎么算",
-      "weeksChart": "最近 10 周每周的训练次数：{{counts}}，本周目前 {{current}} 次。",
       "bodyWeight": "体重",
-      "goalPill": {
-        "gain": "目标：增重",
-        "lose": "目标：减重",
-        "keep": "目标：保持"
-      },
-      "sinceStart": "{{date}}以来 {{change}} kg",
-      "loggedOn": "上次称体重：{{day}}",
-      "noWeighIns": "还没有称过体重。记录一次就能开始画图表和设定目标。",
-      "startKg": "开始 {{weight}} kg",
-      "goalKg": "目标 {{weight}} kg",
       "goalProgress": "从 {{start}} kg 到 {{target}} kg，已完成 {{percent}}%",
-      "keepAround": "保持在 {{weight}} kg 左右",
-      "trendLabel": "最近 12 周的 7 天平均体重，从 {{from}} kg 到 {{to}} kg",
       "openWeight": "打开体重",
       "activity": "活动",
       "sessionCount_other": "{{count}} 次训练",
@@ -1571,10 +1687,6 @@
       "noRecords": "还没有纪录。打破某个动作的最佳一组，或者第一次完攀某个难度，就会显示在这里。",
       "recent": "最近的训练",
       "seeAll": "全部",
-      "noSessions": "还没有训练。记录第一次后就会显示在这里。",
-      "noWorkouts": "还没有训练计划",
-      "noWorkoutsLine": "新建一个，它就会显示在这里。",
-      "makeWorkout": "新建训练计划",
       "join": {
         "space": "{{first}}{{second}}",
         "comma": "{{first}}，{{second}}",

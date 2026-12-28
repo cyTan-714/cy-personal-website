@@ -83,8 +83,10 @@ export default function Workouts() {
   const open = workouts?.find((workout) => workout.id === openId) ?? null
 
   return (
-    <div className="space-y-8">
+    <div className="gym-beside space-y-8">
       <meta name="robots" content="noindex" />
+      {/* Computers (Part 139): Home's old gym scene beside the heading, day or night with the theme */}
+      <div aria-hidden="true" className="gym-scene" />
       <BackLink to="/dashboard/more">{t('tracker.tabs.more')}</BackLink>
       <PageHeader title={t('tracker.workouts.title')} intro={t('tracker.workouts.intro')}>
         <div className="flex flex-wrap gap-3">

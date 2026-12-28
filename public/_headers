@@ -1,0 +1,4 @@
+# How long browsers keep files, on Cloudflare (static assets read this file).
+# The island pictures never change: new art goes into the next folder (v2), so a phone downloads them once.
+/images/island/*
+  Cache-Control: public, max-age=31556952, immutable

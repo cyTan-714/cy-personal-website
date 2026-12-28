@@ -27,7 +27,7 @@ export default function SessionRow({ session }: Props) {
         {/* Allowed two lines, so a long place name doesn't hide who can see it. The day and who can
             see it stay in one piece (nowrap), so the line never breaks inside "Public summary"; a
             place name may wrap. */}
-        <span className="desk-row-meta block text-[13px] text-slate-500 dark:text-slate-400">
+        <span className="block text-[13px] text-slate-500 dark:text-slate-400">
           {sessionMeta(session).map((part, index, parts) => (
             <span key={index}>
               {index > 0 && ' · '}
@@ -46,7 +46,7 @@ export default function SessionRow({ session }: Props) {
       {/* Only a picture: the row's text already says what it is, so screen readers skip it */}
       {session.routeOutline && session.routeOutline.length > 0 && (
         <span
-          className={`desk-row-route flex h-10 w-12 shrink-0 items-center justify-center rounded-[10px] p-1 ${
+          className={`flex h-10 w-12 shrink-0 items-center justify-center rounded-[10px] p-1 ${
             session.type === 'hike' ? 'bg-violet-50 dark:bg-violet-400/10' : 'bg-sky-50 dark:bg-sky-400/10'
           }`}
         >

@@ -9,6 +9,13 @@ const accent = 'bg-accent-100 text-accent-700 dark:bg-accent-400/15 dark:text-ac
 const OTHER_ICONS: Record<Exclude<UpdateIcon, keyof typeof SPORT_ICONS>, { path: string; colour: string }> = {
   add: { path: SPORT_ICONS.other, colour: SPORT_COLOURS.cycling },
   trained: { path: TRAINED_ICON, colour: accent },
+  // The island's (Part 140): a young plant, a compass, and a clock turned back
+  grow: {
+    path: 'M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8ZM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2Z',
+    colour: SPORT_COLOURS.badminton,
+  },
+  find: { path: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z', colour: SPORT_COLOURS.cycling },
+  before: { path: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2', colour: accent },
   // For a feature without a picture of its own
   sparkle: { path: 'M12 3c.5 5.2 3.8 8.5 9 9-5.2.5-8.5 3.8-9 9-.5-5.2-3.8-8.5-9-9 5.2-.5 8.5-3.8 9-9Z', colour: accent },
 }
