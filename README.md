@@ -282,7 +282,8 @@ Version numbers are names, not the order we build in.
 - Part 145, site, done: History on phones and tablets is Pip's trail, with the place on the island where you trained at each stop, a search box, "Go to a month" and the island for a new member.
 - Part 146, site, done: History on computers is the same trail and search, with the session you pick open on a wooden board beside it.
 - Part 147, site, done: Weight is Pip's weigh-in shed. The scale, your goal on a sign and the last 12 weeks on a board are one painted picture, by day and by night, with a wide one for computers.
-- Next: More.
+- Part 148, site, done: More is Pip's notice board. All its links hang on one painted wooden board, by day and by night, with a wide one for computers.
+- Next: not planned yet.
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 
