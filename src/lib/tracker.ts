@@ -170,6 +170,11 @@ export function formatKg(kg: number) {
   return kg.toLocaleString(i18n.language, { maximumFractionDigits: 2 })
 }
 
+// A set in short: "82.5 kg × 5", or "× 12" for a bodyweight set, which is saved as 0 kg
+export function shortSet(weightKg: number, reps: number) {
+  return weightKg > 0 ? i18n.t('tracker.log.setText', { weight: formatKg(weightKg), reps }) : `× ${reps}`
+}
+
 // A time from the API (UTC) as a short day in your own time zone, like "Sat, Nov 28"
 export function formatDay(isoDateTime: string) {
   return new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }).format(
@@ -359,6 +364,15 @@ export type SavedSession = ActivityParts & {
 }
 
 // A session in a list: its totals, without the sets or problems
+// Why a search found a session, when its title doesn't say it already: an exercise with its heaviest set, the
+// place, your own activity, or the piece of a note around the word
+export type SessionMatch = {
+  kind: 'exercise' | 'place' | 'activity' | 'note'
+  text: string
+  weightKg: number | null
+  reps: number | null
+}
+
 export type SessionListItem = ActivityParts & {
   id: number
   type: SessionType
@@ -385,6 +399,8 @@ export type SessionListItem = ActivityParts & {
   // in History; on other people's pages, the pieces they may see (cut by privacy zones), only when the
   // session is shown in full. Null without a route; missing from an older API.
   routeOutline?: RoutePiece[] | null
+  // Only in a search's answer (Part 144)
+  match?: SessionMatch | null
 }
 
 export type SessionComment = {
@@ -436,14 +452,41 @@ export const saveSession = (session: SaveSession) =>
 // Your sessions, newest first, 20 at a time: all of them, or only one kind. For the next
 // page, pass the last one you have: the API carries on from its start time, and its id settles two
 // that started at the same moment.
-export function getSessions(kind: SessionKind | null = null, last?: { startedAt: string; id: number }) {
-  const query = new URLSearchParams({ limit: '20' })
-  if (kind) query.set(isSport(kind) ? 'sport' : 'type', kind)
+export function getSessions(kind: SessionKind | null = null, last?: { startedAt: string; id: number }, find: SessionFind = {}) {
+  const query = findQuery(kind, find)
+  query.set('limit', '20')
   if (last) {
     query.set('before', last.startedAt)
     query.set('beforeId', String(last.id))
+  } else if (find.before) {
+    query.set('before', find.before)
   }
   return apiFetch<SessionListItem[]>(`/api/sessions?${query}`)
+}
+
+// What narrows History down, beside the kind (Part 144)
+export type SessionFind = {
+  text?: string // what you typed: every word has to be somewhere in the session
+  names?: string[] // built-in exercises whose name in your language fits it, as they're stored (lib/sessionSearch)
+  before?: string // only sessions from before this moment
+}
+
+function findQuery(kind: SessionKind | null, { text, names = [] }: SessionFind) {
+  const query = new URLSearchParams()
+  if (kind) query.set(isSport(kind) ? 'sport' : 'type', kind)
+  if (text) query.set('q', text)
+  for (const name of names) query.append('name', name)
+  return query
+}
+
+// A month with sessions in it: { month: "2026-12", count: 11 }
+export type MonthCount = { month: string; count: number }
+
+// How many sessions each month has where you are, newest first. Months without any are left out.
+export function getSessionMonths(kind: SessionKind | null, find: SessionFind = {}) {
+  const query = findQuery(kind, find)
+  query.set('zone', Intl.DateTimeFormat().resolvedOptions().timeZone)
+  return apiFetch<MonthCount[]>(`/api/sessions/months?${query}`)
 }
 
 // The kinds of session you've logged, the most logged first

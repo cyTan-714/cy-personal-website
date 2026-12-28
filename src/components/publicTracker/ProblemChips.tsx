@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { PublicClimb } from '../../lib/publicTracker'
 import { gradeLabel, type GradeSystem } from '../../lib/tracker'
+import ProblemStatusIcon, { type ProblemStatus } from './ProblemStatusIcon'
 
 type Props = {
   climbs: PublicClimb[] // in the order they were logged
@@ -8,31 +9,17 @@ type Props = {
   sends: number
 }
 
-type Status = 'flash' | 'sent' | 'project'
-
-// The icon for how a problem went: a lightning bolt for a flash, a tick for a send, a ring for one
-// that's still a project
-function StatusIcon({ status }: { status: Status }) {
-  return (
-    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-      {status === 'flash' && <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />}
-      {status === 'sent' && <path d="M20 6 9 17l-5-5" />}
-      {status === 'project' && <circle cx="12" cy="12" r="8" />}
-    </svg>
-  )
-}
-
 // A bouldering session's problems as chips, green for the ones sent and grey for the rest, then how
 // many were sent and a key to the icons
 export default function ProblemChips({ climbs, system, sends }: Props) {
   const { t } = useTranslation()
-  const statuses: Status[] = ['flash', 'sent', 'project']
+  const statuses: ProblemStatus[] = ['flash', 'sent', 'project']
 
   return (
     <>
       <ul aria-label={t('publicTracker.problems')} className="mt-4 flex flex-wrap gap-2">
         {climbs.map((climb, index) => {
-          const status: Status = climb.isFlash ? 'flash' : climb.sent ? 'sent' : 'project'
+          const status: ProblemStatus = climb.isFlash ? 'flash' : climb.sent ? 'sent' : 'project'
           return (
             // The problems never change order on the page, so their place is a fine key
             <li
@@ -44,7 +31,7 @@ export default function ProblemChips({ climbs, system, sends }: Props) {
               }`}
             >
               <span aria-hidden="true">{climb.grade}</span>
-              <StatusIcon status={status} />
+              <ProblemStatusIcon status={status} />
               <span className="sr-only">
                 {gradeLabel(t, system, climb.grade)}, {t(`publicTracker.status.${status}`)}
               </span>
@@ -60,7 +47,7 @@ export default function ProblemChips({ climbs, system, sends }: Props) {
         <p aria-hidden="true" className="flex flex-wrap gap-x-3.5 gap-y-1 text-slate-500 dark:text-slate-400">
           {statuses.map((status) => (
             <span key={status} className="inline-flex items-center gap-1">
-              <StatusIcon status={status} />
+              <ProblemStatusIcon status={status} />
               {t(`publicTracker.legend.${status}`)}
             </span>
           ))}
