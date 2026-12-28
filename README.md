@@ -275,6 +275,7 @@ Version numbers are names, not the order we build in.
 - Part 140, site, done: Pip welcomes new members in the first-time tour and, until their first session, asks for it on the island while the button glows. Everyone else gets a What's new entry with a picture of the island, in English and Chinese. Then a last check of every size, language and theme.
 - Part 141, site, done: Pip's garden stall, the bottom of Home on computers. The scattered tiles under the island are now one painted wooden stall, by day and by night: your week on its sign, a year of training in bloom (a sprout for a short session, bigger flowers for longer ones), the grade pyramid as climbing holds, records with trophies, and the Community as postcards. Pip waves from a rock beside it. Tablets keep their tiles.
 - Part 142, site, done: Pip's garden on phones. The same stall, narrow, with one board at a time: tap a tab or swipe for the year in bloom, the grade pyramid, records or the Community. Home on phones is much shorter now, and Pip waves from the flowers at the foot.
+- Part 143, site (branch tracker-screenshots), done: new screenshots of the tracker on its project page, in English and Chinese, by day and by night. They show the island, the peach look and the other sports, with a new picture of Pip's garden, and the phones on Home and Projects follow along.
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
 

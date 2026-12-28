@@ -1,19 +1,25 @@
 import type { Project, Screenshot } from '../types'
 
 // The tracker's screens, made with a demo account: the member, the gym and the sessions are made up
-// (Part 107 shot them from the bundled app in a real browser). 'desktop' is a computer-size shot.
-const trackerScreens: Record<'home' | 'start' | 'live' | 'workouts' | 'bouldering' | 'import' | 'history' | 'community' | 'saved' | 'desktop', Screenshot> = {
+// (Part 143 shot them from the bundled app in a real browser). 'desktop' is a computer-size shot.
+const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'import' | 'history' | 'community' | 'saved' | 'desktop', Screenshot> = {
   home: {
     src: '/images/tracker/home',
     title: 'Home',
-    caption: 'What to do next, the week against your target, the streak and body weight. The colour dot by your name picks the accent for the whole tracker.',
-    alt: 'The tracker home screen: Hi, Alex, Up next is Leg day, and this week shows 3 of 4 sessions with 9.6 t lifted.',
+    caption: 'Home is an island that grows as you train. Swipe from place to place with Pip the penguin, or start your next workout from the card.',
+    alt: 'The tracker home screen: Hi, Alex, and Pip the penguin by a campfire in front of a house on the island. The card below says Up next, Leg day, with a Start button.',
+  },
+  garden: {
+    src: '/images/tracker/garden',
+    title: 'Pip\'s garden',
+    caption: 'Every day you train, something grows: a sprout for a short session, bigger flowers for longer ones. The other tabs have your climbing grades, records and the Community.',
+    alt: 'Pip\'s garden, a wooden stall with a year of training drawn as flowers: 166 sessions in the last 12 months.',
   },
   start: {
     src: '/images/tracker/start',
     title: 'Start a session',
-    caption: 'Start now or add one you\'ve already done. Your workouts come first with the next one marked, then places you climb, runs and hikes.',
-    alt: 'The start screen: Now or Done earlier, Leg day marked Up next, then Push day, Pull day and Arms and core.',
+    caption: 'Start now or add one you\'ve already done. I trained today saves a day in one tap. Then come your workouts, with the next one marked, places you climb, runs, hikes and other sports.',
+    alt: 'The start screen: Now or Done earlier, I trained today, then Leg day marked Up next, Push day and Pull day.',
   },
   live: {
     src: '/images/tracker/live',
@@ -25,12 +31,12 @@ const trackerScreens: Record<'home' | 'start' | 'live' | 'workouts' | 'boulderin
     src: '/images/tracker/workouts',
     title: 'Workouts',
     caption: 'Each workout gets a cover showing the muscles it trains. Starters come ready-made, and your own go in any order.',
-    alt: 'The workouts screen: Push day, Pull day and Leg day as cards with green muscle covers, each with a start button.',
+    alt: 'The workouts screen: Push day, Pull day and Leg day as cards with red muscle covers, each with a start button.',
   },
   bouldering: {
     src: '/images/tracker/bouldering',
     title: 'Bouldering',
-    caption: 'Pick a grade, count the attempts and tap Flash or Sent. Every problem lands in the list with its hold colour. This one uses the coral accent.',
+    caption: 'Pick a grade, count the attempts and tap Flash or Sent. Every problem lands in the list with its hold colour. This one uses the blue accent.',
     alt: 'A bouldering session on a phone: 6 sends, hardest V4, and the problems logged so far.',
   },
   import: {
@@ -43,7 +49,7 @@ const trackerScreens: Record<'home' | 'start' | 'live' | 'workouts' | 'boulderin
     src: '/images/tracker/history',
     title: 'History',
     caption: 'Every session, newest first, with who can see it. Runs and hikes show their route, and a PR badge marks the ones that set a record.',
-    alt: 'The history screen: gym, bouldering and run sessions by month, with PR badges on the ones that set records.',
+    alt: 'The history screen: gym, bouldering, run and hike sessions by month, with PR badges on the ones that set records.',
   },
   community: {
     src: '/images/tracker/community',
@@ -54,15 +60,15 @@ const trackerScreens: Record<'home' | 'start' | 'live' | 'workouts' | 'boulderin
   saved: {
     src: '/images/tracker/saved',
     title: 'Saved',
-    caption: 'New records get a moment of their own, and the session can go straight to an Instagram Story.',
+    caption: 'New records get a moment of their own. Then see what grew on your island, or share the session to an Instagram Story.',
     alt: 'The saved screen: two new personal records, a squat of 82.5 kg for 5 and a Romanian deadlift of 67.5 kg for 8.',
   },
   desktop: {
     src: '/images/tracker/home-desktop',
     device: 'desktop',
     title: 'On a computer',
-    caption: 'On a big screen, Home floats its tiles around a little 3D gym, which turns to night in dark mode.',
-    alt: 'The tracker home on a computer: tiles for Up next, This week, Streak, Recent sessions and Body weight around a 3D model of a small gym.',
+    caption: 'On a big screen you see the whole island, with your numbers on wooden signs around it. In dark mode, night falls and the lanterns light up.',
+    alt: 'The tracker home on a computer: a floating island with a gym, mountains, a pool, a running track and Pip\'s home, and wooden signs for Up next, This week, Streak, Recent sessions and Body weight.',
   },
 }
 
@@ -172,7 +178,7 @@ export const projects: Project[] = [
     gallery: {
       title: 'A look inside',
       intro: 'The tracker is for members, so here it is with a demo account. Swipe or use the arrows.',
-      screens: [trackerScreens.home, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.import, trackerScreens.history, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
+      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.import, trackerScreens.history, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
     },
     summary: 'A tracker for the gym, bouldering, runs and hikes that members log on their phones, choosing who sees each session.',
     overview:
