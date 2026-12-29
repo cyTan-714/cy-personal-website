@@ -1543,7 +1543,6 @@
       "tapToChangeProblem": "点击修改或删除。",
       "alien": "Alien",
       "dots_other": "{{count}} 点",
-      "titleAt": "{{place}}的{{title}}",
       "sendCount_other": "{{count}} 条完攀",
       "hardestIs": "最难 {{grade}}",
       "firstGrade": "第一次 {{grade}}",
@@ -1945,7 +1944,6 @@
     },
     "editSession": {
       "title": "编辑训练",
-      "eyebrow": "修改已保存的训练",
       "back": "回到训练",
       "name": "标题",
       "badTitle": "给训练取一个最多 60 个字的标题。",
@@ -2077,7 +2075,6 @@
       "time": "时间",
       "pace": "配速",
       "pacePerKm": "配速（/km）",
-      "notGiven": "没有填写",
       "paceLine": "配速是每公里 {{pace}}。没有路线就没有地图，只有总数。",
       "noRouteNote": "没有路线就没有地图，只有总数。",
       "fromRouteNote": "距离和爬升来自路线，所以不能修改。",

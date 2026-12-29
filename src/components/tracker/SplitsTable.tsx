@@ -27,7 +27,7 @@ export default function SplitsTable({ splits, type, hasHeights }: Props) {
         <caption className="sr-only">{t('tracker.foot.route.splitsCaption')}</caption>
         <thead>
           <tr>
-            <th scope="col" className={`${head} w-14 text-left`}>
+            <th scope="col" className={`${head} w-14 text-left lg:min-w-11`}>
               {t('tracker.foot.route.km')}
             </th>
             {hasTimes && (
@@ -53,12 +53,12 @@ export default function SplitsTable({ splits, type, hasHeights }: Props) {
                   {label}
                 </th>
                 {hasTimes && (
-                  <td className="py-2.5 pr-3">
+                  <td className="py-2.5 pr-3 lg:w-full">
                     {pace === null ? (
                       '–'
                     ) : (
                       <span className="flex items-center gap-2.5">
-                        <span aria-hidden="true" className="h-2 w-24 shrink-0 sm:w-40">
+                        <span aria-hidden="true" className="h-2 w-24 shrink-0 sm:w-40 lg:w-auto lg:min-w-8 lg:flex-1">
                           <span className={`block h-full rounded-full opacity-80 ${bar}`} style={{ width: `${Math.round((quickest / pace) * 100)}%` }} />
                         </span>
                         <span className="text-slate-700 dark:text-slate-300">{formatPace(split.distanceM, split.seconds ?? 0)}</span>
@@ -67,7 +67,7 @@ export default function SplitsTable({ splits, type, hasHeights }: Props) {
                   </td>
                 )}
                 {hasHeights && (
-                  <td className="py-2.5 text-right text-slate-600 dark:text-slate-400">
+                  <td className="py-2.5 text-right whitespace-nowrap text-slate-600 dark:text-slate-400">
                     {split.climbM > 0 ? t('tracker.foot.route.climbUp', { climb: formatMetres(split.climbM) }) : formatMetres(0)}
                   </td>
                 )}

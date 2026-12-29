@@ -1,12 +1,10 @@
-import { useId, useRef, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { OwnSession } from '../../hooks/useOwnSession'
-import { useInView } from '../../hooks/useInView'
-import { useIsDark } from '../../hooks/useIsDark'
+import { useScreen } from '../../hooks/useScreen'
 import { activityLine } from '../../lib/activityStats'
 import { exerciseName } from '../../lib/builtInNames'
-import { pictureUrl } from '../../lib/island/map'
 import { stopPicture } from '../../lib/island/stops'
 import { sessionStats } from '../../lib/sessionStats'
 import {
@@ -27,56 +25,35 @@ import {
   sportRecordValue,
   type SessionDetail,
 } from '../../lib/tracker'
-import GardenPip from '../island/GardenPip'
 import MemberAvatar from '../publicTracker/MemberAvatar'
-import ScenePip from '../scene/ScenePip'
 import GameList from '../tracker/activity/GameList'
 import ElevationProfile from '../tracker/ElevationProfile'
 import ProblemList from '../tracker/ProblemList'
 import RouteMapCard from '../tracker/RouteMapCard'
-import ShareIcon from '../tracker/ShareIcon'
 import SplitsTable from '../tracker/SplitsTable'
 import VisibilityChoice from '../tracker/VisibilityChoice'
+import Board from './Board'
+import StopScene from './StopScene'
+import StopWait from './StopWait'
 
-// Your saved session on phones and tablets (Part 157): one stop of History's trail, close up. A round sign shows the place on
+// Your saved session (Part 157, and 158 for computers): one stop of History's trail, close up. A round sign shows the place on
 // the island you trained at, Pip waits by the finish flag, and everything about the session is on wooden boards down the
-// hill. Tablets have the boards in two columns.
+// hill. Tablets have the boards in two columns, computers in three.
 export default function SessionStop({ own }: { own: OwnSession }) {
   const { t } = useTranslation()
-  const night = useIsDark()
-  const pipRef = useRef<HTMLDivElement>(null)
-  const { visible } = useInView(pipRef)
   const { session, missing, loadError, history } = own
   const problem = missing ? t('tracker.session.notFound') : loadError
   const length = session?.endedAt ? formatMinutes(minutesBetween(session.startedAt, session.endedAt)) : t('tracker.log.noLength')
 
   return (
-    <div className="stop">
-      <meta name="robots" content="noindex" />
-      <div aria-hidden="true" className="stop-hill" />
-      <Link to={history} className="scene-back stop-corner">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M19 12H5M12 19l-7-7 7-7" />
-        </svg>
-        <span>{t('tracker.session.back')}</span>
-      </Link>
-      {session && (
-        <Link to={`/dashboard/sessions/${session.id}/share`} className="scene-add stop-corner">
-          <ShareIcon />
-          <span>{t('tracker.share.button')}</span>
-        </Link>
-      )}
-      {session && (
-        <div className="stop-place">
-          <img src={pictureUrl(stopPicture(session), night)} alt="" draggable={false} />
-        </div>
-      )}
-      <div ref={pipRef} className="stop-pip">
-        {session?.type === 'gym' ? <ScenePip move="lift" className="size-full" /> : <GardenPip visible={visible} className="relative size-full" />}
-      </div>
-
-      <header className="wood-board stop-sign">
-        {session ? (
+    <StopScene
+      back={history}
+      backText={t('tracker.session.back')}
+      share={session ? `/dashboard/sessions/${session.id}/share` : undefined}
+      picture={session ? stopPicture(session) : undefined}
+      move={session?.type === 'gym' ? 'lift' : undefined}
+      sign={
+        session ? (
           <>
             <p>{kindName(session)}</p>
             <h1>{sessionTitle(session)}</h1>
@@ -85,44 +62,77 @@ export default function SessionStop({ own }: { own: OwnSession }) {
           </>
         ) : (
           <h1>{t('tracker.session.title')}</h1>
-        )}
-      </header>
-
-      {session ? (
-        <div className="stop-boards">
-          <Done own={own} session={session} />
-          <Rest own={own} session={session} />
-        </div>
-      ) : problem ? (
-        <p role="alert" className="scene-note scene-problem mt-4 max-w-[calc(100%-2rem)]">
-          {problem}
-        </p>
-      ) : (
-        <div aria-live="polite" className="scene-note mt-4 max-w-[calc(100%-2rem)]">
-          <p>{t('tracker.session.loading')}</p>
-          <p className="mt-1 text-[13px]">{t('auth.wakeNote')}</p>
-        </div>
-      )}
-    </div>
+        )
+      }
+    >
+      {session ? <Boards own={own} session={session} /> : <StopWait problem={problem} />}
+    </StopScene>
   )
 }
 
 type Part = { own: OwnSession; session: SessionDetail }
 
-// The first column: the map, the numbers with their records, and the exercises, problems or games
-function Done({ own, session }: Part) {
+// The boards in their columns: two on tablets, one under the other on phones. Computers have up to three, so most of a
+// session fits on one screen.
+function Boards({ own, session }: Part) {
+  const desk = useScreen() === 'desk'
+  const part = { own, session }
+  if (!desk || session.type === 'trained') {
+    return (
+      <div className="stop-boards">
+        <div className="stop-column">
+          <RouteMap {...part} />
+          <Numbers {...part} />
+          <Elevation {...part} />
+          <Work session={session} />
+        </div>
+        <div className="stop-column">
+          <Splits {...part} />
+          <Note session={session} />
+          <Shared {...part} />
+          <Comments {...part} />
+          <Change {...part} />
+        </div>
+      </div>
+    )
+  }
+  const mapped = isOnFoot(session.type) && session.hasRoute
+  return (
+    <div className="stop-boards" data-three={mapped || hasWork(session) || undefined}>
+      <div className="stop-column">
+        {mapped ? <RouteMap {...part} /> : <Numbers {...part} />}
+        <Note session={session} />
+        <Change {...part} />
+      </div>
+      {mapped ? (
+        <div className="stop-column">
+          <Numbers {...part} />
+          <Elevation {...part} />
+          <Splits {...part} />
+        </div>
+      ) : (
+        hasWork(session) && (
+          <div className="stop-column">
+            <Work session={session} />
+          </div>
+        )
+      )}
+      <div className="stop-column">
+        <Shared {...part} />
+        <Comments {...part} />
+      </div>
+    </div>
+  )
+}
+
+// Where a run or hike went
+function RouteMap({ own, session }: Part) {
   const { t } = useTranslation()
-  const { route, retryRoute, recordGain } = own
+  const { route, retryRoute } = own
   const onFoot = isOnFoot(session.type)
   const kind = session.type === 'hike' ? 'hike' : 'run'
-  const system = session.gradeSystem ?? 'bumpDots'
-  const stats = sessionStats(t, session)
-  const line = session.type === 'activity' ? activityLine(t, session) : ''
-  const games = session.details?.games ?? []
-  const sports = sportRecords(session)
-
   return (
-    <div className="stop-column">
+    <>
       {onFoot && route.status === 'ready' && (
         <div className="stop-map cream">
           <RouteMapCard sessionId={session.id} points={route.route.points} type={kind} />
@@ -143,7 +153,20 @@ function Done({ own, session }: Part) {
           </div>
         </Board>
       )}
+    </>
+  )
+}
 
+// The numbers with their records
+function Numbers({ own, session }: Part) {
+  const { t } = useTranslation()
+  const { recordGain } = own
+  const system = session.gradeSystem ?? 'bumpDots'
+  const stats = sessionStats(t, session)
+  const line = session.type === 'activity' ? activityLine(t, session) : ''
+  const sports = sportRecords(session)
+  return (
+    <>
       {/* "I trained today" has no numbers */}
       {stats.length > 0 && (
         <Board>
@@ -185,12 +208,34 @@ function Done({ own, session }: Part) {
           )}
         </Board>
       )}
+    </>
+  )
+}
+
+function Elevation({ own, session }: Part) {
+  const { route } = own
+  const onFoot = isOnFoot(session.type)
+  const kind = session.type === 'hike' ? 'hike' : 'run'
+  return (
+    <>
       {onFoot && route.status === 'ready' && (
         <Board bare>
           <ElevationProfile points={route.route.points} type={kind} />
         </Board>
       )}
+    </>
+  )
+}
 
+const hasWork = (session: SessionDetail) => session.exercises.length > 0 || session.climbs.length > 0 || (session.details?.games?.length ?? 0) > 0
+
+// What you did: the exercises with their sets, the problems or the games
+function Work({ session }: { session: SessionDetail }) {
+  const { t } = useTranslation()
+  const system = session.gradeSystem ?? 'bumpDots'
+  const games = session.details?.games ?? []
+  return (
+    <>
       {session.exercises.length > 0 && (
         <Board title={t('tracker.session.exercises', { count: session.exercises.length })}>
           <ol>
@@ -228,20 +273,14 @@ function Done({ own, session }: Part) {
           <GameList games={games} />
         </Board>
       )}
-    </div>
+    </>
   )
 }
 
-// The second column: a run's splits, your note, who can see it, its kudos and comments, and changing or deleting it
-function Rest({ own, session }: Part) {
-  const { t } = useTranslation()
-  const { route, visibilityStatus, visibilityError } = own
-  const givers = session.kudos ?? []
-  const seesId = useId()
-  const noteId = useId()
-
+function Splits({ own, session }: Part) {
+  const { route } = own
   return (
-    <div className="stop-column">
+    <>
       {isOnFoot(session.type) && route.status === 'ready' && (
         <Board bare>
           <SplitsTable
@@ -251,13 +290,33 @@ function Rest({ own, session }: Part) {
           />
         </Board>
       )}
+    </>
+  )
+}
+
+function Note({ session }: { session: SessionDetail }) {
+  const { t } = useTranslation()
+  const noteId = useId()
+  return (
+    <>
       {session.note && (
         <section aria-labelledby={noteId} className="stop-paper">
           <h2 id={noteId}>{t('tracker.log.sessionNote')}</h2>
           <p>{session.note}</p>
         </section>
       )}
+    </>
+  )
+}
 
+// Who can see it, and its kudos
+function Shared({ own, session }: Part) {
+  const { t } = useTranslation()
+  const { visibilityStatus, visibilityError } = own
+  const givers = session.kudos ?? []
+  const seesId = useId()
+  return (
+    <>
       <Board
         title={t('tracker.log.whoSees')}
         titleId={seesId}
@@ -309,10 +368,7 @@ function Rest({ own, session }: Part) {
           </ul>
         )}
       </Board>
-
-      <Comments own={own} session={session} />
-      <Change own={own} session={session} />
-    </div>
+    </>
   )
 }
 
@@ -434,30 +490,6 @@ function Change({ own, session }: Part) {
         </div>
       )}
     </div>
-  )
-}
-
-type BoardProps = {
-  title?: string
-  titleId?: string
-  side?: ReactNode // small words across from the title
-  bare?: boolean // what's on it brings its own heading and box, which the board replaces
-  children: ReactNode
-}
-
-function Board({ title, titleId, side, bare = false, children }: BoardProps) {
-  const ownId = useId()
-  const id = titleId ?? ownId
-  const look = `wood-board stop-board cream ${bare ? 'stop-bare' : ''}`
-  if (!title) return <div className={look}>{children}</div>
-  return (
-    <section aria-labelledby={id} className={look}>
-      <div className="mb-2.5 flex items-baseline justify-between gap-3">
-        <h2 id={id}>{title}</h2>
-        {side && <span className="shrink-0 font-sans text-[13px] font-medium text-slate-500">{side}</span>}
-      </div>
-      {children}
-    </section>
   )
 }
 

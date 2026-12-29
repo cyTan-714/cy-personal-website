@@ -39,11 +39,10 @@ const numberInput =
 // The "Last time" column needs room: from 380px wide (most phones) it shows, below that it hides
 const lastTimeColumn = 'hidden w-14 shrink-0 min-[380px]:block'
 
-// Column widths, shared by the column names and the fields so they line up. On a phone the kg
-// field takes the room that's left (weights need more digits than reps); from 640px wide
-// both are the same fixed width, so the kg field doesn't stretch across a wide card.
-const kgColumn = 'flex-1 sm:w-36 sm:flex-none'
-const repsColumn = 'w-14 shrink-0 sm:w-36'
+// Column widths, shared by the column names and the fields so they line up. On a phone the kg field takes
+// the room that's left (weights need more digits than reps); from 640px wide they share it equally.
+const kgColumn = 'flex-1'
+const repsColumn = 'w-14 shrink-0 sm:w-auto sm:flex-1'
 
 // One exercise in a session added afterwards, or in a saved one you're changing. Open, it shows its
 // sets to fill in; closed, a one-line summary. (A live session logs one set at a time instead: see
