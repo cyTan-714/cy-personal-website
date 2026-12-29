@@ -53,7 +53,7 @@ export default function ActivityForm({ activity, onChange, disabled = false }: P
           {t('tracker.log.when')}
         </h2>
         <PastDayPicker look="pills" value={activity.date} onChange={(date) => changeTime({ date })} />
-        <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 board-two">
           <div className="min-w-0 max-sm:col-span-2">
             <label htmlFor={`${id}-time`} className={smallLabel}>
               {t('tracker.log.started')}

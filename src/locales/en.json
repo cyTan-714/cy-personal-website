@@ -1552,7 +1552,6 @@
       "alien": "Alien",
       "dots_one": "{{count}} dot",
       "dots_other": "{{count}} dots",
-      "titleAt": "{{title}} at {{place}}",
       "sendCount_one": "{{count}} send",
       "sendCount_other": "{{count}} sends",
       "hardestIs": "hardest {{grade}}",
@@ -1979,7 +1978,6 @@
     },
     "editSession": {
       "title": "Edit session",
-      "eyebrow": "Changing a saved session",
       "back": "Back to the session",
       "name": "Title",
       "badTitle": "Give the session a title of up to 60 characters.",
@@ -2111,7 +2109,6 @@
       "time": "Time",
       "pace": "Pace",
       "pacePerKm": "Pace (/km)",
-      "notGiven": "Not given",
       "paceLine": "That's {{pace}} per km. No route, so no map: just the totals.",
       "noRouteNote": "No route, so no map: just the totals.",
       "fromRouteNote": "The distance and climb come from the route, so they stay as they are.",

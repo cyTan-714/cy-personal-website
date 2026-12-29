@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
-import BackLink from '../components/BackLink'
-import { accentButton, secondaryButton } from '../components/buttonStyles'
-import { fieldLabel, formError, textInput } from '../components/formStyles'
-import { plainTile } from '../components/layoutStyles'
+import Board from '../components/session/Board'
+import StopScene from '../components/session/StopScene'
+import StopWait from '../components/session/StopWait'
 import ExerciseCard from '../components/tracker/ExerciseCard'
 import ExercisePicker from '../components/tracker/ExercisePicker'
 import ActivityForm from '../components/tracker/activity/ActivityForm'
@@ -16,7 +15,9 @@ import ProblemDialog from '../components/tracker/ProblemDialog'
 import ProblemList from '../components/tracker/ProblemList'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useScreen } from '../hooks/useScreen'
 import { ApiError } from '../lib/api'
+import { stopPicture } from '../lib/island/stops'
 import {
   MAX_EXERCISES,
   boulderTotals,
@@ -43,13 +44,10 @@ import {
   type PlaceListItem,
 } from '../lib/tracker'
 
-const statBox = 'rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900'
-const statLabel = 'text-xs font-medium text-slate-500 dark:text-slate-400'
-const statValue = 'font-display text-xl font-semibold text-slate-900 tabular-nums dark:text-white'
-
 // Changing a saved session: its title, when it was, its exercises and sets (or its place and
-// problems, or a run's or hike's distance, time and climb), the note and who can see it. It uses the same cards and dialogs as logging one,
-// and keeps the changes on this page until you save them. The server works the records out again.
+// problems, or a run's or hike's distance, time and climb), the note and who can see it. It's the session's own stop of the
+// trail (Part 159) with Pip checking a list, and uses the same cards and dialogs as logging one. The changes stay on this
+// page until you save them; the server works the records out again.
 export default function SessionEdit() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -69,6 +67,7 @@ export default function SessionEdit() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [now] = useState(() => Date.now())
+  const desk = useScreen() === 'desk'
 
   // The session, then what changing it needs: the exercise list for the gym, the grade lists for bouldering
   useEffect(() => {
@@ -94,34 +93,17 @@ export default function SessionEdit() {
     }
   }, [sessionId, validId])
 
-  const back = <BackLink to={`/dashboard/sessions/${sessionId}`}>{t('tracker.editSession.back')}</BackLink>
-
-  if (!validId || notFound) {
+  if (!validId || notFound || !session) {
+    const missing = !validId || notFound
     return (
-      <div className="space-y-6">
-        <meta name="robots" content="noindex" />
-        <BackLink to="/dashboard/sessions">{t('tracker.session.back')}</BackLink>
-        <p>{t('tracker.session.notFound')}</p>
-      </div>
-    )
-  }
-
-  if (!session) {
-    return (
-      <div className="space-y-6">
-        <meta name="robots" content="noindex" />
-        {back}
-        {loadError ? (
-          <p role="alert" className={formError}>
-            {loadError}
-          </p>
-        ) : (
-          <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
-            <p>{t('tracker.session.loading')}</p>
-            <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
-          </div>
-        )}
-      </div>
+      <StopScene
+        back={missing ? '/dashboard/sessions' : `/dashboard/sessions/${sessionId}`}
+        backText={missing ? t('tracker.session.back') : t('tracker.editSession.back')}
+        move="list"
+        sign={<h1>{t('tracker.editSession.title')}</h1>}
+      >
+        <StopWait problem={missing ? t('tracker.session.notFound') : loadError} />
+      </StopScene>
     )
   }
 
@@ -190,168 +172,197 @@ export default function SessionEdit() {
     }
   }
 
-  return (
-    <div className="space-y-6">
-      <meta name="robots" content="noindex" />
-      {back}
+  const form = session.foot !== null || session.activity !== null // one form with the day and time in it
 
-      <header className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">{t('tracker.editSession.eyebrow')}</p>
-        <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-tight text-slate-900 md:text-4xl dark:text-white">
-          {title || t('tracker.editSession.title')}
-        </h1>
-      </header>
+  const when = !form && (
+    <Board bare>
+      <PastWhen
+        past={session.past}
+        startedAt={session.startedAt}
+        endedAt={session.endedAt}
+        editing={editingTimes}
+        onEditingChange={setEditingTimes}
+        hasContent
+        busyText=""
+        onSave={(times, startedAt, endedAt) => update({ ...session, past: times, startedAt, endedAt })}
+      />
+    </Board>
+  )
 
-      <div className="max-w-2xl">
-        <label htmlFor="session-title" className={fieldLabel}>
-          {t('tracker.editSession.name')}
-        </label>
-        <input
-          id="session-title"
-          type="text"
-          maxLength={60}
-          autoComplete="off"
-          value={session.title}
-          onChange={(event) => update({ ...session, title: event.target.value })}
-          className={textInput}
-        />
+  const place = bouldering && (
+    <Board>
+      <PlaceButton place={session.place} system={system} onClick={() => setChangingPlace(true)} />
+      <dl className="mt-2.5 grid grid-cols-3 gap-2">
+        <div className="stop-number">
+          <dt>{t('tracker.bouldering.sends')}</dt>
+          <dd>{totals.sends}</dd>
+        </div>
+        <div className="stop-number">
+          <dt>{t('tracker.bouldering.hardest')}</dt>
+          <dd>{totals.hardest ? gradeLabel(t, system, totals.hardest) : '–'}</dd>
+        </div>
+        <div className="stop-number">
+          <dt>{t('tracker.bouldering.flashes')}</dt>
+          <dd>{totals.flashes}</dd>
+        </div>
+      </dl>
+    </Board>
+  )
+
+  // What you did, the biggest board
+  const work = session.foot ? (
+    <Board>
+      <FootFields foot={session.foot} onChange={(foot) => update(withFoot(session, foot, Date.now()))} />
+    </Board>
+  ) : session.activity ? (
+    <Board>
+      <ActivityForm activity={session.activity} onChange={(activity) => update(withActivity(session, activity, Date.now()))} />
+    </Board>
+  ) : bouldering ? (
+    <Board title={t('tracker.bouldering.problemsNewestFirst', { count: totals.problems })}>
+      <button type="button" onClick={() => setLogging('new')} className="clay-button mb-3 w-full">
+        {t('tracker.bouldering.logProblem')}
+      </button>
+      {newestFirst.length === 0 ? (
+        <p className="font-sans text-sm text-slate-600">{t('tracker.bouldering.noProblems')}</p>
+      ) : (
+        <ProblemList climbs={newestFirst} system={system} onOpen={setLogging} />
+      )}
+    </Board>
+  ) : (
+    <Board title={t('tracker.session.exercises', { count: session.exercises.length })}>
+      <div className="space-y-2">
+        {session.exercises.length === 0 && <p className="font-sans text-sm text-slate-600">{t('tracker.log.noExercises')}</p>}
+        {session.exercises.map((exercise, index) => (
+          <ExerciseCard
+            key={exercise.exerciseId}
+            exercise={exercise}
+            number={index + 1}
+            total={session.exercises.length}
+            mode="past"
+            open={index === session.openIndex}
+            onOpen={() => update({ ...session, openIndex: index })}
+            onChange={(changed) => changeExercise(session, index, changed)}
+            onRemove={() => removeExercise(session, index)}
+            onNext={index < session.exercises.length - 1 ? () => update({ ...session, openIndex: index + 1 }) : undefined}
+          />
+        ))}
+        {session.exercises.length < MAX_EXERCISES && (
+          <button type="button" onClick={() => setPicking(true)} className="clay-button w-full">
+            {t('tracker.log.addExercise')}
+          </button>
+        )}
       </div>
+    </Board>
+  )
 
-      {session.foot && (
-        <div className={`${plainTile} max-w-2xl p-3.5`}>
-          <FootFields foot={session.foot} onChange={(foot) => update(withFoot(session, foot, Date.now()))} />
+  const note = (
+    <div className="stop-paper stop-lines cream">
+      <label htmlFor="session-note">
+        {t('tracker.log.sessionNote')} <small>{t('tracker.log.optional')}</small>
+      </label>
+      <textarea
+        id="session-note"
+        rows={4}
+        maxLength={1000}
+        value={session.note}
+        onChange={(event) => update({ ...session, note: event.target.value })}
+        placeholder={t('tracker.log.sessionNotePlaceholder')}
+      />
+    </div>
+  )
+
+  const end = (
+    <>
+      <Board title={t('tracker.log.whoSees')} titleId="who-sees">
+        <div className="-mt-3">
+          <VisibilityChoice labelledBy="who-sees" value={session.visibility} type={session.type} onChange={(visibility) => update({ ...session, visibility })} />
         </div>
+      </Board>
+      {issues.length > 0 && (
+        <Board title={t('tracker.log.problems.title')}>
+          <ul className="list-disc space-y-1 pl-5 font-sans text-sm">
+            {issues.map((issue) => (
+              <li key={issue}>{issue}</li>
+            ))}
+          </ul>
+        </Board>
       )}
-
-      {session.activity && (
-        <div className="max-w-2xl">
-          <ActivityForm activity={session.activity} onChange={(activity) => update(withActivity(session, activity, Date.now()))} />
-        </div>
-      )}
-
-      {!session.foot && !session.activity && (
-        <PastWhen
-          past={session.past}
-          startedAt={session.startedAt}
-          endedAt={session.endedAt}
-          editing={editingTimes}
-          onEditingChange={setEditingTimes}
-          hasContent
-          busyText=""
-          onSave={(times, startedAt, endedAt) => update({ ...session, past: times, startedAt, endedAt })}
-        />
-      )}
-
-      {!editingTimes && (
-        <>
-          {session.foot || session.activity ? null : bouldering ? (
-            <>
-              <PlaceButton place={session.place} system={system} onClick={() => setChangingPlace(true)} />
-              <dl className="grid max-w-2xl grid-cols-3 gap-2">
-                <div className={statBox}>
-                  <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
-                  <dd className={statValue}>{totals.sends}</dd>
-                </div>
-                <div className={statBox}>
-                  <dt className={statLabel}>{t('tracker.bouldering.hardest')}</dt>
-                  <dd className={statValue}>{totals.hardest ? gradeLabel(t, system, totals.hardest) : '–'}</dd>
-                </div>
-                <div className={statBox}>
-                  <dt className={statLabel}>{t('tracker.bouldering.flashes')}</dt>
-                  <dd className={statValue}>{totals.flashes}</dd>
-                </div>
-              </dl>
-              <button type="button" onClick={() => setLogging('new')} className={`${secondaryButton} w-full max-w-2xl justify-center border-dashed`}>
-                {t('tracker.bouldering.logProblem')}
-              </button>
-              <section aria-labelledby="problems-title" className="max-w-2xl">
-                <h2 id="problems-title" className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
-                  {t('tracker.bouldering.problemsNewestFirst', { count: totals.problems })}
-                </h2>
-                {newestFirst.length === 0 ? (
-                  <p className="mt-2 text-slate-500 dark:text-slate-400">{t('tracker.bouldering.noProblems')}</p>
-                ) : (
-                  <ProblemList climbs={newestFirst} system={system} onOpen={setLogging} />
-                )}
-              </section>
-            </>
-          ) : (
-            <div className="max-w-2xl space-y-3">
-              {session.exercises.length === 0 && <p className="text-slate-500 dark:text-slate-400">{t('tracker.log.noExercises')}</p>}
-              {session.exercises.map((exercise, index) => (
-                <ExerciseCard
-                  key={exercise.exerciseId}
-                  exercise={exercise}
-                  number={index + 1}
-                  total={session.exercises.length}
-                  mode="past"
-                  open={index === session.openIndex}
-                  onOpen={() => update({ ...session, openIndex: index })}
-                  onChange={(changed) => changeExercise(session, index, changed)}
-                  onRemove={() => removeExercise(session, index)}
-                  onNext={index < session.exercises.length - 1 ? () => update({ ...session, openIndex: index + 1 }) : undefined}
-                />
-              ))}
-              {session.exercises.length < MAX_EXERCISES && (
-                <button type="button" onClick={() => setPicking(true)} className={`${secondaryButton} w-full justify-center border-dashed`}>
-                  {t('tracker.log.addExercise')}
-                </button>
-              )}
-            </div>
-          )}
-
-          <div className="max-w-2xl">
-            <label htmlFor="session-note" className={fieldLabel}>
-              {t('tracker.log.sessionNote')}{' '}
-              <span className="font-normal text-slate-500 dark:text-slate-400">{t('tracker.log.optional')}</span>
-            </label>
-            <textarea
-              id="session-note"
-              rows={3}
-              maxLength={1000}
-              value={session.note}
-              onChange={(event) => update({ ...session, note: event.target.value })}
-              placeholder={t('tracker.log.sessionNotePlaceholder')}
-              className={textInput}
-            />
-          </div>
-
-          <section aria-labelledby="who-sees" className="max-w-2xl">
-            <h2 id="who-sees" className="font-sans text-base font-semibold text-slate-900 dark:text-white">
-              {t('tracker.log.whoSees')}
-            </h2>
-            <VisibilityChoice labelledBy="who-sees" value={session.visibility} type={session.type} onChange={(visibility) => update({ ...session, visibility })} />
-          </section>
-
-          {issues.length > 0 && (
-            <div className="max-w-2xl rounded-xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">
-              <p className="font-semibold">{t('tracker.log.problems.title')}</p>
-              <ul className="mt-1 list-disc space-y-1 pl-5">
-                {issues.map((issue) => (
-                  <li key={issue}>{issue}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {error && (
-            <p role="alert" className={`max-w-2xl ${formError}`}>
-              {error}
-            </p>
-          )}
-
-          <div className="flex max-w-2xl flex-wrap items-center gap-3 border-t border-slate-200 pt-6 dark:border-slate-800">
-            <button type="button" disabled={issues.length > 0 || saving} onClick={() => save(session)} className={accentButton}>
-              {saving ? t('tracker.editSession.saving') : t('tracker.editSession.save')}
-            </button>
-            <Link to={`/dashboard/sessions/${sessionId}`} className={secondaryButton}>
-              {t('tracker.editSession.cancel')}
-            </Link>
-          </div>
-          <p className="-mt-3 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
-            {saving ? t('auth.wakeNote') : t('tracker.editSession.recordsNote')}
+      <div>
+        {error && (
+          <p role="alert" className="scene-note scene-problem mb-3">
+            {error}
           </p>
-        </>
-      )}
+        )}
+        <div className="flex gap-3">
+          <button type="button" disabled={issues.length > 0 || saving} onClick={() => save(session)} className="clay-button clay-orange min-h-12! flex-1 disabled:cursor-not-allowed! disabled:opacity-100! disabled:saturate-50">
+            {saving ? t('tracker.editSession.saving') : t('tracker.editSession.save')}
+          </button>
+          <Link to={`/dashboard/sessions/${sessionId}`} className="clay-button min-h-12! flex-1">
+            {t('tracker.editSession.cancel')}
+          </Link>
+        </div>
+        <p className="scene-note mt-3 text-[13px]!">{saving ? t('auth.wakeNote') : t('tracker.editSession.recordsNote')}</p>
+      </div>
+    </>
+  )
+
+  return (
+    <>
+      <StopScene
+        back={`/dashboard/sessions/${sessionId}`}
+        backText={t('tracker.editSession.back')}
+        picture={stopPicture({ type: session.type, sport: session.activity?.sport ?? null, trainedAs: null })}
+        move="list"
+        sign={
+          <>
+            <h1 className="stop-small">{t('tracker.editSession.title')}</h1>
+            <label htmlFor="session-title" className="sr-only">
+              {t('tracker.editSession.name')}
+            </label>
+            <input
+              id="session-title"
+              type="text"
+              maxLength={60}
+              autoComplete="off"
+              value={session.title}
+              onChange={(event) => update({ ...session, title: event.target.value })}
+              className="stop-title"
+            />
+          </>
+        }
+      >
+        {editingTimes ? (
+          // Only the day and time meanwhile, so nothing is saved with half a change
+          <div className="stop-boards" data-one="">
+            {when}
+          </div>
+        ) : desk ? (
+          // The board you change the most in is the widest: first for a form, or between the small ones
+          <div className="stop-boards" data-three={form ? 'first' : 'middle'}>
+            {form && <div className="stop-column">{work}</div>}
+            <div className="stop-column">
+              {when}
+              {place}
+              {note}
+            </div>
+            {!form && <div className="stop-column">{work}</div>}
+            <div className="stop-column">{end}</div>
+          </div>
+        ) : (
+          <div className="stop-boards">
+            <div className="stop-column">
+              {when}
+              {place}
+              {work}
+            </div>
+            <div className="stop-column">
+              {note}
+              {end}
+            </div>
+          </div>
+        )}
+      </StopScene>
 
       {picking && (
         <ExercisePicker
@@ -382,6 +393,6 @@ export default function SessionEdit() {
           onClose={() => setChangingPlace(false)}
         />
       )}
-    </div>
+    </>
   )
 }
