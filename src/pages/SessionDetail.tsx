@@ -1,10 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import BackLink from '../components/BackLink'
 import { accentButton, rowIconButton, secondaryButton } from '../components/buttonStyles'
 import { fieldLabel, formError, textInput } from '../components/formStyles'
 import { plainTile } from '../components/layoutStyles'
+import SessionStop from '../components/session/SessionStop'
 import ElevationProfile from '../components/tracker/ElevationProfile'
 import GameList from '../components/tracker/activity/GameList'
 import ProblemList from '../components/tracker/ProblemList'
@@ -13,17 +13,12 @@ import SessionKudos from '../components/tracker/SessionKudos'
 import ShareIcon from '../components/tracker/ShareIcon'
 import SplitsTable from '../components/tracker/SplitsTable'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
-import { usePageMeta } from '../hooks/usePageMeta'
-import { useSessionRoute } from '../hooks/useSessionRoute'
-import { useStartSession } from '../hooks/useStartSession'
+import { useOwnSession } from '../hooks/useOwnSession'
+import { useScreen } from '../hooks/useScreen'
 import { activityLine, activityStats } from '../lib/activityStats'
 import { exerciseName } from '../lib/builtInNames'
-import { ApiError } from '../lib/api'
 import {
-  addComment,
   dayLabel,
-  deleteComment,
-  deleteSession,
   formatClock,
   formatKg,
   formatKm,
@@ -32,7 +27,6 @@ import {
   formatPace,
   formatTime,
   formatVolume,
-  getSession,
   gradeLabel,
   isOnFoot,
   kindName,
@@ -42,12 +36,8 @@ import {
   sportRecords,
   placeName,
   secondsBetween,
-  setSessionVisibility,
   localDay,
   sessionTitle,
-  type SessionDetail as Session,
-  type SessionRecord,
-  type Visibility,
 } from '../lib/tracker'
 
 const eyebrow = 'text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400'
@@ -62,119 +52,22 @@ const dangerLink = 'inline-flex min-h-11 items-center px-2 text-sm font-medium t
 
 // One saved session: its totals, records, sets or problems (a run or hike has its distance, time,
 // pace and climb) and note, who can see it, who gave it kudos, and your comments. From here you can edit it or delete it.
+// This is the look on computers; phones and tablets get SessionStop.
 export default function SessionDetail() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const { id } = useParams()
-  const sessionId = Number(id)
-  // Opened from History: back to the same search, kind and month there
-  const history = `/dashboard/sessions${(useLocation().state as { history?: string } | null)?.history ?? ''}`
-  const validId = Number.isInteger(sessionId) && sessionId > 0
-  const [session, setSession] = useState<Session | null>(null)
-  const [notFound, setNotFound] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [visibilityStatus, setVisibilityStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
-  const [visibilityError, setVisibilityError] = useState<string | null>(null)
-  const [comment, setComment] = useState('')
-  const [commenting, setCommenting] = useState(false)
-  const [commentError, setCommentError] = useState<string | null>(null)
-  const [confirmComment, setConfirmComment] = useState<number | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState(false)
-  const [deleting, setDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const { startActivity, startingActivity } = useStartSession() // Add details on an "I trained today"
-  usePageMeta({ title: session?.title ?? t('tracker.session.title') })
-  // A run's or hike's route (map, elevation and splits), once the session says it has one
-  const { state: route, retry: retryRoute } = useSessionRoute(sessionId, Boolean(session?.hasRoute) && isOnFoot(session?.type ?? 'gym'))
+  const own = useOwnSession(Number(id))
+  const wide = useScreen() === 'desk'
+  if (!wide) return <SessionStop own={own} />
 
-  useEffect(() => {
-    if (!validId) return
-    let cancelled = false
-    getSession(sessionId)
-      .then((loaded) => {
-        if (!cancelled) setSession(loaded)
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return
-        if (err instanceof ApiError && err.status === 404) setNotFound(true)
-        else setLoadError(err instanceof Error ? err.message : String(err))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [sessionId, validId])
-
-  // "+2.5 kg on your best", or "+1 rep at your best weight"
-  function recordGain(record: SessionRecord) {
-    const kg = Math.round((record.weightKg - record.previousWeightKg) * 100) / 100
-    return kg > 0
-      ? t('tracker.log.recordKg', { value: formatKg(kg) })
-      : t('tracker.log.recordReps', { count: record.reps - record.previousReps })
-  }
-
-  // The change shows straight away, and goes back if the server says no
-  async function changeVisibility(current: Session, next: Visibility) {
-    if (next === current.visibility) return
-    setSession({ ...current, visibility: next })
-    setVisibilityStatus('saving')
-    setVisibilityError(null)
-    try {
-      await setSessionVisibility(current.id, next)
-      setVisibilityStatus('saved')
-    } catch (err) {
-      setSession(current)
-      setVisibilityStatus('idle')
-      setVisibilityError(err instanceof Error ? err.message : String(err))
-    }
-  }
-
-  async function submitComment(event: FormEvent<HTMLFormElement>, current: Session) {
-    event.preventDefault()
-    const text = comment.trim()
-    if (text === '') return
-    setCommenting(true)
-    setCommentError(null)
-    try {
-      const added = await addComment(current.id, text)
-      setSession((latest) => latest && { ...latest, comments: [...latest.comments, added] })
-      setComment('')
-    } catch (err) {
-      setCommentError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setCommenting(false)
-    }
-  }
-
-  async function removeComment(current: Session, commentId: number) {
-    setCommentError(null)
-    try {
-      await deleteComment(current.id, commentId)
-      setSession((latest) => latest && { ...latest, comments: latest.comments.filter((item) => item.id !== commentId) })
-      setConfirmComment(null)
-    } catch (err) {
-      setCommentError(err instanceof Error ? err.message : String(err))
-    }
-  }
-
-  async function remove(current: Session) {
-    setDeleting(true)
-    setDeleteError(null)
-    try {
-      await deleteSession(current.id)
-      // The same search, but no longer with this session on the board
-      const [path, query] = history.split('?')
-      const params = new URLSearchParams(query)
-      params.delete('session')
-      navigate(`${path}?${params}`)
-    } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : String(err))
-      setDeleting(false)
-    }
-  }
+  const { session, missing, loadError, history, route, retryRoute, recordGain } = own
+  const { visibilityStatus, visibilityError, changeVisibility } = own
+  const { comment, setComment, commenting, commentError, submitComment, confirmComment, setConfirmComment, removeComment } = own
+  const { confirmDelete, setConfirmDelete, deleting, deleteError, remove, startActivity, startingActivity } = own
 
   const back = <BackLink to={history}>{t('tracker.session.back')}</BackLink>
 
-  if (!validId || notFound) {
+  if (missing) {
     return (
       <div className="space-y-6">
         <meta name="robots" content="noindex" />
@@ -486,7 +379,13 @@ export default function SessionDetail() {
             ))}
           </ul>
         )}
-        <form onSubmit={(event) => submitComment(event, session)} className="mt-4">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            void submitComment(session)
+          }}
+          className="mt-4"
+        >
           <label htmlFor="new-comment" className={fieldLabel}>
             {t('tracker.session.commentLabel')}
           </label>

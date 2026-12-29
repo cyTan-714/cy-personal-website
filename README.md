@@ -291,6 +291,7 @@ Version numbers are names, not the order we build in.
 - Part 154, site, done: the picture people see when the site is shared has the peach look, with me and Pip.
 - Part 155, API, done: the weekly coach's note in the other language. When a member switches language, the saved note is translated once and both are kept, so switching back is instant.
 - Part 156, site, done: Home asks for the coach's note in the site's language and follows a switch, and Privacy zones is another corner of Pip's workshop: your zones are drawers in the chest, and the map for a new one is on the board. In Settings, Profile and Sharing are drawers of their own, and every tab is the same size.
+- Part 157, site, done: on phones and tablets, a saved session's page is a stop on Pip's trail, close up: a round sign with the place on the island, Pip by the finish flag, and wooden boards for the numbers, sets, map, kudos and comments. Computers keep their page.
 - Next: not planned yet.
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
