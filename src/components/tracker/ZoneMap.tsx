@@ -13,7 +13,7 @@ type Props = {
   zones: readonly PrivacyZone[] // the zones you've saved
   spot: Spot | null // the middle of the zone you're adding
   radiusM: number
-  onPick: (spot: Spot) => void
+  onPick?: (spot: Spot) => void // left out when there's no room for another zone: the map is only for looking then
   onFail: () => void
 }
 
@@ -43,7 +43,7 @@ export default function ZoneMap({ route, others, zones, spot, radiusM, onPick, o
     cooperative: false, // one finger moves this map: it's for finding a place, not reading a route
     onStyle: (created, dark) => draw(created, lines(), type, dark, others !== null),
     onFail,
-    onClick: others ? undefined : (lat, lon) => onPick({ lat, lon }),
+    onClick: others ? undefined : (lat, lon) => onPick?.({ lat, lon }),
   })
 
   // A zone moved, resized, saved or removed, or "See what others see" switched: new lines in the same
@@ -60,17 +60,19 @@ export default function ZoneMap({ route, others, zones, spot, radiusM, onPick, o
 
   function pickMiddle() {
     const middle = map.current?.getCenter()
-    if (middle) onPick({ lat: middle.lat, lon: middle.lng })
+    if (middle) onPick?.({ lat: middle.lat, lon: middle.lng })
   }
 
   return (
     <>
-      <div ref={box} className={`h-full w-full ${others ? '' : '[&_canvas]:cursor-crosshair'}`} />
-      <MapBadge eye={others !== null}>
-        {others ? t('tracker.foot.route.othersBadge') : t(spot ? 'tracker.zones.tapToMove' : 'tracker.zones.tapToPlace')}
-      </MapBadge>
+      <div ref={box} className={`h-full w-full ${others || !onPick ? '' : '[&_canvas]:cursor-crosshair'}`} />
+      {(others || onPick) && (
+        <MapBadge eye={others !== null}>
+          {others ? t('tracker.foot.route.othersBadge') : t(spot ? 'tracker.zones.tapToMove' : 'tracker.zones.tapToPlace')}
+        </MapBadge>
+      )}
       <MapButtons map={map} />
-      {!others && (
+      {!others && onPick && (
         <button
           type="button"
           aria-label={t('tracker.zones.middleLabel')}

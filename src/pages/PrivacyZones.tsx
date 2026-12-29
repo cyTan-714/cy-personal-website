@@ -1,10 +1,8 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import BackLink from '../components/BackLink'
-import PageHeader from '../components/PageHeader'
-import { accentButton } from '../components/buttonStyles'
 import { fieldHint, fieldLabel, formError, textInput } from '../components/formStyles'
-import { plainTile } from '../components/layoutStyles'
+import Scene from '../components/scene/Scene'
+import ScenePip from '../components/scene/ScenePip'
 import SegmentPicker from '../components/tracker/SegmentPicker'
 import Switch from '../components/tracker/Switch'
 import type { Spot } from '../components/tracker/ZoneMap'
@@ -25,8 +23,6 @@ function MapDownloadFailed({ onFail }: { onFail: () => void }) {
 const SIZES = ['200', '500', '1000'] as const
 type Size = (typeof SIZES)[number]
 
-const h2 = 'font-display text-lg font-semibold text-slate-900 dark:text-white'
-
 // The first message the API gave for a field, or its general message
 function problemText(error: unknown) {
   if (error instanceof ApiError) {
@@ -37,7 +33,8 @@ function problemText(error: unknown) {
 }
 
 // Settings > Privacy zones: the places hidden from your routes when anyone else sees them, and whether
-// the first and last 200 m of every route are hidden too. Only you ever see this page's zones.
+// the first and last 200 m of every route are hidden too. Only you ever see this page's zones. It's another corner of
+// Pip's workshop (Part 156): your zones are drawers in the chest, and the map is on the board.
 export default function PrivacyZones() {
   const { t } = useTranslation()
   usePageMeta({ title: t('tracker.zones.title') })
@@ -162,209 +159,218 @@ export default function PrivacyZones() {
   const full = data !== null && data.zones.length >= MAX_ZONES
 
   return (
-    <div className="space-y-8">
-      <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard/settings">{t('tracker.settings.title')}</BackLink>
-      <PageHeader title={t('tracker.zones.title')} intro={t('tracker.zones.intro')} />
-
-      {!data && loadError && (
-        <p role="alert" className={formError}>
-          {loadError}
-        </p>
-      )}
-      {!data && !loadError && (
-        <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
-          <p>{t('tracker.zones.loading')}</p>
-          <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
-        </div>
-      )}
-
-      {data && (
-        <div className="max-w-2xl space-y-8">
-          <div>
-            <div className={`${plainTile} flex items-center gap-3 py-3 pr-2 pl-4`}>
-              <div className="min-w-0 flex-1">
-                <p id="ends-label" className="font-medium text-slate-900 dark:text-white">
-                  {t('tracker.zones.ends')}
-                </p>
-                <p id="ends-hint" className="text-sm text-slate-500 dark:text-slate-400">
-                  {t('tracker.zones.endsHint')}
-                </p>
-              </div>
-              <Switch on={data.hideRouteEnds} onChange={toggleEnds} labelledBy="ends-label" describedBy="ends-hint" />
-            </div>
-            {endsError && (
-              <p role="alert" className={`${formError} mt-2`}>
-                {endsError}
-              </p>
-            )}
+    <Scene look="workshop" title={t('tracker.zones.title')} back={{ to: '/dashboard/settings', label: t('tracker.zones.back') }}>
+      <div className="workshop-face">
+        {!data && loadError && (
+          <p role="alert" className="scene-note scene-problem">
+            {loadError}
+          </p>
+        )}
+        {!data && !loadError && (
+          <div aria-live="polite" className="scene-note">
+            <p>{t('tracker.zones.loading')}</p>
+            <p>{t('auth.wakeNote')}</p>
           </div>
+        )}
 
-          {full ? (
-            <p className="rounded-2xl bg-slate-100 p-4 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-400">{t('tracker.zones.full', { count: MAX_ZONES })}</p>
-          ) : (
-            <section aria-labelledby="add-zone">
-              <h2 id="add-zone" className={h2}>
-                {t('tracker.zones.add')}
-              </h2>
-              <div className="relative mt-3 h-60 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 sm:h-80 dark:border-slate-800 dark:bg-slate-900">
-                {mapFailed ? (
-                  <p className="flex h-full items-center justify-center p-6 text-center text-sm text-slate-500 dark:text-slate-400">{t('tracker.zones.mapFailed')}</p>
-                ) : (
-                  <section aria-label={t('tracker.zones.mapLabel')} className="h-full">
-                    <Suspense fallback={<p className="flex h-full items-center justify-center text-sm text-slate-500 dark:text-slate-400">{t('tracker.foot.route.loadingMap')}</p>}>
-                      {/* Waits for your last route, so the map opens around it */}
-                      {lastRoute.status !== 'loading' && (
-                        <ZoneMap
-                          route={lastRoute.status === 'ready' ? lastRoute : null}
-                          others={others.status === 'ready' ? others.pieces : null}
-                          zones={data.zones}
-                          spot={spot}
-                          radiusM={radiusM}
-                          onPick={pick}
-                          onFail={() => setMapFailed(true)}
-                        />
-                      )}
-                    </Suspense>
-                  </section>
-                )}
-              </div>
-
-              {lastRoute.status === 'ready' && !mapFailed && (
-                <div className={`${plainTile} mt-2.5 flex items-center gap-3 py-2 pr-2 pl-4`}>
-                  <div className="min-w-0 flex-1 py-1">
-                    <p id="preview-label" className="font-medium text-slate-900 dark:text-white">
-                      {t('tracker.foot.route.others')}
-                    </p>
-                    <p id="preview-hint" aria-live="polite" className={`text-sm ${others.status === 'failed' ? 'text-red-700 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
-                      {others.status === 'loading' && t('tracker.foot.route.othersLoading')}
-                      {others.status === 'failed' && t('tracker.foot.route.othersFailed')}
-                      {(others.status === 'none' || others.status === 'ready') && t(lastRoute.type === 'hike' ? 'tracker.zones.previewHike' : 'tracker.zones.previewRun')}
-                    </p>
-                  </div>
-                  <Switch on={previewAsk > 0} onChange={(on) => (on ? askPreview() : setPreviewAsk(0))} labelledBy="preview-label" describedBy="preview-hint" />
+        {data && (
+          <div className="zones">
+            <div className="wood-board zones-ends cream">
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <p id="ends-label" className="zones-name">
+                    {t('tracker.zones.ends')}
+                  </p>
+                  <p id="ends-hint" className="zones-small">
+                    {t('tracker.zones.endsHint')}
+                  </p>
                 </div>
+                <Switch on={data.hideRouteEnds} onChange={toggleEnds} labelledBy="ends-label" describedBy="ends-hint" />
+              </div>
+              {endsError && (
+                <p role="alert" className={`${formError} mt-2`}>
+                  {endsError}
+                </p>
               )}
+            </div>
 
-              {!mapFailed && (
-                <form onSubmit={save} noValidate className="mt-5 space-y-4">
-                  <div>
-                    <p id="size-label" className={fieldLabel}>
-                      {t('tracker.zones.size')}
-                    </p>
-                    <div className="mt-1.5">
-                      <SegmentPicker
-                        label={t('tracker.zones.size')}
-                        options={SIZES.map((value) => ({ value, label: sizeLabel(Number(value)) }))}
-                        value={size}
-                        onChange={setSize}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="zone-name" className={fieldLabel}>
-                      {t('tracker.zones.name')}
-                    </label>
-                    <input
-                      id="zone-name"
-                      type="text"
-                      value={name}
-                      maxLength={40}
-                      autoComplete="off"
-                      placeholder={t('tracker.zones.namePlaceholder')}
-                      onChange={(event) => {
-                        setName(event.target.value)
-                        setSaveError(null)
-                      }}
-                      className={textInput}
-                    />
-                    <p className={fieldHint}>{t('tracker.zones.nameHint')}</p>
-                  </div>
-                  <div aria-live="polite">
-                    {saveError && <p className={formError}>{saveError}</p>}
-                    {savedName && <p className="text-sm font-medium text-accent-700 dark:text-accent-400">{t('tracker.zones.saved', { name: savedName })}</p>}
-                  </div>
-                  <button type="submit" disabled={saving} className={`${accentButton} w-full sm:w-auto`}>
-                    {saving ? t('tracker.zones.saving') : t('tracker.zones.save')}
-                  </button>
-                </form>
-              )}
-            </section>
-          )}
-
-          <section aria-labelledby="your-zones">
-            <h2 id="your-zones" className={h2}>
-              {t('tracker.zones.yours')}
-            </h2>
-            {data.zones.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.zones.none')}</p>
-            ) : (
-              <ul className="mt-2 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-                {data.zones.map((zone) => (
-                  <li key={zone.id} className="py-2">
-                    <div className="flex min-h-11 items-center gap-3">
-                      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-amber-50 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
-                        <ZoneIcon home={/home|house|rumah/i.test(zone.name)} />
-                      </span>
-                      <span className="min-w-0 flex-1 leading-snug">
-                        <span className="block font-semibold break-words text-slate-900 dark:text-white">{zone.name}</span>
-                        <span className="block text-[13px] text-slate-500 dark:text-slate-400">{t('tracker.zones.hidden', { size: sizeLabel(zone.radiusM) })}</span>
-                      </span>
-                      {confirming !== zone.id && (
-                        <button
-                          type="button"
-                          aria-label={t('tracker.zones.removeLabel', { name: zone.name })}
-                          onClick={() => {
-                            setConfirming(zone.id)
-                            setRemoveError(null)
-                          }}
-                          className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-                        >
-                          {t('tracker.zones.remove')}
-                        </button>
-                      )}
-                    </div>
-                    {confirming === zone.id && (
-                      <div role="group" aria-label={t('tracker.zones.removeLabel', { name: zone.name })} className="mt-1 mb-1 rounded-xl bg-slate-100 p-3 dark:bg-slate-900">
-                        <p className="text-sm text-slate-700 dark:text-slate-300">{t('tracker.zones.confirmRemove', { name: zone.name })}</p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            disabled={removing === zone.id}
-                            onClick={() => remove(zone)}
-                            className="inline-flex min-h-11 items-center rounded-xl bg-red-700 px-4 text-sm font-semibold text-white transition hover:bg-red-800 disabled:opacity-50 dark:bg-red-500 dark:text-slate-950 dark:hover:bg-red-400"
-                          >
-                            {removing === zone.id ? t('tracker.zones.removing') : t('tracker.zones.remove')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirming(null)}
-                            className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800"
-                          >
-                            {t('tracker.zones.keep')}
-                          </button>
-                        </div>
-                        {removeError && (
-                          <p role="alert" className={`${formError} mt-2`}>
-                            {removeError}
-                          </p>
+            <section aria-labelledby="add-zone" className="wood-board zones-board">
+              <div className="cream">
+                <h2 id="add-zone" className="zones-title">
+                  {t('tracker.zones.add')}
+                </h2>
+                <p className="zones-intro">{t('tracker.zones.intro')}</p>
+              </div>
+              {full && <p className="zones-full">{t('tracker.zones.full', { count: MAX_ZONES })}</p>}
+              <div className={mapFailed ? undefined : 'zones-work'}>
+                <div className="zones-map">
+                  {mapFailed ? (
+                    <p className="flex h-full items-center justify-center p-6 text-center text-sm">{t('tracker.zones.mapFailed')}</p>
+                  ) : (
+                    <section aria-label={t(full ? 'tracker.zones.yours' : 'tracker.zones.mapLabel')} className="h-full">
+                      <Suspense fallback={<p className="flex h-full items-center justify-center text-sm">{t('tracker.foot.route.loadingMap')}</p>}>
+                        {/* Waits for your last route, so the map opens around it */}
+                        {lastRoute.status !== 'loading' && (
+                          <ZoneMap
+                            route={lastRoute.status === 'ready' ? lastRoute : null}
+                            others={others.status === 'ready' ? others.pieces : null}
+                            zones={data.zones}
+                            spot={full ? null : spot}
+                            radiusM={radiusM}
+                            onPick={full ? undefined : pick}
+                            onFail={() => setMapFailed(true)}
+                          />
                         )}
+                      </Suspense>
+                    </section>
+                  )}
+                </div>
+
+                {!mapFailed && (
+                  <div className="cream">
+                    {lastRoute.status === 'ready' && (
+                      <div className="zones-others">
+                        <div className="min-w-0 flex-1">
+                          <p id="preview-label" className="zones-name">
+                            {t('tracker.foot.route.others')}
+                          </p>
+                          <p id="preview-hint" aria-live="polite" className={`zones-small ${others.status === 'failed' ? 'scene-problem' : ''}`}>
+                            {others.status === 'loading' && t('tracker.foot.route.othersLoading')}
+                            {others.status === 'failed' && t('tracker.foot.route.othersFailed')}
+                            {(others.status === 'none' || others.status === 'ready') && t(lastRoute.type === 'hike' ? 'tracker.zones.previewHike' : 'tracker.zones.previewRun')}
+                          </p>
+                        </div>
+                        <Switch on={previewAsk > 0} onChange={(on) => (on ? askPreview() : setPreviewAsk(0))} labelledBy="preview-label" describedBy="preview-hint" />
                       </div>
                     )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="mt-4 flex gap-2 text-sm text-slate-600 dark:text-slate-400">
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-slate-400 dark:text-slate-500">
-                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-              </svg>
-              {t('tracker.zones.note')}
-            </p>
-          </section>
-        </div>
-      )}
-    </div>
+                    {!full && (
+                      <form onSubmit={save} noValidate className="zones-form">
+                        <div>
+                          <p id="size-label" className={fieldLabel}>
+                            {t('tracker.zones.size')}
+                          </p>
+                          <div className="mt-1.5">
+                            <SegmentPicker
+                              label={t('tracker.zones.size')}
+                              options={SIZES.map((value) => ({ value, label: sizeLabel(Number(value)) }))}
+                              value={size}
+                              onChange={setSize}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label htmlFor="zone-name" className={fieldLabel}>
+                            {t('tracker.zones.name')}
+                          </label>
+                          <input
+                            id="zone-name"
+                            type="text"
+                            value={name}
+                            maxLength={40}
+                            autoComplete="off"
+                            placeholder={t('tracker.zones.namePlaceholder')}
+                            onChange={(event) => {
+                              setName(event.target.value)
+                              setSaveError(null)
+                            }}
+                            className={textInput}
+                          />
+                          <p className={fieldHint}>{t('tracker.zones.nameHint')}</p>
+                        </div>
+                        <button type="submit" disabled={saving} className="clay-button clay-orange">
+                          {saving ? t('tracker.zones.saving') : t('tracker.zones.save')}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
+              </div>
+              {/* What happened takes the note's place, so the board stays the size it is */}
+              <div aria-live="polite" className="cream">
+                {saveError && <p className={`zones-said ${formError}`}>{saveError}</p>}
+                {savedName && <p className="zones-said">{t('tracker.zones.saved', { name: savedName })}</p>}
+              </div>
+              {!saveError && !savedName && (
+                <p className="zones-note">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                  </svg>
+                  {t('tracker.zones.note')}
+                </p>
+              )}
+            </section>
+
+            {/* Every zone you've saved is a drawer in the chest */}
+            <section aria-labelledby="your-zones" className="zones-yours">
+              <h2 id="your-zones" className="zones-heading">
+                {t('tracker.zones.yours')}
+              </h2>
+              {data.zones.length === 0 ? (
+                <p className="wood-board zones-zone zones-small">{t('tracker.zones.none')}</p>
+              ) : (
+                <ul>
+                  {data.zones.map((zone) => (
+                    <li key={zone.id} className="wood-board zones-zone">
+                      <div className="flex min-h-9 items-center gap-2.5">
+                        <span aria-hidden="true" className="drawer-tile zones-tile" style={{ '--tone': /home|house|rumah|家/i.test(zone.name) ? '#ef6a13' : '#8155ee' } as CSSProperties}>
+                          <ZoneIcon home={/home|house|rumah|家/i.test(zone.name)} />
+                        </span>
+                        <span className="drawer-words">
+                          <b title={zone.name}>{zone.name}</b>
+                          <small>{sizeLabel(zone.radiusM)}</small>
+                        </span>
+                        {confirming !== zone.id && (
+                          <button
+                            type="button"
+                            aria-label={t('tracker.zones.removeLabel', { name: zone.name })}
+                            onClick={() => {
+                              setConfirming(zone.id)
+                              setRemoveError(null)
+                            }}
+                            className="zones-remove"
+                          >
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                      {confirming === zone.id && (
+                        <div role="group" aria-label={t('tracker.zones.removeLabel', { name: zone.name })} className="zones-sure">
+                          <p>{t('tracker.zones.confirmRemove', { name: zone.name })}</p>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button type="button" disabled={removing === zone.id} onClick={() => remove(zone)} className="clay-button clay-orange">
+                              {removing === zone.id ? t('tracker.zones.removing') : t('tracker.zones.remove')}
+                            </button>
+                            <button type="button" onClick={() => setConfirming(null)} className="clay-button">
+                              {t('tracker.zones.keep')}
+                            </button>
+                          </div>
+                          {removeError && (
+                            <p role="alert" className="scene-problem mt-2">
+                              {removeError}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {/* On bigger screens the rest of the chest is empty drawers, as many as fit */}
+              <div aria-hidden="true" className="zones-empty">
+                <div>
+                  {Array.from({ length: MAX_ZONES }, (_, drawer) => (
+                    <span key={drawer} className="wood-board" />
+                  ))}
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+      </div>
+      <ScenePip move="list" className="workshop-pip" />
+    </Scene>
   )
 }
 

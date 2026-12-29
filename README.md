@@ -289,6 +289,8 @@ Version numbers are names, not the order we build in.
 - Part 152, site, done: Workouts is a rack of kettlebells in Pip's gym, one for each workout, with the muscles it trains and its own Start button. They never get smaller: phones get another shelf for every two workouts, tablets and computers another rack for every eight.
 - Part 153, site, done: the public pages catch up. New pictures of Workouts and History on the tracker's project page, two new ones (Weight and Places), and the tracker's texts cover the island, the other sports, the search, the coach's note and the offline app, in English and Chinese. The installed app's icon is Pip waving, on orange.
 - Part 154, site, done: the picture people see when the site is shared has the peach look, with me and Pip.
+- Part 155, API, done: the weekly coach's note in the other language. When a member switches language, the saved note is translated once and both are kept, so switching back is instant.
+- Part 156, site, done: Home asks for the coach's note in the site's language and follows a switch, and Privacy zones is another corner of Pip's workshop: your zones are drawers in the chest, and the map for a new one is on the board. In Settings, Profile and Sharing are drawers of their own, and every tab is the same size.
 - Next: not planned yet.
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
