@@ -287,6 +287,7 @@ Version numbers are names, not the order we build in.
 - Part 150, site, done: Places is Pip's climbing wall. Every gym has a board on it with its links and your stars, there's a search box, the wall gets longer with the list, and Pip climbs under the boards.
 - Part 151, site, done: Settings is Pip's workshop, a chest of drawers that each say what they're set to. A drawer opens in place on phones, and on the board beside the chest on tablets and computers.
 - Part 152, site, done: Workouts is a rack of kettlebells in Pip's gym, one for each workout, with the muscles it trains and its own Start button. They never get smaller: phones get another shelf for every two workouts, tablets and computers another rack for every eight.
+- Part 153, site, done: the public pages catch up. New pictures of Workouts and History on the tracker's project page, two new ones (Weight and Places), and the tracker's texts cover the island, the other sports, the search, the coach's note and the offline app, in English and Chinese. The installed app's icon is Pip waving, on orange.
 - Next: not planned yet.
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
