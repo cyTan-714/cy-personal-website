@@ -14,18 +14,20 @@ export type CoachNote = {
   weekEnd: string // its Sunday
   note: string | null
   tip: string | null
-  language: string | null // the language it was written in, "en" or "zh"
+  language: string | null // the language it's in, "en" or "zh": the one asked for, unless it couldn't be translated
   rewritesLeft: number // the owner's "Write it again" left today; 0 for everyone else
 }
 
-// The note for last week. The first time in a week it's written then, which takes a few seconds.
-export const getCoachNote = () => apiFetch<CoachNote>('/api/coach-note')
+// The note for last week, in the site's language. The first time in a week it's written then, which takes
+// a few seconds, and so does the first time you ask for it in the other language (Part 155 in the API
+// translates it once and keeps both).
+export const getCoachNote = (language: string) => apiFetch<CoachNote>(`/api/coach-note?language=${language}`)
 
 // Turn it on or off (off deletes your saved notes). Either answer stops Home offering it.
 export const saveCoachNote = (on: boolean) => apiFetch<{ on: boolean }>('/api/settings/coach-note', { method: 'PUT', body: { on } })
 
 // The owner only: write last week's note again (3 times a day)
-export const rewriteCoachNote = () => apiFetch<CoachNote>('/api/coach-note/rewrite', { method: 'POST' })
+export const rewriteCoachNote = (language: string) => apiFetch<CoachNote>(`/api/coach-note/rewrite?language=${language}`, { method: 'POST' })
 
 // Whether this browser has popped up the offer, or a week's note, already. Kept on this browser only,
 // like the tour (lib/tour.ts). If localStorage can't be read, say yes: better a sparkle to tap than a

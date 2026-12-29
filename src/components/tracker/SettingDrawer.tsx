@@ -6,13 +6,16 @@ type Props = {
   tone: string // its tile's colour
   icon: string // the path of its tile's drawing
   open: boolean
+  beside: boolean // the board is beside the chest (from 640px)
   onToggle: () => void
   children: ReactNode
 }
 
 // One drawer of the chest in Pip's workshop (Settings, Part 151). On phones it opens in place; from 640px up what's in it is
 // on the board beside the chest. It's the same markup, and index.css (drawer*) decides where it goes.
-export default function SettingDrawer({ title, value, tone, icon, open, onToggle, children }: Props) {
+// On the board every drawer's insides are there at once, on top of each other with only the open one visible, so the board
+// is always as tall as the tallest and nothing changes size when you open another.
+export default function SettingDrawer({ title, value, tone, icon, open, beside, onToggle, children }: Props) {
   const id = useId()
   return (
     <li className="wood-board drawer" data-open={open || undefined}>
@@ -43,8 +46,8 @@ export default function SettingDrawer({ title, value, tone, icon, open, onToggle
           </svg>
         </button>
       </h2>
-      <div id={id} hidden={!open} className="cream drawer-inside">
-        {open && (
+      <div id={id} hidden={!open && !beside} className="cream drawer-inside">
+        {(open || beside) && (
           <>
             {/* the board's own heading; the drawer's button has said it already */}
             <p aria-hidden="true" className="drawer-title">

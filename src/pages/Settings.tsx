@@ -47,7 +47,8 @@ const TILES = {
   coach: { tone: '#0f9f70', icon: 'M21 12a8 8 0 0 1-11.6 7.2L4 21l1.8-5A8 8 0 1 1 21 12' },
   week: { tone: '#ef6a13', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 11.5v1' },
   rest: { tone: '#0c93cf', icon: 'M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 9v4l2.5 2M9 2h6' },
-  sharing: { tone: '#8155ee', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8' },
+  profile: { tone: '#8155ee', icon: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8' },
+  sharing: { tone: '#d4553a', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8' },
   steps: { tone: '#5f7086', icon: 'M4 20h4v-5h4v-5h4V5h4' },
 } as const
 
@@ -63,7 +64,7 @@ export default function Settings() {
   // Beside the chest there's always something on the board; on phones all the drawers can be closed
   const beside = useMedia('(width >= 40rem)')
   const [picked, setPicked] = useState<DrawerKey | 'none'>()
-  const open = picked === undefined || (picked === 'none' && beside) ? (beside ? 'sharing' : 'none') : picked
+  const open = picked === undefined || (picked === 'none' && beside) ? (beside ? 'profile' : 'none') : picked
   const [choosingAvatar, setChoosingAvatar] = useState(false)
   const [installing, setInstalling] = useState(false)
   const platform = phonePlatform()
@@ -136,11 +137,11 @@ export default function Settings() {
 
   const languages = CHINESE_READY || i18n.language === 'zh'
   // How many drawers there are, for the chest beside the board to share its height between them
-  const drawers = 4 + Number(languages) + Number(push !== null) + Number(settings?.coachNoteOn !== undefined)
+  const drawers = 5 + Number(languages) + Number(push !== null) + Number(settings?.coachNoteOn !== undefined)
 
   // Everything a drawer needs but what's in it
   function drawer(key: DrawerKey, title: string, value: string) {
-    return { ...TILES[key], title, value, open: open === key, onToggle: () => setPicked(open === key ? 'none' : key) }
+    return { ...TILES[key], title, value, open: open === key, beside, onToggle: () => setPicked(open === key ? 'none' : key) }
   }
 
   return (
@@ -246,13 +247,7 @@ export default function Settings() {
                 />
               </SettingDrawer>
 
-              <SettingDrawer
-                {...drawer(
-                  'sharing',
-                  t('tracker.settings.drawer.sharing'),
-                  [user?.displayName, t(`tracker.visibility.${settings.defaultVisibility}`)].filter(Boolean).join(' · '),
-                )}
-              >
+              <SettingDrawer {...drawer('profile', t('tracker.settings.drawer.profile'), user?.displayName || t('tracker.settings.drawer.noName'))}>
                 <div className="drawer-who">
                   {/* Your picture as everyone else sees it. The choices are in the same sheet as on More. */}
                   <button type="button" onClick={() => setChoosingAvatar(true)} className="drawer-avatar">
@@ -262,7 +257,10 @@ export default function Settings() {
                   <DisplayNameSetting />
                   <HandleSetting />
                 </div>
-                <p id="visibility-label" className="mt-4 border-t border-slate-200 pt-4 font-medium text-slate-900 dark:border-slate-800 dark:text-white">
+              </SettingDrawer>
+
+              <SettingDrawer {...drawer('sharing', t('tracker.settings.sharing'), t(`tracker.visibility.${settings.defaultVisibility}`))}>
+                <p id="visibility-label" className="font-medium text-slate-900 dark:text-white">
                   {t('tracker.settings.defaultVisibility')}
                 </p>
                 {/* The same four choices as a session's own page, saved as soon as you pick one */}

@@ -552,7 +552,7 @@
     "title": "Your picture",
     "hint": "Everyone sees it next to your name on the sessions you share, kudos and reviews.",
     "hintShort": "Everyone sees it next to your name.",
-    "noName": "Without a display name, everyone sees a plain person here. Pick an icon, or add a display name in Settings > Sharing.",
+    "noName": "Without a display name, everyone sees a plain person here. Pick an icon, or add a display name in Settings > Profile.",
     "picture": "Picture",
     "colour": "Colour",
     "save": "Save picture",
@@ -1158,7 +1158,7 @@
       },
       "settings": {
         "title": "Make it yours in Settings",
-        "text": "Change your weekly target, the rest timer, weight steps and who sees new sessions. Your picture, name and page address are there too, under Sharing."
+        "text": "Change your weekly target, the rest timer, weight steps and who sees new sessions. Your picture, name and page address are there too, under Profile."
       },
       "pic": {
         "hello": "Hi, I'm Pip!",
@@ -1280,7 +1280,8 @@
         "week_one": "{{count}} session a week",
         "week_other": "{{count}} sessions a week",
         "rest": "{{time}} after each set",
-        "sharing": "Sharing and profile",
+        "profile": "Profile",
+        "noName": "No name yet",
         "steps": "{{steps}} kg"
       },
       "weeklyTargetTitle": "Weekly target",
@@ -1989,6 +1990,7 @@
     },
     "zones": {
       "title": "Privacy zones",
+      "back": "Settings",
       "settingsLine": "Hide where your runs and hikes start and finish, like home",
       "intro": "Hide where your routes start and finish, like home or work. Only the line on the map is cut: your distance and time stay the same.",
       "loading": "Loading your zones…",
@@ -2001,7 +2003,7 @@
       "tapToMove": "Tap the map to move the zone",
       "middle": "Middle of the map",
       "middleLabel": "Place the zone in the middle of the map",
-      "mapFailed": "The map couldn't load here, so a zone can't be placed right now. Your zones below still work.",
+      "mapFailed": "The map couldn't load here, so a zone can't be placed right now. Your saved zones still work.",
       "previewRun": "Your last run, cut the way others get it.",
       "previewHike": "Your last hike, cut the way others get it.",
       "size": "Size",
@@ -2019,7 +2021,6 @@
       "full": "You have {{count}} zones, the most there can be. Remove one to add another.",
       "yours": "Your zones",
       "none": "No zones yet.",
-      "hidden": "{{size}} · hidden on every route",
       "remove": "Remove",
       "removing": "Removing…",
       "removeLabel": "Remove {{name}}",

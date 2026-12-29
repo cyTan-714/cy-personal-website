@@ -29,6 +29,8 @@ const hasNote = (coach: CoachNote | null) => coach?.status === 'ready' || coach?
 // visit of a week waits a few seconds while the AI writes the note. The first time this browser sees a
 // week's note, it pops up by itself; after that the sparkle opens it again. A member who hasn't chosen
 // yet gets the offer as a pop-up once instead (Turn on or Not now), and no sparkle until it's on.
+// Switching the site's language asks for the note again in that language (Part 156); until it's there,
+// the sparkle still opens the old one.
 // Nothing shows when it's off, failed or the API is older.
 export default function CoachNoteButton({ owner, hold }: Props) {
   const { t, i18n } = useTranslation()
@@ -37,10 +39,11 @@ export default function CoachNoteButton({ owner, hold }: Props) {
   // 'writing' while the note is being written after Turn on, or again for the owner
   const [busy, setBusy] = useState<'idle' | 'saving' | 'writing'>('idle')
   const [error, setError] = useState<string | null>(null)
+  const language = i18n.language
 
   useEffect(() => {
     let cancelled = false
-    getCoachNote()
+    getCoachNote(language)
       .then((answer) => {
         if (cancelled) return
         setCoach(answer)
@@ -54,9 +57,9 @@ export default function CoachNoteButton({ owner, hold }: Props) {
     return () => {
       cancelled = true
     }
-    // Only on the first load: hold only decides whether that first answer may pop up
+    // On the first load and when the language is switched: hold only decides whether an answer may pop up
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [language])
 
   function close() {
     if (coach?.status === 'notAsked') markCoachOfferSeen()
@@ -77,7 +80,7 @@ export default function CoachNoteButton({ owner, hold }: Props) {
         return
       }
       // Turned on: ask for the note straight away, so it takes the offer's place in the pop-up
-      const answer = await getCoachNote()
+      const answer = await getCoachNote(language)
       setCoach(answer)
       if (!hasNote(answer)) setOpen(false)
     } catch {
@@ -91,7 +94,7 @@ export default function CoachNoteButton({ owner, hold }: Props) {
     setBusy('writing')
     setError(null)
     try {
-      setCoach(await rewriteCoachNote())
+      setCoach(await rewriteCoachNote(language))
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : t('tracker.coach.couldntSave'))
     } finally {
@@ -139,8 +142,9 @@ export default function CoachNoteButton({ owner, hold }: Props) {
   if (!hasNote(coach)) return null
 
   const range = `${formatDate(coach.weekStart, { day: 'numeric', month: 'short' })} – ${formatDate(coach.weekEnd, { day: 'numeric', month: 'short' })}`
-  // A note written before a language switch keeps its language; lang lets the browser pick the right font
-  const noteLang = coach.language && coach.language !== i18n.language ? htmlLang(coach.language) : undefined
+  // A note that couldn't be translated stays in the language it was written in; lang lets the browser pick
+  // the right font
+  const noteLang = coach.language && coach.language !== language ? htmlLang(coach.language) : undefined
   const label = t('tracker.coach.open')
 
   return (
