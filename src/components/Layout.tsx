@@ -25,7 +25,7 @@ export default function Layout() {
   // CY's World pages are wider, for their pictures beside the text (Parts 112 to 119)
   const home = WIDE_PATHS.includes(pathname) || pathname.startsWith('/projects')
 
-  // The icon iPhone uses when you add the page to your Home Screen: the dumbbell on tracker pages
+  // The icon iPhone uses when you add the page to your Home Screen: Pip on tracker pages
   useEffect(() => setTouchIcon(tracker), [tracker])
 
   // CY's World (Part 111): the public pages say so on <html>, so the status bar can take the sky's

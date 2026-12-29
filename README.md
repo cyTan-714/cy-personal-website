@@ -277,13 +277,18 @@ Version numbers are names, not the order we build in.
 - Part 142, site, done: Pip's garden on phones. The same stall, narrow, with one board at a time: tap a tab or swipe for the year in bloom, the grade pyramid, records or the Community. Home on phones is much shorter now, and Pip waves from the flowers at the foot.
 - Part 143, site (branch tracker-screenshots), done: new screenshots of the tracker on its project page, in English and Chinese, by day and by night. They show the island, the peach look and the other sports, with a new picture of Pip's garden, and the phones on Home and Projects follow along.
 
-**Now: the island's look on History, Weight and More** (API branch history-api, site branches history-trail and weight; sketches in the project files portal-playful/island/part144 and part147). History comes first: your sessions along Pip's trail, with a search and a way to jump to a month.
+**Now: the island's look on the other member pages** (API branch history-api, site branches history-trail, weight, more, weight-goal and island-pages; sketches in the project files portal-playful/island/part144 and part147). History comes first: your sessions along Pip's trail, with a search and a way to jump to a month.
 - Part 144, API, done: searching your sessions by exercise, place, title or note, with why each one was found, and how many sessions each month has. No migration.
 - Part 145, site, done: History on phones and tablets is Pip's trail, with the place on the island where you trained at each stop, a search box, "Go to a month" and the island for a new member.
 - Part 146, site, done: History on computers is the same trail and search, with the session you pick open on a wooden board beside it.
 - Part 147, site, done: Weight is Pip's weigh-in shed. The scale, your goal on a sign and the last 12 weeks on a board are one painted picture, by day and by night, with a wide one for computers.
 - Part 148, site, done: More is Pip's notice board. All its links hang on one painted wooden board, by day and by night, with a wide one for computers.
 - Part 149, site, done: the weight goal page is a trail with your goal at the flag, a hill on phones and a mountain on computers. Pip stands as far along it as you are, and walks when you change the target.
+- Part 150, site, done: Places is Pip's climbing wall. Every gym has a board on it with its links and your stars, there's a search box, the wall gets longer with the list, and Pip climbs under the boards.
+- Part 151, site, done: Settings is Pip's workshop, a chest of drawers that each say what they're set to. A drawer opens in place on phones, and on the board beside the chest on tablets and computers.
+- Part 152, site, done: Workouts is a rack of kettlebells in Pip's gym, one for each workout, with the muscles it trains and its own Start button. They never get smaller: phones get another shelf for every two workouts, tablets and computers another rack for every eight.
+- Part 153, site, done: the public pages catch up. New pictures of Workouts and History on the tracker's project page, two new ones (Weight and Places), and the tracker's texts cover the island, the other sports, the search, the coach's note and the offline app, in English and Chinese. The installed app's icon is Pip waving, on orange.
+- Part 154, site, done: the picture people see when the site is shared has the peach look, with me and Pip.
 - Next: not planned yet.
 
 **After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.

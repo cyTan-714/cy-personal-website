@@ -1,27 +1,24 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { saveCoachNote } from '../../lib/coachNote'
-import { tile } from '../layoutStyles'
-import SectionHeading from '../SectionHeading'
 import Switch from './Switch'
 
 // Settings > Coach's note (Part 110): the weekly AI note on Home, on or off. It saves at once on its own
 // endpoint, and turning it off deletes the saved notes, so it's its own section rather than part of the
 // settings Save. On goes back if saving fails.
-export default function CoachNoteSetting({ initialOn }: { initialOn: boolean }) {
+export default function CoachNoteSetting({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const { t } = useTranslation()
-  const [on, setOn] = useState(initialOn)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
 
   async function change(next: boolean) {
-    setOn(next)
+    onChange(next)
     setSaving(true)
     setError(false)
     try {
-      setOn((await saveCoachNote(next)).on)
+      onChange((await saveCoachNote(next)).on)
     } catch {
-      setOn(!next)
+      onChange(!next)
       setError(true)
     } finally {
       setSaving(false)
@@ -29,9 +26,8 @@ export default function CoachNoteSetting({ initialOn }: { initialOn: boolean }) 
   }
 
   return (
-    <section className={`${tile} p-6`}>
-      <SectionHeading>{t('tracker.coach.settingTitle')}</SectionHeading>
-      <div className="mt-3 flex items-center justify-between gap-4">
+    <>
+      <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <p id="coach-setting-label" className="font-medium text-slate-900 dark:text-white">
             {t('tracker.coach.settingLabel')}
@@ -47,6 +43,6 @@ export default function CoachNoteSetting({ initialOn }: { initialOn: boolean }) 
           {t('tracker.coach.couldntSave')}
         </p>
       )}
-    </section>
+    </>
   )
 }

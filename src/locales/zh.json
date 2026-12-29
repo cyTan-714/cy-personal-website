@@ -523,8 +523,8 @@
   "publicTracker": {
     "title": "训练记录",
     "eyebrow": "训练日志",
-    "intro": "我记录的健身、抱石、跑步和徒步，让自己保持诚实。有些完整分享，有些只分享摘要。",
-    "metaDescription": "我的训练日志：我分享的健身、抱石、跑步和徒步，以及连续周数、个人纪录和一整年的活动。",
+    "intro": "我记录的健身、抱石、跑步、徒步和其他运动，让自己保持诚实。有些完整分享，有些只分享摘要。",
+    "metaDescription": "我的训练日志：我分享的健身、抱石、跑步、徒步和其他运动，以及连续周数、个人纪录和一整年的活动。",
     "loading": "正在加载训练记录…",
     "missing": "训练记录还没公开，过阵子再来看看。",
     "memberNote": "你已登录，所以也能看到分享给成员的训练，全部完整显示。",
@@ -569,7 +569,7 @@
     "aboutText": "我用手机上的训练记录来记这些，它是我用 ASP.NET Core 和 React 做的。私密的训练永远不会出现在这里，有些只分享给登录的成员。",
     "howBuilt": "看看怎么做的 →",
     "joinTitle": "记录你自己的训练",
-    "joinText": "成员有自己的训练记录，可以记录健身、抱石、跑步和徒步，也能看到我分享给成员的训练。每个新账号我都会亲自看过再放行。",
+    "joinText": "成员有自己的训练记录，可以记录健身、抱石、跑步、徒步和其他运动，还有一座会随着训练长大的小岛，也能看到我分享给成员的训练。每个新账号我都会亲自看过再放行。",
     "joinSignUp": "注册账号",
     "joinSignIn": "已经是成员？登录",
     "aMember": "一位成员",
@@ -955,7 +955,6 @@
         "ok": "知道了"
       }
     },
-    "openSettings": "训练设置",
     "stepValue": "+{{value}} kg",
     "volumeTonnes": "{{value}} 吨",
     "volumeKg": "{{value}} kg",
@@ -1000,7 +999,6 @@
     },
     "workouts": {
       "title": "你的训练计划",
-      "intro": "你开始健身训练时用的训练计划，随时可以编辑、调整顺序或删除。",
       "new": "新的训练计划",
       "loading": "正在加载你的训练计划…",
       "empty": "还没有训练计划，新建一个开始吧。",
@@ -1023,6 +1021,9 @@
       "filterStarters": "模板",
       "editOrder": "调整顺序",
       "doneOrder": "完成",
+      "rack": "第 {{number}} 架，共 {{count}} 架",
+      "rackBefore": "上一架",
+      "rackAfter": "下一架",
       "orderHint": "按住圆点拖动训练计划，或用箭头移动。"
     },
     "edit": {
@@ -1240,7 +1241,6 @@
     },
     "settings": {
       "title": "训练设置",
-      "intro": "修改会马上保存。",
       "language": "语言",
       "languageHint": "这台设备上网站使用的语言。深浅色开关旁边的按钮也能切换。",
       "loading": "正在加载你的设置…",
@@ -1278,6 +1278,17 @@
       "saving": "保存中…",
       "saved": "已保存",
       "notSaved": "没有保存。{{message}}",
+      "drawer": {
+        "on": "已开启",
+        "off": "已关闭",
+        "kudosOn": "点赞通知已开启",
+        "kudosOff": "点赞通知已关闭",
+        "coachOn": "已开启，每周一",
+        "week_other": "每周 {{count}} 次",
+        "rest": "每组后 {{time}}",
+        "sharing": "分享与个人资料",
+        "steps": "{{steps}} kg"
+      },
       "weeklyTargetTitle": "每周目标",
       "weeklyTarget": "每周训练次数",
       "weeklyTargetHint": "每种训练都算：健身、抱石、跑步、徒步和其他运动。连续周数计算连续达到目标的周数。",
@@ -1542,13 +1553,13 @@
     },
     "places": {
       "title": "场馆",
-      "intro": "你记录训练的抱石场馆。给它们评分、添加还没有的场馆，或者修改你添加的场馆。",
       "loading": "正在加载场馆…",
       "search": "搜索场馆",
       "searchPlaceholder": "按名称或地区搜索",
       "add": "添加场馆",
       "addNamed": "把“{{name}}”添加为场馆",
       "noMatch": "还没有叫“{{name}}”的场馆",
+      "empty": "还没有场馆，来添加第一个吧。",
       "addOnce": "添加一次，以后每次训练都能选。",
       "alreadyThere": "这个场馆已经在列表里了。",
       "publicNote": "场馆是公开的：任何人都能看到名称、地区、难度体系、链接和评价。",
@@ -1561,6 +1572,7 @@
       "average_other": "★ {{stars}}，来自 {{count}} 条评价",
       "rate": "评分",
       "editReview": "你的评价",
+      "yourStars": "你 ★ {{stars}}",
       "rateName": "给{{name}}评分",
       "editReviewOf": "你对{{name}}的评价",
       "editName": "修改{{name}}",

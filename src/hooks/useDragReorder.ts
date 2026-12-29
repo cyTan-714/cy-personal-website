@@ -3,13 +3,21 @@ import { dropIndex, shiftOf } from '../lib/dragOrder'
 
 type Drag = { from: number; to: number; dy: number; size: number }
 
-// Where a drag started: the pointer and the page's scroll then, and every item's middle, measured
+// Where a drag started: the pointer and the page's (or the pop-up's) scroll then, and every item's middle, measured
 // once so the arithmetic doesn't depend on items that are already moving
 type Start = { pointerY: number; scrollY: number; centers: number[]; from: number; size: number }
 
 // Near the top or bottom of the screen the page scrolls by itself, so a long list can be dragged past
 // what's on screen. The closer to the edge, the faster.
 const EDGE = 72
+
+// What scrolls the list: the nearest box around it that does (a pop-up's middle), or null for the page itself
+function scrollerOf(list: HTMLElement | null) {
+  for (let box = list?.parentElement; box && box !== document.body; box = box.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box
+  }
+  return null
+}
 
 // Drag to reorder a list, with no library: press and hold an item's grip, move it, let go. Pointer
 // events cover mouse, touch and pen alike. The list element gets `listRef`, each item `itemProps(i)`,
@@ -22,6 +30,8 @@ export function useDragReorder(onMove: (from: number, to: number) => void, disab
   const lastY = useRef(0) // where the pointer is, for scrolling near the edges
   const lastTo = useRef(0)
   const frame = useRef(0)
+  const scroller = useRef<HTMLElement | null>(null)
+  const scrolled = () => scroller.current?.scrollTop ?? window.scrollY
 
   // Stop scrolling if the page goes away mid-drag
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
@@ -31,7 +41,7 @@ export function useDragReorder(onMove: (from: number, to: number) => void, disab
     if (!s) return
     lastY.current = clientY
     // The page may have scrolled since the drag started, which moves the list under the pointer too
-    const dy = clientY + window.scrollY - (s.pointerY + s.scrollY)
+    const dy = clientY + scrolled() - (s.pointerY + s.scrollY)
     const to = dropIndex(s.centers, s.from, dy)
     lastTo.current = to
     setDrag({ from: s.from, to, dy, size: s.size })
@@ -39,9 +49,12 @@ export function useDragReorder(onMove: (from: number, to: number) => void, disab
 
   function scrollNearEdges() {
     const y = lastY.current
-    const speed = y < EDGE ? -(EDGE - y) / 4 : y > window.innerHeight - EDGE ? (y - (window.innerHeight - EDGE)) / 4 : 0
+    const box = scroller.current?.getBoundingClientRect()
+    const top = (box?.top ?? 0) + EDGE
+    const bottom = (box?.bottom ?? window.innerHeight) - EDGE
+    const speed = y < top ? -(top - y) / 4 : y > bottom ? (y - bottom) / 4 : 0
     if (speed !== 0) {
-      window.scrollBy(0, speed)
+      ;(scroller.current ?? window).scrollBy(0, speed)
       follow(y)
     }
     frame.current = requestAnimationFrame(scrollNearEdges)
@@ -60,6 +73,7 @@ export function useDragReorder(onMove: (from: number, to: number) => void, disab
     return {
       onPointerDown(event: ReactPointerEvent<HTMLElement>) {
         if (disabled || event.button !== 0 || !listRef.current) return
+        scroller.current = scrollerOf(listRef.current)
         const items = [...listRef.current.querySelectorAll<HTMLElement>('[data-drag-index]')]
         const rects = items.map((item) => item.getBoundingClientRect())
         if (!rects[index]) return
@@ -70,8 +84,8 @@ export function useDragReorder(onMove: (from: number, to: number) => void, disab
         event.preventDefault() // no text selection while dragging
         start.current = {
           pointerY: event.clientY,
-          scrollY: window.scrollY,
-          centers: rects.map((rect) => rect.top + rect.height / 2 + window.scrollY),
+          scrollY: scrolled(),
+          centers: rects.map((rect) => rect.top + rect.height / 2 + scrolled()),
           from: index,
           size,
         }

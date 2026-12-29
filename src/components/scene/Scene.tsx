@@ -1,0 +1,33 @@
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+
+type Props = {
+  look: 'climb' | 'workshop' | 'gym' // the page's utility in index.css: its pictures and where things are on them
+  title: string // on the painted sign
+  children: ReactNode
+}
+
+// A page that is one painted picture with live things on it (Parts 150 to 152): Places, Settings and Workouts. The picture
+// comes in three pieces, and only the middle one stretches or repeats, so the page is as long as its list.
+export default function Scene({ look, title, children }: Props) {
+  const { t } = useTranslation()
+  return (
+    <div className={`scene ${look}`}>
+      <meta name="robots" content="noindex" />
+      <div aria-hidden="true" className="scene-art">
+        <i />
+        <i />
+        <i />
+      </div>
+      <h1 className="scene-title">{title}</h1>
+      <Link to="/dashboard/more" className="scene-back">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        <span>{t('tracker.tabs.more')}</span>
+      </Link>
+      {children}
+    </div>
+  )
+}

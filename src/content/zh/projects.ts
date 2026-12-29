@@ -10,8 +10,8 @@ const bySlug = (slug: string) => {
 }
 
 // The tracker's screens in Chinese: the same made-up member and sessions, shot with the site in Chinese
-// (the bundled app in a real browser, Part 143), in public/images/tracker/zh
-const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'import' | 'history' | 'community' | 'saved' | 'desktop', Screenshot> = {
+// (the bundled app in a real browser, Parts 143 and 153), in public/images/tracker/zh
+const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'saved' | 'desktop', Screenshot> = {
   home: {
     src: '/images/tracker/zh/home',
     title: '首页',
@@ -39,14 +39,20 @@ const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' |
   workouts: {
     src: '/images/tracker/zh/workouts',
     title: '训练计划',
-    caption: '每个训练计划都有一张显示所练肌肉的封面。模板现成可用，你自己的计划可以随意排序。',
-    alt: '训练计划页面：推日、拉日和腿日的卡片，配有红色肌肉封面，每张都有开始按钮。',
+    caption: '每个训练计划都是 Pip 健身房架子上的一个壶铃，上面画着所练的肌肉。点播放键就能开始，计划越多，架子越长。',
+    alt: '训练计划页面：木屋健身房里的架子上放着彩色壶铃，分别是推日、拉日、腿日、手臂和核心，每个都画着所练的肌肉，并有开始按钮。',
   },
   bouldering: {
     src: '/images/tracker/zh/bouldering',
     title: '抱石',
     caption: '选难度、数尝试次数，再点闪攀或完攀。每条线路都会带着岩点颜色进入列表。这张用的是蓝色主题。',
     alt: '手机上的抱石训练：6 条完攀，最难 V4，以及目前记录的线路。',
+  },
+  places: {
+    src: '/images/tracker/zh/places',
+    title: '场馆',
+    caption: '成员去的攀岩馆都挂在一面岩壁上：用哪种难度、评分多少、你上次什么时候去。可以搜索、评分，也可以添加还没有的场馆。',
+    alt: '场馆页面：一面岩壁，上方是搜索框，下面的木牌写着每个攀岩馆的地区、评分和难度系统。',
   },
   import: {
     src: '/images/tracker/zh/import',
@@ -57,8 +63,14 @@ const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' |
   history: {
     src: '/images/tracker/zh/history',
     title: '历史',
-    caption: '每次训练按时间倒序排列，并显示谁能看到。跑步和徒步会显示路线，创下纪录的训练会有 PR 标记。',
-    alt: '历史页面：按月份排列的健身、抱石、跑步和徒步训练，创下纪录的标有 PR。',
+    caption: '你的训练沿着 Pip 的小路排开，最新的在前，每次都停在小岛上对应的地方。可以按动作、地点、标题或备注搜索，也可以直接跳到某个月。',
+    alt: '历史页面：上方是搜索框，下面 Pip 站在 2026 年 12 月的小路上，沿路是健身、抱石、跑步和徒步，创下纪录的标有 PR。',
+  },
+  weight: {
+    src: '/images/tracker/zh/weight',
+    title: '体重',
+    caption: '在 Pip 的小木屋里称体重：滑到对应的数字再保存。想设目标的话，它会写在木牌上，下面的板子显示最近 12 周。',
+    alt: '体重页面：Pip 站在木制体重秤旁，显示 72.8 kg，木牌写着目标是增重到 74 kg，下方是最近 12 周的图表。',
   },
   community: {
     src: '/images/tracker/zh/community',
@@ -139,7 +151,9 @@ export const projects: Project[] = [
         '不用 cookie 的访问统计，放在私人页面上',
         '训练记录只在第一次打开时才下载，所以首页保持轻量',
         '跑步和徒步地图来自 OpenFreeMap，通过 MapLibre 显示：免费、不需要密钥，而且只在显示路线的页面才下载',
-        '训练记录可以通过 Web 应用清单安装到手机主屏幕，像应用一样使用',
+        '训练记录可以像应用一样安装到手机主屏幕，通过 service worker 离线打开，并用 Web Push 发送通知',
+        '提供英文和中文，连邮件和错误提示也有',
+        '3D 企鹅 Pip 由一个小小的 WebGL 着色器实时绘制，不用任何 3D 库',
         '每次推送到 GitHub 都会自动部署',
       ],
     },
@@ -154,23 +168,27 @@ export const projects: Project[] = [
     gallery: {
       title: '看看里面',
       intro: '训练记录是给成员用的，所以这里用一个示范账号展示。滑动或用箭头切换。',
-      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.import, trackerScreens.history, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
+      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
     },
-    summary: '记录健身、抱石、跑步和徒步的工具，成员在手机上记录，并为每次训练选择谁能看到。',
+    summary: '记录健身、抱石、跑步、徒步和其他运动的工具，成员在手机上记录，每次训练都会让自己的小岛长大。',
     overview:
-      '我大多数星期都会去健身或抱石，也会跑步和徒步，所以做了一个自己每天真的会用的训练记录。它一开始只是我自己的记录，现在有了成员账号：每位成员在手机上有自己的训练记录，为每次训练选择谁能看到，也能在社区动态里看到其他成员分享的内容。跑步和徒步可以从手表的 GPX 文件导入并显示在地图上，隐私区域会隐藏你出发和结束的地方。不需要账号，也能在我的公开训练记录页面上看到我分享的训练。',
+      '我大多数星期都会去健身或抱石，也会跑步和徒步，所以做了一个自己每天真的会用的训练记录。它一开始只是我自己的记录，现在有了成员账号：每位成员在手机上有自己的训练记录和一座会随着训练长大的小岛，为每次训练选择谁能看到，也能在社区动态里看到其他成员分享的内容。跑步和徒步可以从手表的 GPX 文件导入并显示在地图上，隐私区域会隐藏你出发和结束的地方。不需要账号，也能在我的公开训练记录页面上看到我分享的训练。',
     highlights: {
       heading: '它能做什么',
       items: [
+        '一座随着每次训练长大的小岛：五个会变大的地方、等你发现的隐藏地方，还有企鹅 Pip 带你逛',
         '一次一组地记录健身：用 − 和 + 调整重量和次数，有休息计时，并自动填好上次的数字',
         '可以从训练计划开始，从 80 个动作或你自己的动作中挑选，拖动就能调整顺序',
         '抱石训练记录难度（BUMP 点数、V 级或 Font 级）和尝试次数，每个攀岩馆都有公开页面，附评分和评价',
         '从 GPX 文件（Zepp、Strava、AllTrails）导入或手动输入跑步和徒步：地图上的路线、海拔图和每公里用时',
+        '羽毛球、游泳、泰拳、骑行和瑜伽，各有自己的详情，也可以添加自己的活动；没时间填写时，用“我今天练过了”记下这一天',
         '隐私区域：路线经过家这类地方时，别人只会看到一段空白，起点和终点的 200 m 也会隐藏',
         '个人纪录（举重、最快 1K、5K 和 10K、最长的跑步和徒步）、每周目标和连续周数、一整年的活动、难度金字塔，以及带目标的体重记录',
+        '历史可以按动作、地点、标题或备注搜索',
+        '每周一份教练笔记（可选）：AI 读取上周的数字，不含姓名和地点，写一段简短的笔记和一条建议',
         '每次训练四种分享级别（仅自己、社区、公开摘要或公开），还能把训练做成图片发到快拍',
         '社区动态显示成员分享的训练并可以点赞，每位成员有自己的页面，以及自选的头像或照片',
-        '像应用一样安装到手机主屏幕，不用从应用商店下载',
+        '像应用一样安装到手机主屏幕，不用从应用商店下载。没有信号也能打开，收到赞时可以通知你',
         '进行中的训练会留在手机上，直到服务器保存成功，所以信号弱也不会丢失任何一组',
         '成员账号：注册时确认邮箱、由我审核，并可以重设密码',
       ],

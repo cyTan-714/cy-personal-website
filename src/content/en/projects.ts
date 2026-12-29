@@ -1,8 +1,8 @@
 import type { Project, Screenshot } from '../types'
 
 // The tracker's screens, made with a demo account: the member, the gym and the sessions are made up
-// (Part 143 shot them from the bundled app in a real browser). 'desktop' is a computer-size shot.
-const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'import' | 'history' | 'community' | 'saved' | 'desktop', Screenshot> = {
+// (Parts 143 and 153 shot them from the bundled app in a real browser). 'desktop' is a computer-size shot.
+const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'saved' | 'desktop', Screenshot> = {
   home: {
     src: '/images/tracker/home',
     title: 'Home',
@@ -30,14 +30,20 @@ const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' |
   workouts: {
     src: '/images/tracker/workouts',
     title: 'Workouts',
-    caption: 'Each workout gets a cover showing the muscles it trains. Starters come ready-made, and your own go in any order.',
-    alt: 'The workouts screen: Push day, Pull day and Leg day as cards with red muscle covers, each with a start button.',
+    caption: 'Every workout is a kettlebell on the rack in Pip\'s gym, showing the muscles it trains. Tap play to start. The rack grows with your list.',
+    alt: 'The workouts screen: a rack in a wooden gym with coloured kettlebells for Push day, Pull day, Leg day and Arms and core, each with its muscles drawn on it and a start button.',
   },
   bouldering: {
     src: '/images/tracker/bouldering',
     title: 'Bouldering',
     caption: 'Pick a grade, count the attempts and tap Flash or Sent. Every problem lands in the list with its hold colour. This one uses the blue accent.',
     alt: 'A bouldering session on a phone: 6 sends, hardest V4, and the problems logged so far.',
+  },
+  places: {
+    src: '/images/tracker/places',
+    title: 'Places',
+    caption: 'The gyms members climb at, on a climbing wall: how each one is graded, its rating and when you were last there. Search it, rate it, or add a gym that\'s missing.',
+    alt: 'The places screen: a climbing wall with a search box and wooden boards for climbing gyms, each with its area, rating and grade system.',
   },
   import: {
     src: '/images/tracker/import',
@@ -48,8 +54,14 @@ const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' |
   history: {
     src: '/images/tracker/history',
     title: 'History',
-    caption: 'Every session, newest first, with who can see it. Runs and hikes show their route, and a PR badge marks the ones that set a record.',
-    alt: 'The history screen: gym, bouldering, run and hike sessions by month, with PR badges on the ones that set records.',
+    caption: 'Your sessions along Pip\'s trail, newest first, each at its place on the island. Search by exercise, place, title or note, or jump to a month.',
+    alt: 'The history screen: a search box, then Pip on a trail through December 2026 with a gym session, bouldering, a run and a hike as stops, and PR badges on the ones that set records.',
+  },
+  weight: {
+    src: '/images/tracker/weight',
+    title: 'Weight',
+    caption: 'Weigh in at Pip\'s shed: slide to the number and save. Your goal, if you want one, is on the sign, and the last 12 weeks are on the board below.',
+    alt: 'The weight screen: Pip beside a wooden scale that reads 72.8 kg, a sign that says Goal: Gain to 74 kg, and a chart of the last 12 weeks.',
   },
   community: {
     src: '/images/tracker/community',
@@ -140,7 +152,9 @@ export const projects: Project[] = [
         'Visitor stats without cookies, on a private page',
         'The exercise tracker downloads only when it is first opened, so the home page stays light',
         'Run and hike maps from OpenFreeMap through MapLibre: free, no key, and downloaded only on pages that show a route',
-        "The tracker installs on a phone's Home Screen as an app, from a web app manifest",
+        "The tracker installs on a phone's Home Screen as an app, opens offline with a service worker, and sends notifications through Web Push",
+        'In English and Chinese, down to the emails and error messages',
+        'Pip, the 3D penguin, is drawn live by a small WebGL shader, with no 3D library',
         'Every push to GitHub deploys automatically',
       ],
     },
@@ -178,23 +192,27 @@ export const projects: Project[] = [
     gallery: {
       title: 'A look inside',
       intro: 'The tracker is for members, so here it is with a demo account. Swipe or use the arrows.',
-      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.import, trackerScreens.history, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
+      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
     },
-    summary: 'A tracker for the gym, bouldering, runs and hikes that members log on their phones, choosing who sees each session.',
+    summary: 'A tracker for the gym, bouldering, runs, hikes and other sports that members log on their phones. Every session helps their own island grow.',
     overview:
-      "I'm at the gym or bouldering most weeks, and I run and hike too, so I built a tracker I'd actually use every day. It started as my own log and now has member accounts: each member gets their own tracker on their phone, picks who can see each session, and sees what other members share in a Community feed. Runs and hikes come in from a watch's GPX file and show on a map, with privacy zones that hide where you start and finish. You don't need an account to see the sessions I share on my public Tracker page.",
+      "I'm at the gym or bouldering most weeks, and I run and hike too, so I built a tracker I'd actually use every day. It started as my own log and now has member accounts: each member gets their own tracker on their phone, with an island that grows as they train, picks who can see each session, and sees what other members share in a Community feed. Runs and hikes come in from a watch's GPX file and show on a map, with privacy zones that hide where you start and finish. You don't need an account to see the sessions I share on my public Tracker page.",
     highlights: {
       heading: 'What it does',
       items: [
+        "An island that grows with every session: five places that get bigger, hidden ones to find, and Pip the penguin to show you round",
         "Gym logging one set at a time: − and + for weight and reps, a rest timer, and last time's numbers filled in",
         'Workouts to start from, built from 80 exercises or your own, in an order you can change by dragging',
         'Bouldering sessions with grades (BUMP dots, V-scale or Font) and attempts, and a public page for each climbing gym with ratings and reviews',
         'Runs and hikes from a GPX file (Zepp, Strava, AllTrails) or typed in by hand: the route on a map, an elevation profile and each kilometre\'s time',
+        'Badminton, swimming, Muay Thai, cycling and yoga, each with its own details, any activity you add yourself, and I trained today for a day without details',
         'Privacy zones: other people see a gap where your routes pass places like home, and the first and last 200 m are hidden',
         'Personal records (lifts, the fastest 1K, 5K and 10K, the longest run and hike), a weekly target and streak, a year of activity, a grade pyramid, and body weight with a goal',
+        'A history you can search by exercise, place, title or note',
+        "A weekly coach's note, if you turn it on: AI reads last week's numbers, never names or places, and writes a short note with one suggestion",
         'Four sharing levels for each session (only me, members, public summary or public) and a picture of a session to post to Stories',
         'A Community feed of members\' shared sessions with kudos, a page for each member, and a picture or photo of their choice',
-        "Installs on a phone's Home Screen like an app, with nothing to download from a store",
+        "Installs on a phone's Home Screen like an app, with nothing to download from a store. It opens without a signal and can notify you about kudos",
         "A session in progress stays on the phone until the server has saved it, so a weak signal doesn't lose a set",
         'Member accounts: sign-up with email confirmation, approved by me, and password reset',
       ],
