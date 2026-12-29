@@ -945,7 +945,6 @@
         "ok": "Got it"
       }
     },
-    "openSettings": "Tracker settings",
     "stepValue": "+{{value}} kg",
     "volumeTonnes": "{{value}} t",
     "volumeKg": "{{value}} kg",
@@ -990,7 +989,6 @@
     },
     "workouts": {
       "title": "Your workouts",
-      "intro": "The workouts you start your gym sessions from. Edit, reorder or delete them any time.",
       "new": "New workout",
       "loading": "Loading your workouts…",
       "empty": "No workouts yet. Create one to get started.",
@@ -1014,6 +1012,9 @@
       "filterStarters": "Starters",
       "editOrder": "Edit order",
       "doneOrder": "Done",
+      "rack": "Rack {{number}} of {{count}}",
+      "rackBefore": "The rack before",
+      "rackAfter": "The next rack",
       "orderHint": "Drag a workout by its dots, or use the arrows, to move it."
     },
     "edit": {
@@ -1232,7 +1233,6 @@
     },
     "settings": {
       "title": "Tracker settings",
-      "intro": "Changes are saved as you make them.",
       "language": "Language",
       "languageHint": "The language of the site on this device. The button next to the light and dark switch changes it too.",
       "loading": "Loading your settings…",
@@ -1271,6 +1271,18 @@
       "saving": "Saving…",
       "saved": "Saved",
       "notSaved": "Not saved. {{message}}",
+      "drawer": {
+        "on": "On",
+        "off": "Off",
+        "kudosOn": "Kudos on",
+        "kudosOff": "Kudos off",
+        "coachOn": "On, every Monday",
+        "week_one": "{{count}} session a week",
+        "week_other": "{{count}} sessions a week",
+        "rest": "{{time}} after each set",
+        "sharing": "Sharing and profile",
+        "steps": "{{steps}} kg"
+      },
       "weeklyTargetTitle": "Weekly target",
       "weeklyTarget": "Sessions a week",
       "weeklyTargetHint": "Every kind of session counts: gym, bouldering, runs, hikes and other sports. Your streak counts the weeks in a row that reach it.",
@@ -1551,13 +1563,13 @@
     },
     "places": {
       "title": "Places",
-      "intro": "The bouldering gyms you log sessions at. Rate them, add one that's missing, or change one you added.",
       "loading": "Loading places…",
       "search": "Search places",
       "searchPlaceholder": "Search by name or area",
       "add": "Add a place",
       "addNamed": "Add “{{name}}” as a place",
       "noMatch": "No place called “{{name}}” yet",
+      "empty": "No places yet. Add the first one.",
       "addOnce": "Add it once and it's here for every session.",
       "alreadyThere": "That place is in the list already.",
       "publicNote": "Places are public: anyone can see their name, area, grading, links and reviews.",
@@ -1571,6 +1583,7 @@
       "average_other": "★ {{stars}} from {{count}} reviews",
       "rate": "Rate",
       "editReview": "Your review",
+      "yourStars": "You ★ {{stars}}",
       "rateName": "Rate {{name}}",
       "editReviewOf": "Your review of {{name}}",
       "editName": "Change {{name}}",

@@ -39,6 +39,7 @@ export type Pip3dPose = {
   view?: number // half the height of the picture; more is seen from further away
   above?: number // how far above Pip we look from, in radians
   night?: boolean // a soft light around the edge, so navy Pip stays clear of a dark page
+  floating?: boolean // nothing to stand on (on the climbing wall), so no shadow on a floor
 }
 
 export type Pip3d = {
@@ -197,7 +198,7 @@ async function start(): Promise<Pip3d | null> {
     set('uPack', pose.backpack ? 1 : 0)
     set('uProp', PROPS[pose.prop ?? 'none'])
     set('uBlush', pose.blush ?? 0.6)
-    set('uShade', pose.night ? 0.45 : 0.25)
+    set('uShade', pose.floating ? 0 : pose.night ? 0.45 : 0.25)
     set('uNight', pose.night ? 1 : 0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 

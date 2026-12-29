@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import BackLink from '../components/BackLink'
-import PageHeader from '../components/PageHeader'
-import { accentButton } from '../components/buttonStyles'
-import { fieldInput, formError } from '../components/formStyles'
-import { plainTile } from '../components/layoutStyles'
+import Scene from '../components/scene/Scene'
+import ScenePip from '../components/scene/ScenePip'
+import PlaceBoards from '../components/tracker/PlaceBoards'
 import PlaceDialog from '../components/tracker/PlaceDialog'
-import PlaceList from '../components/tracker/PlaceList'
 import ReviewDialog from '../components/tracker/ReviewDialog'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { getPlaces, placeName, type PlaceListItem } from '../lib/tracker'
 
-// The bouldering places: rate them, add one, and change the ones you added
+// The bouldering places: rate them, add one, and change the ones you added. The page is Pip's climbing wall (Part 150), with
+// a board for each place, and the wall gets longer with the list.
 export default function Places() {
   const { t } = useTranslation()
   usePageMeta({ title: t('tracker.places.title') })
@@ -48,56 +46,63 @@ export default function Places() {
   const matches = (places ?? []).filter((place) => `${placeName(place)} ${place.area}`.toLowerCase().includes(search))
 
   return (
-    <div className="space-y-8">
-      <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard/more">{t('tracker.tabs.more')}</BackLink>
-      <PageHeader title={t('tracker.places.title')} intro={t('tracker.places.intro')}>
-        <button type="button" onClick={() => setAdding(true)} className={accentButton}>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <path d="M5 12h14" />
-            <path d="M12 5v14" />
+    <>
+      <Scene look="climb" title={t('tracker.places.title')}>
+        <button type="button" onClick={() => setAdding(true)} className="scene-add">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+            <path d="M5 12h14M12 5v14" />
           </svg>
-          {t('tracker.places.add')}
+          <span>{t('tracker.places.add')}</span>
         </button>
-      </PageHeader>
-
-      {error && (
-        <p role="alert" className={formError}>
-          {error}
-        </p>
-      )}
-
-      {!places && !error && (
-        <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
-          <p>{t('tracker.places.loading')}</p>
-          <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
+        {/* Computers: the wall itself, over the trees beside it, because its rows of holes repeat and the trees don't */}
+        <div aria-hidden="true" className="climb-wall">
+          <i />
+          <i />
         </div>
-      )}
 
-      {places && (
-        <div className="max-w-2xl space-y-3">
-          <label htmlFor="places-search" className="sr-only">
-            {t('tracker.places.search')}
-          </label>
-          <input
-            id="places-search"
-            type="search"
-            autoComplete="off"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t('tracker.places.searchPlaceholder')}
-            className={fieldInput}
-          />
-          <div className={`${plainTile} px-5 py-1`}>
-            {matches.length > 0 ? (
-              <PlaceList places={matches} onRate={setRating} onEdit={setEditing} showLinks />
-            ) : (
-              <p className="py-4 text-sm text-slate-500 dark:text-slate-400">{t('tracker.places.noMatch', { name: query.trim() })}</p>
-            )}
-          </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.places.publicNote')}</p>
+        <div className="climb-face">
+          {error && (
+            <p role="alert" className="scene-note scene-problem">
+              {error}
+            </p>
+          )}
+          {!places && !error && (
+            <div aria-live="polite" className="scene-note">
+              <p>{t('tracker.places.loading')}</p>
+              <p>{t('auth.wakeNote')}</p>
+            </div>
+          )}
+          {places && (
+            <>
+              <div className="wood-board climb-search">
+                <label htmlFor="places-search" className="sr-only">
+                  {t('tracker.places.search')}
+                </label>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                  <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4" />
+                </svg>
+                <input
+                  id="places-search"
+                  type="search"
+                  autoComplete="off"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={t('tracker.places.searchPlaceholder')}
+                />
+              </div>
+              {matches.length > 0 ? (
+                <PlaceBoards places={matches} onRate={setRating} onEdit={setEditing} />
+              ) : (
+                <p role="status" className="scene-note">
+                  {query.trim() ? t('tracker.places.noMatch', { name: query.trim() }) : t('tracker.places.empty')}
+                </p>
+              )}
+              <p className="scene-note climb-public">{t('tracker.places.publicNote')}</p>
+            </>
+          )}
         </div>
-      )}
+        <ScenePip move="climb" className="climb-pip" />
+      </Scene>
 
       {(adding || editing) && (
         <PlaceDialog
@@ -128,6 +133,6 @@ export default function Places() {
           onClose={() => setRating(null)}
         />
       )}
-    </div>
+    </>
   )
 }
