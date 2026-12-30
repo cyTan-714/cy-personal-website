@@ -144,6 +144,16 @@ export default function NotificationSetting({ push, onInstall }: Props) {
           on={settings.kudos}
           onChange={(kudos) => change({ ...settings, kudos })}
         />
+        {settings.notes !== undefined && (
+          <SwitchRow
+            id="push-notes"
+            label={t('tracker.notifications.notes')}
+            hint={t('tracker.notifications.notesHint')}
+            on={settings.notes}
+            onChange={(notes) => change({ ...settings, notes })}
+            divided
+          />
+        )}
         {/* Only the site's owner approves sign-ups, so only the owner's answer has this (not null) */}
         {settings.newSignUps !== null && (
           <SwitchRow
@@ -157,7 +167,7 @@ export default function NotificationSetting({ push, onInstall }: Props) {
         )}
       </ul>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        {t(settings.newSignUps !== null ? 'tracker.notifications.accountNote' : 'tracker.notifications.accountNoteOne')}
+        {t('tracker.notifications.accountNote')}
       </p>
 
       {error && (

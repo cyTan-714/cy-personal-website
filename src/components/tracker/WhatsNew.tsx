@@ -6,6 +6,7 @@ import { formatDate } from '../../lib/tracker'
 import { updateIcon } from './updateIcons'
 import { getUpdates, markNewsSeen } from '../../lib/whatsNew'
 import { accentButton, secondaryButton } from '../buttonStyles'
+import NeighboursStill from '../community/NeighboursStill'
 import Dialog from '../Dialog'
 import IslandStill from '../island/IslandStill'
 import LineIcon from './LineIcon'
@@ -92,6 +93,8 @@ export default function WhatsNew({ onClose, history = false }: Props) {
         </p>
         {update.top === 'island' ? (
           <IslandStill className="mx-auto mt-2 aspect-4/3 w-full max-w-68" />
+        ) : update.top === 'neighbours' ? (
+          <NeighboursStill className="mx-auto mt-3 mb-4 aspect-5/3 w-full max-w-76" />
         ) : (
           <div aria-hidden="true" className="mt-5 mb-5 flex justify-center gap-2.5">
             {update.top.map((name, index) => {

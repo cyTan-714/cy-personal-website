@@ -3,6 +3,16 @@ import type { UpdateWords } from '../types'
 // The Chinese words of each entry in ../en/whatsNew.ts, by its date. An entry that's missing here shows
 // in English.
 export const whatsNew: Record<string, UpdateWords> = {
+  '2026-12-30': {
+    title: '认识你的邻居',
+    intro: '社区现在是一片满是小岛的海湾。',
+    points: [
+      { title: '去邻居的岛上看看', text: '点一座小岛，看看那位成员分享的训练，顺便点个赞。' },
+      { title: '建造自己的小岛', text: '选一间房子，再选周围放什么。还没动手之前，它会按你分享的运动自动布置。' },
+      { title: '留言', text: '能看到某次训练的成员现在可以在上面留言。不想收到留言，可以在设置的“分享”里关闭。' },
+    ],
+    button: '去海湾看看',
+  },
   '2026-12-28': {
     title: '来看看你的小岛',
     intro: '首页现在是一座会随着训练变大的小岛。',

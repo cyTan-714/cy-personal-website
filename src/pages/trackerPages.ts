@@ -5,6 +5,8 @@
 export { default as TrackerLayout } from '../components/tracker/TrackerLayout'
 export { default as Dashboard } from './Dashboard'
 export { default as Feed } from './Feed'
+export { default as Visit } from './Visit'
+export { default as BuildIsland } from './BuildIsland'
 export { default as More } from './More'
 export { default as Stats } from './Stats'
 export { default as Members } from './Members'

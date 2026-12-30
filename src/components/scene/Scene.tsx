@@ -3,15 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 type Props = {
-  look: 'climb' | 'workshop' | 'gym' // the page's utility in index.css: its pictures and where things are on them
+  look: 'climb' | 'workshop' | 'gym' | 'sea' | 'sea visit' | 'sea visit build' // the page's utility in index.css: its pictures and where things are on them
   title: string // on the painted sign
+  fit?: 'long' | 'longest' // for a name on the sign: smaller words, or two lines
   back?: { to: string; label: string } // the way back, when it isn't More
   children: ReactNode
 }
 
-// A page that is one painted picture with live things on it (Parts 150 to 152): Places, Settings and Workouts. The picture
+// A page that is one painted picture with live things on it (Parts 150 to 152, and 162): Places, Settings, Workouts and the Community. The picture
 // comes in three pieces, and only the middle one stretches or repeats, so the page is as long as its list.
-export default function Scene({ look, title, back, children }: Props) {
+export default function Scene({ look, title, fit, back, children }: Props) {
   const { t } = useTranslation()
   return (
     <div className={`scene ${look}`}>
@@ -21,7 +22,9 @@ export default function Scene({ look, title, back, children }: Props) {
         <i />
         <i />
       </div>
-      <h1 className="scene-title">{title}</h1>
+      <h1 className="scene-title" data-fit={fit}>
+        {fit ? <span>{title}</span> : title}
+      </h1>
       <Link to={back?.to ?? '/dashboard/more'} className="scene-back">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
           <path d="M19 12H5M12 19l-7-7 7-7" />

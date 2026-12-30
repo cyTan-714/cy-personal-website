@@ -1,8 +1,8 @@
 import type { Project, Screenshot } from '../types'
 
 // The tracker's screens, made with a demo account: the member, the gym and the sessions are made up
-// (Parts 143 and 153 shot them from the bundled app in a real browser). 'desktop' is a computer-size shot.
-const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'saved' | 'desktop', Screenshot> = {
+// (Parts 143, 153 and 167 shot them from the bundled app in a real browser). 'desktop' is a computer-size shot.
+const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'visit' | 'saved' | 'desktop', Screenshot> = {
   home: {
     src: '/images/tracker/home',
     title: 'Home',
@@ -66,8 +66,14 @@ const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' |
   community: {
     src: '/images/tracker/community',
     title: 'Community',
-    caption: 'Members\' shared sessions, newest first, with kudos. A run shows its route with the start, the finish and any privacy zones cut out. This one uses the violet accent.',
-    alt: 'The Community feed: a member\'s evening run of 5.63 km with its route outline, a new fastest 5K and 4 kudos.',
+    caption: 'A bay where every member who shares has an island, with the latest to share first. The notice board below has the newest sessions, ready for kudos.',
+    alt: 'The Community screen: a sea at sunset with the islands of Mei Ling and Sam Lee, your own island in front with Pip on it, and a wooden board with the newest shared sessions.',
+  },
+  visit: {
+    src: '/images/tracker/visit',
+    title: 'Visiting an island',
+    caption: 'Tap an island to see what its owner shares, by sport, and leave kudos or a note. Members choose the house and what stands around it.',
+    alt: 'Mei Ling\'s island: a house with a blue roof between a tent, a pool, a gym and a running track, with Pip in front, and a wooden board with the sessions Mei Ling shares.',
   },
   saved: {
     src: '/images/tracker/saved',
@@ -192,11 +198,11 @@ export const projects: Project[] = [
     gallery: {
       title: 'A look inside',
       intro: 'The tracker is for members, so here it is with a demo account. Swipe or use the arrows.',
-      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
+      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.visit, trackerScreens.saved, trackerScreens.desktop],
     },
     summary: 'A tracker for the gym, bouldering, runs, hikes and other sports that members log on their phones. Every session helps their own island grow.',
     overview:
-      "I'm at the gym or bouldering most weeks, and I run and hike too, so I built a tracker I'd actually use every day. It started as my own log and now has member accounts: each member gets their own tracker on their phone, with an island that grows as they train, picks who can see each session, and sees what other members share in a Community feed. Runs and hikes come in from a watch's GPX file and show on a map, with privacy zones that hide where you start and finish. You don't need an account to see the sessions I share on my public Tracker page.",
+      "I'm at the gym or bouldering most weeks, and I run and hike too, so I built a tracker I'd actually use every day. It started as my own log and now has member accounts: each member gets their own tracker on their phone, with an island that grows as they train, picks who can see each session, and visits other members' islands to see what they share. Runs and hikes come in from a watch's GPX file and show on a map, with privacy zones that hide where you start and finish. You don't need an account to see the sessions I share on my public Tracker page.",
     highlights: {
       heading: 'What it does',
       items: [
@@ -211,8 +217,9 @@ export const projects: Project[] = [
         'A history you can search by exercise, place, title or note',
         "A weekly coach's note, if you turn it on: AI reads last week's numbers, never names or places, and writes a short note with one suggestion",
         'Four sharing levels for each session (only me, members, public summary or public) and a picture of a session to post to Stories',
-        'A Community feed of members\' shared sessions with kudos, a page for each member, and a picture or photo of their choice',
-        "Installs on a phone's Home Screen like an app, with nothing to download from a store. It opens without a signal and can notify you about kudos",
+        'A Community shown as a bay of islands: members build their own, visit each other\'s, and leave kudos and notes on the sessions they can see',
+        'A page for each member who wants one, and a picture or photo of their choice',
+        "Installs on a phone's Home Screen like an app, with nothing to download from a store. It opens without a signal and can notify you about kudos and notes",
         "A session in progress stays on the phone until the server has saved it, so a weak signal doesn't lose a set",
         'Member accounts: sign-up with email confirmation, approved by me, and password reset',
       ],

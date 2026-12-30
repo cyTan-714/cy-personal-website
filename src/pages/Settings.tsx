@@ -15,6 +15,7 @@ import { choiceButton, choiceChosen, choiceIdle } from '../components/buttonStyl
 import RestTimerSetting from '../components/tracker/RestTimerSetting'
 import SettingDrawer from '../components/tracker/SettingDrawer'
 import StepStepper from '../components/tracker/StepStepper'
+import Switch from '../components/tracker/Switch'
 import VisibilityChoice from '../components/tracker/VisibilityChoice'
 import WeeklyTargetSetting from '../components/tracker/WeeklyTargetSetting'
 import { useMedia } from '../hooks/useMedia'
@@ -105,9 +106,9 @@ export default function Settings() {
   }
 
   // On a phone the app is on, whether it's on; anywhere else, what the account gets on the phones that have it
-  function notificationsValue({ device, settings: { kudos } }: Push) {
+  function notificationsValue({ device, settings: { kudos, notes } }: Push) {
     if (device === 'on') return t('tracker.settings.drawer.on')
-    if (device === 'computer') return t(kudos ? 'tracker.settings.drawer.kudosOn' : 'tracker.settings.drawer.kudosOff')
+    if (device === 'computer') return t(`tracker.settings.drawer.${kudos && notes ? 'bothOn' : kudos ? 'kudosOn' : notes ? 'notesOn' : 'off'}`)
     return t('tracker.settings.drawer.off')
   }
 
@@ -269,6 +270,19 @@ export default function Settings() {
                   value={settings.defaultVisibility}
                   onChange={(defaultVisibility) => save({ ...settings, defaultVisibility })}
                 />
+                {settings.notesOn !== undefined && (
+                  <div className="mt-4 flex items-center gap-4 border-t border-slate-200 pt-3 dark:border-slate-800">
+                    <div className="min-w-0 flex-1">
+                      <p id="notes-on-label" className="font-medium text-slate-900 dark:text-white">
+                        {t('tracker.settings.notesOn')}
+                      </p>
+                      <p id="notes-on-hint" className="text-sm text-slate-500 dark:text-slate-400">
+                        {t('tracker.settings.notesOnHint')}
+                      </p>
+                    </div>
+                    <Switch on={settings.notesOn} onChange={(notesOn) => save({ ...settings, notesOn })} labelledBy="notes-on-label" describedBy="notes-on-hint" />
+                  </div>
+                )}
                 {/* Privacy zones have a page of their own: a map to place them on, and a list */}
                 <Link
                   to="/dashboard/settings/privacy-zones"

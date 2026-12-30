@@ -8,10 +8,13 @@ const PAUSE = 300 // milliseconds
 type Props = {
   text: string // what's being searched for now, from the address
   onSearch: (text: string) => void
+  label?: string // History's own words without these
+  placeholder?: string
+  autoFocus?: boolean // it opened because you tapped a button for it
 }
 
-// History's search box (Part 145). It searches by itself when you stop typing.
-export default function SearchBox({ text, onSearch }: Props) {
+// History's search box (Part 145), and the Community's. It searches by itself when you stop typing.
+export default function SearchBox({ text, onSearch, label, placeholder, autoFocus = false }: Props) {
   const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const [typed, setTyped] = useState(text)
@@ -69,8 +72,9 @@ export default function SearchBox({ text, onSearch }: Props) {
         enterKeyHint="search"
         autoComplete="off"
         maxLength={SEARCH_MAX}
-        aria-label={t('tracker.sessions.search')}
-        placeholder={t('tracker.sessions.searchFor')}
+        autoFocus={autoFocus}
+        aria-label={label ?? t('tracker.sessions.search')}
+        placeholder={placeholder ?? t('tracker.sessions.searchFor')}
         value={typed}
         onChange={(event) => setTyped(event.target.value)}
         onCompositionStart={() => setComposing(true)}

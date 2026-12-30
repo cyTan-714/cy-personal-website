@@ -36,6 +36,7 @@ type Props = {
   showPlace?: boolean // false on the place's own page, where it would only repeat the page's name
   header?: ReactNode // above the session: who it's by, in the Community feed
   footer?: ReactNode // under the session, on the right: the Kudos button
+  startOpen?: boolean // its details show, with no button to hide them: it's the only session there
   look?: 'tile' | 'world' // 'world' on the public tracker page: a card in CY's World
 }
 
@@ -110,7 +111,7 @@ function AuthorName({ author, isYours }: { author: SessionAuthor; isYours: boole
 // card opens on its own and nothing is remembered.
 // The session-… class names do nothing by themselves: world-session in index.css uses them to lay a wide
 // card out as one row.
-export default function FeedCard({ session, viewer, author, isYours = false, showPlace = true, header, footer, look = 'tile' }: Props) {
+export default function FeedCard({ session, viewer, author, isYours = false, showPlace = true, header, footer, startOpen = false, look = 'tile' }: Props) {
   const { t } = useTranslation()
   const gym = session.type === 'gym'
   const onFoot = isOnFoot(session.type)
@@ -128,7 +129,7 @@ export default function FeedCard({ session, viewer, author, isYours = false, sho
   const outline = full && onFoot ? (session.routeOutline ?? []) : []
   const [open, setOpen] = useState(false)
   // Only a card with more than its totals to show gets the button: a run with no route or records doesn't
-  const expandable = full && (gym || session.type === 'bouldering' || outline.length > 0 || sportOnes.length > 0)
+  const expandable = !startOpen && full && (gym || session.type === 'bouldering' || outline.length > 0 || sportOnes.length > 0)
   const details = full && (open || !expandable)
 
   return (

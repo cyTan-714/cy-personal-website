@@ -16,6 +16,13 @@ const OTHER_ICONS: Record<Exclude<UpdateIcon, keyof typeof SPORT_ICONS>, { path:
   },
   find: { path: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z', colour: SPORT_COLOURS.cycling },
   before: { path: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2', colour: accent },
+  // The neighbourhood's (Part 166): two people, a house, and a letter
+  visit: {
+    path: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+    colour: SPORT_COLOURS.cycling,
+  },
+  build: { path: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM9 21v-7h6v7', colour: SPORT_COLOURS.badminton },
+  note: { path: 'M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM2.5 6.5 12 13l9.5-6.5', colour: accent },
   // For a feature without a picture of its own
   sparkle: { path: 'M12 3c.5 5.2 3.8 8.5 9 9-5.2.5-8.5 3.8-9 9-.5-5.2-3.8-8.5-9-9 5.2-.5 8.5-3.8 9-9Z', colour: accent },
 }

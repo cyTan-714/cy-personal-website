@@ -26,6 +26,8 @@ const tracker = () => import('./pages/trackerPages')
 const TrackerLayout = lazyPage(() => tracker().then((pages) => pages.TrackerLayout))
 const Dashboard = lazyPage(() => tracker().then((pages) => pages.Dashboard))
 const Feed = lazyPage(() => tracker().then((pages) => pages.Feed))
+const Visit = lazyPage(() => tracker().then((pages) => pages.Visit))
+const BuildIsland = lazyPage(() => tracker().then((pages) => pages.BuildIsland))
 const More = lazyPage(() => tracker().then((pages) => pages.More))
 const Stats = lazyPage(() => tracker().then((pages) => pages.Stats))
 const Members = lazyPage(() => tracker().then((pages) => pages.Members))
@@ -99,6 +101,10 @@ export default function App() {
             <Route path="dashboard" element={<Dashboard />} />
             {/* The Community: everyone's shared sessions, linked from Home and More */}
             <Route path="dashboard/feed" element={<Feed />} />
+            {/* Visiting one member's small island there */}
+            <Route path="dashboard/feed/:handle" element={<Visit />} />
+            {/* What stands on your own */}
+            <Route path="dashboard/build-island" element={<BuildIsland />} />
             {/* The More tab: the pages without a tab of their own, your account and the site's pages */}
             <Route path="dashboard/more" element={<More />} />
             {/* The visitor stats are the site owner's alone: RequireOwner sends anyone else to

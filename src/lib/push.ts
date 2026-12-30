@@ -8,7 +8,8 @@ import { isInstalledApp } from './installedApp'
 // the phone up or off. Only the installed app on an iPhone or Android phone does this (CY, 14 Dec):
 // computers and browser tabs never ask.
 
-export type PushSettings = { kudos: boolean; newSignUps: boolean | null }
+// notes is missing from an API from before Part 161
+export type PushSettings = { kudos: boolean; newSignUps: boolean | null; notes?: boolean }
 
 // Where this device stands, for Settings > Notifications
 export type DeviceState =

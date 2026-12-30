@@ -77,7 +77,9 @@ Each session on `/tracker`, on a member's page and in the Community has a **Kudo
 
 ## Community
 
-`/dashboard/feed`, linked from Home and More, is everyone's shared sessions, newest first, for approved members (`/api/feed`): each with who it's by (linking to their page), shown the way members see it, with a **Kudos** button. Your own say "You" and who gave them kudos instead, and so does each session's own page in History. Home shows the newest three with **See all**, and More has a Community section with the feed and your own page (`/tracker` for me, `/u/handle` for a member with a handle). Notes, comments and Only me sessions never show. Place pages work the same way: your own sessions say "You" and show only their count, and everyone else's have a Kudos button.
+`/dashboard/feed`, linked from Home and More, is Pip's neighbourhood, for approved members: a bay with your own small island in front, and one for every member with a handle who shares something, most recently shared first (`/api/community/islands`). What stands on an island comes from the sports its member shares, a flag means they've shared something new, and tapping it takes you there (`/dashboard/feed/:handle`): each place shows the newest shared session of its sport, a board has all of them by kind, and a mailbox is for leaving a note. Your own island opens as your neighbours see it, with the mailbox holding the notes left for you. Members who can see a session can read its notes and give it kudos; visitors never see notes.
+
+You build your own at `/dashboard/build-island`: tap a place on it, then what stands there. There's a house, four large places (a gym, a climbing wall, a pool and more) and three small spots, and everything is free from the start. Until you save one, or after **Let it fill itself**, it follows the sports you share. Computers show five neighbours at a time with arrows, phones swipe, and from six neighbours there's a search. Beside the bay (under it on phones), a notice board has everyone's shared sessions, newest first (`/api/feed`). Tap one to see all of it: who it's by (linking to their page), shown the way members see it, with a **Kudos** button. Your own say "You" and who gave them kudos instead, and so does each session's own page in History. Home shows the newest three with **See all**, and More has a Community section with the feed and your own page (`/tracker` for me, `/u/handle` for a member with a handle). Notes, comments and Only me sessions never show. Place pages work the same way: your own sessions say "You" and show only their count, and everyone else's have a Kudos button.
 
 ## Exercise tracker
 
@@ -294,9 +296,16 @@ Version numbers are names, not the order we build in.
 - Part 157, site, done: on phones and tablets, a saved session's page is a stop on Pip's trail, close up: a round sign with the place on the island, Pip by the finish flag, and wooden boards for the numbers, sets, map, kudos and comments.
 - Part 158, site, done: the session page has that look on computers too, on a hill as wide as the window, with the boards in three columns.
 - Part 159, site, done: Edit session is the same stop on every screen. Its title is a field on the wooden sign, the note is lined paper, and Pip checks a list.
-- Next: not planned yet.
+- Part 160, API, done: a small Community island for every member, and the neighbourhood: who shares something, what stands on their island, and visiting one. Only shared sessions count, so Only me ones can't be guessed from an island.
+- Part 161, API, done: notes from other members on a shared session, with a mailbox of new ones, a notification and a switch to turn them off. A session's own comments stay private.
+- Part 162, site, done: the Community page is Pip's neighbourhood, a bay at sunset (or under the stars) with everyone's islands and a notice board with the newest sessions.
+- Part 163, site, done: visiting an island. Each place has its newest shared session beside it, older ones are on a board, and you can give kudos and leave a note. Your own mailbox shows the notes left for you.
+- Part 164, site, done: building your own island, by tapping a place on it and what should stand there. Changes wait for you until you save them.
+- Part 165, site, done: your own session page shows the notes your neighbours left, and you can answer or delete them. Settings has a switch for notes under Sharing, and one for their notification.
+- Part 166, site, done: a What's new entry tells every member about the neighbourhood, with a picture of three islands, in English and Chinese.
+- Part 167, site, done: the Exercise tracker project page shows the neighbourhood and visiting an island (14 screens now), and its text, the public Tracker page and More mention them, in English and Chinese.
 
-**After that:** a round of small polish across the public pages. Ideas for later: comments from other members on a session.
+**After that:** a round of small polish across the public pages. Nothing else is planned yet.
 
 ## Copyright
 
