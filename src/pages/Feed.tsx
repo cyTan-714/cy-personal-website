@@ -12,6 +12,7 @@ import { useNeighbours } from '../hooks/useNeighbours'
 import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
+import { BUILD_PATH } from '../lib/community'
 import { getFeed, withChange, withKudos, type FeedItem } from '../lib/feed'
 import type { KudosSummary } from '../lib/publicTracker'
 
@@ -229,9 +230,14 @@ export default function Feed() {
       {hidden && (
         <Dialog wood sheet rise closeOnBackdrop title={t('community.hiddenTitle')} onClose={() => setHidden(false)}>
           <p className="leading-relaxed">{t('community.hiddenText')}</p>
-          <Link to="/dashboard/settings" className="clay-button clay-orange mt-4 mb-2">
-            {t('community.hiddenLink')}
-          </Link>
+          <p className="mt-4 mb-2 flex flex-wrap gap-2">
+            <Link to="/dashboard/settings" className="clay-button clay-orange">
+              {t('community.hiddenLink')}
+            </Link>
+            <Link to={BUILD_PATH} className="clay-button">
+              {t('community.build')}
+            </Link>
+          </p>
         </Dialog>
       )}
     </>

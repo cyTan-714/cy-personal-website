@@ -18,7 +18,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { useScreen } from '../hooks/useScreen'
 import { ApiError } from '../lib/api'
-import { MAILBOX, freshSince, getIsland, markVisited, piecesOn, sameKind, signFit, type IslandPlace, type Kind, type VisitedIsland } from '../lib/community'
+import { BUILD_PATH, MAILBOX, freshSince, getIsland, markVisited, piecesOn, sameKind, signFit, type IslandPlace, type Kind, type VisitedIsland } from '../lib/community'
 import { pictureUrl } from '../lib/island/map'
 import { getMailbox, markNotesSeen, type Mailbox as Mail } from '../lib/notes'
 import { authorPage, type KudosSummary, type PublicSession } from '../lib/publicTracker'
@@ -230,9 +230,14 @@ function VisitedPage({ handle }: { handle: string }) {
         )}
         {visit?.isYours && (
           <p className="scene-note visit-own">
-            {t('community.asSeen')}
-            <Link to="/dashboard" className="clay-button">
-              {t('community.fullIsland')}
+            <span>
+              {t('community.asSeen')}{' '}
+              <Link to="/dashboard" className="underline">
+                {t('community.fullIsland')}
+              </Link>
+            </span>
+            <Link to={BUILD_PATH} className="clay-button clay-orange">
+              {t('community.build')}
             </Link>
           </p>
         )}

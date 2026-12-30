@@ -699,7 +699,45 @@
     "mailboxNew_other": "你的信箱：{{count}} 条新留言",
     "mailboxEmpty": "还没有留言。邻居在你分享的训练上留言后，就会出现在这里。",
     "mailboxPick": "留言要跟着一次训练。你想说的是哪一次？",
-    "mailboxShut": "{{name}}目前不接收留言。"
+    "mailboxShut": "{{name}}目前不接收留言。",
+    "build": "布置你的小岛",
+    "buildLoading": "正在准备你的小岛…",
+    "buildHint": "选一样放在这里，或点岛上的其他位置。",
+    "buildAuto": "小岛会按你分享的运动自动布置。选一样东西，就能自己动手布置。",
+    "buildSave": "保存",
+    "buildSaving": "保存中…",
+    "buildUndo": "撤销更改",
+    "buildFill": "自动布置",
+    "places": "小岛上的位置",
+    "nothingHere": "空着",
+    "plots": {
+      "house": "你的房子",
+      "backLeft": "左后方",
+      "backRight": "右后方",
+      "frontLeft": "左前方",
+      "frontRight": "右前方",
+      "spotLeft": "左边的小角落",
+      "spotRight": "右边的小角落",
+      "spotFront": "前面的小角落"
+    },
+    "things": {
+      "orangeRoof": "橙色屋顶",
+      "blueRoof": "蓝色屋顶",
+      "leafRoof": "绿叶屋顶",
+      "logCabin": "小木屋",
+      "gym": "健身房",
+      "climbingWall": "攀岩墙",
+      "pool": "泳池",
+      "track": "跑道",
+      "court": "球场",
+      "camp": "营地",
+      "yogaGarden": "瑜伽花园",
+      "punchBag": "沙袋",
+      "flowers": "花圃",
+      "waterfall": "瀑布",
+      "lamp": "路灯",
+      "bicycle": "自行车"
+    }
   },
   "memberPage": {
     "eyebrow": "成员的训练日志",
@@ -2638,6 +2676,7 @@
     "noteText": "留言最多 {{max}} 个字。",
     "notesMax": "一次训练最多可以有 {{max}} 条留言。",
     "notesOff": "这次训练已关闭留言。",
-    "noteShareFirst": "请先分享这次训练，别人才能看到你的留言。"
+    "noteShareFirst": "请先分享这次训练，别人才能看到你的留言。",
+    "islandHouse": "请选一栋房子。"
   }
 }

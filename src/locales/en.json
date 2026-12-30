@@ -676,7 +676,45 @@
     "mailboxNew_other": "Your mailbox: {{count}} new notes",
     "mailboxEmpty": "No notes yet. When a neighbour leaves one on a session you share, it lands here.",
     "mailboxPick": "A note goes with a session. Which one is it about?",
-    "mailboxShut": "{{name}} isn’t taking notes at the moment."
+    "mailboxShut": "{{name}} isn’t taking notes at the moment.",
+    "build": "Build your island",
+    "buildLoading": "Getting your island ready…",
+    "buildHint": "Pick what stands here, or tap another place on the island.",
+    "buildAuto": "It fills itself from the sports you share. Pick something to build it your way.",
+    "buildSave": "Save",
+    "buildSaving": "Saving…",
+    "buildUndo": "Undo changes",
+    "buildFill": "Let it fill itself",
+    "places": "Places on your island",
+    "nothingHere": "Nothing",
+    "plots": {
+      "house": "Your house",
+      "backLeft": "Back left",
+      "backRight": "Back right",
+      "frontLeft": "Front left",
+      "frontRight": "Front right",
+      "spotLeft": "Small spot, left",
+      "spotRight": "Small spot, right",
+      "spotFront": "Small spot, front"
+    },
+    "things": {
+      "orangeRoof": "Orange roof",
+      "blueRoof": "Blue roof",
+      "leafRoof": "Leaf roof",
+      "logCabin": "Log cabin",
+      "gym": "Gym",
+      "climbingWall": "Climbing wall",
+      "pool": "Pool",
+      "track": "Running track",
+      "court": "Court",
+      "camp": "Camp",
+      "yogaGarden": "Yoga garden",
+      "punchBag": "Punch bag",
+      "flowers": "Flowers",
+      "waterfall": "Waterfall",
+      "lamp": "Lamp",
+      "bicycle": "Bicycle"
+    }
   },
   "memberPage": {
     "eyebrow": "Member's training log",
@@ -2680,6 +2718,7 @@
     "noteText": "Write a note of up to {{max}} characters.",
     "notesMax": "A session can have up to {{max}} notes.",
     "notesOff": "Notes are switched off for this session.",
-    "noteShareFirst": "Share this session first, so others can read your note."
+    "noteShareFirst": "Share this session first, so others can read your note.",
+    "islandHouse": "Pick a house."
   }
 }

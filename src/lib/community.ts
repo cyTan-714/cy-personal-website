@@ -87,6 +87,50 @@ export function getSharedSessions(handle: string, kind: Kind | null, last?: Curs
   return apiFetch<PublicFeed>(`/api/u/${encodeURIComponent(handle)}/sessions${text ? `?${text}` : ''}`)
 }
 
+// ----- Building your own (Part 164) -----
+
+// Your island for building it. built: you saved one yourself; until then it fills itself from what you share, and that's
+// what suggested is.
+export type MyIsland = { island: CommunityIsland; built: boolean; suggested: CommunityIsland }
+
+export const BUILD_PATH = '/dashboard/build-island' // not under /dashboard/feed/, where a member's handle comes next
+
+export const getMyIsland = () => apiFetch<MyIsland>('/api/community/island')
+
+export const saveMyIsland = (island: CommunityIsland) =>
+  apiFetch<MyIsland>('/api/community/island', { method: 'PUT', body: island })
+
+// Back to the one that fills itself
+export const clearMyIsland = () => apiFetch<MyIsland>('/api/community/island', { method: 'DELETE' })
+
+export type PlotName = keyof CommunityIsland
+export type Thing = House | Piece | Decoration
+
+const HOUSES: House[] = ['orangeRoof', 'blueRoof', 'leafRoof', 'logCabin']
+const LARGE: Piece[] = ['gym', 'climbingWall', 'track', 'camp', 'pool', 'court', 'yogaGarden', 'punchBag']
+const SMALL: Decoration[] = ['flowers', 'waterfall', 'lamp', 'bicycle']
+
+// What can stand on a plot. null leaves it empty, which every plot but the house's can be.
+export function choicesFor(plot: PlotName): (Thing | null)[] {
+  if (plot === 'house') return HOUSES
+  return plot.startsWith('spot') ? [...SMALL, null] : [...LARGE, null]
+}
+
+// What you changed but didn't save yet. auto: let it fill itself.
+export type Draft = { island: CommunityIsland; auto: boolean }
+
+export const sameIsland = (a: CommunityIsland, b: CommunityIsland) => PLOT_NAMES.every((plot) => a[plot] === b[plot])
+
+// Kept until the page is loaded again, so a look at another page doesn't lose it. With whose it is: the next member to sign
+// in here starts with their own.
+let kept: { email: string; draft: Draft } | null = null
+
+export const readDraft = (email: string) => (kept?.email === email ? kept.draft : null)
+
+export function keepDraft(email: string, draft: Draft | null) {
+  kept = draft && { email, draft }
+}
+
 // ----- The island's picture -----
 //
 // Everything is in the pixels of isle-base.webp. Each plot has a middle, the line things on it stand on, and how wide they
@@ -95,7 +139,7 @@ export function getSharedSessions(handle: string, kind: Kind | null, last?: Curs
 export const ISLE = { width: 1457, height: 947 }
 
 type Plot = { at: Point; width: number }
-const PLOTS: Record<keyof CommunityIsland, Plot> = {
+const PLOTS: Record<PlotName, Plot> = {
   backLeft: { at: [427, 345], width: 290 },
   backRight: { at: [1006, 332], width: 285 },
   spotLeft: { at: [190, 456], width: 128 },
@@ -104,6 +148,24 @@ const PLOTS: Record<keyof CommunityIsland, Plot> = {
   frontLeft: { at: [372, 665], width: 345 },
   frontRight: { at: [1072, 666], width: 350 },
   spotFront: { at: [716, 788], width: 150 },
+}
+// From the back to the front, which is also the order to paint them in
+export const PLOT_NAMES = (Object.keys(PLOTS) as PlotName[]).sort((a, b) => PLOTS[a].at[1] - PLOTS[b].at[1])
+
+const percent = (x: number, y: number, width: number) => ({
+  left: `${(x / ISLE.width) * 100}%`,
+  top: `${(y / ISLE.height) * 100}%`,
+  width: `${(width / ISLE.width) * 100}%`,
+})
+
+// The box to tap for a plot, whatever stands there, and the ring on the ground around it
+export function plotBox(plot: PlotName) {
+  const { at, width } = PLOTS[plot]
+  return percent(at[0] - width / 2, at[1] - width * 0.72, width)
+}
+export function plotRing(plot: PlotName) {
+  const { at, width } = PLOTS[plot]
+  return percent(at[0] - width * 0.58, at[1] - width * 0.45, width * 1.16)
 }
 
 // The mailbox stands beside the path to the house. It's the page's own, not one of the pieces: only a visit has it.
@@ -131,28 +193,22 @@ const PIECES: Record<House | Piece | Decoration, { size: [width: number, height:
 
 // What stands on an island, from the back to the front, placed in % of its picture
 export function piecesOn(island: CommunityIsland) {
-  return (Object.keys(PLOTS) as (keyof CommunityIsland)[])
-    .sort((a, b) => PLOTS[a].at[1] - PLOTS[b].at[1])
-    .flatMap((plot) => {
-      const piece = island[plot]
-      // a piece this version of the site doesn't know yet leaves its plot empty
-      if (!piece || !(piece in PIECES)) return []
-      const { at, width: room } = PLOTS[plot]
-      const { size, fill = 1 } = PIECES[piece]
-      const width = room * fill
-      const height = (width * size[1]) / size[0]
-      return [
-        {
-          plot,
-          piece,
-          style: {
-            left: `${((at[0] - width / 2) / ISLE.width) * 100}%`,
-            top: `${((at[1] - height) / ISLE.height) * 100}%`,
-            width: `${(width / ISLE.width) * 100}%`,
-          },
-        },
-      ]
-    })
+  return PLOT_NAMES.flatMap((plot) => {
+    const piece = island[plot]
+    // a piece this version of the site doesn't know yet leaves its plot empty
+    if (!piece || !(piece in PIECES)) return []
+    const { at, width: room } = PLOTS[plot]
+    const { size, fill = 1 } = PIECES[piece]
+    const width = room * fill
+    const height = (width * size[1]) / size[0]
+    return [
+      {
+        plot,
+        piece,
+        style: percent(at[0] - width / 2, at[1] - height, width),
+      },
+    ]
+  })
 }
 
 // ----- Something new -----
