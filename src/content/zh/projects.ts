@@ -10,8 +10,8 @@ const bySlug = (slug: string) => {
 }
 
 // The tracker's screens in Chinese: the same made-up member and sessions, shot with the site in Chinese
-// (the bundled app in a real browser, Parts 143 and 153), in public/images/tracker/zh
-const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'saved' | 'desktop', Screenshot> = {
+// (the bundled app in a real browser, Parts 143, 153 and 167), in public/images/tracker/zh
+const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'visit' | 'saved' | 'desktop', Screenshot> = {
   home: {
     src: '/images/tracker/zh/home',
     title: '首页',
@@ -75,8 +75,14 @@ const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' |
   community: {
     src: '/images/tracker/zh/community',
     title: '社区',
-    caption: '成员分享的训练，最新的在前，可以点赞。跑步会显示路线，起点、终点和隐私区域都会被剪掉。这张用的是紫色主题。',
-    alt: '社区动态：一位成员 5.63 km 的傍晚跑步和路线轮廓，新的最快 5K 纪录和 4 个赞。',
+    caption: '一片海湾，每位分享训练的成员都有一座小岛，最近分享的排在前面。下面的告示板是最新的训练，可以直接点赞。',
+    alt: '社区页面：夕阳下的海面上有 Mei Ling 和 Sam Lee 的小岛，前面是你自己的小岛，Pip 站在上面，下方的木板上是最新分享的训练。',
+  },
+  visit: {
+    src: '/images/tracker/zh/visit',
+    title: '去邻居的岛上看看',
+    caption: '点一座小岛，按运动查看岛主分享的训练，还可以点赞或留言。房子和周围放什么，都由成员自己选。',
+    alt: 'Mei Ling 的小岛：蓝色屋顶的房子周围有帐篷、泳池、健身房和跑道，Pip 站在前面，下方的木板上是 Mei Ling 分享的训练。',
   },
   saved: {
     src: '/images/tracker/zh/saved',
@@ -168,11 +174,11 @@ export const projects: Project[] = [
     gallery: {
       title: '看看里面',
       intro: '训练记录是给成员用的，所以这里用一个示范账号展示。滑动或用箭头切换。',
-      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.saved, trackerScreens.desktop],
+      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.visit, trackerScreens.saved, trackerScreens.desktop],
     },
     summary: '记录健身、抱石、跑步、徒步和其他运动的工具，成员在手机上记录，每次训练都会让自己的小岛长大。',
     overview:
-      '我大多数星期都会去健身或抱石，也会跑步和徒步，所以做了一个自己每天真的会用的训练记录。它一开始只是我自己的记录，现在有了成员账号：每位成员在手机上有自己的训练记录和一座会随着训练长大的小岛，为每次训练选择谁能看到，也能在社区动态里看到其他成员分享的内容。跑步和徒步可以从手表的 GPX 文件导入并显示在地图上，隐私区域会隐藏你出发和结束的地方。不需要账号，也能在我的公开训练记录页面上看到我分享的训练。',
+      '我大多数星期都会去健身或抱石，也会跑步和徒步，所以做了一个自己每天真的会用的训练记录。它一开始只是我自己的记录，现在有了成员账号：每位成员在手机上有自己的训练记录和一座会随着训练长大的小岛，为每次训练选择谁能看到，也能去其他成员的小岛，看看他们分享的训练。跑步和徒步可以从手表的 GPX 文件导入并显示在地图上，隐私区域会隐藏你出发和结束的地方。不需要账号，也能在我的公开训练记录页面上看到我分享的训练。',
     highlights: {
       heading: '它能做什么',
       items: [
@@ -187,8 +193,9 @@ export const projects: Project[] = [
         '历史可以按动作、地点、标题或备注搜索',
         '每周一份教练笔记（可选）：AI 读取上周的数字，不含姓名和地点，写一段简短的笔记和一条建议',
         '每次训练四种分享级别（仅自己、社区、公开摘要或公开），还能把训练做成图片发到快拍',
-        '社区动态显示成员分享的训练并可以点赞，每位成员有自己的页面，以及自选的头像或照片',
-        '像应用一样安装到手机主屏幕，不用从应用商店下载。没有信号也能打开，收到赞时可以通知你',
+        '社区是一片满是小岛的海湾：成员可以建造自己的小岛、互相拜访，并在能看到的训练上点赞和留言',
+        '想要的话，每位成员可以有自己的页面，以及自选的头像或照片',
+        '像应用一样安装到手机主屏幕，不用从应用商店下载。没有信号也能打开，收到赞或留言时可以通知你',
         '进行中的训练会留在手机上，直到服务器保存成功，所以信号弱也不会丢失任何一组',
         '成员账号：注册时确认邮箱、由我审核，并可以重设密码',
       ],
