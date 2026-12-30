@@ -3,21 +3,17 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import Dialog from '../components/Dialog'
 import OfflineCard from '../components/OfflineCard'
-import FeedAuthor from '../components/community/FeedAuthor'
-import KudosFrom from '../components/community/KudosFrom'
 import Neighbourhood from '../components/community/Neighbourhood'
 import NoticeCard from '../components/community/NoticeCard'
+import SessionNotice from '../components/community/SessionNotice'
 import SearchBox from '../components/history/SearchBox'
-import FeedCard from '../components/publicTracker/FeedCard'
-import KudosButton from '../components/publicTracker/KudosButton'
 import Scene from '../components/scene/Scene'
 import { useNeighbours } from '../hooks/useNeighbours'
 import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
-import { getFeed, withKudos, type FeedItem } from '../lib/feed'
+import { getFeed, withChange, withKudos, type FeedItem } from '../lib/feed'
 import type { KudosSummary } from '../lib/publicTracker'
-import { sessionTitle } from '../lib/tracker'
 
 // Below this many neighbours there's nothing to look for: they're all in sight, or a swipe away
 const WORTH_SEARCHING = 6
@@ -196,7 +192,14 @@ export default function Feed() {
           {items && items.length > 0 && (
             <ul>
               {items.map((item) => (
-                <NoticeCard key={item.session.id} item={item} onOpen={() => setOpenId(item.session.id)} onKudos={setKudos} />
+                <NoticeCard
+                  key={item.session.id}
+                  session={item.session}
+                  author={item.author}
+                  isYours={item.isYours}
+                  onOpen={() => setOpenId(item.session.id)}
+                  onKudos={setKudos}
+                />
               ))}
             </ul>
           )}
@@ -214,17 +217,14 @@ export default function Feed() {
       </Scene>
 
       {opened && (
-        <Dialog wood sheet rise closeOnBackdrop title={sessionTitle(opened.session)} onClose={() => setOpenId(null)}>
-          <div className="cream sea-opened">
-            <FeedCard
-              session={opened.session}
-              viewer="member"
-              startOpen
-              header={<FeedAuthor author={opened.author} isYours={opened.isYours} />}
-              footer={opened.isYours ? <KudosFrom givers={opened.kudosFrom} /> : <KudosButton session={opened.session} canGive onChange={setKudos} />}
-            />
-          </div>
-        </Dialog>
+        <SessionNotice
+          session={opened.session}
+          author={opened.author}
+          isYours={opened.isYours}
+          kudosFrom={opened.isYours ? opened.kudosFrom : undefined}
+          onChange={(id, change) => setItems((shown) => (shown ? withChange(shown, id, change) : shown))}
+          onClose={() => setOpenId(null)}
+        />
       )}
       {hidden && (
         <Dialog wood sheet rise closeOnBackdrop title={t('community.hiddenTitle')} onClose={() => setHidden(false)}>

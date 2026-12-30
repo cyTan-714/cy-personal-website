@@ -1,6 +1,8 @@
 import { apiFetch } from './api'
 import type { Point } from './island/map'
-import type { SavedSession } from './tracker'
+import type { Cursor, PublicFeed, PublicSession } from './publicTracker'
+import type { Sport } from './activities'
+import type { SavedSession, SessionType } from './tracker'
 
 // The Community's neighbourhood (Parts 160 and 162; CommunityIslandEndpoints.cs in the API): every member with a handle who
 // shares something has a small island there. It has nothing to do with the big island on Home.
@@ -43,6 +45,48 @@ export function getNeighbours(page: number, search: string) {
   return apiFetch<NeighbourhoodPage>(`/api/community/islands?${query}`)
 }
 
+// ----- Visiting an island (Part 163) -----
+
+// A kind of training its member shares, and its newest session. piece is what it belongs to when that stands on the island;
+// null for a kind without one, such as a ride.
+export type IslandPlace = { type: SessionType; sport: Sport | null; piece: Piece | null; sessions: number; newest: PublicSession }
+
+export type VisitedIsland = {
+  member: { name: string | null; handle: string; isOwner: boolean; avatar?: string | null }
+  isYours: boolean
+  island: CommunityIsland
+  sharedSessions: number
+  places: IslandPlace[] // the most recent first
+}
+
+// How a name fits on the painted sign. A Chinese character is about as wide as two letters.
+export function signFit(title: string) {
+  const width = Array.from(title).reduce((sum, letter) => sum + (letter > '\u2e80' ? 1.9 : 1), 0)
+  return width > 22 ? 'longest' : width > 16 ? 'long' : undefined
+}
+
+// Where an island is on the site. Only members with a handle have one to visit.
+export const islandPath = ({ handle }: { handle?: string | null }) => (handle ? `/dashboard/feed/${encodeURIComponent(handle)}` : null)
+
+export const getIsland = (handle: string) => apiFetch<VisitedIsland>(`/api/community/islands/${encodeURIComponent(handle)}`)
+
+export type Kind = Pick<IslandPlace, 'type' | 'sport'>
+
+export const sameKind = (a: Kind | null, b: Kind | null) => a?.type === b?.type && (a?.sport ?? null) === (b?.sport ?? null)
+
+// What a member shares, newest first and a page at a time: everything, or one kind
+export function getSharedSessions(handle: string, kind: Kind | null, last?: Cursor) {
+  const query = new URLSearchParams()
+  if (kind) query.set('type', kind.type)
+  if (kind?.sport) query.set('sport', kind.sport)
+  if (last) {
+    query.set('before', last.startedAt)
+    query.set('beforeId', String(last.id))
+  }
+  const text = query.toString()
+  return apiFetch<PublicFeed>(`/api/u/${encodeURIComponent(handle)}/sessions${text ? `?${text}` : ''}`)
+}
+
 // ----- The island's picture -----
 //
 // Everything is in the pixels of isle-base.webp. Each plot has a middle, the line things on it stand on, and how wide they
@@ -61,6 +105,9 @@ const PLOTS: Record<keyof CommunityIsland, Plot> = {
   frontRight: { at: [1072, 666], width: 350 },
   spotFront: { at: [716, 788], width: 150 },
 }
+
+// The mailbox stands beside the path to the house. It's the page's own, not one of the pieces: only a visit has it.
+export const MAILBOX = { left: `${((905 - 40) / ISLE.width) * 100}%`, top: `${((640 - 105) / ISLE.height) * 100}%`, width: `${(80 / ISLE.width) * 100}%` }
 
 // Each picture's own size, and how much of its plot it fills
 const PIECES: Record<House | Piece | Decoration, { size: [width: number, height: number]; fill?: number }> = {
@@ -127,15 +174,17 @@ export function readVisits(): Visits {
   }
 }
 
-export function hasNews({ member, newest }: Neighbour, visits: Visits, now: number) {
-  if (!newest || !member.handle) return false
-  const started = Date.parse(newest.startedAt)
-  const seen = Date.parse(visits[member.handle] ?? '') || 0
-  return started > Math.max(seen, now - FRESH)
+// Sessions on this member's island that started after this moment are new to you
+export function freshSince(handle: string, visits = readVisits(), now = Date.now()) {
+  return Math.max(Date.parse(visits[handle] ?? '') || 0, now - FRESH)
 }
 
-// You're on your way to a neighbour. Visits older than a week say nothing any more, so they go.
-export function markVisited({ member, newest }: Neighbour) {
+export function hasNews({ member, newest }: Neighbour, visits: Visits, now: number) {
+  return newest !== null && member.handle !== null && Date.parse(newest.startedAt) > freshSince(member.handle, visits, now)
+}
+
+// You're on a neighbour's island. Visits older than a week say nothing any more, so they go.
+export function markVisited({ member, newest }: Pick<Neighbour, 'member' | 'newest'>) {
   if (!newest || !member.handle) return
   const recent = Object.entries(readVisits()).filter(([, started]) => Date.parse(started) > Date.now() - FRESH)
   try {

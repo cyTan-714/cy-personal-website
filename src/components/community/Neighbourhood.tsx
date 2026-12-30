@@ -4,9 +4,8 @@ import { Link } from 'react-router'
 import { useInView } from '../../hooks/useInView'
 import { useIsDark } from '../../hooks/useIsDark'
 import { useScreen } from '../../hooks/useScreen'
-import { hasNews, markVisited, readVisits, type Neighbour } from '../../lib/community'
+import { hasNews, islandPath, readVisits, type Neighbour } from '../../lib/community'
 import { pictureUrl } from '../../lib/island/map'
-import { authorPage } from '../../lib/publicTracker'
 import { sessionKind } from '../../lib/tracker'
 import GardenPip from '../island/GardenPip'
 import TypeGlyph from '../tracker/TypeGlyph'
@@ -56,7 +55,7 @@ export default function Neighbourhood({ you, neighbours, count, search, onMore, 
   const turns = Math.max(1, Math.ceil(count / IN_BAY))
   const at = Math.min(turn, turns - 1)
   const inBay = desk ? neighbours.slice(at * IN_BAY, (at + 1) * IN_BAY) : neighbours
-  const page = authorPage(you.member)
+  const page = islandPath(you.member)
   const open = page !== null && you.sharedSessions > 0
 
   function go(next: number) {
@@ -88,7 +87,7 @@ export default function Neighbourhood({ you, neighbours, count, search, onMore, 
             const news = hasNews(neighbour, visits, now)
             return (
               <li key={member.handle} style={desk ? ({ '--x': x, '--y': y, '--w': width } as CSSProperties) : undefined}>
-                <Link to={authorPage(member) ?? '/dashboard/feed'} onClick={() => markVisited(neighbour)} className="isle-link">
+                <Link to={islandPath(member) ?? '/dashboard/feed'} className="isle-link">
                   <Isle island={neighbour.island}>
                     {news && newest && (
                       <span className="isle-flag">

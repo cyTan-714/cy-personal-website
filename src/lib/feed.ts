@@ -1,7 +1,8 @@
 import type { TFunction } from 'i18next'
 import i18n from '../i18n'
 import { apiFetch } from './api'
-import { authorPage, type Cursor, type KudosSummary, type PublicSession, type SessionAuthor } from './publicTracker'
+import { islandPath } from './community'
+import type { Cursor, KudosSummary, PublicSession, SessionAuthor } from './publicTracker'
 
 // The Community feed (GET /api/feed, FeedEndpoints.cs in the API): everyone's shared sessions, newest
 // first, for approved members only. Each session is worked out the way members see it, so it's always
@@ -40,14 +41,17 @@ export function getFeed(last?: Cursor, limit?: number) {
 
 // The feed with one session's kudos changed, after you tap Kudos (or the API answers)
 export function withKudos(items: FeedItem[], sessionId: number, kudos: KudosSummary) {
-  return items.map((item) =>
-    item.session.id === sessionId ? { ...item, session: { ...item.session, kudosCount: kudos.count, gaveKudos: kudos.gave } } : item,
-  )
+  return withChange(items, sessionId, { kudosCount: kudos.count, gaveKudos: kudos.gave })
 }
 
-// Who a session on Home is by: "You", their name, or "A member" without one; and their page, if they have a handle
+// The same for anything else about it, such as how many notes it has
+export function withChange(items: FeedItem[], sessionId: number, change: Partial<PublicSession>) {
+  return items.map((item) => (item.session.id === sessionId ? { ...item, session: { ...item.session, ...change } } : item))
+}
+
+// Who a session on Home is by: "You", their name, or "A member" without one; and their island, if they have a handle
 export function feedAuthor(t: TFunction, { author, isYours }: FeedItem) {
-  return { name: isYours ? t('community.you') : (author.name ?? t('publicTracker.aMember')), page: authorPage(author) }
+  return { name: isYours ? t('community.you') : (author.name ?? t('publicTracker.aMember')), page: islandPath(author) }
 }
 
 // How many names "Kudos from" spells out before it says "and 4 others"

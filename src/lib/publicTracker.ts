@@ -70,6 +70,7 @@ export type PublicSession = SessionListItem & {
   climbRecord: { grade: string; previousBest: string } | null
   kudosCount?: number
   gaveKudos?: boolean
+  notesCount?: number // notes from members; missing when its owner switched them off, and for visitors
   onFootRecords?: OnFootRecord[]
   activityRecords?: ActivityRecord[] // a swim's or ride's, the same way
 }

@@ -7703,6 +7703,23 @@
   line-height: 1;
   white-space: nowrap;
   color: inherit;
+  /* somebody's name can be long */
+  &[data-fit='long'] {
+    font-size: calc(var(--p) * var(--sign-size) * 0.74);
+  }
+  &[data-fit='longest'] {
+    font-size: calc(var(--p) * var(--sign-size) * 0.6);
+    line-height: 1.1;
+    white-space: normal;
+    text-align: center;
+    & span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
+    }
+  }
 }
 /* The round buttons beside the sign on phones, with words on them where there's room */
 @utility scene-back {
@@ -9094,6 +9111,9 @@ p.zones-zone {
   --sign-wide: 460;
   --sign-high: 92;
   --sign-size: 70;
+  &.visit {
+    --sign-size: 52;
+  }
   &:where(.dark, .dark *) {
     --picture: url('/images/island/v1/night/sea-tall.webp');
     --rows: url('/images/island/v1/night/sea-planks.webp');
@@ -9114,6 +9134,20 @@ p.zones-zone {
     & .scene-add {
       right: 1.5rem;
       left: auto;
+    }
+  }
+  /* small tablets: "Neighbourhood" doesn't fit beside the sign */
+  @media (40rem <= width < 48rem) {
+    &.visit .scene-back {
+      width: 2.75rem;
+      padding: 0;
+      & span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
     }
   }
   @media (width >= 64rem) {
@@ -9158,6 +9192,23 @@ p.zones-zone {
       top: calc(var(--p) * 88);
       right: calc(100% - var(--p) * 211);
       left: auto;
+    }
+    /* visiting one island (Part 163): CY's open sea, with its sign down in the water */
+    &.visit {
+      --picture: url('/images/island/v1/day/visit-wide.webp');
+      --sign: 1712;
+      --sign-y: 797;
+      --sign-wide: 346;
+      --sign-high: 92;
+      --sign-size: 42;
+      &:where(.dark, .dark *) {
+        --picture: url('/images/island/v1/night/visit-wide.webp');
+      }
+      & .scene-back {
+        top: calc(var(--p) * 62);
+        right: auto;
+        left: calc(var(--p) * 40);
+      }
     }
   }
 }
@@ -9486,6 +9537,9 @@ p.zones-zone {
     min-width: 0;
     font-size: 0.875rem;
     font-weight: 600;
+    & > svg {
+      flex: none;
+    }
     & > a,
     & > span:not([aria-hidden]) {
       overflow: hidden;
@@ -9505,6 +9559,11 @@ p.zones-zone {
       background: #f8dfb4;
       font-size: 0.75rem;
       font-weight: 500;
+      &[data-new] {
+        background: #d9480f;
+        color: #fff;
+        font-weight: 600;
+      }
     }
   }
   /* what it was: the title has the whole width, and Kudos stands beside the line under it */
@@ -9527,6 +9586,15 @@ p.zones-zone {
       margin-right: 7rem;
       font: 500 0.8125rem / 2rem var(--font-sans);
       color: #6b3f1e;
+      /* how many notes it has */
+      & > span {
+        margin-left: 0.5rem;
+        white-space: nowrap;
+      }
+      & svg {
+        display: inline;
+        margin: -0.125rem 0.1875rem 0 0;
+      }
     }
     @media (hover: hover) {
       &:hover b {
@@ -9555,6 +9623,471 @@ p.zones-zone {
 }
 @utility sea-offline {
   width: 100%;
+}
+/* ----- Visiting an island (Part 163) ----- */
+
+/* The island, as wide as a phone, or on computers as in CY's picture */
+@utility visit-isle {
+  position: absolute;
+  top: calc(var(--p) * 292);
+  left: calc(50% - var(--p) * 455);
+  width: calc(var(--p) * 910);
+  @media (width >= 64rem) {
+    top: calc(var(--p) * 84);
+    left: calc(var(--p) * 240);
+    width: calc(var(--p) * 1125);
+  }
+  /* on a big island Pip is no bigger than the door */
+  & .isle-pip {
+    top: 54%;
+    left: 36.5%;
+    width: 13.5%;
+  }
+}
+/* A piece you can tap, with a round picture of what it is */
+@utility visit-piece {
+  position: absolute;
+  aspect-ratio: 1.32;
+  border-radius: 1rem;
+  outline: none;
+  & span {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    background: linear-gradient(#fff6e6, #fde3bd);
+    box-shadow: 0 0 0 0.125rem #c97f2c, 0 3px 5px rgb(60 30 0 / 0.35);
+    translate: -50% -45%;
+    transition: scale 0.15s;
+  }
+  &:hover span {
+    scale: 1.15;
+  }
+  &:focus-visible span {
+    outline: 0.1875rem solid #c2410c;
+    outline-offset: 0.1875rem;
+  }
+}
+@utility visit-mail {
+  position: absolute;
+  outline: none;
+  transition: translate 0.15s;
+  /* easier to hit than the box is big */
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    border-radius: 0.75rem;
+    translate: -50% -50%;
+  }
+  &:focus-visible::after {
+    outline: 0.1875rem solid #c2410c;
+  }
+  &:hover {
+    translate: 0 -0.1875rem;
+  }
+  & img {
+    display: block;
+    width: 100%;
+  }
+  & i {
+    position: absolute;
+    top: -0.625rem;
+    right: -0.625rem;
+    min-width: 1.25rem;
+    padding: 0 0.3125rem;
+    border-radius: 99px;
+    background: #d9480f;
+    color: #fff;
+    font: 700 0.75rem / 1.25rem var(--font-sans);
+    text-align: center;
+  }
+}
+/* Computers: the newest session of each piece on a card beside it, with its point towards the island */
+@utility visit-tags {
+  & > li {
+    --at: calc(var(--p) * 14);
+    @media (width < 80rem) {
+      --at: 1.75rem;
+    }
+    position: absolute;
+    top: calc(var(--p) * var(--y));
+    width: max(13.25rem, calc(var(--p) * 322));
+    rotate: none;
+    & > p {
+      gap: 0.3125rem;
+    }
+    & > p > small {
+      padding-inline: 0.4375rem;
+    }
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 0.1875rem;
+      background: #fff9ec;
+      translate: 0 -50%;
+      rotate: 45deg;
+    }
+    &:is([data-plot='backLeft'], [data-plot='frontLeft']) {
+      left: calc(var(--p) * 34);
+      @media (width < 80rem) {
+        left: 2.25rem;
+      }
+      &::before {
+        right: -0.4rem;
+      }
+    }
+    &:is([data-plot='backRight'], [data-plot='frontRight']) {
+      right: var(--at);
+      &::before {
+        left: -0.4rem;
+      }
+    }
+    &[data-plot='backLeft'] {
+      --y: 232;
+    }
+    &[data-plot='frontLeft'] {
+      --y: 478;
+    }
+    &[data-plot='backRight'] {
+      --y: 212;
+    }
+    &[data-plot='frontRight'] {
+      --y: 448;
+    }
+    /* narrow ones: only what and when, clear of the menu and the window's edge */
+    @media (width < 80rem) {
+      width: 9.75rem;
+      padding-bottom: 0.375rem;
+      & > p > span {
+        display: none;
+      }
+      & > button {
+        min-height: 2.75rem;
+      }
+      & > button > small,
+      & > button ~ * {
+        display: none;
+      }
+    }
+  }
+}
+/* Your own island: a word about what you're looking at */
+@utility visit-own {
+  /* over what every slip of paper has */
+  &.scene-note {
+    position: absolute;
+    top: calc(var(--p) * 888);
+    inset-inline: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 24rem;
+    padding-block: 0.5rem;
+    text-align: left;
+  }
+  @media (64rem <= width < 88rem) {
+    &.scene-note {
+      flex-direction: column;
+      gap: 0.375rem;
+      text-align: center;
+    }
+  }
+  @media (width >= 64rem) {
+    &.scene-note {
+      top: calc(var(--p) * 852);
+      /* between the sign and the list, whose width this is */
+      right: calc(max(17rem, var(--p) * 385) + max(1.75rem, var(--p) * 14) + 0.75rem);
+      left: calc(var(--p) * 645);
+      max-width: none;
+    }
+  }
+}
+/* Computers: the last few they shared, and the way to all of them */
+@utility visit-all {
+  position: absolute;
+  top: calc(var(--p) * 690);
+  right: calc(var(--p) * 14);
+  @media (width < 80rem) {
+    right: 1.75rem;
+  }
+  width: max(17rem, calc(var(--p) * 385));
+  padding: 0.75rem 1rem 0.875rem;
+  border-radius: 0.875rem;
+  background: #fff9ec;
+  box-shadow: 0 5px 12px rgb(60 25 0 / 0.35);
+  font-family: var(--font-sans);
+  & h2 {
+    font: 800 1.125rem / 1.4 var(--font-world);
+    & small {
+      margin-left: 0.25rem;
+      padding: 0.125rem 0.5rem;
+      border-radius: 99px;
+      background: #f8dfb4;
+      font: 600 0.75rem var(--font-sans);
+    }
+  }
+  & li button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2rem;
+    font-size: 0.875rem;
+    text-align: left;
+    & svg {
+      flex: none;
+    }
+    & b {
+      flex: 1;
+      overflow: hidden;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    & small {
+      flex: none;
+      color: #6b3f1e;
+      font-size: 0.75rem;
+    }
+    &:hover b {
+      text-decoration: underline;
+    }
+  }
+  & > p {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.375rem;
+    & > * {
+      flex: 1 1 auto;
+      min-height: 2.5rem;
+    }
+  }
+}
+/* What they train: everything, or one kind of it */
+@utility visit-kinds {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.25rem 0.125rem 0.5rem;
+  padding-right: 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 1.5rem), transparent);
+  & button {
+    gap: 0.375rem;
+    min-width: 0;
+    &[aria-pressed='true'] {
+      background: linear-gradient(#e2661d, #c24a0c);
+      color: #fff;
+    }
+    & small {
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+  }
+}
+/* The same list in a window */
+@utility visit-window {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  & > ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+    width: 100%;
+  }
+  & .visit-kinds {
+    flex-wrap: wrap;
+    padding-right: 0;
+    overflow: visible;
+    mask-image: none;
+  }
+}
+/* Notes: on a session, and in your mailbox */
+@utility notes {
+  margin-top: 1.25rem;
+  padding-bottom: 0.5rem;
+  color: #43210c;
+  font: 500 0.9375rem / 1.45 var(--font-sans);
+  & > h3 {
+    margin-bottom: 0.5rem;
+    font: 800 1.125rem / 1.3 var(--font-world);
+  }
+  &:first-child {
+    margin-top: 0;
+  }
+  & > ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+  & > p + ul {
+    margin-top: 0.75rem;
+  }
+  & form {
+    margin-top: 0.75rem;
+    & textarea {
+      display: block;
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid #c99a63;
+      border-radius: 0.75rem;
+      background: #fffdf8;
+      color: #2a1406;
+      font-size: 1rem;
+      &::placeholder {
+        color: #85603f;
+      }
+    }
+    & > p:last-child {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    & small {
+      flex: 1;
+      color: #6b3f1e;
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+    & button:disabled {
+      cursor: not-allowed;
+    }
+  }
+}
+@utility note-slip {
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.625rem 0.25rem 0.625rem 0.75rem;
+  border-radius: 0.9rem 0.9rem 0.9rem 0.25rem;
+  background: #fffaf0;
+  box-shadow: 0 1px 3px rgb(140 80 20 / 0.3);
+  &[data-new] {
+    box-shadow: 0 0 0 2px #e2661d;
+  }
+  & > div {
+    flex: 1;
+    min-width: 0;
+    padding-right: 0.5rem;
+  }
+  & p:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    & > a,
+    & > b {
+      min-width: 0;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    & > a {
+      position: relative;
+      /* easier to hit than it looks */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -0.75rem -0.5rem;
+      }
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+    & small {
+      color: #6b3f1e;
+      font-size: 0.75rem;
+    }
+  }
+  /* the bin */
+  & > button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-block: -0.375rem;
+    color: #85603f;
+    &:hover {
+      color: #43210c;
+    }
+  }
+}
+@utility note-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  & span {
+    width: 100%;
+    font-size: 0.875rem;
+  }
+}
+/* What a note in your mailbox is about */
+@utility note-about {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  margin-bottom: -0.625rem;
+  color: #a33d08;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  & svg {
+    flex: none;
+  }
+  & span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &:hover {
+    text-decoration: underline;
+  }
+}
+@utility note-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.9rem;
+  background: #fffaf0;
+  box-shadow: 0 1px 3px rgb(140 80 20 / 0.3);
+  text-align: left;
+  & svg {
+    flex: none;
+  }
+  & b {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & small {
+    flex: none;
+    color: #6b3f1e;
+    font-size: 0.75rem;
+  }
+  &:hover {
+    background: #fff;
+  }
+}
+@utility notes-more {
+  width: 100%;
+  margin-top: 0.75rem;
 }
 /* One session, taken off the board: everything there is to see of it */
 @utility sea-opened {
