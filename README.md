@@ -302,6 +302,7 @@ Version numbers are names, not the order we build in.
 - Part 163, site, done: visiting an island. Each place has its newest shared session beside it, older ones are on a board, and you can give kudos and leave a note. Your own mailbox shows the notes left for you.
 - Part 164, site, done: building your own island, by tapping a place on it and what should stand there. Changes wait for you until you save them.
 - Part 165, site, done: your own session page shows the notes your neighbours left, and you can answer or delete them. Settings has a switch for notes under Sharing, and one for their notification.
+- Part 166, site, done: a What's new entry tells every member about the neighbourhood, with a picture of three islands, in English and Chinese.
 
 **After that:** a round of small polish across the public pages. Nothing else is planned yet.
 
