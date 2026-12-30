@@ -10115,8 +10115,14 @@ p.zones-zone {
     margin-bottom: 0.5rem;
     font: 800 1.125rem / 1.3 var(--font-world);
   }
-  &:first-child {
+  &:first-child,
+  .stop-board & {
     margin-top: 0;
+    padding-bottom: 0;
+  }
+  .stop-board & > p:not([role]) {
+    color: #6b3f1e;
+    font-size: 0.875rem;
   }
   & > ul {
     display: grid;

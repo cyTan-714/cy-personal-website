@@ -105,6 +105,8 @@ export type TrackerSettings = {
   // Whether the weekly coach's note is on (Part 110). Only GET sends it; it's saved on its own endpoint
   // (lib/coachNote). Missing from an API older than Part 109, and then Settings leaves the switch out.
   coachNoteOn?: boolean
+  // Whether other members can leave notes on your sessions. Missing from an API from before Part 161.
+  notesOn?: boolean
 }
 
 export const getExercises = () => apiFetch<Exercise[]>('/api/exercises')

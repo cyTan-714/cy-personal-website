@@ -8,14 +8,16 @@ type Props = {
   sessionId: number
   isYours: boolean // your own session
   write?: boolean // you came to write one, so the box is ready for it
-  onCount: (count: number) => void
+  isPrivate?: boolean // nobody else can see the session, so nobody can leave a note either
+  titled?: boolean // false: what it's on already says what it is
+  onCount?: (count: number) => void
 }
 
 const COUNT_FROM = NOTE_LENGTH - 60 // the letters left are only worth knowing near the end
 
 // The notes members left on a session, oldest first, and a box to add yours. Whoever wrote a note can take it back, and
 // whoever's session it is can take any note off it.
-export default function Notes({ sessionId, isYours, write = false, onCount }: Props) {
+export default function Notes({ sessionId, isYours, write = false, isPrivate = false, titled = true, onCount }: Props) {
   const { t } = useTranslation()
   const fieldId = useId()
   const field = useRef<HTMLTextAreaElement>(null)
@@ -47,7 +49,7 @@ export default function Notes({ sessionId, isYours, write = false, onCount }: Pr
 
   function show(notes: SessionNotes['notes']) {
     setFound((now) => now && { ...now, notes })
-    onCount(notes.length)
+    onCount?.(notes.length)
   }
 
   async function send(event: FormEvent) {
@@ -73,11 +75,12 @@ export default function Notes({ sessionId, isYours, write = false, onCount }: Pr
   }
 
   // Nobody writes the first note on their own session
-  const canWrite = found?.canWrite && !(isYours && found.notes.length === 0)
+  const canWrite = isYours ? found?.notesOn && !isPrivate && found.notes.length > 0 : found?.canWrite
+  const none = !isYours ? (found?.notesOn ? 'notesNone' : 'notesOff') : isPrivate ? 'notesPrivate' : found?.notesOn ? 'notesNoneYours' : 'notesOffYours'
 
   return (
-    <section aria-labelledby={`${fieldId}-title`} className="notes">
-      <h3 id={`${fieldId}-title`}>{t('community.notes')}</h3>
+    <section aria-labelledby={titled ? `${fieldId}-title` : undefined} className="notes">
+      {titled && <h3 id={`${fieldId}-title`}>{t('community.notes')}</h3>}
       {!found && !error && <p aria-live="polite">{t('community.notesLoading')}</p>}
       {error && (
         <div>
@@ -96,7 +99,7 @@ export default function Notes({ sessionId, isYours, write = false, onCount }: Pr
           </button>
         </div>
       )}
-      {found?.notes.length === 0 && <p>{t(isYours ? 'community.notesNoneYours' : found.notesOn ? 'community.notesNone' : 'community.notesOff')}</p>}
+      {found?.notes.length === 0 && <p>{t(`community.${none}`)}</p>}
       {found && found.notes.length > 0 && (
         <ul>
           {found.notes.map((note) => (

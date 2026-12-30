@@ -301,7 +301,7 @@ Version numbers are names, not the order we build in.
 - Part 162, site, done: the Community page is Pip's neighbourhood, a bay at sunset (or under the stars) with everyone's islands and a notice board with the newest sessions.
 - Part 163, site, done: visiting an island. Each place has its newest shared session beside it, older ones are on a board, and you can give kudos and leave a note. Your own mailbox shows the notes left for you.
 - Part 164, site, done: building your own island, by tapping a place on it and what should stand there. Changes wait for you until you save them.
-- Next: Part 165, site: notes on your own session page and their switches in Settings.
+- Part 165, site, done: your own session page shows the notes your neighbours left, and you can answer or delete them. Settings has a switch for notes under Sharing, and one for their notification.
 
 **After that:** a round of small polish across the public pages. Nothing else is planned yet.
 

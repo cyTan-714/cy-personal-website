@@ -449,11 +449,11 @@
       },
       "notificationsIos": {
         "title": "开启后可以收到通知",
-        "text": "点赞通知，在设置里开启。只在安装的应用里有，Safari 里没有。"
+        "text": "点赞和留言通知，在设置里开启。只在安装的应用里有，Safari 里没有。"
       },
       "notificationsAndroid": {
         "title": "开启后可以收到通知",
-        "text": "点赞通知，在设置里开启。"
+        "text": "点赞和留言通知，在设置里开启。"
       },
       "offline": {
         "title": "没有信号也能打开，但训练数据需要联网",
@@ -684,6 +684,9 @@
     "notesNone": "还没有留言。来留第一条吧。",
     "notesNoneYours": "还没有留言。邻居可以在这里给你留言。",
     "notesOff": "这次训练已关闭留言。",
+    "neighbourNotes": "邻居的留言",
+    "notesPrivate": "只有你能看到这次训练，所以没有人能留言。分享给成员就能改变。",
+    "notesOffYours": "你关闭了留言。可以在 设置 > 分享 里重新开启。",
     "notesTooMany": "一下子留言太多了。过几分钟再试。",
     "noteLabel": "你的留言",
     "notePlaceholder": "练得不错！感觉怎么样？",
@@ -1324,10 +1327,11 @@
       },
       "kudos": "你的训练收到点赞",
       "kudosHint": "短时间内的几个赞会合成一条。",
+      "notes": "你的训练收到留言",
+      "notesHint": "通知只说是谁留的，不显示内容。",
       "signUps": "有新注册待审核",
       "signUpsHint": "只有你会收到，因为你是网站主。",
-      "accountNote": "这两项跟着你的账号，用在每台开启了通知的手机上。",
-      "accountNoteOne": "这一项跟着你的账号，用在每台开启了通知的手机上。",
+      "accountNote": "这些设置跟着你的账号，用在每台开启了通知的手机上。",
       "notSaved": "没能保存：{{message}}",
       "phoneFailed": "手机没能开启通知，请稍后再试。"
     },
@@ -1360,6 +1364,8 @@
       "openPage": "打开 {{address}}",
       "handleNote": "修改用户名后，指向旧地址的链接会失效。",
       "defaultVisibility": "新训练的默认设置",
+      "notesOn": "邻居的留言",
+      "notesOnHint": "能看到你训练的成员，可以在上面留言。",
       "weightSteps": "重量幅度",
       "weightStepsHint": "+ kg 按钮给下一组加多少。",
       "machineAndCable": "器械和绳索",
@@ -1374,7 +1380,8 @@
         "on": "已开启",
         "off": "已关闭",
         "kudosOn": "点赞通知已开启",
-        "kudosOff": "点赞通知已关闭",
+        "bothOn": "点赞和留言通知已开启",
+        "notesOn": "留言通知已开启",
         "coachOn": "已开启，每周一",
         "week_other": "每周 {{count}} 次",
         "rest": "每组后 {{time}}",
@@ -1992,6 +1999,7 @@
       "adding": "添加中…",
       "deleteComment": "删除这条评论",
       "deleteCommentConfirm": "删除这条评论？",
+      "commentsPrivate": "只有你能看到",
       "open": "打开训练",
       "edit": "编辑训练",
       "delete": "删除训练",

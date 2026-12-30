@@ -5,6 +5,7 @@ import type { OwnSession } from '../../hooks/useOwnSession'
 import { useScreen } from '../../hooks/useScreen'
 import { activityLine } from '../../lib/activityStats'
 import { exerciseName } from '../../lib/builtInNames'
+import { islandPath } from '../../lib/community'
 import { stopPicture } from '../../lib/island/stops'
 import { sessionStats } from '../../lib/sessionStats'
 import {
@@ -25,6 +26,7 @@ import {
   sportRecordValue,
   type SessionDetail,
 } from '../../lib/tracker'
+import Notes from '../community/Notes'
 import MemberAvatar from '../publicTracker/MemberAvatar'
 import GameList from '../tracker/activity/GameList'
 import ElevationProfile from '../tracker/ElevationProfile'
@@ -73,7 +75,7 @@ export default function SessionStop({ own }: { own: OwnSession }) {
 type Part = { own: OwnSession; session: SessionDetail }
 
 // The boards in their columns: two on tablets, one under the other on phones. Computers have up to three, so most of a
-// session fits on one screen.
+// session fits on one screen, with what's for you alone at the left and what the others see and wrote at the right.
 function Boards({ own, session }: Part) {
   const desk = useScreen() === 'desk'
   const part = { own, session }
@@ -102,6 +104,7 @@ function Boards({ own, session }: Part) {
       <div className="stop-column">
         {mapped ? <RouteMap {...part} /> : <Numbers {...part} />}
         <Note session={session} />
+        <Comments {...part} />
         <Change {...part} />
       </div>
       {mapped ? (
@@ -119,7 +122,6 @@ function Boards({ own, session }: Part) {
       )}
       <div className="stop-column">
         <Shared {...part} />
-        <Comments {...part} />
       </div>
     </div>
   )
@@ -309,7 +311,7 @@ function Note({ session }: { session: SessionDetail }) {
   )
 }
 
-// Who can see it, and its kudos
+// Who can see it, and what the others gave it: kudos and notes
 function Shared({ own, session }: Part) {
   const { t } = useTranslation()
   const { visibilityStatus, visibilityError } = own
@@ -345,6 +347,7 @@ function Shared({ own, session }: Part) {
         ) : (
           <ul className={givers.length > 4 ? 'grid grid-cols-2 gap-x-3 gap-y-1' : 'flex flex-wrap gap-x-4 gap-y-1'}>
             {givers.map((giver, index) => {
+              const page = islandPath(giver)
               const who = (
                 <>
                   <MemberAvatar name={giver.name} avatar={giver.avatar} size="sm" />
@@ -355,8 +358,8 @@ function Shared({ own, session }: Part) {
               return (
                 // Givers have no id here, and the list only changes when the page loads again, so the position is a fine key
                 <li key={index} className="max-w-full min-w-0">
-                  {giver.handle ? (
-                    <Link to={`/u/${giver.handle}`} className={`${row} underline-offset-4 hover:underline`}>
+                  {page ? (
+                    <Link to={page} className={`${row} underline-offset-4 hover:underline`}>
                       {who}
                     </Link>
                   ) : (
@@ -368,6 +371,11 @@ function Shared({ own, session }: Part) {
           </ul>
         )}
       </Board>
+
+      {/* What other members wrote. Your own comments, below, are for you alone. */}
+      <Board title={t('community.neighbourNotes')}>
+        <Notes sessionId={session.id} isYours isPrivate={session.visibility === 'private'} titled={false} />
+      </Board>
     </>
   )
 }
@@ -377,7 +385,7 @@ function Comments({ own, session }: Part) {
   const { comment, commenting, confirmComment, setConfirmComment } = own
   const fieldId = useId()
   return (
-    <Board title={t('tracker.session.comments')}>
+    <Board title={t('tracker.session.comments')} side={t('tracker.session.commentsPrivate')}>
       {session.comments.length === 0 ? (
         <p className="font-sans text-sm text-slate-600">{t('tracker.session.noComments')}</p>
       ) : (
