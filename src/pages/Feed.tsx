@@ -1,28 +1,39 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import BackLink from '../components/BackLink'
+import Dialog from '../components/Dialog'
 import OfflineCard from '../components/OfflineCard'
-import PageHeader from '../components/PageHeader'
-import { secondaryButton } from '../components/buttonStyles'
 import FeedAuthor from '../components/community/FeedAuthor'
 import KudosFrom from '../components/community/KudosFrom'
-import { formError } from '../components/formStyles'
+import Neighbourhood from '../components/community/Neighbourhood'
+import NoticeCard from '../components/community/NoticeCard'
+import SearchBox from '../components/history/SearchBox'
 import FeedCard from '../components/publicTracker/FeedCard'
 import KudosButton from '../components/publicTracker/KudosButton'
+import Scene from '../components/scene/Scene'
+import { useNeighbours } from '../hooks/useNeighbours'
 import { useOnline } from '../hooks/useOnline'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { getFeed, withKudos, type FeedItem } from '../lib/feed'
 import type { KudosSummary } from '../lib/publicTracker'
+import { sessionTitle } from '../lib/tracker'
 
-// The Community page (/dashboard/feed): everyone's shared sessions, newest first, a page at a time,
-// each with who it's by and a Kudos button. Your own say who gave them kudos instead. Only approved
-// members get here (RequireAuth), and the API checks again.
+// Below this many neighbours there's nothing to look for: they're all in sight, or a swipe away
+const WORTH_SEARCHING = 6
+
+// The Community page (/dashboard/feed), Pip's neighbourhood (Part 162): a bay with a small island for you and for every
+// member who shares something, and a notice board with everyone's shared sessions, newest first. Tapping one on the board
+// opens all there is to see of it. Only approved members get here (RequireAuth), and the API checks again.
 export default function Feed() {
   const { t } = useTranslation()
   usePageMeta({ title: t('community.title') })
-  // Every session shown so far: the first page, then the older ones "Show older sessions" added
+  const [search, setSearch] = useState('')
+  const [searching, setSearching] = useState(false) // phones: the search box is open, over the sign
+  const islands = useNeighbours(search)
+  const [openId, setOpenId] = useState<number | null>(null) // the session you tapped on the board
+  const [hidden, setHidden] = useState(false) // why nobody can visit your island
+  // Every session shown so far: the first page, then the older ones "See older" added
   const [items, setItems] = useState<FeedItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Goes up with each Try again, which makes the effect below load the feed again
@@ -55,6 +66,7 @@ export default function Feed() {
 
   // Back after a while: the newest sessions again (older pages you opened go, as on a fresh visit)
   useRefreshOnReturn(() => {
+    islands.reload()
     setMoreError(null)
     retry()
   })
@@ -80,76 +92,148 @@ export default function Feed() {
     setItems((shown) => (shown ? withKudos(shown, sessionId, kudos) : shown))
   }
 
+  // Phones: closing the search box brings everyone back
+  function toggleSearch() {
+    if (searching) setSearch('')
+    setSearching(!searching)
+  }
+
+  const opened = items?.find(({ session }) => session.id === openId)
+  const { shown } = islands
+  const canSearch = search !== '' || (shown !== null && shown.count >= WORTH_SEARCHING)
+
   return (
-    <div className="max-w-3xl space-y-8">
-      <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard">{t('tracker.tabs.home')}</BackLink>
-      <PageHeader title={t('community.title')} intro={t('community.intro')} />
+    <>
+      <Scene look="sea" title={t('community.title')} back={{ to: '/dashboard', label: t('tracker.tabs.home') }}>
+        {canSearch && (
+          <>
+            <button type="button" aria-expanded={searching} onClick={toggleSearch} className="scene-add sea-find">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+                <path d={searching ? 'M18 6 6 18M6 6l12 12' : 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4'} />
+              </svg>
+              <span>{t(searching ? 'community.closeFind' : 'community.find')}</span>
+            </button>
+            <div className="sea-search" data-open={searching || undefined}>
+              <SearchBox
+                key={String(searching)}
+                autoFocus={searching}
+                text={search}
+                onSearch={setSearch}
+                label={t('community.findLabel')}
+                placeholder={t('community.find')}
+              />
+            </div>
+          </>
+        )}
 
-      {!items && !error && (
-        <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
-          <p>{t('community.loading')}</p>
-          <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
-        </div>
-      )}
-      {error && !online && <OfflineCard onRetry={retry} />}
-      {error && online && (
-        <div className="flex flex-wrap items-center gap-3">
-          <p role="alert" className={formError}>
-            {error}
-          </p>
-          <button type="button" onClick={retry} className={secondaryButton}>
-            {t('tracker.dashboard.tryAgain')}
-          </button>
-        </div>
-      )}
+        {shown && (
+          <Neighbourhood
+            key={shown.search}
+            you={shown.you}
+            neighbours={shown.neighbours}
+            count={shown.count}
+            search={shown.search}
+            onMore={islands.loadMore}
+            onHidden={() => setHidden(true)}
+          />
+        )}
+        {!shown && !islands.error && (
+          <div aria-live="polite" className="scene-note sea-quiet">
+            <p>{t('community.loadingIslands')}</p>
+            <p>{t('auth.wakeNote')}</p>
+          </div>
+        )}
+        {/* offline, the board says so for both */}
+        {!shown && islands.error && (online || !error) && (
+          <div className="scene-note sea-quiet">
+            <p role="alert" className="scene-problem">
+              {islands.error}
+            </p>
+            <button type="button" onClick={islands.reload} className="clay-button mt-2">
+              {t('tracker.dashboard.tryAgain')}
+            </button>
+          </div>
+        )}
 
-      {items?.length === 0 && (
-        <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center dark:border-slate-700 dark:bg-slate-900">
-          <span aria-hidden="true" className="mx-auto flex size-13 items-center justify-center rounded-2xl bg-accent-50 text-accent-700 dark:bg-accent-400/10 dark:text-accent-400">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          </span>
-          <h2 className="mt-4 font-display text-lg font-semibold text-slate-900 dark:text-white">{t('community.emptyTitle')}</h2>
-          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-slate-500 dark:text-slate-400">{t('community.emptyText')}</p>
-          <Link to="/dashboard/settings" className={`${secondaryButton} mt-5`}>
-            {t('community.emptyLink')}
-          </Link>
-        </section>
-      )}
-
-      {items && items.length > 0 && (
-        <section aria-label={t('community.title')} className="flex flex-col gap-4">
-          {items.map(({ session, author, isYours, kudosFrom }) => (
-            <FeedCard
-              key={session.id}
-              session={session}
-              viewer="member"
-              header={<FeedAuthor author={author} isYours={isYours} />}
-              footer={isYours ? <KudosFrom givers={kudosFrom} /> : <KudosButton session={session} canGive onChange={setKudos} />}
-            />
-          ))}
+        <section aria-labelledby="sea-newest" className="sea-board">
+          <h2 id="sea-newest" className="sr-only">
+            {t('community.newest')}
+          </h2>
+          {!items && !error && (
+            <p aria-live="polite" className="scene-note">
+              {t('community.loading')}
+            </p>
+          )}
+          {error && !online && (
+            <div className="cream sea-offline">
+              <OfflineCard
+                onRetry={() => {
+                  islands.reload()
+                  retry()
+                }}
+              />
+            </div>
+          )}
+          {error && online && (
+            <div className="scene-note">
+              <p role="alert" className="scene-problem">
+                {error}
+              </p>
+              <button type="button" onClick={retry} className="clay-button mt-2">
+                {t('tracker.dashboard.tryAgain')}
+              </button>
+            </div>
+          )}
+          {items?.length === 0 && (
+            <div className="scene-note">
+              <h3 className="font-world text-lg font-extrabold">{t('community.emptyTitle')}</h3>
+              <p className="mt-1">{t('community.emptyText')}</p>
+              <Link to="/dashboard/settings" className="clay-button mt-3">
+                {t('community.emptyLink')}
+              </Link>
+            </div>
+          )}
+          {items && items.length > 0 && (
+            <ul>
+              {items.map((item) => (
+                <NoticeCard key={item.session.id} item={item} onOpen={() => setOpenId(item.session.id)} onKudos={setKudos} />
+              ))}
+            </ul>
+          )}
           {moreError && (
-            <p role="alert" className={formError}>
+            <p role="alert" className="scene-note scene-problem">
               {moreError}
             </p>
           )}
           {hasMore && (
-            <button
-              type="button"
-              disabled={loadingMore}
-              onClick={loadOlder}
-              className={`${secondaryButton} self-start disabled:cursor-wait disabled:opacity-60`}
-            >
-              {loadingMore ? t('publicTracker.loadingOlder') : t('publicTracker.showOlder')}
+            <button type="button" disabled={loadingMore} onClick={loadOlder} className="clay-button">
+              {loadingMore ? t('publicTracker.loadingOlder') : t('community.older')}
             </button>
           )}
         </section>
+      </Scene>
+
+      {opened && (
+        <Dialog wood sheet rise closeOnBackdrop title={sessionTitle(opened.session)} onClose={() => setOpenId(null)}>
+          <div className="cream sea-opened">
+            <FeedCard
+              session={opened.session}
+              viewer="member"
+              startOpen
+              header={<FeedAuthor author={opened.author} isYours={opened.isYours} />}
+              footer={opened.isYours ? <KudosFrom givers={opened.kudosFrom} /> : <KudosButton session={opened.session} canGive onChange={setKudos} />}
+            />
+          </div>
+        </Dialog>
       )}
-    </div>
+      {hidden && (
+        <Dialog wood sheet rise closeOnBackdrop title={t('community.hiddenTitle')} onClose={() => setHidden(false)}>
+          <p className="leading-relaxed">{t('community.hiddenText')}</p>
+          <Link to="/dashboard/settings" className="clay-button clay-orange mt-4 mb-2">
+            {t('community.hiddenLink')}
+          </Link>
+        </Dialog>
+      )}
+    </>
   )
 }

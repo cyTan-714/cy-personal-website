@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 type Props = {
-  look: 'climb' | 'workshop' | 'gym' // the page's utility in index.css: its pictures and where things are on them
+  look: 'climb' | 'workshop' | 'gym' | 'sea' // the page's utility in index.css: its pictures and where things are on them
   title: string // on the painted sign
   back?: { to: string; label: string } // the way back, when it isn't More
   children: ReactNode
 }
 
-// A page that is one painted picture with live things on it (Parts 150 to 152): Places, Settings and Workouts. The picture
+// A page that is one painted picture with live things on it (Parts 150 to 152, and 162): Places, Settings, Workouts and the Community. The picture
 // comes in three pieces, and only the middle one stretches or repeats, so the page is as long as its list.
 export default function Scene({ look, title, back, children }: Props) {
   const { t } = useTranslation()

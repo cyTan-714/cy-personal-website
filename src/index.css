@@ -9075,6 +9075,497 @@ p.zones-zone {
   }
 }
 
+/* ----- The Community: small islands in a bay (Part 162) ----- */
+
+/* Phones and tablets have the tall picture, its board as long as the list; tablets see more of the sea beside it. Computers
+   have the wide one on one screen, where the list scrolls inside the board. */
+@utility sea {
+  --picture: url('/images/island/v1/day/sea-tall.webp');
+  --rows: url('/images/island/v1/day/sea-planks.webp');
+  --fit: 941;
+  --wide: 1601;
+  --high: 1672;
+  --middle: 800.5;
+  /* one plank of the board, which repeats */
+  --cut: 1290;
+  --rest: 1394;
+  --sign: 801;
+  --sign-y: 153;
+  --sign-wide: 460;
+  --sign-high: 92;
+  --sign-size: 70;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/sea-tall.webp');
+    --rows: url('/images/island/v1/night/sea-planks.webp');
+  }
+  @media (width < 64rem) {
+    & .scene-art i:nth-child(2) {
+      background: var(--rows) 0 0 / 100% calc(var(--p) * 104) repeat round;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    margin-inline: calc(50% - 50vw);
+    & > * {
+      --p: calc(40rem / 941);
+    }
+    & .scene-back {
+      left: 1.5rem;
+    }
+    & .scene-add {
+      right: 1.5rem;
+      left: auto;
+    }
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/sea-wide.webp');
+    --fit: 1585;
+    --wide: 4185;
+    --high: 992;
+    --middle: 2092.5;
+    --cut: 930;
+    --rest: 932;
+    --sign: 1721;
+    --sign-y: 53;
+    --sign-wide: 336;
+    --sign-high: 76;
+    --sign-size: 54;
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/sea-wide.webp');
+    }
+    /* the picture's sea goes on below the page, behind the footer */
+    & .scene-art {
+      bottom: calc(var(--p) * -220);
+      & i {
+        --high: 1212;
+      }
+    }
+    /* as wide as the other pages, and up to 72rem where the whole bay still fits on the screen */
+    --page: max(100%, min(72rem, 100vw - 4rem, (100svh - 4.5rem) * 1.598));
+    @media (width >= 80rem) {
+      /* clear of the menu at the left */
+      --page: max(100%, min(72rem, 100vw - 19rem, (100svh - 4.5rem) * 1.598));
+    }
+    width: var(--page);
+    margin-inline: calc((100% - var(--page)) / 2);
+    /* the notice board in the picture ends here, whatever hangs on it */
+    &::after {
+      content: '';
+      display: block;
+      height: calc(100cqw / 1585 * 992);
+    }
+    & .scene-back {
+      /* before the sign */
+      top: calc(var(--p) * 88);
+      right: calc(100% - var(--p) * 211);
+      left: auto;
+    }
+  }
+}
+/* An island and its sign: --s is how big the sign is, in pixels of its picture */
+@utility isle-link {
+  --s: 0.25px;
+  position: relative;
+  display: block;
+  width: 100%;
+  color: inherit;
+  text-align: center;
+  outline: none;
+  @media (hover: hover) {
+    & .isle {
+      transition: translate 0.2s, filter 0.2s;
+    }
+    &:hover .isle {
+      filter: brightness(1.05);
+      translate: 0 -0.25rem;
+    }
+  }
+  &:focus-visible .isle-sign {
+    outline: 0.1875rem solid #c2410c;
+    outline-offset: 0.125rem;
+  }
+}
+@utility isle {
+  position: relative;
+  display: block;
+  aspect-ratio: 1457 / 947;
+  & > img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+}
+/* The painted sign: the ring for the picture stays round, and only the wood behind the name stretches */
+@utility isle-sign {
+  position: absolute;
+  bottom: calc(var(--s) * -70);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  min-width: calc(var(--s) * 440);
+  max-width: 100%;
+  height: calc(var(--s) * 203);
+  padding: calc(var(--s) * 14) calc(var(--s) * 44) 0 calc(var(--s) * 208);
+  border: 0 solid transparent;
+  border-image: url('/images/island/v1/day/isle-sign.webp') 0 64 0 200 fill / 0 calc(var(--s) * 64) 0 calc(var(--s) * 200) stretch;
+  border-style: solid;
+  translate: -50%;
+  &:where(.dark, .dark *) {
+    border-image-source: url('/images/island/v1/night/isle-sign.webp');
+  }
+  & b {
+    flex: 1;
+    overflow: hidden;
+    font: 700 max(0.8125rem, calc(var(--s) * 58)) / 1.4 var(--font-world);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@utility isle-face {
+  position: absolute;
+  top: calc(var(--s) * 101);
+  left: calc(var(--s) * 98);
+  display: grid;
+  translate: -50% -50%;
+  & > span {
+    width: calc(var(--s) * 148);
+    height: calc(var(--s) * 148);
+  }
+}
+/* Something new: the flag beside the house, with the sport it was */
+@utility isle-flag {
+  position: absolute;
+  bottom: 43%;
+  left: 60%;
+  width: 15%;
+  & img {
+    display: block;
+    width: 100%;
+  }
+  & svg {
+    position: absolute;
+    top: 9%;
+    left: 22%;
+    width: 62%;
+    height: auto;
+    color: #fff;
+    stroke-width: 2.6;
+  }
+}
+@utility isle-pip {
+  position: absolute;
+  top: 51%;
+  left: 33.5%;
+  width: 17%;
+  aspect-ratio: 1;
+}
+/* The neighbours: a row to swipe through, or (computers) five places in the bay */
+@utility sea-isles {
+  @media (width < 64rem) {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--p) * 272);
+    display: flex;
+    justify-content: safe center;
+    gap: calc(var(--p) * 22);
+    padding: 0.375rem calc(var(--p) * 14) 1.25rem;
+    overflow: auto hidden;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: calc(var(--p) * 14);
+    scrollbar-width: none;
+    & > li {
+      flex: none;
+      width: calc(var(--p) * 440);
+      scroll-snap-align: start;
+    }
+  }
+  @media (width >= 64rem) {
+    & > li {
+      position: absolute;
+      top: calc(var(--p) * var(--y));
+      left: calc(var(--p) * var(--x));
+      width: calc(var(--p) * var(--w));
+      animation: sea-arrive 0.35s ease-out backwards;
+    }
+    /* over the trees of your own island in front */
+    & .isle-sign {
+      z-index: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      & > li {
+        animation: none;
+      }
+    }
+  }
+}
+@keyframes sea-arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@utility sea-mine {
+  position: absolute;
+  top: calc(var(--p) * 586);
+  left: calc(50% - var(--p) * 345);
+  width: calc(var(--p) * 690);
+  & .isle-link {
+    --s: 0.27px;
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * 548);
+    left: calc(var(--p) * 236);
+    width: calc(var(--p) * 640);
+    & .isle-link {
+      --s: 0.32px;
+    }
+  }
+}
+/* The arrows to the other neighbours, in the middle of the bay */
+@utility sea-turns {
+  position: absolute;
+  top: calc(var(--p) * 486);
+  left: calc(var(--p) * 545);
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem;
+  border-radius: 99px;
+  background: linear-gradient(#fff6e6, #fde3bd);
+  box-shadow: 0 0 0 0.1875rem #c97f2c, 0 4px 8px rgb(60 30 0 / 0.35);
+  translate: -50% -50%;
+  & button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    &:disabled {
+      opacity: 0.35;
+    }
+    & svg {
+      width: 1.375rem;
+    }
+  }
+  & p {
+    display: flex;
+    gap: 0.3125rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  & i {
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid #a8713d;
+    border-radius: 50%;
+    &[data-on] {
+      border-color: #cf5210;
+      background: #ee6a1f;
+    }
+  }
+}
+/* Nobody here yet, or the islands are still loading */
+@utility sea-quiet {
+  position: absolute;
+  top: calc(var(--p) * 290);
+  inset-inline: 1rem;
+  width: fit-content;
+  max-width: 22rem;
+  margin-inline: auto;
+  & img {
+    width: 4rem;
+    height: auto;
+    margin: 0 auto 0.25rem;
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * 230);
+    /* over the bay, beside the board */
+    inset-inline: calc(var(--p) * 60) calc(var(--p) * 555);
+  }
+}
+/* "Find a neighbour": a button that opens it over the sign, or (computers) always there in the sky */
+@utility sea-find {
+  @media (width >= 64rem) {
+    display: none;
+  }
+}
+@utility sea-search {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--p) * 199);
+  left: 4.25rem;
+  right: 4.25rem;
+  display: none;
+  translate: 0 -50%;
+  &[data-open] {
+    display: flex;
+  }
+  & .search-box {
+    box-shadow: 0 0 0 0.1875rem #c97f2c, 0 4px 8px rgb(60 30 0 / 0.35);
+    background: #fff6e6;
+    --search-hint: #6b3f1e;
+    :root.dark & {
+      box-shadow: 0 0 0 0.1875rem #c97f2c, 0 4px 8px rgb(60 30 0 / 0.35);
+      background: #fff6e6;
+      --search-hint: #6b3f1e;
+    }
+    &:focus-within,
+    :root.dark &:focus-within {
+      box-shadow: 0 0 0 0.1875rem #c2410c, 0 4px 8px rgb(60 30 0 / 0.35);
+    }
+    & > input,
+    :root.dark & > input {
+      color: #43210c;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    left: calc(50% - var(--p) * 290);
+    right: calc(50% - var(--p) * 290);
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * 88);
+    left: auto;
+    right: calc(var(--p) * 528);
+    display: flex;
+    width: calc(var(--p) * 330);
+  }
+}
+/* What hangs on the notice board */
+@utility sea-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: calc(var(--p) * var(--high));
+  padding: calc(var(--p) * 1186) calc(50% - var(--p) * 372) calc(var(--p) * 206);
+  & > ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+    width: 100%;
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * 236);
+    left: calc(var(--p) * 1150);
+    width: calc(var(--p) * 382);
+    height: calc(var(--p) * 532);
+    min-height: 0;
+    padding: 0.5rem 0.625rem 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #f3cf9b transparent;
+    mask-image: linear-gradient(transparent, #000 0.5rem calc(100% - 1.5rem), transparent);
+    & > .clay-button {
+      margin-top: 0.125rem;
+    }
+  }
+}
+@utility sea-card {
+  position: relative;
+  padding: 0.5rem 0.75rem 0.5rem 0.875rem;
+  border-radius: 0.7rem;
+  background: #fff9ec;
+  box-shadow: 0 3px 7px rgb(60 25 0 / 0.4);
+  font-family: var(--font-sans);
+  &:nth-child(odd) {
+    rotate: -0.6deg;
+  }
+  &:nth-child(3n + 2) {
+    rotate: 0.7deg;
+  }
+  /* whose it is, and when */
+  & > p {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    & > a,
+    & > span:not([aria-hidden]) {
+      overflow: hidden;
+      margin-block: -0.375rem;
+      padding-block: 0.75rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    & > a:hover {
+      text-decoration: underline;
+    }
+    & small {
+      flex: none;
+      margin-left: auto;
+      padding: 0.125rem 0.5625rem;
+      border-radius: 99px;
+      background: #f8dfb4;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+  }
+  /* what it was: the title has the whole width, and Kudos stands beside the line under it */
+  & > button {
+    display: block;
+    width: 100%;
+    min-height: 3.375rem;
+    text-align: left;
+    & b,
+    & small {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    & b {
+      font: 700 1.0625rem / 1.3 var(--font-world);
+    }
+    & small {
+      margin-right: 7rem;
+      font: 500 0.8125rem / 2rem var(--font-sans);
+      color: #6b3f1e;
+    }
+    @media (hover: hover) {
+      &:hover b {
+        text-decoration: underline;
+      }
+    }
+  }
+  & > button ~ * {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.5rem;
+    min-height: 2rem;
+    & > button {
+      position: relative;
+      min-height: 2rem;
+      padding-inline: 0.75rem;
+      font-size: 0.8125rem;
+      /* easier to hit than it looks */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -0.375rem -0.25rem;
+      }
+    }
+  }
+}
+@utility sea-offline {
+  width: 100%;
+}
+/* One session, taken off the board: everything there is to see of it */
+@utility sea-opened {
+  & .phone-slab.phone-slab.phone-slab.phone-slab {
+    padding: 0;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+}
+
 /* The page around each picture goes on in its own colours */
 :root .phone-page.phone-page:has(.scene) {
   --top: #67befd;
@@ -9118,9 +9609,19 @@ p.zones-zone {
       --ground: #e5b79f;
     }
   }
+  &:has(.sea) {
+    --top: #a1a0e9;
+    --ground: #94b31d;
+    --bar: 164 162 234;
+    @media (width >= 64rem) {
+      --top: #cfadd2;
+      --ground: #38a2c0;
+      --bar: 208 173 208;
+    }
+  }
   /* the sky fades into the bar, so it doesn't cut the clouds */
   @media (width >= 64rem) {
-    &:has(.climb) > header {
+    &:is(:has(.climb), :has(.sea)) > header {
       background: linear-gradient(rgb(var(--bar)) 60%, rgb(var(--bar) / 0));
       backdrop-filter: none;
     }
@@ -9144,6 +9645,16 @@ p.zones-zone {
     @media (width >= 40rem) {
       --top: #43292d;
       --ground: #7a5d6c;
+    }
+  }
+  &:has(.sea) {
+    --top: #071653;
+    --ground: #044c4d;
+    --bar: 7 22 83;
+    @media (width >= 64rem) {
+      --top: #011341;
+      --ground: #00285a;
+      --bar: 1 19 65;
     }
   }
   & .world-footer {
