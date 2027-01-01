@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import Dialog from '../components/Dialog'
 import OfflineCard from '../components/OfflineCard'
 import Isle from '../components/community/Isle'
 import { LeaveNote, Mailbox } from '../components/community/Mailbox'
-import NoticeCard from '../components/community/NoticeCard'
+import Room from '../components/community/Room'
 import SessionNotice from '../components/community/SessionNotice'
 import SharedSessions from '../components/community/SharedSessions'
 import GardenPip from '../components/island/GardenPip'
@@ -18,25 +18,29 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { useScreen } from '../hooks/useScreen'
 import { ApiError } from '../lib/api'
-import { BUILD_PATH, MAILBOX, freshSince, getIsland, markVisited, piecesOn, sameKind, signFit, type IslandPlace, type Kind, type VisitedIsland } from '../lib/community'
+import { BUILD_PATH, MAILBOX, freshSince, getIsland, islandPath, markVisited, piecesOn, sameKind, signFit, type IslandPlace, type Kind, type PlotName, type VisitedIsland } from '../lib/community'
 import { pictureUrl } from '../lib/island/map'
 import { getMailbox, markNotesSeen, type Mailbox as Mail } from '../lib/notes'
 import { authorPage, type KudosSummary, type PublicSession } from '../lib/publicTracker'
+import { hasInside, insideName, insideOf, plotMiddle, roomPictures, type VisitedRoom } from '../lib/rooms'
 import { formatDay, kindName, sessionKind, sessionTitle } from '../lib/tracker'
 
 // Going from one island straight to another (a note's name) starts afresh, so it's a new page for each
 export default function Visit() {
-  const { handle = '' } = useParams()
-  return <VisitedPage key={handle} handle={handle} />
+  const { handle = '', place } = useParams()
+  return <VisitedPage key={handle} handle={handle} inside={place} />
 }
 
 const LINES = 3 // on the little list computers show beside the island
 
 // Visiting a member's small island in the Community (/dashboard/feed/:handle, Part 163). What they train stands on it, each
 // piece with their newest shared session of that kind; the mailbox takes a note; and the board has everything they share.
-// Your own is the same page, so you see just what your neighbours see.
-function VisitedPage({ handle }: { handle: string }) {
+// Your own is the same page, so you see just what your neighbours see. /dashboard/feed/:handle/gym is inside its gym: still
+// this page, so the island comes closer, and is as you left it when you're back.
+function VisitedPage({ handle, inside }: { handle: string; inside?: string }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const state = useLocation().state as { plot?: PlotName } | null // the plot you tapped to go in
   const desk = useScreen() === 'desk'
   const night = useIsDark()
   const online = useOnline()
@@ -53,6 +57,7 @@ function VisitedPage({ handle }: { handle: string }) {
   const [kind, setKind] = useState<Kind | null>(null)
   const [showAll, setShowAll] = useState(false) // computers: the whole list, in a window
   const [boxOpen, setBoxOpen] = useState(false)
+  const [entered, setEntered] = useState(false) // the room is there, so the island is gone
   const [mail, setMail] = useState<Mail | null>(null)
   const [mailError, setMailError] = useState<string | null>(null)
 
@@ -92,7 +97,21 @@ function VisitedPage({ handle }: { handle: string }) {
 
   const name = visit?.member.name ?? `@${visit?.member.handle ?? handle}`
   const title = !visit ? t('community.island') : visit.isYours ? t('community.yourIsland') : t('community.islandOf', { name })
-  usePageMeta({ title })
+
+  const rooms = (visit?.rooms ?? []).filter(({ place }) => hasInside(place))
+  const room = rooms.find(({ place }) => place === inside)
+  const island = islandPath({ handle }) ?? '/dashboard/feed'
+  usePageMeta({ title: room ? `${insideName(room.place)} · ${title}` : title })
+
+  // Out again: the keyboard goes on from the door you went in by
+  const wasIn = useRef<string>(undefined)
+  useEffect(() => {
+    if (entered && inside) wasIn.current = inside
+    else if (!entered && wasIn.current) {
+      isle.current?.querySelector<HTMLElement>(`[data-door="${wasIn.current}"]`)?.focus({ preventScroll: true })
+      wasIn.current = undefined
+    }
+  }, [entered, inside])
 
   const current = (session: PublicSession) => ({ ...session, ...changes[session.id] })
   const isNew = (session: PublicSession) => !visit?.isYours && Date.parse(session.startedAt) > since
@@ -119,19 +138,19 @@ function VisitedPage({ handle }: { handle: string }) {
   function showKind(next: Kind | null) {
     setOpened(null)
     setKind(next)
-    if (desk) setShowAll(true)
+    if (desk || room) setShowAll(true)
     else board.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const places = (visit?.places ?? []).map((place) => ({ ...place, newest: current(place.newest) }))
-  // Each piece with sessions, and the plot of the first one: a card hangs beside that
+  // What you can tap: each piece with sessions, and the ones you can go inside
   const pieces = visit ? piecesOn(visit.island).flatMap((spot) => {
     const place = places.find(({ piece }) => piece === spot.piece)
-    return place ? [{ ...spot, place }] : []
+    const door = rooms.find((other) => other.place === spot.piece)
+    return place || door ? [{ ...spot, place, door }] : []
   }) : []
-  const beside = pieces.filter(({ place }, index) => pieces.findIndex((other) => other.place === place) === index)
   // The little list starts with what has no piece here, as nothing else on the picture shows it
-  const without = places.filter((place) => !beside.some((spot) => spot.place === place))
+  const without = places.filter((place) => !pieces.some((spot) => spot.place === place))
   const lines = places.filter((place) => [...without, ...places.filter((other) => !without.includes(other))].slice(0, LINES).includes(place))
 
   const shared = visit && places.length > 0 && (
@@ -158,9 +177,25 @@ function VisitedPage({ handle }: { handle: string }) {
   const openedPlace = opened && places.find((place) => sameKind(place, { type: sessionKind(opened.session), sport: opened.session.sport ?? null }))
   const newNotes = mail?.newCount ?? 0
 
+  // The place isn't on this island, or has no inside
+  if (visit && inside && !room) return <Navigate to={island} replace />
+
+  // You came in from the island, so out is one step back, not one more page
+  function goOut(event: MouseEvent) {
+    if (!state?.plot || event.ctrlKey || event.metaKey || event.shiftKey) return
+    event.preventDefault()
+    navigate(-1)
+  }
+  const from = plotMiddle(state?.plot ?? pieces.find(({ door }) => door && door === room)?.plot ?? 'house')
+
   return (
     <>
-      <Scene look="sea visit" title={title} fit={signFit(title)} back={{ to: '/dashboard/feed', label: t('community.neighbourhood') }}>
+      <Scene
+        look={room && entered ? 'sea visit inside' : 'sea visit'}
+        title={title}
+        fit={signFit(title)}
+        back={room ? { to: island, label: title, onClick: goOut } : { to: '/dashboard/feed', label: t('community.neighbourhood') }}
+      >
         {!visit && !error && (
           <div aria-live="polite" className="scene-note sea-quiet">
             <img src={pictureUrl('isle-boat', night)} width={116} height={50} alt="" />
@@ -192,12 +227,16 @@ function VisitedPage({ handle }: { handle: string }) {
         )}
 
         {visit && (
-          <section ref={isle} aria-label={t('community.onIsland')} className="visit-isle">
+          <section ref={isle} aria-label={t('community.onIsland')} className="visit-isle isle-leaves" style={{ transformOrigin: from }} inert={entered}>
             <Isle island={visit.island} />
-            {pieces.map(({ plot, style, place }) => (
-              <PieceButton key={plot} place={place} style={style} onOpen={() => open(place.newest)} />
-            ))}
-            <GardenPip visible={visible} className="isle-pip" />
+            {pieces.map(({ plot, style, place, door }) =>
+              door ? (
+                <Door key={plot} to={`${island}/${door.place}`} plot={plot} room={door} style={style} isNew={place !== undefined && isNew(place.newest)} />
+              ) : (
+                place && <PieceButton key={plot} place={place} style={style} isNew={isNew(place.newest)} onOpen={() => open(place.newest)} />
+              ),
+            )}
+            <GardenPip visible={visible && !entered} className="isle-pip" />
             {(visit.isYours || places.length > 0) && (
               <button
                 type="button"
@@ -213,20 +252,26 @@ function VisitedPage({ handle }: { handle: string }) {
             )}
           </section>
         )}
-        {desk && beside.length > 0 && (
-          <ul aria-label={t('community.newest')} className="visit-tags">
-            {beside.map(({ plot, place }) => (
-              <NoticeCard
-                key={plot}
-                plot={plot}
-                session={place.newest}
-                isYours={visit!.isYours}
-                isNew={isNew(place.newest)}
-                onOpen={() => open(place.newest)}
-                onKudos={setKudos}
-              />
-            ))}
-          </ul>
+        {visit && room && (
+          <Room
+            key={room.place}
+            inside={room}
+            handle={handle}
+            name={name}
+            isYours={visit.isYours}
+            place={places.find(({ piece }) => piece === room.place)}
+            from={from}
+            attempt={attempt}
+            current={current}
+            isNew={isNew}
+            onReady={setEntered}
+            onOpen={open}
+            onKudos={setKudos}
+            onAll={showKind}
+            onSaved={(saved) =>
+              setVisit({ ...visit, rooms: visit.rooms?.map((other) => (other.place === room.place ? { ...other, room: saved } : other)) })
+            }
+          />
         )}
         {visit?.isYours && (
           <p className="scene-note visit-own">
@@ -280,8 +325,17 @@ function VisitedPage({ handle }: { handle: string }) {
         )}
       </Scene>
 
-      {desk && showAll && (
-        <Dialog wood rise closeOnBackdrop title={t('community.allShared')} onClose={() => setShowAll(false)}>
+      {(desk || room) && showAll && (
+        <Dialog
+          wood
+          rise
+          closeOnBackdrop
+          title={t('community.allShared')}
+          onClose={() => {
+            setShowAll(false)
+            if (!desk) setKind(null) // the board on the island shows them all again
+          }}
+        >
           <div className="visit-window">{shared}</div>
         </Dialog>
       )}
@@ -318,16 +372,40 @@ function VisitedPage({ handle }: { handle: string }) {
   )
 }
 
+type Box = { left: string; top: string; width: string }
+
 // A piece of the island you can tap: it opens the newest session there. The little round picture on it says what it is.
-function PieceButton({ place, style, onOpen }: { place: IslandPlace; style: { left: string; top: string; width: string }; onOpen: () => void }) {
+function PieceButton({ place, style, isNew, onOpen }: { place: IslandPlace; style: Box; isNew: boolean; onOpen: () => void }) {
+  const { t } = useTranslation()
   const { newest } = place
   const { ownActivity, sport } = newest
   return (
     <button type="button" aria-haspopup="dialog" aria-label={`${kindName(place)}: ${sessionTitle(newest)}`} onClick={onOpen} className="visit-piece" style={style}>
       <span>
         <TypeGlyph type={sessionKind(newest)} sport={sport} ownActivity={ownActivity} size={16} />
+        <b aria-hidden="true">{kindName(place)}</b>
+        {isNew && <i>{t('community.new')}</i>}
       </span>
     </button>
+  )
+}
+
+// A piece you can go inside. Its picture starts loading as soon as you reach for it.
+function Door({ to, plot, room, style, isNew }: { to: string; plot: PlotName; room: VisitedRoom; style: Box; isNew: boolean }) {
+  const { t } = useTranslation()
+  const night = useIsDark()
+  const name = insideName(room.place)
+  function prepare() {
+    for (const picture of roomPictures(room)) new Image().src = pictureUrl(picture, night)
+  }
+  return (
+    <Link to={to} state={{ plot }} data-door={room.place} aria-label={t('community.goInside', { place: name })} onPointerEnter={prepare} onFocus={prepare} className="visit-piece" style={style}>
+      <span>
+        <TypeGlyph type={sessionKind(insideOf(room.place).kind)} sport={insideOf(room.place).kind.sport} ownActivity={null} size={16} />
+        <b aria-hidden="true">{name}</b>
+        {isNew && <i>{t('community.new')}</i>}
+      </span>
+    </Link>
   )
 }
 

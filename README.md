@@ -304,6 +304,15 @@ Version numbers are names, not the order we build in.
 - Part 165, site, done: your own session page shows the notes your neighbours left, and you can answer or delete them. Settings has a switch for notes under Sharing, and one for their notification.
 - Part 166, site, done: a What's new entry tells every member about the neighbourhood, with a picture of three islands, in English and Chinese.
 - Part 167, site, done: the Exercise tracker project page shows the neighbourhood and visiting an island (14 screens now), and its text, the public Tracker page and More mention them, in English and Chinese.
+- Part 168, API, done: every member's gym on their island has an inside, a wall colour and three things, which the visit answer carries.
+- Part 169, site, done: tap the gym on an island and you're inside, in a house with its front open. The newest shared session is on the board with kudos, older ones are weight plates on the wall, notes hang on the easel, and things do something when you tap them. The cards beside the island are gone; the other places open their newest session, until they have an inside too.
+- Part 170, site, done: changing your own gym. On your island, go inside and tap Change this room: six wall colours, and nine things for the three spots, or nothing. Your neighbours see it once you save, and Reset goes back to the standard one.
+- Part 171, site, done: a What's new entry tells every member that the gym opens up, with a picture of one, and the Exercise tracker project page shows the inside of a gym (15 screens now), in English and Chinese.
+- Part 172, API, done: the climbing wall, pool, track, court, camp, yoga garden and punch bag can each have an inside too, with four things of their own. No migration.
+- Part 173, site, done: going inside the climbing wall and the pool. Pip climbs in one and swims in the other, older sessions are holds or life rings, and their members can change the walls and the things, as in the gym.
+- Part 174, site, done: going inside the running track, the court and the camp. Pip runs, plays badminton and reads the map, and older sessions are medals, rackets or compasses.
+- Part 175, site, done: going inside the yoga garden and the Muay Thai ring (behind the punch bag), so all eight places have an inside. Pip balances on one foot and boxes, and older sessions are lotus flowers or boxing gloves.
+- Part 176, site, done: the What's new entry, still to go live, now tells about all eight places, and the Exercise tracker project page shows the inside of a camp too (16 screens now), in English and Chinese.
 
 **After that:** a round of small polish across the public pages. Nothing else is planned yet.
 

@@ -2,6 +2,7 @@ import { apiFetch } from './api'
 import type { Point } from './island/map'
 import type { Cursor, PublicFeed, PublicSession } from './publicTracker'
 import type { Sport } from './activities'
+import type { VisitedRoom } from './rooms'
 import type { SavedSession, SessionType } from './tracker'
 
 // The Community's neighbourhood (Parts 160 and 162; CommunityIslandEndpoints.cs in the API): every member with a handle who
@@ -57,6 +58,7 @@ export type VisitedIsland = {
   island: CommunityIsland
   sharedSessions: number
   places: IslandPlace[] // the most recent first
+  rooms?: VisitedRoom[] // the places on it you can go inside; an API from before Part 168 doesn't send them
 }
 
 // How a name fits on the painted sign. A Chinese character is about as wide as two letters.
@@ -139,7 +141,7 @@ export function keepDraft(email: string, draft: Draft | null) {
 export const ISLE = { width: 1457, height: 947 }
 
 type Plot = { at: Point; width: number }
-const PLOTS: Record<PlotName, Plot> = {
+export const PLOTS: Record<PlotName, Plot> = {
   backLeft: { at: [427, 345], width: 290 },
   backRight: { at: [1006, 332], width: 285 },
   spotLeft: { at: [190, 456], width: 128 },

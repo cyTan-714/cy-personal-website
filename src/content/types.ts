@@ -146,7 +146,7 @@ export type Update = {
   date: string
   title: string
   intro: string // one short line under the title
-  top: UpdateIcon[] | 'island' | 'neighbours' // what's across the top: up to five icons, or a picture of your island or of the neighbourhood
+  top: UpdateIcon[] | 'island' | 'neighbours' | 'inside' // what's across the top: up to five icons, or a picture of your island, of the neighbourhood or of the inside of a place
   points: { icon: UpdateIcon; title: string; text: string }[] // up to three
   button: { label: string; to: string } // where to try it
 }
