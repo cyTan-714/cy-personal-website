@@ -1,10 +1,11 @@
+import i18n from '../i18n'
 import { apiFetch } from './api'
 import type { Point } from './island/map'
 import { ISLE, PLOTS, type Kind, type Piece, type PlotName } from './community'
 import type { SceneMove } from './pip/sceneMoves'
+import { kindName } from './tracker'
 
-// The inside of a place on a member's small island (Parts 168 to 174; IslandRoomEndpoints.cs in the API). All but
-// the yoga garden and the punch bag have one for now.
+// The inside of a place on a member's small island (Parts 168 to 175; IslandRoomEndpoints.cs in the API).
 
 export type RoomWall = 'cocoa' | 'peach' | 'butter' | 'sage' | 'sky' | 'lilac'
 export type RoomThing =
@@ -37,6 +38,14 @@ export type RoomThing =
   | 'backpack'
   | 'campChair'
   | 'campStove'
+  | 'yogaMats'
+  | 'stoneStack'
+  | 'singingBowl'
+  | 'fountain'
+  | 'gloveStand'
+  | 'cornerStool'
+  | 'kickPads'
+  | 'gong'
 export type RoomSpot = 'left' | 'front' | 'right'
 
 // What its member chose for it. null is an empty spot.
@@ -161,11 +170,38 @@ const INSIDES = {
     middle: 0.5,
     over: 78,
   },
-} satisfies Partial<Record<Piece, Inside>>
+  yogaGarden: {
+    kind: { type: 'activity', sport: 'yoga' },
+    spots: { ...GYM_SPOTS, left: { feet: [420, 568], near: 0.95 }, right: { feet: [1345, 582], near: 0.95 } },
+    things: ['yogaMats', 'stoneStack', 'singingBowl', 'fountain', ...ANYWHERE],
+    wall: percent(400, 106, 920),
+    easel: percent(1132.5, 479, 165),
+    pip: { move: 'balance', style: percent(581, 388, 300) }, // on the mat
+    middle: 0.5,
+  },
+  punchBag: {
+    kind: { type: 'activity', sport: 'muayThai' },
+    // clear of the corner posts
+    spots: { ...GYM_SPOTS, left: { feet: [440, 575], near: 0.95 }, right: { feet: [1345, 582], near: 0.95 } },
+    things: ['gloveStand', 'cornerStool', 'kickPads', 'gong', ...ANYWHERE],
+    wall: percent(400, 106, 920),
+    easel: percent(1132.5, 479, 165),
+    pip: { move: 'box', style: percent(574, 400, 300) },
+    middle: 0.5,
+    over: 78,
+  },
+} satisfies Record<Piece, Inside>
 
 export type InsidePlace = keyof typeof INSIDES
 export const hasInside = (place: Piece): place is InsidePlace => place in INSIDES
 export const insideOf = (place: InsidePlace): Inside => INSIDES[place]
+
+// The name on its sign. Behind the punch bag is a whole Muay Thai ring.
+export const insideName = (place: InsidePlace) => (place === 'punchBag' ? kindName(INSIDES.punchBag.kind) : i18n.t(`community.things.${place}`))
+
+// What its pictures are called: room-punchBag is the one in the gym
+const art = (place: InsidePlace) => (place === 'punchBag' ? 'muayThai' : place)
+export const housePicture = (place: InsidePlace) => `room-${art(place)}`
 
 // The colours the wall can have, each with its paint for the picker. They're pictures of the wall, laid over the room's own
 // one. The gym's own is the cocoa.
@@ -181,7 +217,7 @@ export const WALL_NAMES = Object.keys(WALLS) as RoomWall[]
 export function wallPicture(place: InsidePlace, wall: RoomWall) {
   if (!(wall in WALLS)) return null
   if (place === 'gym') return wall === 'cocoa' ? null : `room-wall-${wall}`
-  return `room-${place}-wall-${wall}`
+  return `room-${art(place)}-wall-${wall}`
 }
 
 export const SPOT_NAMES: RoomSpot[] = ['left', 'right', 'front'] // the front one last, so it's painted over the others
@@ -217,6 +253,14 @@ const THINGS: Record<RoomThing, { width: number; size: [width: number, height: n
   backpack: { width: 145, size: [262, 303] },
   campChair: { width: 165, size: [265, 273] },
   campStove: { width: 130, size: [229, 308] },
+  yogaMats: { width: 145, size: [268, 302] },
+  stoneStack: { width: 115, size: [228, 305] },
+  singingBowl: { width: 150, size: [276, 263] },
+  fountain: { width: 165, size: [295, 300] },
+  gloveStand: { width: 150, size: [261, 329] },
+  cornerStool: { width: 150, size: [246, 291] },
+  kickPads: { width: 150, size: [286, 267] },
+  gong: { width: 165, size: [280, 298] },
 }
 
 // Where a thing goes in its spot, or null for an empty one (or a thing this version of the site doesn't know yet)
@@ -247,12 +291,11 @@ export function spotBox(place: InsidePlace, spot: RoomSpot) {
   return percent(feet[0] - wide / 2, feet[1] - wide * 0.95, wide)
 }
 
-// On the wall, one for each older session: a weight plate in the gym, and a hold, a life ring, a medal, a racket or a compass
-// elsewhere
+// On the wall, one for each older session: a weight plate in the gym, a boxing glove in the ring, a compass at the camp
 const PLATES = ['red', 'yellow', 'blue']
 export const PLATES_SHOWN = PLATES.length
 export const plateAt = (place: InsidePlace, index: number) => ({
-  picture: `room-${place === 'gym' ? 'plate' : place}-${PLATES[index]}`,
+  picture: `room-${place === 'gym' ? 'plate' : art(place)}-${PLATES[index]}`,
   style: percent(972, 184 + index * 92, 252),
 })
 
@@ -267,7 +310,7 @@ export function signSize(name: string) {
 export const STILL = { sign: percent(712, 37, 285), board: percent(543, 219, 384) }
 
 // What a room needs before its door opens
-export const roomPictures = ({ place, room }: VisitedRoom) => [`room-${place}`, wallPicture(place, room.wall)].filter((name) => name !== null)
+export const roomPictures = ({ place, room }: VisitedRoom) => [housePicture(place), wallPicture(place, room.wall)].filter((name) => name !== null)
 
 // The middle of a plot: where the island comes closer when you go in
 export function plotMiddle(plot: PlotName) {

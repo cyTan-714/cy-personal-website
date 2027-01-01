@@ -10278,7 +10278,7 @@ p.zones-zone {
     & [data-play] {
       animation: room-hop 0.5s ease-out;
     }
-    &:is([data-thing='plant'], [data-thing='parasol'], [data-thing='ropeStand'], [data-thing='umpireChair'], [data-thing='hurdle']) [data-play] {
+    &:is([data-thing='plant'], [data-thing='parasol'], [data-thing='ropeStand'], [data-thing='umpireChair'], [data-thing='hurdle'], [data-thing='stoneStack'], [data-thing='gloveStand']) [data-play] {
       animation: room-sway 0.9s ease-in-out;
     }
     &:is([data-thing='punchBag'], [data-thing='bell']) [data-play] {
@@ -10288,10 +10288,10 @@ p.zones-zone {
     &[data-thing='beachBall'] [data-play] {
       animation: room-bounce 1s ease-in;
     }
-    &:is([data-thing='dumbbells'], [data-thing='shoeRack'], [data-thing='swimBoards'], [data-thing='racketStand'], [data-thing='waterTable'], [data-thing='campStove']) [data-play] {
+    &:is([data-thing='dumbbells'], [data-thing='shoeRack'], [data-thing='swimBoards'], [data-thing='racketStand'], [data-thing='waterTable'], [data-thing='campStove'], [data-thing='cornerStool'], [data-thing='kickPads']) [data-play] {
       animation: room-rattle 0.45s linear;
     }
-    &:is([data-thing='trophy'], [data-thing='campfire']) [data-play] {
+    &:is([data-thing='trophy'], [data-thing='campfire'], [data-thing='singingBowl'], [data-thing='fountain'], [data-thing='gong']) [data-play] {
       animation: room-shine 0.8s ease-out;
     }
     &[data-thing='radio'] [data-play] {

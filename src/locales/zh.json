@@ -737,7 +737,15 @@
       "campfire": "篝火",
       "backpack": "背包",
       "campChair": "露营椅",
-      "campStove": "露营炉"
+      "campStove": "露营炉",
+      "yogaMats": "瑜伽垫",
+      "stoneStack": "叠石",
+      "singingBowl": "颂钵",
+      "fountain": "竹流水",
+      "gloveStand": "拳套",
+      "cornerStool": "场边凳",
+      "kickPads": "踢靶",
+      "gong": "铜锣"
     },
     "roomChange": "布置这个房间",
     "roomWhere": "要改哪里",

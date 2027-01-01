@@ -32,6 +32,14 @@ float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(
 vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
 float foot(vec3 p,vec4 f,float s){p-=f.xyz;p.xz=rot(p.xz,.3*s);p.yz=rot(p.yz,f.w);float d=ell(p,vec3(.2,.125,.285));return max(d,-(p.y+.085))*.9;}
 
+float glove(vec3 p,vec3 e,vec3 h,float side){
+  vec3 d=normalize(h-e), s=normalize(cross(vec3(0.,1.,0.),d)+vec3(0.,0.,1e-3)), q=p-h-d*.05;
+  vec3 a=vec3(dot(q,s)*side,dot(q,cross(d,s)),dot(q,d));
+  float r=smin(ell(a,vec3(.235,.235,.255)),ell(a-vec3(-.18,.11,.02),vec3(.09,.09,.15)),.03);
+  gW=min(gW,cone(a,vec3(0.,0.,-.28),vec3(0.,0.,-.21),.185,.185)); // its cuff
+  return r;
+}
+
 float map(vec3 p){
   gP=9.;gO=9.;gG=9.;gW=9.;gF=9.;gD=9.;
   gFp=p+uAt;
@@ -79,7 +87,9 @@ float map(vec3 p){
     vec3 w=vec3(abs(gT)-.004,abs(length(c*vec3(.75,1.32,.98))-.35)*.85-.006,abs(p.x)-.58);
     gP=min(d*1.1,(length(max(w,0.))-.041)*.8);
   }
-  if(uProp>8.5&&uProp<9.5){ // a racket in the right flipper, and the shuttlecock above it
+  if(uProp>10.5){ // a boxing glove on each flipper
+    gO=min(glove(p,uEl,uHl,1.),glove(p,uEr,uHr,-1.));
+  }else if(uProp>8.5&&uProp<9.5){ // a racket in the right flipper, and the shuttlecock above it
     vec3 d=normalize(uHr-uEr+vec3(-.12,.1,.05)), n=vec3(0.,.66,.75); n=normalize(n-d*dot(n,d)); vec3 s=cross(d,n), q=p-uHr;
     vec3 a=vec3(dot(q,s),dot(q,d),dot(q,n)); gG=cone(a,vec3(0.,-.1,0.),vec3(0.,.42,0.),.05,.028);
     a.y-=.74; float r=length(a.xy*vec2(1.14,1.)); gO=length(vec2(r-.33,a.z))-.036;
@@ -148,6 +158,7 @@ vec3 paint(){
     vec2 l=gWp.xy-vec2(-.095,.18);
     return mix(cOrange,cInk,(1.-smoothstep(-uPx,uPx,length(l)-.042))*step(0.,gWp.z));
   }
+  if(m==gW&&uProp>10.5)return cPaper;
   if(m==gW&&uProp>9.5){ // the map: woods, a river, and the way to the cross
     vec2 l=gWp.xy; float w=uPx*.6;
     vec3 c=mix(cPaper,cRug,1.-smoothstep(-w,w,min(disc(l,vec2(-.24,.13),vec2(.14,.1)),min(disc(l,vec2(.3,-.14),vec2(.11,.1)),disc(l,vec2(-.02,-.2),vec2(.1,.055))))));

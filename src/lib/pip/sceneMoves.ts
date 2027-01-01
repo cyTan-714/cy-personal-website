@@ -4,7 +4,7 @@ import { squatMove } from './squat'
 // What Pip is doing on the painted pages of Parts 150 to 152: climbing the wall on Places, reading the list of jobs in
 // Settings, and squatting a barbell beside the rack on Workouts. In the pool of an island (Part 173) Pip swims. since is
 // the seconds since you last tapped Pip. The track, the court and the camp have a move of their own too (Part 174).
-export type SceneMove = 'climb' | 'list' | 'lift' | 'swim' | 'run' | 'play' | 'map'
+export type SceneMove = 'climb' | 'list' | 'lift' | 'swim' | 'run' | 'play' | 'map' | 'balance' | 'box'
 
 const HELLO = 2.4 // seconds a tap's hello takes
 
@@ -157,6 +157,59 @@ function map(clock: number, since: number): Pip3dPose {
   }
 }
 
+// The tree: on one foot, hands together, then up and open like branches. Every other time on the other foot.
+function balance(clock: number, since: number): Pip3dPose {
+  const beat = clock / 9
+  const at = beat - Math.floor(beat)
+  const other = Math.floor(beat) % 2 === 1
+  const hi = hello(since)
+  const lifted = ease(Math.max(0, Math.min(1, at * 9, (1 - at) * 9)))
+  const open = ease(Math.max(0, Math.min(1, (at - 0.28) * 5, (0.86 - at) * 7)))
+  const sway = (0.035 * Math.sin(clock * 1.7) + 0.02 * Math.sin(clock * 2.9)) * lifted
+  const up: [number, number, number] = [0.34 * lifted, 0.12 * lifted, 0]
+  const hand = (side: number): [number, number, number] => [side * mix(0.13, 0.9, open), mix(0.98, 1.48, open), mix(0.62, 0.05, open)]
+  const right = hand(-1)
+  return {
+    heading: 0.08,
+    view: 1.6,
+    closed: hi < 0.3,
+    happy: hi >= 0.3,
+    roll: sway + (other ? -0.04 : 0.04) * lifted,
+    tilt: -sway,
+    leftHand: hand(1),
+    // a tap: a little wave, still on one foot
+    rightHand: [mix(right[0], -1.02 - 0.16 * Math.sin(since * 11), hi), mix(right[1], 1.95, hi), mix(right[2], 0.1, hi)],
+    leftFoot: other ? up : undefined,
+    rightFoot: other ? undefined : up,
+  }
+}
+
+// Two quick punches, a breath behind the gloves, and again
+function box(clock: number, since: number): Pip3dPose {
+  const at = (clock / 1.9) % 1
+  const punch = (start: number) => Math.max(0, Math.sin(Math.min(1, Math.max(0, (at - start) * 4.4)) * Math.PI)) ** 1.5
+  const one = punch(0.08)
+  const two = punch(0.32)
+  const hop = Math.abs(Math.sin(clock * 5))
+  const hi = hello(since)
+  return {
+    at: [0.1 * (one + two), 0, 0],
+    heading: 0.7 - 0.45 * one + 0.4 * two, // the body turns into each punch
+    view: 1.6,
+    prop: 'gloves',
+    happy: true,
+    bob: 0.04 * hop,
+    lean: 0.02 + 0.15 * (one + two),
+    roll: 0.03 * Math.sin(clock * 5),
+    turn: mix(-0.25, -0.5, hi),
+    leftHand: [mix(0.6, 0.3, one), mix(1, 1.16, one), mix(0.34, 1.05, one)],
+    // a tap: this glove goes up, like a winner
+    rightHand: [mix(mix(-0.6, -0.3, two), -0.9 - 0.08 * Math.sin(since * 11), hi), mix(mix(1, 1.16, two), 1.85, hi), mix(mix(0.34, 1.05, two), 0.15, hi)],
+    leftFoot: [0.04 * hop, 0.1, 0],
+    rightFoot: [0.04 * hop, -0.1, 0],
+  }
+}
+
 export const sceneMoves: Record<SceneMove, { still: string; pose: (clock: number, since: number) => Pip3dPose }> = {
   climb: { still: '/images/pip/climb.webp', pose: climb },
   list: { still: '/images/pip/list.webp', pose: list },
@@ -165,4 +218,6 @@ export const sceneMoves: Record<SceneMove, { still: string; pose: (clock: number
   run: { still: '/images/pip/run.webp', pose: run },
   play: { still: '/images/pip/play.webp', pose: play },
   map: { still: '/images/pip/map.webp', pose: map },
+  balance: { still: '/images/pip/balance.webp', pose: balance },
+  box: { still: '/images/pip/box.webp', pose: box },
 }

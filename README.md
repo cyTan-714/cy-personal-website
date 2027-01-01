@@ -311,6 +311,7 @@ Version numbers are names, not the order we build in.
 - Part 172, API, done: the climbing wall, pool, track, court, camp, yoga garden and punch bag can each have an inside too, with four things of their own. No migration.
 - Part 173, site, done: going inside the climbing wall and the pool. Pip climbs in one and swims in the other, older sessions are holds or life rings, and their members can change the walls and the things, as in the gym.
 - Part 174, site, done: going inside the running track, the court and the camp. Pip runs, plays badminton and reads the map, and older sessions are medals, rackets or compasses.
+- Part 175, site, done: going inside the yoga garden and the Muay Thai ring (behind the punch bag), so all eight places have an inside. Pip balances on one foot and boxes, and older sessions are lotus flowers or boxing gloves.
 
 **After that:** a round of small polish across the public pages. Nothing else is planned yet.
 

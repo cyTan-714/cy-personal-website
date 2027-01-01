@@ -7,6 +7,8 @@ import { pictureUrl } from '../../lib/island/map'
 import type { KudosSummary, PublicSession } from '../../lib/publicTracker'
 import {
   PLATES_SHOWN,
+  housePicture,
+  insideName,
   insideOf,
   keepRoomDraft,
   plateAt,
@@ -128,7 +130,7 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
   const newest = place?.newest
   const layout = changing && draft ? draft.room : inside.room
   const paint = wallPicture(inside.place, layout.wall)
-  const sign = t(`community.things.${inside.place}`)
+  const sign = insideName(inside.place)
   const cheer = !isYours && (newest?.gaveKudos ?? false)
 
   return (
@@ -136,7 +138,7 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
       <div aria-hidden="true" className="room-sea" />
       <section ref={view} aria-labelledby="room-title" className="room-view" style={{ '--over': over } as CSSProperties}>
         <div className="room-in" style={{ transformOrigin: from }}>
-          <img src={pictureUrl(`room-${inside.place}`, night)} alt="" draggable={false} className="room-house" />
+          <img src={pictureUrl(housePicture(inside.place), night)} alt="" draggable={false} className="room-house" />
           {paint && <img src={pictureUrl(paint, night)} alt="" draggable={false} style={wall} />}
           <h2 ref={title} id="room-title" tabIndex={-1} style={{ fontSize: signSize(sign) }}>
             {sign}

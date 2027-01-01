@@ -22,7 +22,7 @@ import { BUILD_PATH, MAILBOX, freshSince, getIsland, islandPath, markVisited, pi
 import { pictureUrl } from '../lib/island/map'
 import { getMailbox, markNotesSeen, type Mailbox as Mail } from '../lib/notes'
 import { authorPage, type KudosSummary, type PublicSession } from '../lib/publicTracker'
-import { hasInside, insideOf, plotMiddle, roomPictures, type VisitedRoom } from '../lib/rooms'
+import { hasInside, insideName, insideOf, plotMiddle, roomPictures, type VisitedRoom } from '../lib/rooms'
 import { formatDay, kindName, sessionKind, sessionTitle } from '../lib/tracker'
 
 // Going from one island straight to another (a note's name) starts afresh, so it's a new page for each
@@ -101,7 +101,7 @@ function VisitedPage({ handle, inside }: { handle: string; inside?: string }) {
   const rooms = (visit?.rooms ?? []).filter(({ place }) => hasInside(place))
   const room = rooms.find(({ place }) => place === inside)
   const island = islandPath({ handle }) ?? '/dashboard/feed'
-  usePageMeta({ title: room ? `${t(`community.things.${room.place}`)} · ${title}` : title })
+  usePageMeta({ title: room ? `${insideName(room.place)} · ${title}` : title })
 
   // Out again: the keyboard goes on from the door you went in by
   const wasIn = useRef<string>(undefined)
@@ -394,7 +394,7 @@ function PieceButton({ place, style, isNew, onOpen }: { place: IslandPlace; styl
 function Door({ to, plot, room, style, isNew }: { to: string; plot: PlotName; room: VisitedRoom; style: Box; isNew: boolean }) {
   const { t } = useTranslation()
   const night = useIsDark()
-  const name = t(`community.things.${room.place}`)
+  const name = insideName(room.place)
   function prepare() {
     for (const picture of roomPictures(room)) new Image().src = pictureUrl(picture, night)
   }

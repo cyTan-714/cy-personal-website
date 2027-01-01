@@ -714,7 +714,15 @@
       "campfire": "Campfire",
       "backpack": "Backpack",
       "campChair": "Camping chair",
-      "campStove": "Camping stove"
+      "campStove": "Camping stove",
+      "yogaMats": "Yoga mats",
+      "stoneStack": "Stones",
+      "singingBowl": "Singing bowl",
+      "fountain": "Fountain",
+      "gloveStand": "Boxing gloves",
+      "cornerStool": "Corner stool",
+      "kickPads": "Kick pads",
+      "gong": "Gong"
     },
     "roomChange": "Change this room",
     "roomWhere": "What to change",
