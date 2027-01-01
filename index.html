@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- iPhone takes the Home Screen icon from here, not from the manifest. It's Pip on every page, because
+         the installed app always opens the tracker, whichever page it was added from. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon-tracker.png" />
     <!-- The installed app (Add to Home Screen): its name, icons and the page it opens on are in
          public/manifest.webmanifest -->
     <link rel="manifest" href="/manifest.webmanifest" />
