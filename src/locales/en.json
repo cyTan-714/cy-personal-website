@@ -693,6 +693,24 @@
       "bench": "Bench",
       "bell": "Bell"
     },
+    "roomChange": "Change this room",
+    "roomWhere": "What to change",
+    "roomReset": "Reset",
+    "roomClose": "Close",
+    "roomParts": {
+      "wall": "Wall",
+      "left": "Left",
+      "front": "In front",
+      "right": "Right"
+    },
+    "roomWalls": {
+      "cocoa": "Cocoa",
+      "peach": "Peach",
+      "butter": "Butter",
+      "sage": "Sage",
+      "sky": "Sky",
+      "lilac": "Lilac"
+    },
     "build": "Build your island",
     "buildLoading": "Getting your island ready…",
     "buildHint": "Pick what stands here, or tap another place on the island.",

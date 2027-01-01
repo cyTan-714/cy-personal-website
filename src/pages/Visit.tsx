@@ -268,6 +268,9 @@ function VisitedPage({ handle, inside }: { handle: string; inside?: string }) {
             onOpen={open}
             onKudos={setKudos}
             onAll={showKind}
+            onSaved={(saved) =>
+              setVisit({ ...visit, rooms: visit.rooms?.map((other) => (other.place === room.place ? { ...other, room: saved } : other)) })
+            }
           />
         )}
         {visit?.isYours && (

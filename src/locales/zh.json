@@ -716,6 +716,24 @@
       "bench": "训练凳",
       "bell": "铃铛"
     },
+    "roomChange": "布置这个房间",
+    "roomWhere": "要改哪里",
+    "roomReset": "恢复原样",
+    "roomClose": "关闭",
+    "roomParts": {
+      "wall": "墙面",
+      "left": "左边",
+      "front": "前面",
+      "right": "右边"
+    },
+    "roomWalls": {
+      "cocoa": "可可色",
+      "peach": "蜜桃色",
+      "butter": "奶油黄",
+      "sage": "鼠尾草绿",
+      "sky": "天空蓝",
+      "lilac": "丁香紫"
+    },
     "build": "布置你的小岛",
     "buildLoading": "正在准备你的小岛…",
     "buildHint": "选一样放在这里，或点岛上的其他位置。",

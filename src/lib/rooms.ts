@@ -1,7 +1,8 @@
+import { apiFetch } from './api'
 import type { Point } from './island/map'
 import { ISLE, PLOTS, type Piece, type PlotName } from './community'
 
-// The inside of a place on a member's small island (Parts 168 and 169; IslandRoomEndpoints.cs in the API). Only the gym has
+// The inside of a place on a member's small island (Parts 168 to 170; IslandRoomEndpoints.cs in the API). Only the gym has
 // one for now.
 
 export type RoomWall = 'cocoa' | 'peach' | 'butter' | 'sage' | 'sky' | 'lilac'
@@ -15,6 +16,30 @@ export type VisitedRoom = { place: Piece; room: RoomLayout }
 // The places this version of the site can show the inside of
 export const hasInside = (place: Piece) => place === 'gym'
 
+// ----- Changing your own -----
+
+// changed: whether you ever saved one. standard: how it looks until you do.
+export type MyRoom = { place: Piece; room: RoomLayout; changed: boolean; standard: RoomLayout }
+
+const address = (place: Piece) => `/api/community/rooms/${place}`
+export const getMyRoom = (place: Piece) => apiFetch<MyRoom>(address(place))
+export const saveMyRoom = (place: Piece, room: RoomLayout) => apiFetch<MyRoom>(address(place), { method: 'PUT', body: room })
+export const clearMyRoom = (place: Piece) => apiFetch<MyRoom>(address(place), { method: 'DELETE' })
+
+// What you've changed and not saved yet. asStandard: saving it forgets your own room, so it's the standard one again.
+export type RoomDraft = { room: RoomLayout; asStandard: boolean }
+
+export const sameRoom = (a: RoomLayout, b: RoomLayout) => a.wall === b.wall && SPOT_NAMES.every((spot) => a[spot] === b[spot])
+
+// Kept until the page is loaded again, so a look outside doesn't lose it. With whose it is, as another member may sign in.
+let kept: { handle: string; place: Piece; draft: RoomDraft } | null = null
+
+export const readRoomDraft = (handle: string, place: Piece) => (kept?.handle === handle && kept.place === place ? kept.draft : null)
+
+export function keepRoomDraft(handle: string, place: Piece, draft: RoomDraft | null) {
+  kept = draft && { handle, place, draft }
+}
+
 // ----- The room's picture -----
 //
 // Everything is in the pixels of room-gym.webp: the house with its front open, on its own bit of the island.
@@ -27,8 +52,18 @@ const percent = (x: number, y: number, width: number) => ({
   width: `${(width / ROOM.width) * 100}%`,
 })
 
-// The colours the wall can have are pictures of it, laid over the room's own cocoa
-export const wallPicture = (wall: RoomWall) => (['peach', 'butter', 'sage', 'sky', 'lilac'].includes(wall) ? `room-wall-${wall}` : null)
+// The colours the wall can have, each with its paint for the picker. They're pictures of the wall, laid over the room's own
+// cocoa.
+export const WALLS: Record<RoomWall, string> = {
+  cocoa: '#86614c',
+  peach: '#f7bc96',
+  butter: '#f9d88c',
+  sage: '#a8c498',
+  sky: '#96c2dd',
+  lilac: '#c6b2e0',
+}
+export const WALL_NAMES = Object.keys(WALLS) as RoomWall[]
+export const wallPicture = (wall: RoomWall) => (wall !== 'cocoa' && wall in WALLS ? `room-wall-${wall}` : null)
 export const WALL = percent(480, 106, 770)
 
 // Each spot: where its feet stand, and how near it is
@@ -59,6 +94,24 @@ export function thingStyle(spot: RoomSpot, thing: RoomThing | null) {
   const { width, size } = THINGS[thing]
   const wide = width * near
   return percent(feet[0] - wide / 2, feet[1] - (wide * size[1]) / size[0], wide)
+}
+
+// What you can choose for a spot; the last one leaves it empty. In front the punch bag would hide the plates.
+export const thingsFor = (spot: RoomSpot): (RoomThing | null)[] => [
+  ...(Object.keys(THINGS) as RoomThing[]).filter((thing) => spot !== 'front' || thing !== 'punchBag'),
+  null,
+]
+
+// The mark on the floor where a thing stands, and the box around the spot that you tap
+export function spotRing(spot: RoomSpot) {
+  const { feet, near } = SPOTS[spot]
+  const wide = 200 * near
+  return percent(feet[0] - wide / 2, feet[1] - wide * 0.27, wide)
+}
+export function spotBox(spot: RoomSpot) {
+  const { feet, near } = SPOTS[spot]
+  const wide = 200 * near
+  return percent(feet[0] - wide / 2, feet[1] - wide * 0.95, wide)
 }
 
 // Weight plates on the wall, one for each older session

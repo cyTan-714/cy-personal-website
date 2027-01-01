@@ -9917,10 +9917,19 @@ p.zones-zone {
     position: absolute;
     visibility: hidden;
   }
-  /* nothing under the room: the sea still goes down to the tabs */
   @media (width < 64rem) {
-    &:not(:has(.room-foot)) {
+    /* nothing under the room: the sea still goes down to the tabs */
+    &:not(:has(.room-foot, .room-change)) {
       padding-bottom: 5.75rem;
+    }
+    /* changing it, all of the house is in sight. The board is too small to read then, so it's empty. */
+    &[data-changing] {
+      --k: clamp(0.235px, min((100svh - 27rem) / 928, 100vw / 1205), 0.7px);
+      & .room-board > *,
+      & .room-plate span,
+      & .room-easel i {
+        visibility: hidden;
+      }
     }
   }
   @media (width >= 64rem) {
@@ -10302,6 +10311,88 @@ p.zones-zone {
     top: calc(var(--p) * 872);
     left: calc(var(--p) * 120);
     padding: 0;
+  }
+}
+/* ----- Changing your own room (Part 170) ----- */
+
+/* The back wall, which you can tap */
+@utility room-paint {
+  aspect-ratio: 770 / 372;
+  cursor: pointer;
+}
+@utility room-spot {
+  aspect-ratio: 0.95;
+}
+/* The choices: under the room on phones and tablets, and along its foot on computers */
+@utility room-change {
+  position: relative;
+  z-index: 2;
+  max-width: min(40rem, 100% - 1.5rem);
+  margin: calc(var(--k) * -90) auto 1.5rem;
+  @media (width < 40rem) {
+    margin-bottom: 5.75rem;
+    /* Save stays in the same row, above the tabs */
+    & > .build-buttons {
+      gap: 0.375rem;
+      & button {
+        min-width: 3rem;
+        padding-inline: 0.375rem;
+        font-size: clamp(0.75rem, 3.6vw, 0.875rem);
+        white-space: nowrap;
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * 752);
+    left: calc(50% + var(--p) * 41);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 1rem;
+    width: 52rem;
+    max-width: calc(100% - 9rem);
+    margin: 0;
+    translate: -50%;
+    & > .build-things,
+    & > p {
+      grid-column: 1 / -1;
+    }
+    & > .build-buttons {
+      grid-area: 1 / 2;
+      margin-top: 0;
+    }
+    & > .build-things {
+      display: flex;
+      margin-block: 0.25rem 0;
+      & li {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  }
+}
+@utility room-parts {
+  display: flex;
+  gap: 0.375rem;
+  & button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.25rem;
+    white-space: nowrap;
+    &[aria-pressed='true'] {
+      background: linear-gradient(#e2661d, #c24a0c);
+      color: #fff;
+    }
+  }
+}
+/* A pot of paint */
+@utility room-colour {
+  .build-things & {
+    width: 3rem;
+    aspect-ratio: 1;
+    border: 0.1875rem solid #fff;
+    box-shadow: 0 2px 5px rgb(60 30 0 / 0.35), inset 0 -0.25rem 0.375rem rgb(60 30 0 / 0.15);
   }
 }
 /* Nothing of the island is on the page, and the way out says whose island it is */
