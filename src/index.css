@@ -10299,6 +10299,32 @@ p.zones-zone {
     transform: translateY(-110%) rotate(14deg);
   }
 }
+/* The room as a still picture, in the pop-up that tells about it */
+@utility room-still {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1628 / 928;
+  & > * {
+    position: absolute;
+  }
+  & > img:first-child {
+    inset: 0;
+    width: 100%;
+  }
+  & > b,
+  & > span {
+    display: grid;
+    place-items: center;
+    color: #43260f;
+  }
+  & > b {
+    height: 8.2%;
+    font: 800 3.2cqw / 1 var(--font-world);
+  }
+  & > span {
+    height: 20.5%;
+  }
+}
 /* Under the room: the way to all of them */
 @utility room-foot {
   position: relative;

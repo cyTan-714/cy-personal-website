@@ -119,6 +119,15 @@ const PLATES = ['red', 'yellow', 'blue']
 export const PLATES_SHOWN = PLATES.length
 export const plateAt = (index: number) => ({ picture: `room-plate-${PLATES[index]}`, style: percent(972, 184 + index * 92, 252) })
 
+// The rest of the room, for a still picture of it. On the page itself the utilities room-in, room-board, room-easel and
+// room-pip put them there.
+export const STILL = {
+  sign: percent(712, 37, 285),
+  board: percent(543, 219, 384),
+  easel: percent(1132.5, 479, 165),
+  pip: percent(574, 400, 300),
+}
+
 // What a room needs before its door opens
 export const roomPictures = ({ place, room }: VisitedRoom) => [`room-${place}`, wallPicture(room.wall)].filter((name) => name !== null)
 

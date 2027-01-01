@@ -5,6 +5,18 @@ import type { Update } from '../types'
 // the older ones stay under More > What's new. Leave small fixes out: no entry, no pop-up.
 export const whatsNew: Update[] = [
   {
+    date: '2027-01-01',
+    title: 'Step inside the gym',
+    intro: 'The gym on an island now opens up.',
+    top: 'gym',
+    points: [
+      { icon: 'visit', title: 'Go in', text: 'Tap the gym on an island. The newest shared session is on the board, and older ones are weight plates on the wall.' },
+      { icon: 'build', title: 'Make yours your own', text: 'Inside your gym, tap Change this room to pick a wall colour and what stands in it. No gym yet? Add one in Build your island.' },
+      { icon: 'sparkle', title: 'Tap around', text: 'Play the radio, swing the punch bag, or open the notes on the easel.' },
+    ],
+    button: { label: 'Visit an island', to: '/dashboard/feed' },
+  },
+  {
     date: '2026-12-30',
     title: 'Meet your neighbours',
     intro: 'Community is now a bay full of islands.',
