@@ -193,6 +193,7 @@ const INSIDES = {
 } satisfies Record<Piece, Inside>
 
 export type InsidePlace = keyof typeof INSIDES
+export const INSIDE_PLACES = Object.keys(INSIDES) as InsidePlace[]
 export const hasInside = (place: Piece): place is InsidePlace => place in INSIDES
 export const insideOf = (place: InsidePlace): Inside => INSIDES[place]
 

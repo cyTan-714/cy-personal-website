@@ -96,8 +96,8 @@ export default function WhatsNew({ onClose, history = false }: Props) {
           <IslandStill className="mx-auto mt-2 aspect-4/3 w-full max-w-68" />
         ) : update.top === 'neighbours' ? (
           <NeighboursStill className="mx-auto mt-3 mb-4 aspect-5/3 w-full max-w-76" />
-        ) : update.top === 'gym' ? (
-          <RoomStill className="mx-auto mt-2 mb-3 w-full max-w-84" />
+        ) : update.top === 'inside' ? (
+          <RoomStill className="mx-auto mt-2 mb-4 w-full max-w-84" />
         ) : (
           <div aria-hidden="true" className="mt-5 mb-5 flex justify-center gap-2.5">
             {update.top.map((name, index) => {

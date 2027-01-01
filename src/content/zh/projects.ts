@@ -11,7 +11,7 @@ const bySlug = (slug: string) => {
 
 // The tracker's screens in Chinese: the same made-up member and sessions, shot with the site in Chinese
 // (the bundled app in a real browser, Parts 143, 153, 167 and 171), in public/images/tracker/zh
-const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'visit' | 'gym' | 'saved' | 'desktop', Screenshot> = {
+const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'visit' | 'gym' | 'camp' | 'saved' | 'desktop', Screenshot> = {
   home: {
     src: '/images/tracker/zh/home',
     title: '首页',
@@ -89,6 +89,13 @@ const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' |
     title: '走进健身房',
     caption: '点一下岛上的健身房就能进去。最近分享的训练写在板子上，较早的是墙上的杠铃片。墙的颜色和里面放什么，都由成员自己选。',
     alt: 'Mei Ling 的健身房：Pip 举着哑铃，身后的板子上写着腿部训练日、5.2 吨和 3 个赞。蓝色的墙上挂着三片杠铃片，旁边的小柜子上放着奖杯。',
+  },
+  camp: {
+    src: '/images/tracker/zh/camp-desktop',
+    device: 'desktop',
+    title: '每个地方都能进去',
+    caption: '八个地方里面各不相同，比如这个记录徒步的营地。点一点里面的东西，它们会动起来，也可以在画架上留言。',
+    alt: '电脑上 Mei Ling 的营地：小岛上一顶敞开的橙色帐篷，Pip 在营火旁看地图。板子上写着武吉加星、6.4 km，墙上的两个指南针是较早的徒步。',
   },
   saved: {
     src: '/images/tracker/zh/saved',
@@ -180,7 +187,7 @@ export const projects: Project[] = [
     gallery: {
       title: '看看里面',
       intro: '训练记录是给成员用的，所以这里用一个示范账号展示。滑动或用箭头切换。',
-      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.visit, trackerScreens.gym, trackerScreens.saved, trackerScreens.desktop],
+      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.visit, trackerScreens.gym, trackerScreens.camp, trackerScreens.saved, trackerScreens.desktop],
     },
     summary: '记录健身、抱石、跑步、徒步和其他运动的工具，成员在手机上记录，每次训练都会让自己的小岛长大。',
     overview:
@@ -200,7 +207,7 @@ export const projects: Project[] = [
         '每周一份教练笔记（可选）：AI 读取上周的数字，不含姓名和地点，写一段简短的笔记和一条建议',
         '每次训练四种分享级别（仅自己、社区、公开摘要或公开），还能把训练做成图片发到快拍',
         '社区是一片满是小岛的海湾：成员可以建造自己的小岛、互相拜访，并在能看到的训练上点赞和留言',
-        '岛上的健身房可以走进去：训练就挂在墙上，墙的颜色和器材由岛主自己选',
+        '岛上的八个地方都可以走进去，从健身房到营地：训练就挂在墙上，墙的颜色和里面的东西由岛主自己选',
         '想要的话，每位成员可以有自己的页面，以及自选的头像或照片',
         '像应用一样安装到手机主屏幕，不用从应用商店下载。没有信号也能打开，收到赞或留言时可以通知你',
         '进行中的训练会留在手机上，直到服务器保存成功，所以信号弱也不会丢失任何一组',

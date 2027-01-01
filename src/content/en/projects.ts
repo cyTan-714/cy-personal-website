@@ -1,8 +1,8 @@
 import type { Project, Screenshot } from '../types'
 
 // The tracker's screens, made with a demo account: the member, the gym and the sessions are made up
-// (Parts 143, 153, 167 and 171 shot them from the bundled app in a real browser). 'desktop' is a computer-size shot.
-const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'visit' | 'gym' | 'saved' | 'desktop', Screenshot> = {
+// (Parts 143, 153, 167, 171 and 176 shot them from the bundled app in a real browser). 'desktop' is a computer-size shot.
+const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' | 'bouldering' | 'places' | 'import' | 'history' | 'weight' | 'community' | 'visit' | 'gym' | 'camp' | 'saved' | 'desktop', Screenshot> = {
   home: {
     src: '/images/tracker/home',
     title: 'Home',
@@ -80,6 +80,13 @@ const trackerScreens: Record<'home' | 'garden' | 'start' | 'live' | 'workouts' |
     title: 'Inside the gym',
     caption: 'Tap the gym on an island to go in. The newest shared session is on the board and older ones are weight plates on the wall. Members pick the wall colour and what stands inside.',
     alt: 'Inside Mei Ling\'s gym: Pip lifts dumbbells under a board that says Leg day, 5.2 t, with 3 kudos. Three weight plates hang on the blue wall, and a trophy stands on a small cupboard.',
+  },
+  camp: {
+    src: '/images/tracker/camp-desktop',
+    device: 'desktop',
+    title: 'Every place opens up',
+    caption: 'All eight places have an inside of their own, like this camp for hikes. Tap things to make them move, or leave a note on the easel.',
+    alt: 'Inside Mei Ling\'s camp on a computer: an open orange tent on a small island, where Pip reads a map by the campfire. A board says Bukit Gasing, 6.4 km, and two older hikes hang on the wall as compasses.',
   },
   saved: {
     src: '/images/tracker/saved',
@@ -204,7 +211,7 @@ export const projects: Project[] = [
     gallery: {
       title: 'A look inside',
       intro: 'The tracker is for members, so here it is with a demo account. Swipe or use the arrows.',
-      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.visit, trackerScreens.gym, trackerScreens.saved, trackerScreens.desktop],
+      screens: [trackerScreens.home, trackerScreens.garden, trackerScreens.start, trackerScreens.live, trackerScreens.workouts, trackerScreens.bouldering, trackerScreens.places, trackerScreens.import, trackerScreens.history, trackerScreens.weight, trackerScreens.community, trackerScreens.visit, trackerScreens.gym, trackerScreens.camp, trackerScreens.saved, trackerScreens.desktop],
     },
     summary: 'A tracker for the gym, bouldering, runs, hikes and other sports that members log on their phones. Every session helps their own island grow.',
     overview:
@@ -224,7 +231,7 @@ export const projects: Project[] = [
         "A weekly coach's note, if you turn it on: AI reads last week's numbers, never names or places, and writes a short note with one suggestion",
         'Four sharing levels for each session (only me, members, public summary or public) and a picture of a session to post to Stories',
         'A Community shown as a bay of islands: members build their own, visit each other\'s, and leave kudos and notes on the sessions they can see',
-        'A gym on those islands that you can walk into, with the sessions on its walls, and a wall colour and equipment that its owner picks',
+        'Eight places on those islands that you can go into, from a gym to a campsite, each with its sessions on the walls, and a wall colour and things that its owner picks',
         'A page for each member who wants one, and a picture or photo of their choice',
         "Installs on a phone's Home Screen like an app, with nothing to download from a store. It opens without a signal and can notify you about kudos and notes",
         "A session in progress stays on the phone until the server has saved it, so a weak signal doesn't lose a set",

@@ -3,13 +3,13 @@ import type { UpdateWords } from '../types'
 // The Chinese words of each entry in ../en/whatsNew.ts, by its date. An entry that's missing here shows
 // in English.
 export const whatsNew: Record<string, UpdateWords> = {
-  '2027-01-01': {
-    title: '走进健身房',
-    intro: '岛上的健身房现在可以进去了。',
+  '2027-01-02': {
+    title: '进去看看',
+    intro: '小岛上的八个地方现在都可以进去了。',
     points: [
-      { title: '进去看看', text: '点一下岛上的健身房。最近分享的训练写在板子上，较早的变成墙上的杠铃片。' },
-      { title: '布置自己的健身房', text: '在自己的健身房里点“布置这个房间”，选墙的颜色和要放的东西。还没有健身房？去“布置你的小岛”加一个。' },
-      { title: '到处点一点', text: '打开收音机，推一推沙袋，或者看看画架上的留言。' },
+      { title: '点一下就进去', text: '点一下岛上的地方，比如泳池或营地。最近分享的训练写在板子上，较早的挂在墙上。' },
+      { title: '布置自己的房间', text: '在自己岛上的地方里点“布置这个房间”，选墙的颜色和要放的东西。岛上有哪些地方，可以在“布置你的小岛”里选。' },
+      { title: '到处点一点', text: '打开收音机，拍一拍沙滩球，或者看看画架上的留言。' },
     ],
     button: '去岛上看看',
   },

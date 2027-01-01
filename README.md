@@ -312,6 +312,7 @@ Version numbers are names, not the order we build in.
 - Part 173, site, done: going inside the climbing wall and the pool. Pip climbs in one and swims in the other, older sessions are holds or life rings, and their members can change the walls and the things, as in the gym.
 - Part 174, site, done: going inside the running track, the court and the camp. Pip runs, plays badminton and reads the map, and older sessions are medals, rackets or compasses.
 - Part 175, site, done: going inside the yoga garden and the Muay Thai ring (behind the punch bag), so all eight places have an inside. Pip balances on one foot and boxes, and older sessions are lotus flowers or boxing gloves.
+- Part 176, site, done: the What's new entry, still to go live, now tells about all eight places, and the Exercise tracker project page shows the inside of a camp too (16 screens now), in English and Chinese.
 
 **After that:** a round of small polish across the public pages. Nothing else is planned yet.
 
