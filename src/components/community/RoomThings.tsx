@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsDark } from '../../hooks/useIsDark'
 import { pictureUrl } from '../../lib/island/map'
-import { SPOT_NAMES, thingStyle, type RoomLayout, type RoomThing } from '../../lib/rooms'
+import { SPOT_NAMES, thingStyle, type RoomThing, type VisitedRoom } from '../../lib/rooms'
 
 // What stands in the room. Everything does something when you tap it, just for fun: the lamp and the radio go on and off,
 // and the rest gets a push.
-export default function RoomThings({ room, cheer }: { room: RoomLayout; cheer: boolean }) {
+export default function RoomThings({ place, room, cheer }: VisitedRoom & { cheer: boolean }) {
   return SPOT_NAMES.map((spot) => {
     const thing = room[spot]
-    const style = thingStyle(spot, thing)
+    const style = thingStyle(place, spot, thing)
     return thing && style && <Thing key={`${spot}-${thing}`} thing={thing} style={style} cheer={cheer} />
   })
 }

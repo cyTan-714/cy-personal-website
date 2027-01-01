@@ -10012,7 +10012,6 @@ p.zones-zone {
     width: calc(var(--k) * 285);
     height: calc(var(--k) * 76);
     outline: none;
-    font-size: calc(var(--k) * 52);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1;
@@ -10119,6 +10118,11 @@ p.zones-zone {
     display: block;
     width: 100%;
   }
+  /* a hold or a life ring is rounder than a weight plate, so its picture is taller */
+  &[data-tall] span {
+    top: 18.2%;
+    height: 47.6%;
+  }
   & span {
     position: absolute;
     top: 21%;
@@ -10144,9 +10148,6 @@ p.zones-zone {
   }
 }
 @utility room-easel {
-  top: calc(var(--k) * 479);
-  left: calc(var(--k) * 1132.5);
-  width: calc(var(--k) * 165);
   transition: translate 0.15s;
   color: #43260f;
   text-align: center;
@@ -10203,12 +10204,38 @@ p.zones-zone {
   }
 }
 @utility room-pip {
-  top: calc(var(--k) * 400);
-  left: calc(var(--k) * 574);
-  width: calc(var(--k) * 300);
-  height: calc(var(--k) * 300);
+  aspect-ratio: 1;
   /* the corners of Pip's box lie over the board and a plate, and those should get the tap */
   clip-path: inset(18% 8% 0);
+  &[data-move='climb'] {
+    clip-path: inset(10% 20% 12%);
+  }
+  /* in the pool: nothing under the water, and rings on it */
+  &[data-move='swim'] {
+    clip-path: inset(18% 4% 22%);
+    & > * {
+      clip-path: ellipse(85% 50% at 50% 16%);
+    }
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 59%;
+      left: 22%;
+      width: 56%;
+      height: 13%;
+      border: calc(var(--k) * 2.5) solid rgb(255 255 255 / 0.75);
+      border-radius: 50%;
+    }
+    &::before {
+      background: rgb(8 90 130 / 0.28);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &::after {
+        animation: room-ripple 3s ease-out infinite;
+      }
+    }
+  }
 }
 /* What stands in the room, and the little move each thing makes when you tap it */
 @utility room-thing {
@@ -10242,14 +10269,17 @@ p.zones-zone {
     & [data-play] {
       animation: room-hop 0.5s ease-out;
     }
-    &[data-thing='plant'] [data-play] {
+    &:is([data-thing='plant'], [data-thing='parasol'], [data-thing='ropeStand']) [data-play] {
       animation: room-sway 0.9s ease-in-out;
     }
     &:is([data-thing='punchBag'], [data-thing='bell']) [data-play] {
       transform-origin: 50% 0;
       animation: room-swing 1s ease-out;
     }
-    &[data-thing='dumbbells'] [data-play] {
+    &[data-thing='beachBall'] [data-play] {
+      animation: room-bounce 1s ease-in;
+    }
+    &:is([data-thing='dumbbells'], [data-thing='shoeRack'], [data-thing='swimBoards']) [data-play] {
       animation: room-rattle 0.45s linear;
     }
     &[data-thing='trophy'] [data-play] {
@@ -10272,6 +10302,33 @@ p.zones-zone {
   }
   65% {
     transform: scale(1.05, 0.95);
+  }
+}
+@keyframes room-bounce {
+  0%,
+  45%,
+  78%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  22% {
+    transform: translateY(-62%) rotate(50deg);
+    animation-timing-function: ease-in;
+  }
+  62% {
+    transform: translateY(-26%) rotate(20deg);
+    animation-timing-function: ease-in;
+  }
+  90% {
+    transform: translateY(-8%);
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes room-ripple {
+  to {
+    opacity: 0;
+    transform: scale(1.45, 1.5);
   }
 }
 @keyframes room-sway {

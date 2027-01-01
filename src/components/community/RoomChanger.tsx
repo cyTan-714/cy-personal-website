@@ -49,10 +49,10 @@ export default function RoomChanger({ inside, draft, part, onPart, onDraft, onSa
     window.scrollTo({ top: 0, behavior: 'smooth' })
     // the walls, so a colour is there as soon as you pick it
     for (const wall of WALL_NAMES) {
-      const picture = wallPicture(wall)
+      const picture = wallPicture(place, wall)
       if (picture) new Image().src = pictureUrl(picture, document.documentElement.classList.contains('dark'))
     }
-  }, [])
+  }, [place])
 
   // Only to know the way back to the standard room; without it you can still change yours
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function RoomChanger({ inside, draft, part, onPart, onDraft, onSa
                 </button>
               </li>
             ))
-          : thingsFor(part).map((thing) => (
+          : thingsFor(place, part).map((thing) => (
               <li key={thing ?? 'empty'}>
                 <button type="button" aria-pressed={thing === room[part]} onClick={() => choose({ [part]: thing })}>
                   {thing ? <img src={pictureUrl(`room-${thing}`, night)} alt="" draggable={false} /> : <i aria-hidden="true" />}

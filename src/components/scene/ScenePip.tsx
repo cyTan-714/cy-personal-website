@@ -9,7 +9,9 @@ import { sceneMoves, type SceneMove } from '../../lib/pip/sceneMoves'
 
 // Pip on a painted page, busy with something (lib/pip/sceneMoves). A tap says hello. Only drawn while you can see it, and
 // a still picture stands in until the 3D is ready. cheer: something nice happened, which gets the same hello.
-export default function ScenePip({ move, cheer = false, className }: { move: SceneMove; cheer?: boolean; className: string }) {
+type Props = { move: SceneMove; cheer?: boolean; className: string; style?: { left: string; top: string; width: string } }
+
+export default function ScenePip({ move, cheer = false, className, style }: Props) {
   const { t } = useTranslation()
   const dark = useIsDark()
   const pip = usePip3d()
@@ -47,6 +49,8 @@ export default function ScenePip({ move, cheer = false, className }: { move: Sce
     <button
       ref={boxRef}
       type="button"
+      data-move={move}
+      style={style}
       aria-label={t('tracker.island.garden.wave')}
       onClick={() => {
         tapped.current = true

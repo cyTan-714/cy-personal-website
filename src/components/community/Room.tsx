@@ -5,7 +5,19 @@ import { useIsDark } from '../../hooks/useIsDark'
 import { getSharedSessions, type IslandPlace, type Kind } from '../../lib/community'
 import { pictureUrl } from '../../lib/island/map'
 import type { KudosSummary, PublicSession } from '../../lib/publicTracker'
-import { PLATES_SHOWN, WALL, keepRoomDraft, plateAt, readRoomDraft, roomPictures, wallPicture, type RoomDraft, type RoomLayout, type VisitedRoom } from '../../lib/rooms'
+import {
+  PLATES_SHOWN,
+  insideOf,
+  keepRoomDraft,
+  plateAt,
+  readRoomDraft,
+  roomPictures,
+  signSize,
+  wallPicture,
+  type RoomDraft,
+  type RoomLayout,
+  type VisitedRoom,
+} from '../../lib/rooms'
 import { formatDay, kindName, sessionNumber, sessionTitle } from '../../lib/tracker'
 import KudosButton from '../publicTracker/KudosButton'
 import ScenePip from '../scene/ScenePip'
@@ -34,7 +46,7 @@ type Props = {
 }
 
 // The inside of a place, its front open like a doll's house (Part 169). The newest session is on the big board, a weight
-// plate on the wall stands for each older one, and notes hang on the easel. Phones see a part of it, and swipe to look around.
+// plate (or a hold, or a life ring) on the wall stands for each older one, and notes hang on the easel. Phones see a part of it, and swipe to look around.
 // Your own you can change here (Part 170).
 export default function Room({ inside, handle, name, isYours, place, from, attempt, current, isNew, onReady, onOpen, onKudos, onAll, onSaved }: Props) {
   const { t } = useTranslation()
@@ -50,6 +62,7 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
   const [saved, setSaved] = useState(false)
   const changer = useRef<HTMLButtonElement>(null)
   const changing = part !== null
+  const { wall, easel, pip, middle } = insideOf(inside.place)
 
   // The door opens when the room is painted. A picture that can't load doesn't keep it shut.
   useEffect(() => {
@@ -70,22 +83,22 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
     }
   }, [first, onReady])
 
-  // You're in: the keyboard too. Phones start in the middle: the board, Pip and the first plates.
+  // You're in: the keyboard too. Phones start at the board and Pip.
   useLayoutEffect(() => {
     const box = view.current
     if (!ready || !box) return
     title.current?.focus({ preventScroll: true })
-    box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2
-  }, [ready])
+    box.scrollLeft = box.scrollWidth * middle - box.clientWidth / 2
+  }, [ready, middle])
 
   // Changing it, all of the room fits on the screen. After that the keyboard goes on from the button you came by.
   const wasChanging = useRef(false)
   useLayoutEffect(() => {
     const box = view.current
-    if (box && wasChanging.current !== changing) box.scrollLeft = box.scrollWidth * (changing ? HOUSE_MIDDLE : 0.5) - box.clientWidth / 2
+    if (box && wasChanging.current !== changing) box.scrollLeft = box.scrollWidth * (changing ? HOUSE_MIDDLE : middle) - box.clientWidth / 2
     if (wasChanging.current && !changing) changer.current?.focus({ preventScroll: true })
     wasChanging.current = changing
-  }, [changing])
+  }, [changing, middle])
 
   function changeDraft(next: RoomDraft | null) {
     setDraft(next)
@@ -113,7 +126,8 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
 
   const newest = place?.newest
   const layout = changing && draft ? draft.room : inside.room
-  const wall = wallPicture(layout.wall)
+  const paint = wallPicture(inside.place, layout.wall)
+  const sign = t(`community.things.${inside.place}`)
   const cheer = !isYours && (newest?.gaveKudos ?? false)
 
   return (
@@ -122,9 +136,9 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
       <section ref={view} aria-labelledby="room-title" className="room-view">
         <div className="room-in" style={{ transformOrigin: from }}>
           <img src={pictureUrl(`room-${inside.place}`, night)} alt="" draggable={false} className="room-house" />
-          {wall && <img src={pictureUrl(wall, night)} alt="" draggable={false} style={WALL} />}
-          <h2 ref={title} id="room-title" tabIndex={-1}>
-            {t(`community.things.${inside.place}`)}
+          {paint && <img src={pictureUrl(paint, night)} alt="" draggable={false} style={wall} />}
+          <h2 ref={title} id="room-title" tabIndex={-1} style={{ fontSize: signSize(sign) }}>
+            {sign}
           </h2>
           <div className="cream room-board" inert={changing}>
             {newest ? (
@@ -146,10 +160,10 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
           {older.length > 0 && hasOlder && (
             <ul aria-label={t('community.olderHere')} inert={changing}>
               {older.map(current).map((session, index) => {
-                const { picture, style } = plateAt(index)
+                const { picture, style } = plateAt(inside.place, index)
                 return (
                   <li key={session.id}>
-                    <button type="button" aria-haspopup="dialog" onClick={() => onOpen(session)} className="room-plate" style={style}>
+                    <button type="button" aria-haspopup="dialog" onClick={() => onOpen(session)} className="room-plate" data-tall={inside.place !== 'gym' || undefined} style={style}>
                       <img src={pictureUrl(picture, night)} alt="" draggable={false} />
                       <span>
                         <b>{sessionTitle(session)}</b>
@@ -161,9 +175,9 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
               })}
             </ul>
           )}
-          <RoomNotes newest={newest} isYours={isYours} inert={changing} onOpen={() => newest && onOpen(newest, !isYours)} />
-          {visible && <ScenePip move="lift" cheer={cheer || saved} className="room-pip" />}
-          {changing ? <RoomSpots room={layout} part={part} onPart={setPart} /> : <RoomThings room={layout} cheer={cheer} />}
+          <RoomNotes newest={newest} isYours={isYours} style={easel} inert={changing} onOpen={() => newest && onOpen(newest, !isYours)} />
+          {visible && <ScenePip move={pip.move} cheer={cheer || saved} className="room-pip" style={pip.style} />}
+          {changing ? <RoomSpots place={inside.place} room={layout} part={part} onPart={setPart} /> : <RoomThings place={inside.place} room={layout} cheer={cheer} />}
         </div>
       </section>
       {changing && (

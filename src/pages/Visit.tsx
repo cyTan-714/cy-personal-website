@@ -22,7 +22,7 @@ import { BUILD_PATH, MAILBOX, freshSince, getIsland, islandPath, markVisited, pi
 import { pictureUrl } from '../lib/island/map'
 import { getMailbox, markNotesSeen, type Mailbox as Mail } from '../lib/notes'
 import { authorPage, type KudosSummary, type PublicSession } from '../lib/publicTracker'
-import { hasInside, plotMiddle, roomPictures, type VisitedRoom } from '../lib/rooms'
+import { hasInside, insideOf, plotMiddle, roomPictures, type VisitedRoom } from '../lib/rooms'
 import { formatDay, kindName, sessionKind, sessionTitle } from '../lib/tracker'
 
 // Going from one island straight to another (a note's name) starts afresh, so it's a new page for each
@@ -35,7 +35,7 @@ const LINES = 3 // on the little list computers show beside the island
 
 // Visiting a member's small island in the Community (/dashboard/feed/:handle, Part 163). What they train stands on it, each
 // piece with their newest shared session of that kind; the mailbox takes a note; and the board has everything they share.
-// Your own is the same page, so you see just what your neighbours see. /dashboard/feed/:handle/gym is inside the gym: still
+// Your own is the same page, so you see just what your neighbours see. /dashboard/feed/:handle/gym is inside its gym: still
 // this page, so the island comes closer, and is as you left it when you're back.
 function VisitedPage({ handle, inside }: { handle: string; inside?: string }) {
   const { t } = useTranslation()
@@ -103,15 +103,15 @@ function VisitedPage({ handle, inside }: { handle: string; inside?: string }) {
   const island = islandPath({ handle }) ?? '/dashboard/feed'
   usePageMeta({ title: room ? `${t(`community.things.${room.place}`)} · ${title}` : title })
 
-  // Out again: the keyboard goes on from the door
-  const wasIn = useRef(false)
+  // Out again: the keyboard goes on from the door you went in by
+  const wasIn = useRef<string>(undefined)
   useEffect(() => {
-    if (entered) wasIn.current = true
-    else if (wasIn.current) {
-      wasIn.current = false
-      isle.current?.querySelector<HTMLElement>('[data-door]')?.focus({ preventScroll: true })
+    if (entered && inside) wasIn.current = inside
+    else if (!entered && wasIn.current) {
+      isle.current?.querySelector<HTMLElement>(`[data-door="${wasIn.current}"]`)?.focus({ preventScroll: true })
+      wasIn.current = undefined
     }
-  }, [entered])
+  }, [entered, inside])
 
   const current = (session: PublicSession) => ({ ...session, ...changes[session.id] })
   const isNew = (session: PublicSession) => !visit?.isYours && Date.parse(session.startedAt) > since
@@ -399,9 +399,9 @@ function Door({ to, plot, room, style, isNew }: { to: string; plot: PlotName; ro
     for (const picture of roomPictures(room)) new Image().src = pictureUrl(picture, night)
   }
   return (
-    <Link to={to} state={{ plot }} data-door aria-label={t('community.goInside', { place: name })} onPointerEnter={prepare} onFocus={prepare} className="visit-piece" style={style}>
+    <Link to={to} state={{ plot }} data-door={room.place} aria-label={t('community.goInside', { place: name })} onPointerEnter={prepare} onFocus={prepare} className="visit-piece" style={style}>
       <span>
-        <TypeGlyph type="gym" sport={null} ownActivity={null} size={16} />
+        <TypeGlyph type={sessionKind(insideOf(room.place).kind)} sport={insideOf(room.place).kind.sport} ownActivity={null} size={16} />
         <b aria-hidden="true">{name}</b>
         {isNew && <i>{t('community.new')}</i>}
       </span>

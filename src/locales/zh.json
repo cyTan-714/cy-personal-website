@@ -717,7 +717,15 @@
       "lamp": "台灯",
       "trophy": "奖杯",
       "bench": "训练凳",
-      "bell": "铃铛"
+      "bell": "铃铛",
+      "crashPad": "抱石垫",
+      "chalkBucket": "镁粉桶",
+      "shoeRack": "攀岩鞋",
+      "ropeStand": "绳架",
+      "sunLounger": "躺椅",
+      "parasol": "遮阳伞",
+      "swimBoards": "浮板",
+      "beachBall": "沙滩球"
     },
     "roomChange": "布置这个房间",
     "roomWhere": "要改哪里",

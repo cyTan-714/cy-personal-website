@@ -694,7 +694,15 @@
       "lamp": "Lamp",
       "trophy": "Trophy",
       "bench": "Bench",
-      "bell": "Bell"
+      "bell": "Bell",
+      "crashPad": "Crash pad",
+      "chalkBucket": "Chalk bucket",
+      "shoeRack": "Climbing shoes",
+      "ropeStand": "Ropes",
+      "sunLounger": "Sun lounger",
+      "parasol": "Parasol",
+      "swimBoards": "Swim boards",
+      "beachBall": "Beach ball"
     },
     "roomChange": "Change this room",
     "roomWhere": "What to change",

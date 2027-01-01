@@ -3,7 +3,7 @@ import { useIsDark } from '../../hooks/useIsDark'
 import { pictureUrl } from '../../lib/island/map'
 import { sceneMoves } from '../../lib/pip/sceneMoves'
 import { TRAINED_ICON } from '../../lib/sportIcons'
-import { plateAt, SPOT_NAMES, STILL, thingStyle, WALL, wallPicture, type RoomLayout } from '../../lib/rooms'
+import { insideOf, plateAt, SPOT_NAMES, STILL, thingStyle, wallPicture, type RoomLayout } from '../../lib/rooms'
 import LineIcon from '../tracker/LineIcon'
 
 // A made-up gym, not the standard one: so you see that you can change it
@@ -14,11 +14,12 @@ const GYM: RoomLayout = { wall: 'sky', left: 'punchBag', front: 'trophy', right:
 export default function RoomStill({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
   const night = useIsDark()
+  const { wall, easel, pip } = insideOf('gym')
   const pictures = [
-    { name: wallPicture(GYM.wall), style: WALL },
-    ...[0, 1, 2].map((index) => ({ name: plateAt(index).picture, style: plateAt(index).style })),
-    { name: 'room-notes', style: STILL.easel },
-    ...SPOT_NAMES.map((spot) => ({ name: `room-${GYM[spot]}`, style: thingStyle(spot, GYM[spot]) })),
+    { name: wallPicture('gym', GYM.wall), style: wall },
+    ...[0, 1, 2].map((index) => ({ name: plateAt('gym', index).picture, style: plateAt('gym', index).style })),
+    { name: 'room-notes', style: easel },
+    ...SPOT_NAMES.map((spot) => ({ name: `room-${GYM[spot]}`, style: thingStyle('gym', spot, GYM[spot]) })),
   ]
   return (
     <div aria-hidden="true" className={`room-still ${className}`}>
@@ -28,7 +29,7 @@ export default function RoomStill({ className = '' }: { className?: string }) {
       <span style={STILL.board}>
         <LineIcon path={TRAINED_ICON} size={40} />
       </span>
-      <img src={sceneMoves.lift.still} alt="" draggable={false} style={STILL.pip} />
+      <img src={sceneMoves.lift.still} alt="" draggable={false} style={pip.style} />
     </div>
   )
 }

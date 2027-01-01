@@ -1,30 +1,45 @@
 import { apiFetch } from './api'
 import type { Point } from './island/map'
-import { ISLE, PLOTS, type Piece, type PlotName } from './community'
+import { ISLE, PLOTS, type Kind, type Piece, type PlotName } from './community'
+import type { SceneMove } from './pip/sceneMoves'
 
-// The inside of a place on a member's small island (Parts 168 to 170; IslandRoomEndpoints.cs in the API). Only the gym has
-// one for now.
+// The inside of a place on a member's small island (Parts 168 to 173; IslandRoomEndpoints.cs in the API). The gym, the
+// climbing wall and the pool have one for now.
 
 export type RoomWall = 'cocoa' | 'peach' | 'butter' | 'sage' | 'sky' | 'lilac'
-export type RoomThing = 'plant' | 'punchBag' | 'radio' | 'dumbbells' | 'kettlebells' | 'lamp' | 'trophy' | 'bench' | 'bell'
+export type RoomThing =
+  | 'plant'
+  | 'punchBag'
+  | 'radio'
+  | 'dumbbells'
+  | 'kettlebells'
+  | 'lamp'
+  | 'trophy'
+  | 'bench'
+  | 'bell'
+  | 'crashPad'
+  | 'chalkBucket'
+  | 'shoeRack'
+  | 'ropeStand'
+  | 'sunLounger'
+  | 'parasol'
+  | 'swimBoards'
+  | 'beachBall'
 export type RoomSpot = 'left' | 'front' | 'right'
 
 // What its member chose for it. null is an empty spot.
 export type RoomLayout = { wall: RoomWall } & Record<RoomSpot, RoomThing | null>
-export type VisitedRoom = { place: Piece; room: RoomLayout }
-
-// The places this version of the site can show the inside of
-export const hasInside = (place: Piece) => place === 'gym'
+export type VisitedRoom = { place: InsidePlace; room: RoomLayout }
 
 // ----- Changing your own -----
 
 // changed: whether you ever saved one. standard: how it looks until you do.
-export type MyRoom = { place: Piece; room: RoomLayout; changed: boolean; standard: RoomLayout }
+export type MyRoom = { place: InsidePlace; room: RoomLayout; changed: boolean; standard: RoomLayout }
 
-const address = (place: Piece) => `/api/community/rooms/${place}`
-export const getMyRoom = (place: Piece) => apiFetch<MyRoom>(address(place))
-export const saveMyRoom = (place: Piece, room: RoomLayout) => apiFetch<MyRoom>(address(place), { method: 'PUT', body: room })
-export const clearMyRoom = (place: Piece) => apiFetch<MyRoom>(address(place), { method: 'DELETE' })
+const address = (place: InsidePlace) => `/api/community/rooms/${place}`
+export const getMyRoom = (place: InsidePlace) => apiFetch<MyRoom>(address(place))
+export const saveMyRoom = (place: InsidePlace, room: RoomLayout) => apiFetch<MyRoom>(address(place), { method: 'PUT', body: room })
+export const clearMyRoom = (place: InsidePlace) => apiFetch<MyRoom>(address(place), { method: 'DELETE' })
 
 // What you've changed and not saved yet. asStandard: saving it forgets your own room, so it's the standard one again.
 export type RoomDraft = { room: RoomLayout; asStandard: boolean }
@@ -32,17 +47,18 @@ export type RoomDraft = { room: RoomLayout; asStandard: boolean }
 export const sameRoom = (a: RoomLayout, b: RoomLayout) => a.wall === b.wall && SPOT_NAMES.every((spot) => a[spot] === b[spot])
 
 // Kept until the page is loaded again, so a look outside doesn't lose it. With whose it is, as another member may sign in.
-let kept: { handle: string; place: Piece; draft: RoomDraft } | null = null
+let kept: { handle: string; place: InsidePlace; draft: RoomDraft } | null = null
 
-export const readRoomDraft = (handle: string, place: Piece) => (kept?.handle === handle && kept.place === place ? kept.draft : null)
+export const readRoomDraft = (handle: string, place: InsidePlace) => (kept?.handle === handle && kept.place === place ? kept.draft : null)
 
-export function keepRoomDraft(handle: string, place: Piece, draft: RoomDraft | null) {
+export function keepRoomDraft(handle: string, place: InsidePlace, draft: RoomDraft | null) {
   kept = draft && { handle, place, draft }
 }
 
 // ----- The room's picture -----
 //
-// Everything is in the pixels of room-gym.webp: the house with its front open, on its own bit of the island.
+// Everything is in the pixels of room-gym.webp: the house with its front open, on its own bit of the island. The other
+// places are drawn over the same plan, so their sign and their board are where the gym's are.
 
 const ROOM = { width: 1628, height: 928 }
 
@@ -52,8 +68,64 @@ const percent = (x: number, y: number, width: number) => ({
   width: `${(width / ROOM.width) * 100}%`,
 })
 
+// Where a thing can stand: where its feet are, and how near it is
+type Spots = Record<RoomSpot, { feet: Point; near: number }>
+
+type Inside = {
+  kind: Kind // what's done here
+  spots: Spots
+  things: RoomThing[] // what can stand here
+  wall: ReturnType<typeof percent> // where the pictures of its wall go
+  easel: ReturnType<typeof percent>
+  pip: { move: SceneMove; style: ReturnType<typeof percent> }
+  middle: number // what phones see first is around here, as a part of the width
+}
+
+const ANYWHERE: RoomThing[] = ['plant', 'radio', 'lamp', 'trophy', 'bell']
+const GYM_SPOTS: Spots = {
+  left: { feet: [392, 568], near: 0.95 },
+  right: { feet: [1385, 582], near: 0.95 },
+  front: { feet: [1020, 672], near: 1.06 },
+}
+
+// The places this version of the site can show the inside of
+const INSIDES = {
+  gym: {
+    kind: { type: 'gym', sport: null },
+    spots: GYM_SPOTS,
+    things: ['plant', 'punchBag', 'radio', 'dumbbells', 'kettlebells', 'lamp', 'trophy', 'bench', 'bell'],
+    wall: percent(480, 106, 770),
+    easel: percent(1132.5, 479, 165),
+    pip: { move: 'lift', style: percent(574, 400, 300) },
+    middle: 0.5,
+  },
+  climbingWall: {
+    kind: { type: 'bouldering', sport: null },
+    spots: GYM_SPOTS,
+    things: ['crashPad', 'chalkBucket', 'shoeRack', 'ropeStand', ...ANYWHERE],
+    wall: percent(400, 106, 920),
+    easel: percent(1132.5, 479, 165),
+    pip: { move: 'climb', style: percent(262, 186, 270) }, // on the holds at the side
+    middle: 0.4,
+  },
+  pool: {
+    kind: { type: 'activity', sport: 'swimming' },
+    // beside the water
+    spots: { ...GYM_SPOTS, right: { feet: [1390, 582], near: 0.95 }, front: { feet: [1095, 676], near: 1 } },
+    things: ['sunLounger', 'parasol', 'swimBoards', 'beachBall', ...ANYWHERE],
+    wall: percent(400, 106, 920),
+    easel: percent(1165, 479, 165),
+    pip: { move: 'swim', style: percent(600, 420, 300) },
+    middle: 0.5,
+  },
+} satisfies Partial<Record<Piece, Inside>>
+
+export type InsidePlace = keyof typeof INSIDES
+export const hasInside = (place: Piece): place is InsidePlace => place in INSIDES
+export const insideOf = (place: InsidePlace): Inside => INSIDES[place]
+
 // The colours the wall can have, each with its paint for the picker. They're pictures of the wall, laid over the room's own
-// cocoa.
+// one. The gym's own is the cocoa.
 export const WALLS: Record<RoomWall, string> = {
   cocoa: '#86614c',
   peach: '#f7bc96',
@@ -63,16 +135,13 @@ export const WALLS: Record<RoomWall, string> = {
   lilac: '#c6b2e0',
 }
 export const WALL_NAMES = Object.keys(WALLS) as RoomWall[]
-export const wallPicture = (wall: RoomWall) => (wall !== 'cocoa' && wall in WALLS ? `room-wall-${wall}` : null)
-export const WALL = percent(480, 106, 770)
-
-// Each spot: where its feet stand, and how near it is
-const SPOTS: Record<RoomSpot, { feet: Point; near: number }> = {
-  left: { feet: [392, 568], near: 0.95 },
-  right: { feet: [1385, 582], near: 0.95 },
-  front: { feet: [1020, 672], near: 1.06 },
+export function wallPicture(place: InsidePlace, wall: RoomWall) {
+  if (!(wall in WALLS)) return null
+  if (place === 'gym') return wall === 'cocoa' ? null : `room-wall-${wall}`
+  return `room-${place}-wall-${wall}`
 }
-export const SPOT_NAMES = Object.keys(SPOTS) as RoomSpot[] // the front one last, so it's painted over the others
+
+export const SPOT_NAMES: RoomSpot[] = ['left', 'right', 'front'] // the front one last, so it's painted over the others
 
 // How wide each thing is in the room, and its picture's own size
 const THINGS: Record<RoomThing, { width: number; size: [width: number, height: number] }> = {
@@ -85,51 +154,64 @@ const THINGS: Record<RoomThing, { width: number; size: [width: number, height: n
   trophy: { width: 158, size: [325, 336] },
   bench: { width: 178, size: [353, 317] },
   bell: { width: 150, size: [346, 369] },
+  crashPad: { width: 185, size: [316, 242] },
+  chalkBucket: { width: 125, size: [242, 251] },
+  shoeRack: { width: 165, size: [260, 282] },
+  ropeStand: { width: 140, size: [234, 299] },
+  sunLounger: { width: 215, size: [321, 265] },
+  parasol: { width: 165, size: [226, 362] },
+  swimBoards: { width: 160, size: [277, 262] },
+  beachBall: { width: 120, size: [244, 248] },
 }
 
 // Where a thing goes in its spot, or null for an empty one (or a thing this version of the site doesn't know yet)
-export function thingStyle(spot: RoomSpot, thing: RoomThing | null) {
+export function thingStyle(place: InsidePlace, spot: RoomSpot, thing: RoomThing | null) {
   if (!thing || !(thing in THINGS)) return null
-  const { feet, near } = SPOTS[spot]
+  const { feet, near } = INSIDES[place].spots[spot]
   const { width, size } = THINGS[thing]
   const wide = width * near
   return percent(feet[0] - wide / 2, feet[1] - (wide * size[1]) / size[0], wide)
 }
 
-// What you can choose for a spot; the last one leaves it empty. In front the punch bag would hide the plates.
-export const thingsFor = (spot: RoomSpot): (RoomThing | null)[] => [
-  ...(Object.keys(THINGS) as RoomThing[]).filter((thing) => spot !== 'front' || thing !== 'punchBag'),
+// What you can choose for a spot; the last one leaves it empty. In front the tall ones would hide the older sessions.
+const TALL: RoomThing[] = ['punchBag', 'parasol']
+export const thingsFor = (place: InsidePlace, spot: RoomSpot): (RoomThing | null)[] => [
+  ...INSIDES[place].things.filter((thing) => spot !== 'front' || !TALL.includes(thing)),
   null,
 ]
 
 // The mark on the floor where a thing stands, and the box around the spot that you tap
-export function spotRing(spot: RoomSpot) {
-  const { feet, near } = SPOTS[spot]
+export function spotRing(place: InsidePlace, spot: RoomSpot) {
+  const { feet, near } = INSIDES[place].spots[spot]
   const wide = 200 * near
   return percent(feet[0] - wide / 2, feet[1] - wide * 0.27, wide)
 }
-export function spotBox(spot: RoomSpot) {
-  const { feet, near } = SPOTS[spot]
+export function spotBox(place: InsidePlace, spot: RoomSpot) {
+  const { feet, near } = INSIDES[place].spots[spot]
   const wide = 200 * near
   return percent(feet[0] - wide / 2, feet[1] - wide * 0.95, wide)
 }
 
-// Weight plates on the wall, one for each older session
+// On the wall, one for each older session: a weight plate in the gym, a hold on the climbing wall, a life ring by the pool
 const PLATES = ['red', 'yellow', 'blue']
 export const PLATES_SHOWN = PLATES.length
-export const plateAt = (index: number) => ({ picture: `room-plate-${PLATES[index]}`, style: percent(972, 184 + index * 92, 252) })
+export const plateAt = (place: InsidePlace, index: number) => ({
+  picture: `room-${place === 'gym' ? 'plate' : place}-${PLATES[index]}`,
+  style: percent(972, 184 + index * 92, 252),
+})
 
-// The rest of the room, for a still picture of it. On the page itself the utilities room-in, room-board, room-easel and
-// room-pip put them there.
-export const STILL = {
-  sign: percent(712, 37, 285),
-  board: percent(543, 219, 384),
-  easel: percent(1132.5, 479, 165),
-  pip: percent(574, 400, 300),
+// A long name gets smaller letters, so it stays on the sign. A Chinese character is about as wide as two letters.
+export function signSize(name: string) {
+  const width = Array.from(name).reduce((sum, letter) => sum + (letter > '\u2e80' ? 1.9 : 1), 0)
+  return `calc(var(--k) * ${Math.round(Math.min(52, 484 / width))})`
 }
 
+// The sign and the board, for a still picture of a room. On the page itself the utilities room-in and room-board put them
+// there.
+export const STILL = { sign: percent(712, 37, 285), board: percent(543, 219, 384) }
+
 // What a room needs before its door opens
-export const roomPictures = ({ place, room }: VisitedRoom) => [`room-${place}`, wallPicture(room.wall)].filter((name) => name !== null)
+export const roomPictures = ({ place, room }: VisitedRoom) => [`room-${place}`, wallPicture(place, room.wall)].filter((name) => name !== null)
 
 // The middle of a plot: where the island comes closer when you go in
 export function plotMiddle(plot: PlotName) {

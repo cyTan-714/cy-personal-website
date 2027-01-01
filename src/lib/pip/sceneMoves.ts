@@ -2,8 +2,9 @@ import type { Pip3dPose } from './pip3d'
 import { squatMove } from './squat'
 
 // What Pip is doing on the painted pages of Parts 150 to 152: climbing the wall on Places, reading the list of jobs in
-// Settings, and squatting a barbell beside the rack on Workouts. since is the seconds since you last tapped Pip.
-export type SceneMove = 'climb' | 'list' | 'lift'
+// Settings, and squatting a barbell beside the rack on Workouts. In the pool of an island (Part 173) Pip swims. since is
+// the seconds since you last tapped Pip.
+export type SceneMove = 'climb' | 'list' | 'lift' | 'swim'
 
 const HELLO = 2.4 // seconds a tap's hello takes
 
@@ -62,8 +63,32 @@ function lift(clock: number, since: number): Pip3dPose {
   return { ...squatMove.pose(clock * 1000), roll, heading: 0.12, view: 1.6, happy: true, closed: false, mat: 'none' }
 }
 
+// On the spot, facing us: both flippers reach forward, then sweep out to the sides. The page hides what's under water.
+function swim(clock: number, since: number): Pip3dPose {
+  const beat = clock * 2.1
+  const out = 0.5 - 0.5 * Math.cos(beat)
+  const hi = hello(since)
+  const reach = mix(0.35, 1.15, out)
+  const height = mix(1.3, 1.18, out)
+  return {
+    heading: 0.16 * Math.sin(clock * 0.5),
+    view: 1.6,
+    above: 0.1,
+    floating: true,
+    happy: true,
+    lean: 0.16,
+    bob: 0.07 * Math.sin(beat + 0.8),
+    roll: 0.04 * Math.sin(clock * 1.05),
+    nod: -0.08,
+    leftHand: [reach, height, mix(1, 0.2, out)],
+    // a tap: this flipper comes out of the water and waves
+    rightHand: [mix(-reach, -1.02 - 0.16 * Math.sin(since * 11), hi), mix(height, 1.95, hi), mix(mix(1, 0.2, out), 0.1, hi)],
+  }
+}
+
 export const sceneMoves: Record<SceneMove, { still: string; pose: (clock: number, since: number) => Pip3dPose }> = {
   climb: { still: '/images/pip/climb.webp', pose: climb },
   list: { still: '/images/pip/list.webp', pose: list },
   lift: { still: '/images/pip/lift.webp', pose: lift },
+  swim: { still: '/images/pip/swim.webp', pose: swim },
 }
