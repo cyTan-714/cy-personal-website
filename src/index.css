@@ -7285,6 +7285,10 @@
     padding-top: calc(var(--u) * 25);
     border-top: 1.5px solid #dfb57a;
   }
+  /* One in a row here, on phones too: "Neighbourhood" is too long for half of a small board */
+  & > .notice-community .notice-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
   /* The wide board: Your training and Account on the left, the rest on the right */
   @media (width >= 40rem) {
     display: grid;
