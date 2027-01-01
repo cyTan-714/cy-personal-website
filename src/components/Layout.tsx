@@ -1,7 +1,6 @@
 import { Suspense, useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { setThemeColor } from '../lib/themeColor'
-import { setTouchIcon } from '../lib/touchIcon'
 import { isTrackerPath } from '../lib/trackerRoutes'
 import AppBackLink from './AppBackLink'
 import ConnectionBar from './ConnectionBar'
@@ -24,9 +23,6 @@ export default function Layout() {
   const tracker = isTrackerPath(pathname)
   // CY's World pages are wider, for their pictures beside the text (Parts 112 to 119)
   const home = WIDE_PATHS.includes(pathname) || pathname.startsWith('/projects')
-
-  // The icon iPhone uses when you add the page to your Home Screen: Pip on tracker pages
-  useEffect(() => setTouchIcon(tracker), [tracker])
 
   // CY's World (Part 111): the public pages say so on <html>, so the status bar can take the sky's
   // colour (lib/themeColor) and the theme switch can play its dusk fade
