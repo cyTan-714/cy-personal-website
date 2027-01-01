@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsDark } from '../../hooks/useIsDark'
 import { useInView } from '../../hooks/useInView'
@@ -8,8 +8,8 @@ import { createPace, fitCanvas } from '../../lib/pip/pace'
 import { sceneMoves, type SceneMove } from '../../lib/pip/sceneMoves'
 
 // Pip on a painted page, busy with something (lib/pip/sceneMoves). A tap says hello. Only drawn while you can see it, and
-// a still picture stands in until the 3D is ready.
-export default function ScenePip({ move, className }: { move: SceneMove; className: string }) {
+// a still picture stands in until the 3D is ready. cheer: something nice happened, which gets the same hello.
+export default function ScenePip({ move, cheer = false, className }: { move: SceneMove; cheer?: boolean; className: string }) {
   const { t } = useTranslation()
   const dark = useIsDark()
   const pip = usePip3d()
@@ -21,6 +21,10 @@ export default function ScenePip({ move, className }: { move: SceneMove; classNa
   const tapped = useRef(false)
   const tappedAt = useRef(-10_000) // on the clock below, in milliseconds
   const { still, pose } = sceneMoves[move]
+
+  useEffect(() => {
+    if (cheer) tapped.current = true
+  }, [cheer])
 
   usePipClock((ms) => {
     const canvas = canvasRef.current

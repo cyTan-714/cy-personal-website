@@ -101,8 +101,8 @@ export default function App() {
             <Route path="dashboard" element={<Dashboard />} />
             {/* The Community: everyone's shared sessions, linked from Home and More */}
             <Route path="dashboard/feed" element={<Feed />} />
-            {/* Visiting one member's small island there */}
-            <Route path="dashboard/feed/:handle" element={<Visit />} />
+            {/* Visiting one member's small island there, and going inside a place on it (one page, so it can zoom in) */}
+            <Route path="dashboard/feed/:handle/:place?" element={<Visit />} />
             {/* What stands on your own */}
             <Route path="dashboard/build-island" element={<BuildIsland />} />
             {/* The More tab: the pages without a tab of their own, your account and the site's pages */}

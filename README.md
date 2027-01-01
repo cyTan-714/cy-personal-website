@@ -304,6 +304,9 @@ Version numbers are names, not the order we build in.
 - Part 165, site, done: your own session page shows the notes your neighbours left, and you can answer or delete them. Settings has a switch for notes under Sharing, and one for their notification.
 - Part 166, site, done: a What's new entry tells every member about the neighbourhood, with a picture of three islands, in English and Chinese.
 - Part 167, site, done: the Exercise tracker project page shows the neighbourhood and visiting an island (14 screens now), and its text, the public Tracker page and More mention them, in English and Chinese.
+- Part 168, API, done: every member's gym on their island has an inside, a wall colour and three things, which the visit answer carries.
+- Part 169, site, done: tap the gym on an island and you're inside, in a house with its front open. The newest shared session is on the board with kudos, older ones are weight plates on the wall, notes hang on the easel, and things do something when you tap them. The cards beside the island are gone; the other places open their newest session, until they have an inside too.
+- Part 170, site, next: changing your own gym, its wall colour and what stands in it.
 
 **After that:** a round of small polish across the public pages. Nothing else is planned yet.
 

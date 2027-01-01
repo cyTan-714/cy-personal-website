@@ -703,6 +703,19 @@
     "mailboxEmpty": "还没有留言。邻居在你分享的训练上留言后，就会出现在这里。",
     "mailboxPick": "留言要跟着一次训练。你想说的是哪一次？",
     "mailboxShut": "{{name}}目前不接收留言。",
+    "goInside": "进去看看：{{place}}",
+    "olderHere": "较早的训练",
+    "roomThings": {
+      "plant": "盆栽",
+      "punchBag": "沙袋",
+      "radio": "收音机",
+      "dumbbells": "哑铃",
+      "kettlebells": "壶铃",
+      "lamp": "台灯",
+      "trophy": "奖杯",
+      "bench": "训练凳",
+      "bell": "铃铛"
+    },
     "build": "布置你的小岛",
     "buildLoading": "正在准备你的小岛…",
     "buildHint": "选一样放在这里，或点岛上的其他位置。",
@@ -2551,6 +2564,8 @@
     "leg": "腿日"
   },
   "apiErrors": {
+    "roomWall": "请选一个墙面颜色。",
+    "roomThing": "这里放不下它，换一个试试。",
     "searchLength": "搜索内容最多 {{max}} 个字符。",
     "searchNames": "符合的动作太多了，请再多输入一些。",
     "timeZoneUnknown": "无法识别你设备的时区。",

@@ -9664,6 +9664,22 @@ p.zones-zone {
     width: 13.5%;
   }
 }
+/* Going inside: the island comes closer and is gone, and comes back when you leave */
+@utility isle-leaves {
+  transition: scale 0.55s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.35s 0.1s, visibility 0s 0.55s;
+  &:not([inert]) {
+    transition-delay: 0s;
+  }
+  &[inert] {
+    scale: 2.6;
+    opacity: 0;
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    scale: none !important;
+    transition: none;
+  }
+}
 /* A piece you can tap, with a round picture of what it is */
 @utility visit-piece {
   position: absolute;
@@ -9684,8 +9700,50 @@ p.zones-zone {
     translate: -50% -45%;
     transition: scale 0.15s;
   }
+  & b {
+    display: none;
+  }
+  /* something they shared since you were last here */
+  & i {
+    position: absolute;
+    bottom: calc(100% - 0.25rem);
+    left: 60%;
+    padding: 0 0.3125rem;
+    border-radius: 99px;
+    background: #d9480f;
+    color: #fff;
+    font: 700 0.6875rem / 1.125rem var(--font-sans);
+    white-space: nowrap;
+  }
+  /* you can go in here */
+  &[data-door] span {
+    background: linear-gradient(#f2762b, #cf5210);
+    box-shadow: 0 0 0 0.125rem #fff3df, 0 3px 6px rgb(60 30 0 / 0.45);
+    color: #fff;
+  }
+  /* computers have room for its name */
+  @media (width >= 64rem) {
+    & span {
+      display: flex;
+      align-items: center;
+      gap: 0.3125rem;
+      width: max-content;
+      height: 1.875rem;
+      padding-inline: 0.5rem 0.625rem;
+      border-radius: 99px;
+    }
+    & b {
+      display: block;
+      font: 700 0.8125rem / 1 var(--font-world);
+      white-space: nowrap;
+    }
+    & i {
+      bottom: calc(100% - 0.4375rem);
+      left: calc(100% - 1.25rem);
+    }
+  }
   &:hover span {
-    scale: 1.15;
+    scale: 1.1;
   }
   &:focus-visible span {
     outline: 0.1875rem solid #c2410c;
@@ -9728,78 +9786,6 @@ p.zones-zone {
     color: #fff;
     font: 700 0.75rem / 1.25rem var(--font-sans);
     text-align: center;
-  }
-}
-/* Computers: the newest session of each piece on a card beside it, with its point towards the island */
-@utility visit-tags {
-  & > li {
-    --at: calc(var(--p) * 14);
-    @media (width < 80rem) {
-      --at: 1.75rem;
-    }
-    position: absolute;
-    top: calc(var(--p) * var(--y));
-    width: max(13.25rem, calc(var(--p) * 322));
-    rotate: none;
-    & > p {
-      gap: 0.3125rem;
-    }
-    & > p > small {
-      padding-inline: 0.4375rem;
-    }
-    &::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      width: 0.9rem;
-      height: 0.9rem;
-      border-radius: 0.1875rem;
-      background: #fff9ec;
-      translate: 0 -50%;
-      rotate: 45deg;
-    }
-    &:is([data-plot='backLeft'], [data-plot='frontLeft']) {
-      left: calc(var(--p) * 34);
-      @media (width < 80rem) {
-        left: 2.25rem;
-      }
-      &::before {
-        right: -0.4rem;
-      }
-    }
-    &:is([data-plot='backRight'], [data-plot='frontRight']) {
-      right: var(--at);
-      &::before {
-        left: -0.4rem;
-      }
-    }
-    &[data-plot='backLeft'] {
-      --y: 232;
-    }
-    &[data-plot='frontLeft'] {
-      --y: 478;
-    }
-    &[data-plot='backRight'] {
-      --y: 212;
-    }
-    &[data-plot='frontRight'] {
-      --y: 448;
-    }
-    /* narrow ones: only what and when, clear of the menu and the window's edge */
-    @media (width < 80rem) {
-      width: 9.75rem;
-      padding-bottom: 0.375rem;
-      & > p > span {
-        display: none;
-      }
-      & > button {
-        min-height: 2.75rem;
-      }
-      & > button > small,
-      & > button ~ * {
-        display: none;
-      }
-    }
   }
 }
 /* Your own island: a word about what you're looking at */
@@ -9914,6 +9900,453 @@ p.zones-zone {
     & small {
       font-size: 0.75rem;
       font-weight: 500;
+    }
+  }
+}
+/* ----- Inside a place (Part 169) ----- */
+
+/* The house with its front open. --k is how big a pixel of its picture is: on computers it fills the page's picture, on
+   phones and tablets it's as tall as the screen allows, and wider than it, so you swipe to look around. */
+@utility room {
+  --k: clamp(0.6px, (100svh - 17.5rem) / 928, 0.74px);
+  --room-sea: url('/images/island/v1/day/room-sea.webp');
+  &:where(.dark, .dark *) {
+    --room-sea: url('/images/island/v1/night/room-sea.webp');
+  }
+  &:not([data-ready]) {
+    position: absolute;
+    visibility: hidden;
+  }
+  /* nothing under the room: the sea still goes down to the tabs */
+  @media (width < 64rem) {
+    &:not(:has(.room-foot)) {
+      padding-bottom: 5.75rem;
+    }
+  }
+  @media (width >= 64rem) {
+    --k: var(--p);
+    --room-sea: url('/images/island/v1/day/room-patch.webp');
+    &:where(.dark, .dark *) {
+      --room-sea: url('/images/island/v1/night/room-patch.webp');
+    }
+    position: absolute;
+    inset: 0;
+  }
+}
+/* The open sea, without the sign and the board: a whole picture on phones, and on computers a bit of water over the sign */
+@utility room-sea {
+  position: absolute;
+  z-index: -1;
+  /* on phones the sea goes on behind the tabs at the bottom */
+  inset: 0 0 -6rem;
+  background: var(--room-sea) 50% 0 / cover;
+  mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent);
+  animation: room-fade 0.35s ease-out backwards;
+  @media (width >= 64rem) {
+    inset: auto;
+    top: calc(var(--p) * 655);
+    left: calc(var(--p) * 18);
+    width: calc(var(--p) * 642);
+    height: calc(var(--p) * 385);
+    background-size: 100% 100%;
+    mask-image: none;
+  }
+}
+@keyframes room-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes room-arrive {
+  from {
+    opacity: 0;
+    scale: 0.45;
+  }
+}
+@utility room-view {
+  position: relative;
+  margin-top: 3.25rem;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * 40);
+    left: calc(50% - var(--p) * 814);
+    margin: 0;
+    overflow: visible;
+  }
+}
+@utility room-in {
+  position: relative;
+  width: calc(var(--k) * 1628);
+  height: calc(var(--k) * 928);
+  margin-inline: auto;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: room-arrive 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  & > img,
+  & button,
+  & img.room-easel {
+    position: absolute;
+  }
+  & > .room-house {
+    inset: 0;
+    width: 100%;
+  }
+  & h2 {
+    position: absolute;
+    top: calc(var(--k) * 37);
+    left: calc(var(--k) * 712);
+    display: grid;
+    place-items: center;
+    width: calc(var(--k) * 285);
+    height: calc(var(--k) * 76);
+    outline: none;
+    font-size: calc(var(--k) * 52);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  & button {
+    outline: none;
+  }
+  & button:focus-visible {
+    border-radius: 0.5rem;
+    outline: 0.1875rem solid #c2410c;
+    outline-offset: 0.125rem;
+  }
+}
+/* The newest session, on the big board */
+@utility room-board {
+  position: absolute;
+  top: calc(var(--k) * 219);
+  left: calc(var(--k) * 543);
+  width: calc(var(--k) * 384);
+  z-index: 1;
+  height: calc(var(--k) * 190);
+  padding: calc(var(--k) * 9) calc(var(--k) * 16);
+  color: #43260f;
+  /* all of it opens the session, but for the thumb */
+  & > button {
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--k) * 4);
+    padding: inherit;
+    text-align: left;
+    & b {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
+      font: 800 calc(var(--k) * 31) / 1.1 var(--font-world);
+    }
+    &:hover b {
+      text-decoration: underline;
+      text-decoration-thickness: 0.08em;
+    }
+    & span {
+      font: 500 max(0.75rem, var(--k) * 19) / 1.15 var(--font-sans);
+    }
+    & [data-new] {
+      padding: 0.0625rem 0.4375rem;
+      margin-left: -0.125rem;
+      border-radius: 99px;
+      background: #d9480f;
+      color: #fff;
+      font-weight: 700;
+      font-size: max(0.6875rem, var(--k) * 16);
+    }
+  }
+  & > strong {
+    position: absolute;
+    bottom: calc(var(--k) * 16);
+    left: calc(var(--k) * 16);
+    pointer-events: none;
+    font: 800 calc(var(--k) * 34) / 1 var(--font-world);
+  }
+  /* kudos */
+  & > div,
+  & > span {
+    position: absolute;
+    right: calc(var(--k) * 12);
+    bottom: calc(var(--k) * 5);
+    & > button {
+      position: static;
+      padding-inline: 0.625rem;
+    }
+    & > [role='alert'] {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      right: 0;
+      width: max-content;
+      max-width: 15rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.625rem;
+      background: #fff3df;
+    }
+  }
+  & > .room-nothing {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font: 600 max(0.8125rem, var(--k) * 21) / 1.35 var(--font-sans);
+    text-align: center;
+  }
+}
+/* A weight plate with a label, for an older session */
+@utility room-plate {
+  color: #43260f;
+  text-align: left;
+  transition: translate 0.15s;
+  &:hover {
+    translate: calc(var(--k) * 6);
+  }
+  & img {
+    display: block;
+    width: 100%;
+  }
+  & span {
+    position: absolute;
+    top: 21%;
+    left: 36%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 62%;
+    height: 55%;
+    padding-inline: calc(var(--k) * 9) calc(var(--k) * 5);
+  }
+  & b {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    font: 700 max(0.71875rem, var(--k) * 19) / 1.08 var(--font-world);
+  }
+  & small {
+    font: 500 max(0.625rem, var(--k) * 15.5) / 1.2 var(--font-sans);
+    white-space: nowrap;
+  }
+}
+@utility room-easel {
+  top: calc(var(--k) * 479);
+  left: calc(var(--k) * 1132.5);
+  width: calc(var(--k) * 165);
+  transition: translate 0.15s;
+  &:is(button):hover {
+    translate: 0 -0.1875rem;
+  }
+  & img {
+    display: block;
+    width: 100%;
+  }
+  & i {
+    position: absolute;
+    top: -0.4375rem;
+    right: -0.25rem;
+    min-width: 1.375rem;
+    padding: 0 0.3125rem;
+    border-radius: 99px;
+    background: #d9480f;
+    color: #fff;
+    font: 700 0.8125rem / 1.375rem var(--font-sans);
+    text-align: center;
+  }
+}
+@utility room-pip {
+  top: calc(var(--k) * 400);
+  left: calc(var(--k) * 574);
+  width: calc(var(--k) * 300);
+  height: calc(var(--k) * 300);
+  /* the corners of Pip's box lie over the board and a plate, and those should get the tap */
+  clip-path: inset(18% 8% 0);
+}
+/* What stands in the room, and the little move each thing makes when you tap it */
+@utility room-thing {
+  & img {
+    display: block;
+    width: 100%;
+    transform-origin: 50% 100%;
+  }
+  &[data-thing='lamp'] img {
+    transition: filter 0.15s;
+  }
+  &[data-thing='lamp'][aria-pressed='true'] {
+    filter: drop-shadow(0 calc(var(--k) * -18) calc(var(--k) * 26) rgb(255 196 66 / 0.6));
+  }
+  &[data-thing='lamp'][aria-pressed='false'] img {
+    filter: brightness(0.66) saturate(0.55);
+  }
+  & i {
+    position: absolute;
+    bottom: 92%;
+    left: 12%;
+    color: #fff3df;
+    font: 800 calc(var(--k) * 38) / 1 var(--font-world);
+    text-shadow: 0 1px 3px rgb(60 25 0 / 0.7);
+  }
+  & i + i {
+    left: 42%;
+    bottom: 112%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & [data-play] {
+      animation: room-hop 0.5s ease-out;
+    }
+    &[data-thing='plant'] [data-play] {
+      animation: room-sway 0.9s ease-in-out;
+    }
+    &:is([data-thing='punchBag'], [data-thing='bell']) [data-play] {
+      transform-origin: 50% 0;
+      animation: room-swing 1s ease-out;
+    }
+    &[data-thing='dumbbells'] [data-play] {
+      animation: room-rattle 0.45s linear;
+    }
+    &[data-thing='trophy'] [data-play] {
+      animation: room-shine 0.8s ease-out;
+    }
+    &[data-thing='radio'] [data-play] {
+      animation: room-beat 0.6s ease-in-out infinite;
+    }
+    & i {
+      animation: room-note 1.8s ease-out infinite backwards;
+    }
+    & i + i {
+      animation-delay: 0.9s;
+    }
+  }
+}
+@keyframes room-hop {
+  30% {
+    transform: translateY(-9%) scale(0.97, 1.04);
+  }
+  65% {
+    transform: scale(1.05, 0.95);
+  }
+}
+@keyframes room-sway {
+  20% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(-4.5deg);
+  }
+  78% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes room-swing {
+  15% {
+    transform: rotate(7deg);
+  }
+  40% {
+    transform: rotate(-5.5deg);
+  }
+  62% {
+    transform: rotate(3.5deg);
+  }
+  82% {
+    transform: rotate(-1.5deg);
+  }
+}
+@keyframes room-rattle {
+  20%,
+  60% {
+    transform: translateX(-2.5%) rotate(-1.2deg);
+  }
+  40%,
+  80% {
+    transform: translateX(2.5%) rotate(1.2deg);
+  }
+}
+@keyframes room-shine {
+  35% {
+    transform: scale(1.1);
+    filter: brightness(1.35) drop-shadow(0 0 0.75rem #ffd873);
+  }
+}
+@keyframes room-beat {
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+@keyframes room-note {
+  from {
+    opacity: 0;
+    transform: translateY(60%) rotate(-10deg);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-110%) rotate(14deg);
+  }
+}
+/* Under the room: the way to all of them */
+@utility room-foot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem 2.75rem;
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * 872);
+    left: calc(var(--p) * 120);
+    padding: 0;
+  }
+}
+/* Nothing of the island is on the page, and the way out says whose island it is */
+@utility inside {
+  & .sea-board,
+  & .visit-all,
+  & .scene-note.visit-own {
+    display: none;
+  }
+  & .scene-title {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  @media (width < 40rem) {
+    & .scene-back {
+      width: auto;
+      max-width: calc(100% - 1.5rem);
+      padding-inline: 0.75rem 1rem;
+      & span {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: hidden;
+        clip-path: none;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+  /* a long name stops before the sign on the roof */
+  @media (width >= 64rem) {
+    & .scene-back {
+      max-width: calc(var(--p) * 410);
+      & span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+  @media (width < 64rem) {
+    & .scene-back {
+      top: 2rem;
+    }
+    & .scene-art {
+      visibility: hidden;
     }
   }
 }
@@ -10341,6 +10774,12 @@ p.zones-zone {
     --top: #a1a0e9;
     --ground: #94b31d;
     --bar: 164 162 234;
+    /* inside a place the water has no shore */
+    @media (width < 64rem) {
+      &:has(.inside) {
+        --ground: #2e9ecf;
+      }
+    }
     @media (width >= 64rem) {
       --top: #cfadd2;
       --ground: #38a2c0;
@@ -10379,6 +10818,11 @@ p.zones-zone {
     --top: #071653;
     --ground: #044c4d;
     --bar: 7 22 83;
+    @media (width < 64rem) {
+      &:has(.inside) {
+        --ground: #032e71;
+      }
+    }
     @media (width >= 64rem) {
       --top: #011341;
       --ground: #00285a;

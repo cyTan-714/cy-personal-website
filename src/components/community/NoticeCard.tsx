@@ -12,21 +12,20 @@ type Props = {
   isYours: boolean
   author?: SessionAuthor // whose it is; on someone's own island it says what they did instead
   isNew?: boolean // since you were last here
-  plot?: string // beside this plot of the island, on computers
   onOpen: () => void
   onKudos: (sessionId: number, kudos: KudosSummary) => void
 }
 
-// One shared session as a card: pinned to the notice board, or beside the piece of an island it belongs to. Its title opens
+// One shared session as a card, pinned to the notice board. Its title opens
 // everything there is to see about it.
-export default function NoticeCard({ session, isYours, author, isNew = false, plot, onOpen, onKudos }: Props) {
+export default function NoticeCard({ session, isYours, author, isNew = false, onOpen, onKudos }: Props) {
   const { t, i18n } = useTranslation()
   const page = author && islandPath(author)
   const name = isYours ? t('community.you') : (author?.name ?? t('publicTracker.aMember'))
   const kind = { ...session, type: sessionKind(session) }
   const day = new Date(session.startedAt)
   return (
-    <li className="cream sea-card" data-plot={plot}>
+    <li className="cream sea-card">
       <p>
         {author ? (
           <>
