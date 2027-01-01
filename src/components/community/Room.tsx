@@ -10,6 +10,7 @@ import { formatDay, kindName, sessionNumber, sessionTitle } from '../../lib/trac
 import KudosButton from '../publicTracker/KudosButton'
 import ScenePip from '../scene/ScenePip'
 import RoomChanger, { type RoomPart } from './RoomChanger'
+import RoomNotes from './RoomNotes'
 import RoomSpots from './RoomSpots'
 import RoomThings from './RoomThings'
 
@@ -111,7 +112,6 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
   }, [handle, type, sport, hasOlder, newestId, attempt])
 
   const newest = place?.newest
-  const notes = newest?.notesCount
   const layout = changing && draft ? draft.room : inside.room
   const wall = wallPicture(layout.wall)
   const cheer = !isYours && (newest?.gaveKudos ?? false)
@@ -161,21 +161,7 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
               })}
             </ul>
           )}
-          {newest && notes !== undefined ? (
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              aria-label={`${t('community.notes')}, ${sessionTitle(newest)}: ${t('community.noteCount', { count: notes })}`}
-              inert={changing}
-              onClick={() => onOpen(newest, !isYours)}
-              className="room-easel"
-            >
-              <img src={pictureUrl(notes > 0 ? 'room-notes' : 'room-notes-empty', night)} alt="" draggable={false} />
-              {notes > 0 && <i aria-hidden="true">{notes}</i>}
-            </button>
-          ) : (
-            <img src={pictureUrl('room-notes-empty', night)} alt="" draggable={false} className="room-easel" />
-          )}
+          <RoomNotes newest={newest} isYours={isYours} inert={changing} onOpen={() => newest && onOpen(newest, !isYours)} />
           {visible && <ScenePip move="lift" cheer={cheer || saved} className="room-pip" />}
           {changing ? <RoomSpots room={layout} part={part} onPart={setPart} /> : <RoomThings room={layout} cheer={cheer} />}
         </div>

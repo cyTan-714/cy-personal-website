@@ -9927,7 +9927,7 @@ p.zones-zone {
       --k: clamp(0.235px, min((100svh - 27rem) / 928, 100vw / 1205), 0.7px);
       & .room-board > *,
       & .room-plate span,
-      & .room-easel i {
+      & .room-easel > :not(img) {
         visibility: hidden;
       }
     }
@@ -9996,7 +9996,7 @@ p.zones-zone {
   }
   & > img,
   & button,
-  & img.room-easel {
+  & .room-easel {
     position: absolute;
   }
   & > .room-house {
@@ -10148,12 +10148,46 @@ p.zones-zone {
   left: calc(var(--k) * 1132.5);
   width: calc(var(--k) * 165);
   transition: translate 0.15s;
+  color: #43260f;
+  text-align: center;
   &:is(button):hover {
     translate: 0 -0.1875rem;
   }
   & img {
     display: block;
     width: 100%;
+  }
+  /* what it's for: a label on the tray */
+  & b {
+    position: absolute;
+    top: 79%;
+    left: 50%;
+    padding: 0.3em 0.75em 0.35em;
+    border: calc(var(--k) * 2.5) solid #b45f1c;
+    border-radius: 0.6em;
+    background: #fff3df;
+    box-shadow: 0 0.125rem 0.1875rem rgb(60 25 0 / 0.35);
+    font: 800 max(0.8125rem, var(--k) * 22) / 1 var(--font-world);
+    white-space: nowrap;
+    translate: -50% -50%;
+  }
+  /* and on the board, as long as it's empty */
+  & > span {
+    position: absolute;
+    top: 11.5%;
+    left: 18%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--k) * 4);
+    width: 65%;
+    height: 56%;
+    font: 700 max(0.75rem, var(--k) * 18) / 1.12 var(--font-world);
+  }
+  & svg {
+    width: calc(var(--k) * 30);
+    color: #c2410c;
   }
   & i {
     position: absolute;

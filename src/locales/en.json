@@ -681,6 +681,9 @@
     "mailboxPick": "A note goes with a session. Which one is it about?",
     "mailboxShut": "{{name}} isn’t taking notes at the moment.",
     "goInside": "Go inside: {{place}}",
+    "easelNone": "None yet",
+    "easelLeave": "Leave a note",
+    "easelOff": "Turned off",
     "olderHere": "Older sessions",
     "roomThings": {
       "plant": "Plant",

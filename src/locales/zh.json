@@ -704,6 +704,9 @@
     "mailboxPick": "留言要跟着一次训练。你想说的是哪一次？",
     "mailboxShut": "{{name}}目前不接收留言。",
     "goInside": "进去看看：{{place}}",
+    "easelNone": "还没有",
+    "easelLeave": "写句留言",
+    "easelOff": "已关闭",
     "olderHere": "较早的训练",
     "roomThings": {
       "plant": "盆栽",
