@@ -3,8 +3,8 @@ import type { Point } from './island/map'
 import { ISLE, PLOTS, type Kind, type Piece, type PlotName } from './community'
 import type { SceneMove } from './pip/sceneMoves'
 
-// The inside of a place on a member's small island (Parts 168 to 173; IslandRoomEndpoints.cs in the API). The gym, the
-// climbing wall and the pool have one for now.
+// The inside of a place on a member's small island (Parts 168 to 174; IslandRoomEndpoints.cs in the API). All but
+// the yoga garden and the punch bag have one for now.
 
 export type RoomWall = 'cocoa' | 'peach' | 'butter' | 'sage' | 'sky' | 'lilac'
 export type RoomThing =
@@ -25,6 +25,18 @@ export type RoomThing =
   | 'parasol'
   | 'swimBoards'
   | 'beachBall'
+  | 'hurdle'
+  | 'waterTable'
+  | 'runningShoes'
+  | 'cones'
+  | 'racketStand'
+  | 'shuttlecocks'
+  | 'umpireChair'
+  | 'courtBench'
+  | 'campfire'
+  | 'backpack'
+  | 'campChair'
+  | 'campStove'
 export type RoomSpot = 'left' | 'front' | 'right'
 
 // What its member chose for it. null is an empty spot.
@@ -79,6 +91,7 @@ type Inside = {
   easel: ReturnType<typeof percent>
   pip: { move: SceneMove; style: ReturnType<typeof percent> }
   middle: number // what phones see first is around here, as a part of the width
+  over?: number // how far its roof goes over the top of the others' pictures
 }
 
 const ANYWHERE: RoomThing[] = ['plant', 'radio', 'lamp', 'trophy', 'bell']
@@ -117,6 +130,36 @@ const INSIDES = {
     easel: percent(1165, 479, 165),
     pip: { move: 'swim', style: percent(600, 420, 300) },
     middle: 0.5,
+  },
+  track: {
+    kind: { type: 'run', sport: null },
+    // clear of the posts
+    spots: { ...GYM_SPOTS, left: { feet: [440, 568], near: 0.95 }, right: { feet: [1350, 582], near: 0.95 } },
+    things: ['hurdle', 'waterTable', 'runningShoes', 'cones', ...ANYWHERE],
+    wall: percent(400, 106, 920),
+    easel: percent(1132.5, 479, 165),
+    pip: { move: 'run', style: percent(574, 400, 300) },
+    middle: 0.5,
+  },
+  court: {
+    kind: { type: 'activity', sport: 'badminton' },
+    // on this side of the net
+    spots: { ...GYM_SPOTS, left: { feet: [500, 568], near: 0.95 }, right: { feet: [1360, 600], near: 0.95 } },
+    things: ['racketStand', 'shuttlecocks', 'umpireChair', 'courtBench', ...ANYWHERE],
+    wall: percent(400, 106, 920),
+    easel: percent(1132.5, 479, 165),
+    pip: { move: 'play', style: percent(600, 400, 300) },
+    middle: 0.5,
+  },
+  camp: {
+    kind: { type: 'hike', sport: null },
+    spots: { ...GYM_SPOTS, left: { feet: [420, 575], near: 0.95 }, right: { feet: [1355, 582], near: 0.95 } },
+    things: ['campfire', 'backpack', 'campChair', 'campStove', ...ANYWHERE],
+    wall: percent(400, 66, 920),
+    easel: percent(1132.5, 479, 165),
+    pip: { move: 'map', style: percent(574, 400, 300) },
+    middle: 0.5,
+    over: 78,
   },
 } satisfies Partial<Record<Piece, Inside>>
 
@@ -162,6 +205,18 @@ const THINGS: Record<RoomThing, { width: number; size: [width: number, height: n
   parasol: { width: 165, size: [226, 362] },
   swimBoards: { width: 160, size: [277, 262] },
   beachBall: { width: 120, size: [244, 248] },
+  hurdle: { width: 185, size: [271, 206] },
+  waterTable: { width: 170, size: [261, 288] },
+  runningShoes: { width: 165, size: [271, 235] },
+  cones: { width: 160, size: [290, 224] },
+  racketStand: { width: 165, size: [271, 304] },
+  shuttlecocks: { width: 135, size: [247, 235] },
+  umpireChair: { width: 165, size: [244, 348] },
+  courtBench: { width: 205, size: [353, 268] },
+  campfire: { width: 150, size: [258, 263] },
+  backpack: { width: 145, size: [262, 303] },
+  campChair: { width: 165, size: [265, 273] },
+  campStove: { width: 130, size: [229, 308] },
 }
 
 // Where a thing goes in its spot, or null for an empty one (or a thing this version of the site doesn't know yet)
@@ -174,7 +229,7 @@ export function thingStyle(place: InsidePlace, spot: RoomSpot, thing: RoomThing 
 }
 
 // What you can choose for a spot; the last one leaves it empty. In front the tall ones would hide the older sessions.
-const TALL: RoomThing[] = ['punchBag', 'parasol']
+const TALL: RoomThing[] = ['punchBag', 'parasol', 'umpireChair']
 export const thingsFor = (place: InsidePlace, spot: RoomSpot): (RoomThing | null)[] => [
   ...INSIDES[place].things.filter((thing) => spot !== 'front' || !TALL.includes(thing)),
   null,
@@ -192,7 +247,8 @@ export function spotBox(place: InsidePlace, spot: RoomSpot) {
   return percent(feet[0] - wide / 2, feet[1] - wide * 0.95, wide)
 }
 
-// On the wall, one for each older session: a weight plate in the gym, a hold on the climbing wall, a life ring by the pool
+// On the wall, one for each older session: a weight plate in the gym, and a hold, a life ring, a medal, a racket or a compass
+// elsewhere
 const PLATES = ['red', 'yellow', 'blue']
 export const PLATES_SHOWN = PLATES.length
 export const plateAt = (place: InsidePlace, index: number) => ({

@@ -310,6 +310,7 @@ Version numbers are names, not the order we build in.
 - Part 171, site, done: a What's new entry tells every member that the gym opens up, with a picture of one, and the Exercise tracker project page shows the inside of a gym (15 screens now), in English and Chinese.
 - Part 172, API, done: the climbing wall, pool, track, court, camp, yoga garden and punch bag can each have an inside too, with four things of their own. No migration.
 - Part 173, site, done: going inside the climbing wall and the pool. Pip climbs in one and swims in the other, older sessions are holds or life rings, and their members can change the walls and the things, as in the gym.
+- Part 174, site, done: going inside the running track, the court and the camp. Pip runs, plays badminton and reads the map, and older sessions are medals, rackets or compasses.
 
 **After that:** a round of small polish across the public pages. Nothing else is planned yet.
 

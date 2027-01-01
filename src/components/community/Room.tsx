@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInView } from '../../hooks/useInView'
 import { useIsDark } from '../../hooks/useIsDark'
@@ -46,7 +46,8 @@ type Props = {
 }
 
 // The inside of a place, its front open like a doll's house (Part 169). The newest session is on the big board, a weight
-// plate (or a hold, or a life ring) on the wall stands for each older one, and notes hang on the easel. Phones see a part of it, and swipe to look around.
+// plate (or whatever goes with the place) on the wall stands for each older one, and notes hang on the easel. Phones see a
+// part of it, and swipe to look around.
 // Your own you can change here (Part 170).
 export default function Room({ inside, handle, name, isYours, place, from, attempt, current, isNew, onReady, onOpen, onKudos, onAll, onSaved }: Props) {
   const { t } = useTranslation()
@@ -62,7 +63,7 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
   const [saved, setSaved] = useState(false)
   const changer = useRef<HTMLButtonElement>(null)
   const changing = part !== null
-  const { wall, easel, pip, middle } = insideOf(inside.place)
+  const { wall, easel, pip, middle, over = 0 } = insideOf(inside.place)
 
   // The door opens when the room is painted. A picture that can't load doesn't keep it shut.
   useEffect(() => {
@@ -133,7 +134,7 @@ export default function Room({ inside, handle, name, isYours, place, from, attem
   return (
     <div className="room" data-ready={ready || undefined} data-changing={changing || undefined}>
       <div aria-hidden="true" className="room-sea" />
-      <section ref={view} aria-labelledby="room-title" className="room-view">
+      <section ref={view} aria-labelledby="room-title" className="room-view" style={{ '--over': over } as CSSProperties}>
         <div className="room-in" style={{ transformOrigin: from }}>
           <img src={pictureUrl(`room-${inside.place}`, night)} alt="" draggable={false} className="room-house" />
           {paint && <img src={pictureUrl(paint, night)} alt="" draggable={false} style={wall} />}

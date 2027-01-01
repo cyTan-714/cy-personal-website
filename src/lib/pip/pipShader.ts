@@ -79,13 +79,20 @@ float map(vec3 p){
     vec3 w=vec3(abs(gT)-.004,abs(length(c*vec3(.75,1.32,.98))-.35)*.85-.006,abs(p.x)-.58);
     gP=min(d*1.1,(length(max(w,0.))-.041)*.8);
   }
-  if(uProp>7.5){ // a watering can in the left flipper, its spout forwards
+  if(uProp>8.5&&uProp<9.5){ // a racket in the right flipper, and the shuttlecock above it
+    vec3 d=normalize(uHr-uEr+vec3(-.12,.1,.05)), n=vec3(0.,.66,.75); n=normalize(n-d*dot(n,d)); vec3 s=cross(d,n), q=p-uHr;
+    vec3 a=vec3(dot(q,s),dot(q,d),dot(q,n)); gG=cone(a,vec3(0.,-.1,0.),vec3(0.,.42,0.),.05,.028);
+    a.y-=.74; float r=length(a.xy*vec2(1.14,1.)); gO=length(vec2(r-.33,a.z))-.036;
+    vec2 g=abs(fract(a.xy/.115+.5)-.5)*.115; gW=max(max(r-.33,abs(a.z)-.01),min(g.x,g.y)-.011);
+    vec3 c=q-d*.74-n*.1-vec3(0.,uLit*.95,0.); gO=min(gO,length(c)-.062);
+    gW=min(gW,max(cone(c,vec3(0.,.02,0.),vec3(0.,.2,0.),.05,.125),c.y-.2));
+  }else if(uProp>7.5&&uProp<8.5){ // a watering can in the left flipper, its spout forwards
     vec3 a=p-uHl; a.yz=rot(a.yz,-uLit*.55); a-=vec3(0.,-.06,.3);
     float d=max(length(a.xz)-.23+.05*a.y,abs(a.y)-.19)*.95-.015; d=max(d,.07-length(vec2(length(a.xz),(a.y-.2)*1.6))+.08);
     d=smin(d,cone(a,vec3(0.,-.08,.18),vec3(0.,.22,.5),.05,.035),.04);
     d=min(d,cone(a,vec3(0.,.2,.48),vec3(0.,.26,.54),.05,.085));
     gG=min(d,length(vec2(length(a.yz-vec2(.03,-.22))-.15,a.x))-.028);
-  }else if(uProp>6.5){ // the paper between the flippers, open, with a page that turns
+  }else if(uProp>6.5){ // the paper between the flippers, open, with a page that turns, or a map (10)
     vec3 a=p-(uHl+uHr)*.5-vec3(0.,.13,.14); a.yz=rot(a.yz,.3); gWp=a;
     vec3 b=a; b.z+=abs(b.x)*.28; gW=box(b,vec3(.43,.29,.012),.01)*.9;
     vec3 c=a; c.z+=.02; c.xz=rot(c.xz,-.27-uLit*2.6); if(uLit>0.)gW=min(gW,box(c-vec3(.21,0.,0.),vec3(.21,.28,.008),.007));
@@ -131,15 +138,25 @@ vec3 paint(){
   if(m==gB)return cGreen;
   if(m==gA){float l=gHp.y+.111-gHp.x*gHp.x*1.1;float on=step(.45,gHp.z)*step(-.4,gHp.y);return mix(cAmber,cAmber*vec3(.8,.5,.3),on*(1.-smoothstep(.003,.003+uPx*1.3,abs(l)))*.75);}
   if(m==gP)return cPack;
-  if(m==gO)return uProp>5.5&&fract(gWp.y*11.)>.5?cPaper:cOrange;
+  if(m==gO)return uProp>5.5&&uProp<8.5&&fract(gWp.y*11.)>.5?cPaper:cOrange;
   if(m==gG){
     if(uProp<3.5)return cGrey;
+    if(uProp>8.5)return cInk*1.6;
     if(uProp>7.5)return cSky;
     if(uProp>4.5)return cInk*1.5;
     // the back of the phone, with its camera
     vec2 l=gWp.xy-vec2(-.095,.18);
     return mix(cOrange,cInk,(1.-smoothstep(-uPx,uPx,length(l)-.042))*step(0.,gWp.z));
   }
+  if(m==gW&&uProp>9.5){ // the map: woods, a river, and the way to the cross
+    vec2 l=gWp.xy; float w=uPx*.6;
+    vec3 c=mix(cPaper,cRug,1.-smoothstep(-w,w,min(disc(l,vec2(-.24,.13),vec2(.14,.1)),min(disc(l,vec2(.3,-.14),vec2(.11,.1)),disc(l,vec2(-.02,-.2),vec2(.1,.055))))));
+    c=mix(c,cSky,1.-smoothstep(-w,w,abs(l.y-.04-.07*sin(l.x*9.))-.022));
+    float way=abs(l.x+.02-.13*sin(l.y*8.+1.)-l.y*.5)-.012; way=max(max(way,abs(l.y)-.2),abs(fract(l.y/.075)-.5)*.075-.024);
+    vec2 x=l-vec2(.245,.2); float cross_=max(min(abs(x.x-x.y),abs(x.x+x.y))-.018,max(abs(x.x),abs(x.y))-.05);
+    return mix(c,cOrange,1.-smoothstep(-w,w,min(way,cross_)));
+  }
+  if(m==gW&&uProp>8.5)return cPaper;
   if(m==gW&&uProp>6.5){ // the front page: a headline, a picture and lines of text
     vec2 l=vec2(abs(gWp.x)-.21,gWp.y); float d=abs(l.x)-.15,s=gWp.z>-.06-abs(gWp.x)*.28?1.:0.;
     float ink=max(d,abs(l.y-.2)-.035),pic=max(gWp.x>0.?1.:abs(l.x)-.15,abs(l.y-.04)-.085);

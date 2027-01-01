@@ -9973,16 +9973,20 @@ p.zones-zone {
   }
 }
 @utility room-view {
+  /* a tent's roof is higher than the others, by --over pixels of the picture */
+  --roof: calc(var(--k) * var(--over, 0));
   position: relative;
-  margin-top: 3.25rem;
+  margin-top: calc(3.25rem - var(--roof));
+  padding-top: var(--roof);
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   @media (width >= 64rem) {
     position: absolute;
-    top: calc(var(--p) * 40);
+    top: calc(var(--p) * (40 + var(--over, 0) * 0.25)); /* under the menu */
     left: calc(50% - var(--p) * 814);
     margin: 0;
+    padding: 0;
     overflow: visible;
   }
 }
@@ -10000,7 +10004,8 @@ p.zones-zone {
     position: absolute;
   }
   & > .room-house {
-    inset: 0;
+    top: calc(var(--k) * var(--over, 0) * -1);
+    left: 0;
     width: 100%;
   }
   & h2 {
@@ -10210,6 +10215,10 @@ p.zones-zone {
   &[data-move='climb'] {
     clip-path: inset(10% 20% 12%);
   }
+  /* the shuttlecock flies high */
+  &[data-move='play'] {
+    clip-path: inset(0 6% 0);
+  }
   /* in the pool: nothing under the water, and rings on it */
   &[data-move='swim'] {
     clip-path: inset(18% 4% 22%);
@@ -10269,7 +10278,7 @@ p.zones-zone {
     & [data-play] {
       animation: room-hop 0.5s ease-out;
     }
-    &:is([data-thing='plant'], [data-thing='parasol'], [data-thing='ropeStand']) [data-play] {
+    &:is([data-thing='plant'], [data-thing='parasol'], [data-thing='ropeStand'], [data-thing='umpireChair'], [data-thing='hurdle']) [data-play] {
       animation: room-sway 0.9s ease-in-out;
     }
     &:is([data-thing='punchBag'], [data-thing='bell']) [data-play] {
@@ -10279,10 +10288,10 @@ p.zones-zone {
     &[data-thing='beachBall'] [data-play] {
       animation: room-bounce 1s ease-in;
     }
-    &:is([data-thing='dumbbells'], [data-thing='shoeRack'], [data-thing='swimBoards']) [data-play] {
+    &:is([data-thing='dumbbells'], [data-thing='shoeRack'], [data-thing='swimBoards'], [data-thing='racketStand'], [data-thing='waterTable'], [data-thing='campStove']) [data-play] {
       animation: room-rattle 0.45s linear;
     }
-    &[data-thing='trophy'] [data-play] {
+    &:is([data-thing='trophy'], [data-thing='campfire']) [data-play] {
       animation: room-shine 0.8s ease-out;
     }
     &[data-thing='radio'] [data-play] {

@@ -8,7 +8,7 @@ import { PIP_FRAGMENT, PIP_VERTEX } from './pipShader'
 export type Vec3 = [number, number, number]
 
 // What Pip holds or stands on. The numbers are the shader's uProp.
-const PROPS = { none: 0, dumbbell: 1, barbell: 2, page: 3, phone: 4, scale: 5, cup: 6, paper: 7, can: 8 }
+const PROPS = { none: 0, dumbbell: 1, barbell: 2, page: 3, phone: 4, scale: 5, cup: 6, paper: 7, can: 8, racket: 9, map: 10 }
 // What's on the floor (uMat)
 const MATS = { none: 0, platform: 1, rug: 2, tile: 3 }
 
@@ -34,7 +34,7 @@ export type Pip3dPose = {
   blush?: number
   backpack?: boolean
   prop?: keyof typeof PROPS
-  lit?: number // 0 to 1: how bright the scale's display is, how far the paper's page has turned, or how far the can tips
+  lit?: number // 0 to 1: how bright the scale's display is, how far the paper's page has turned, how far the can tips, or how high the shuttlecock is
   mat?: keyof typeof MATS
   view?: number // half the height of the picture; more is seen from further away
   above?: number // how far above Pip we look from, in radians
