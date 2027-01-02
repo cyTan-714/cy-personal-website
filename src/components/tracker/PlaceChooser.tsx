@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getPlaces, placeName, toListItem, type PlaceDetail, type PlaceListItem } from '../../lib/tracker'
 import Dialog from '../Dialog'
-import { fieldInput, formError } from '../formStyles'
+import KitRow from '../start/KitRow'
 import PlaceDialog from './PlaceDialog'
 import PlaceList from './PlaceList'
 import ReviewDialog from './ReviewDialog'
@@ -70,8 +70,8 @@ export default function PlaceChooser({ title, initialPlaces, currentPlaceId, sta
   }
 
   return (
-    <Dialog title={title} onClose={onClose}>
-      <div className="sticky -top-4 z-10 -mx-5 -mt-4 bg-white px-5 pt-4 pb-3 dark:bg-slate-900">
+    <Dialog board sheet tall rise title={title} onClose={onClose}>
+      <div className="board-search">
         <label htmlFor="place-search" className="sr-only">
           {t('tracker.places.search')}
         </label>
@@ -82,18 +82,17 @@ export default function PlaceChooser({ title, initialPlaces, currentPlaceId, sta
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('tracker.places.searchPlaceholder')}
-          className={fieldInput}
         />
       </div>
 
       {(error || loadError) && (
-        <p role="alert" className={`mb-2 ${formError}`}>
+        <p role="alert" className="kit-slip scene-problem">
           {error ?? loadError}
         </p>
       )}
 
       {!places && !loadError && (
-        <p aria-live="polite" className="py-4 text-sm text-slate-500 dark:text-slate-400">
+        <p aria-live="polite" className="kit-quiet">
           {t('tracker.places.loading')} {t('auth.wakeNote')}
         </p>
       )}
@@ -109,30 +108,27 @@ export default function PlaceChooser({ title, initialPlaces, currentPlaceId, sta
       )}
 
       {places && matches.length === 0 && (
-        <div className="py-4">
-          <p className="font-medium text-slate-900 dark:text-white">{t('tracker.places.noMatch', { name: typed })}</p>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('tracker.places.addOnce')}</p>
+        <div className="kit-slip">
+          <b>{t('tracker.places.noMatch', { name: typed })}</b>
+          <p>{t('tracker.places.addOnce')}</p>
         </div>
       )}
 
       {places && (
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="mt-2 flex min-h-12 w-full items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 text-left text-sm font-semibold text-accent-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-accent-400 dark:hover:bg-slate-800"
-        >
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <path d="M5 12h14" />
-            <path d="M12 5v14" />
-          </svg>
-          {typed && matches.length === 0 ? t('tracker.places.addNamed', { name: typed }) : t('tracker.places.add')}
-        </button>
+        <ul className="board-rows">
+          <KitRow
+            title={typed && matches.length === 0 ? t('tracker.places.addNamed', { name: typed }) : t('tracker.places.add')}
+            icon="plus"
+            onClick={() => setAdding(true)}
+          />
+        </ul>
       )}
 
-      <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">{t('tracker.places.publicNote')}</p>
+      <p className="board-note">{t('tracker.places.publicNote')}</p>
 
       {adding && (
         <PlaceDialog
+          board
           initialName={matches.length === 0 ? typed : ''}
           onSaved={handleAdded}
           onExisting={handleExisting}
@@ -141,6 +137,7 @@ export default function PlaceChooser({ title, initialPlaces, currentPlaceId, sta
       )}
       {rating && (
         <ReviewDialog
+          board
           place={rating}
           onSaved={() => {
             setRating(null)

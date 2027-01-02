@@ -106,6 +106,7 @@ export default function Places() {
 
       {(adding || editing) && (
         <PlaceDialog
+          board
           place={editing ?? undefined}
           initialName={matches.length === 0 ? query.trim() : ''}
           onSaved={() => {
@@ -125,6 +126,7 @@ export default function Places() {
       )}
       {rating && (
         <ReviewDialog
+          board
           place={rating}
           onSaved={() => {
             setRating(null)

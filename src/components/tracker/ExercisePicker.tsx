@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { exerciseName } from '../../lib/builtInNames'
 import { MUSCLES, describeExercise, type Exercise, type Muscle } from '../../lib/tracker'
 import Dialog from '../Dialog'
-import { accentButton, choiceButton, choiceChosen, choiceIdle } from '../buttonStyles'
-import { fieldInput } from '../formStyles'
+import KitRow from '../start/KitRow'
+import YardTick from '../yard/YardTick'
 import ExerciseDialog from './ExerciseDialog'
 
 type Props = {
@@ -16,22 +16,8 @@ type Props = {
   onClose: () => void
 }
 
-// The dashed row that adds an exercise of your own
-const addOwnRow =
-  'flex min-h-12 w-full items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 text-left text-sm font-semibold text-accent-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-accent-400 dark:hover:bg-slate-800'
-
-function AddIcon() {
-  return (
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <path d="M5 12h14" />
-      <path d="M12 5v14" />
-    </svg>
-  )
-}
-
 type Filter = 'all' | 'yours' | Muscle
 
-// An exercise's names to search, lower case: a built-in one is found by its English name too
 // A built-in exercise is found by its English name too, whatever language the page is in
 const names = (exercise: Exercise) => [exerciseName(exercise.id, exercise.name), exercise.name].map((name) => name.toLowerCase())
 
@@ -89,6 +75,10 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
 
   return (
     <Dialog
+      board
+      sheet
+      tall
+      rise
       title={t('tracker.picker.title')}
       onClose={onClose}
       footer={
@@ -96,14 +86,14 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
           type="button"
           disabled={picked.length === 0}
           onClick={() => onAdd(picked)}
-          className={`${accentButton} w-full`}
+          className="clay-button clay-orange board-go"
         >
           {picked.length === 0 ? t('tracker.picker.pickSome') : t('tracker.picker.add', { count: picked.length })}
         </button>
       }
     >
       {/* The search box and filters stay in view while the list scrolls under them */}
-      <div className="sticky -top-4 z-10 -mx-5 -mt-4 space-y-3 bg-white px-5 pt-4 pb-3 dark:bg-slate-900">
+      <div className="board-search">
         <label htmlFor="exercise-search" className="sr-only">
           {t('tracker.picker.search')}
         </label>
@@ -117,22 +107,11 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
             setNote(null)
           }}
           placeholder={t('tracker.picker.searchPlaceholder')}
-          className={fieldInput}
         />
         {/* On phones the filters scroll sideways; on wider screens they wrap */}
-        <div
-          role="group"
-          aria-label={t('tracker.picker.filter')}
-          className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-        >
+        <div role="group" aria-label={t('tracker.picker.filter')} className="board-filters">
           {filters.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={filter === value}
-              onClick={() => setFilter(value)}
-              className={`${choiceButton} shrink-0 ${filter === value ? choiceChosen : choiceIdle}`}
-            >
+            <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
               {value === 'all'
                 ? t('tracker.picker.all')
                 : value === 'yours'
@@ -144,76 +123,42 @@ export default function ExercisePicker({ exercises, alreadyIn, alreadyInLabel, o
       </div>
 
       {note && (
-        <p role="status" className="mb-2 text-sm text-accent-700 dark:text-accent-400">
+        <p role="status" className="kit-slip">
           {note}
         </p>
       )}
 
-      {typed === '' && (
-        <button type="button" onClick={() => setNewName('')} className={addOwnRow}>
-          <AddIcon />
-          {t('tracker.picker.addYours')}
-        </button>
-      )}
-
-      <ul aria-label={t('tracker.picker.list')} className="divide-y divide-slate-200 dark:divide-slate-800">
+      <ul aria-label={t('tracker.picker.list')} className="board-rows">
+        {typed === '' && <KitRow title={t('tracker.picker.addYours')} icon="plus" onClick={() => setNewName('')} />}
         {matches.map((exercise) => {
           const added = alreadyIn.includes(exercise.id)
-          const chosen = added || picked.includes(exercise.id)
           return (
             <li key={exercise.id}>
-              <button
-                type="button"
-                aria-pressed={chosen}
-                disabled={added}
-                onClick={() => toggle(exercise.id)}
-                className="flex min-h-14 w-full items-center gap-3 py-2 text-left disabled:cursor-default"
-              >
-                <span className={`min-w-0 flex-1 ${added ? 'opacity-60' : ''}`}>
-                  <span className="block font-medium text-slate-900 dark:text-white">{exerciseName(exercise.id, exercise.name)}</span>
-                  <span className="block text-xs text-slate-500 dark:text-slate-400">
-                    {added ? (alreadyInLabel ?? t('tracker.picker.alreadyIn')) : describeExercise(t, exercise)}
-                  </span>
+              <button type="button" aria-pressed={added || picked.includes(exercise.id)} disabled={added} onClick={() => toggle(exercise.id)} className="kit-row board-pick">
+                <span className="kit-words">
+                  <b>
+                    <span>{exerciseName(exercise.id, exercise.name)}</span>
+                  </b>
+                  <small>{added ? (alreadyInLabel ?? t('tracker.picker.alreadyIn')) : describeExercise(t, exercise)}</small>
                 </span>
-                <span
-                  aria-hidden="true"
-                  className={`flex size-6 shrink-0 items-center justify-center rounded-full ${
-                    !chosen
-                      ? 'border-2 border-slate-300 dark:border-slate-600'
-                      : added
-                        ? 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-300'
-                        : 'bg-accent-700 text-white dark:bg-accent-400 dark:text-slate-950'
-                  }`}
-                >
-                  {chosen && (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 6 9 17l-5-5" />
-                    </svg>
-                  )}
-                </span>
+                <YardTick />
               </button>
             </li>
           )
         })}
       </ul>
 
-      {matches.length === 0 && (
-        <p className="py-4 text-sm text-slate-500 dark:text-slate-400">{t('tracker.picker.noMatch')}</p>
-      )}
+      {matches.length === 0 && <p className="kit-quiet">{t('tracker.picker.noMatch')}</p>}
 
       {canAddOwn && (
-        <button
-          type="button"
-          onClick={() => setNewName(typed)}
-          className={`${addOwnRow} mt-2`}
-        >
-          <AddIcon />
-          {t('tracker.picker.addOwn', { name: typed })}
-        </button>
+        <ul className="board-rows">
+          <KitRow title={t('tracker.picker.addOwn', { name: typed })} icon="plus" onClick={() => setNewName(typed)} />
+        </ul>
       )}
 
       {newName !== null && (
         <ExerciseDialog
+          board
           initialName={newName}
           onSaved={handleCreated}
           onExisting={handleExisting}

@@ -11394,6 +11394,127 @@ p.zones-zone {
   }
 }
 
+/* The pop-ups on the painted pages (Part 179): a wooden board with lists of clay tiles (kit-row) or a form on it. The
+   dialog has the class cream, so forms made for the plain pages get a board's ink and wood. */
+@utility board-hint {
+  margin-top: -0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: #6f4420;
+}
+@utility board-note {
+  margin-top: 0.9rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #6f4420;
+}
+@utility board-rows {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  & > li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  & .kit-row {
+    flex: 1;
+    min-width: 0;
+  }
+  & small[data-extra] {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.75rem;
+    color: #7b5330;
+  }
+  /* a button beside a tile, like Rate; on phones the tile needs its icon's room for words */
+  & .clay-button {
+    width: 5rem;
+    white-space: normal;
+  }
+  @media (width < 40rem) {
+    & > li:has(> .clay-button) > .kit-row > svg {
+      display: none;
+    }
+  }
+}
+/* The search box, which stays in sight while the list scrolls under it */
+@utility board-search {
+  position: sticky;
+  top: -1rem;
+  z-index: 1;
+  display: grid;
+  gap: 0.6rem;
+  margin: -1rem -1.25rem 0;
+  padding: 0.25rem 1.25rem 0.6rem;
+  background: var(--sign-board);
+  /* 16px, or iPhones zoom in on it */
+  & input {
+    width: 100%;
+    height: 3rem;
+    padding-inline: 1rem;
+    border-radius: 1rem;
+    background: #fffaf0;
+    box-shadow: inset 0 1px 3px rgb(100 55 20 / 0.3), inset 0 0 0 1.5px #dfb57a;
+    font-size: 1rem;
+    &::placeholder {
+      color: #96683d;
+    }
+  }
+}
+@utility board-filters {
+  display: flex;
+  gap: 0.4rem;
+  margin-inline: -1.25rem;
+  padding: 0.1rem 1.25rem 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  @media (width >= 40rem) {
+    flex-wrap: wrap;
+  }
+  & button {
+    flex: none;
+    min-height: 2.75rem;
+    padding-inline: 0.95rem;
+    border-radius: 99px;
+    background: linear-gradient(#fffaf0, #fde7c6);
+    box-shadow: 0 1px 3px rgb(140 80 20 / 0.35), inset 0 1px 0 #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    &[aria-pressed='true'] {
+      @apply clay-orange;
+    }
+  }
+}
+/* An exercise you can tick: an empty ring until you do */
+@utility board-pick {
+  &[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px #e8702a, 0 4px 9px rgb(140 80 20 / 0.25), inset 0 1px 0 #fff;
+  }
+  &[aria-pressed='false'] .yard-tick {
+    background: #fffaf0;
+    box-shadow: inset 0 0 0 2px #d8a869;
+    color: transparent;
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+    box-shadow: inset 0 0 0 1.5px #e3b985;
+  }
+}
+@utility board-go {
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: 1.0625rem;
+  &:disabled {
+    cursor: default;
+    filter: saturate(0.5);
+  }
+}
 /* Pip's training yard, where you log a gym session (Part 178). Phones and tablets have a tall picture: only the board's
    plain middle gets longer, and the path under it is drawn by the board itself, so they always fit together. Computers have
    a wide picture that never stretches, with the board, the rock and the plank for the tags at fixed places on it. */

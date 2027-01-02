@@ -18,7 +18,7 @@ const HOLDS = [
 const COLOURS = ['#ff7a2b', '#39a9ea', '#47c25a', '#8b5cf6', '#f2609c', '#f5b51e']
 
 // The bouldering places as boards on Pip's climbing wall (Part 150), one board for each: what it's called, where it is, what
-// people think of it, its links, and your own stars. PlaceList has the same places as plain rows, for the place chooser.
+// people think of it, its links, and your own stars. PlaceList has the same places as rows, for the place chooser.
 export default function PlaceBoards({ places, onRate, onEdit }: Props) {
   const { t } = useTranslation()
 

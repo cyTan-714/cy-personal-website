@@ -25,12 +25,13 @@ type Props = {
   onSaved: (exercise: Exercise) => void
   // Adding a new one, but an exercise with that name exists already: here's its id
   onExisting?: (exerciseId: number) => void
+  board?: boolean // a wooden board, on the painted pages and over another board
   onClose: () => void
 }
 
 // An exercise's details. Your own exercises can change their name, muscle group and
 // equipment; any exercise can have its own weight step. Also adds new exercises of your own.
-export default function ExerciseDialog({ exercise, initialName = '', onSaved, onExisting, onClose }: Props) {
+export default function ExerciseDialog({ exercise, initialName = '', onSaved, onExisting, board, onClose }: Props) {
   const { t } = useTranslation()
   const formId = useId()
   const [name, setName] = useState(exercise?.name ?? initialName)
@@ -82,6 +83,8 @@ export default function ExerciseDialog({ exercise, initialName = '', onSaved, on
 
   return (
     <Dialog
+      board={board}
+      sheet={board}
       title={exercise?.name ?? t('tracker.exercise.newTitle')}
       onClose={onClose}
       footer={

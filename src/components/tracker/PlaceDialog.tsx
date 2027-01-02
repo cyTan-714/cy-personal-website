@@ -18,6 +18,7 @@ type Props = {
   initialName?: string // what you searched for, as the new place's name
   onSaved: (place: PlaceDetail) => void
   onExisting?: (placeId: number) => void // it was there already: same name and branch
+  board?: boolean // a wooden board, on the painted pages and over another board
   onClose: () => void
 }
 
@@ -25,7 +26,7 @@ type Props = {
 const LINK = /^https?:\/\/\S+$/i
 
 // Adds a bouldering place, or changes one you added. Places are public, so the form says so.
-export default function PlaceDialog({ place, initialName = '', onSaved, onExisting, onClose }: Props) {
+export default function PlaceDialog({ place, initialName = '', onSaved, onExisting, board, onClose }: Props) {
   const { t } = useTranslation()
   const formId = useId()
   const [name, setName] = useState(place?.name ?? initialName)
@@ -107,6 +108,8 @@ export default function PlaceDialog({ place, initialName = '', onSaved, onExisti
 
   return (
     <Dialog
+      board={board}
+      sheet={board}
       title={place ? t('tracker.places.form.editTitle') : t('tracker.places.form.addTitle')}
       onClose={onClose}
       footer={
