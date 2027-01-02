@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsDark } from '../../hooks/useIsDark'
 import { placePopup, popupWidth, RING_PAD, scrollFor, type Box, type Placement } from '../../lib/coachmark'
-import { accentButton, secondaryButton } from '../buttonStyles'
 
 type Action = { label: string; onClick: () => void }
 
@@ -18,17 +17,22 @@ type Props = {
   onSkip: () => void // Skip, and Esc
 }
 
-// The arrow's position and which two borders it shows, for each side the pop-up can be on
-function arrowStyle(place: Placement): { style: CSSProperties; border: string } | null {
+// The pop-up's wooden frame is this wide, and its arrow is a corner of wood just outside it
+const FRAME = 9
+const OUT = -FRAME - 7
+const along = (arrow: number) => arrow - FRAME - 8
+
+// Where the arrow is, for each side the pop-up can be on
+function arrowStyle(place: Placement): CSSProperties | undefined {
   switch (place.side) {
     case 'below':
-      return { style: { top: -8, left: place.arrow - 8 }, border: 'border-t border-l' }
+      return { top: OUT, left: along(place.arrow) }
     case 'above':
-      return { style: { bottom: -8, left: place.arrow - 8 }, border: 'border-r border-b' }
+      return { bottom: OUT, left: along(place.arrow) }
     case 'right':
-      return { style: { left: -8, top: place.arrow - 8 }, border: 'border-b border-l' }
+      return { left: OUT, top: along(place.arrow) }
     default:
-      return null
+      return undefined
   }
 }
 
@@ -100,7 +104,7 @@ export default function Coachmark({ target, kicker, dots, title, body, note, pri
     }
   }, [target])
 
-  const arrow = place ? arrowStyle(place) : null
+  const arrow = place ? arrowStyle(place) : undefined
   // The ring: an accent line, a soft halo, and a shadow wide enough to dim the whole screen around it
   const ringStyle: CSSProperties | undefined = ring
     ? {
@@ -128,43 +132,31 @@ export default function Coachmark({ target, kicker, dots, title, body, note, pri
         ref={popup}
         // Measured before it's placed, so it's see-through for that first frame (but can take focus)
         style={place ? { width, left: place.left, top: place.top } : { width, left: 0, top: 0, opacity: 0, pointerEvents: 'none' }}
-        className="fixed rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xl motion-safe:dialog-rise dark:border-slate-700 dark:bg-slate-800"
+        className="coach-board motion-safe:dialog-rise"
       >
-        {arrow && <span aria-hidden="true" className={`absolute size-4 rotate-45 border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 ${arrow.border}`} style={arrow.style} />}
-        <div className="-mt-2 -mr-2 flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold tracking-[0.06em] text-accent-700 uppercase dark:text-accent-300">{kicker}</p>
-          <button
-            type="button"
-            onClick={onSkip}
-            className="inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
-          >
+        {arrow && <i aria-hidden="true" style={arrow} />}
+        <div className="coach-top">
+          <p>{kicker}</p>
+          <button type="button" onClick={onSkip}>
             {t('tracker.foot.guide.skip')}
           </button>
         </div>
-        <h2 id={titleId} className="font-display text-[17px] leading-snug font-semibold text-slate-900 dark:text-white">
-          {title}
-        </h2>
-        <p id={bodyId} className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-          {body}
-        </p>
-        {note && (
-          <p id={noteId} className="mt-2 text-[13px] leading-snug text-slate-500 dark:text-slate-400">
-            {note}
-          </p>
-        )}
-        <div className="mt-3.5 flex items-center gap-2">
-          <span aria-hidden="true" className="flex flex-1 gap-1.5">
+        <h2 id={titleId}>{title}</h2>
+        <p id={bodyId}>{body}</p>
+        {note && <small id={noteId}>{note}</small>}
+        <div className="coach-go">
+          <span aria-hidden="true">
             {dots &&
               Array.from({ length: dots.of }, (_, index) => (
-                <span key={index} className={`h-1.5 rounded-full ${index === dots.at ? 'w-4 bg-accent-700 dark:bg-accent-400' : 'w-1.5 bg-slate-200 dark:bg-slate-600'}`} />
+                <i key={index} data-on={index === dots.at || undefined} />
               ))}
           </span>
           {secondary && (
-            <button type="button" onClick={secondary.onClick} className={secondaryButton}>
+            <button type="button" onClick={secondary.onClick} className="clay-button">
               {secondary.label}
             </button>
           )}
-          <button ref={primaryButton} type="button" onClick={primary.onClick} className={accentButton}>
+          <button ref={primaryButton} type="button" onClick={primary.onClick} className="clay-button clay-orange">
             {primary.label}
           </button>
         </div>
