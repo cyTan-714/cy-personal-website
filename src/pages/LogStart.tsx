@@ -1,99 +1,176 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
-import PageHeader from '../components/PageHeader'
-import SectionHeading from '../components/SectionHeading'
-import { accentButton, secondaryButton } from '../components/buttonStyles'
-import { tile } from '../components/layoutStyles'
-import StartChoices from '../components/tracker/StartChoices'
+import Scene from '../components/scene/Scene'
+import ScenePip from '../components/scene/ScenePip'
+import LogThings from '../components/start/LogThings'
+import PendingBoard from '../components/start/PendingBoard'
+import ThingBoard from '../components/start/ThingBoard'
+import PlaceChooser from '../components/tracker/PlaceChooser'
+import TrainedChoice from '../components/tracker/TrainedChoice'
+import WorkoutChooser from '../components/tracker/WorkoutChooser'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { usePendingSession } from '../hooks/usePendingSession'
-import { clearPending, pendingTitle, resumePath } from '../lib/pendingSession'
-import { formatTime, localDay } from '../lib/tracker'
+import { useScreen } from '../hooks/useScreen'
+import { useStartLists } from '../hooks/useStartLists'
+import { useStartSession } from '../hooks/useStartSession'
+import { thingOf, type LogThing } from '../lib/logThings'
+import { daysAgo } from '../lib/pendingSession'
+import { dayLabel, formatDate, kindName, localDay, type TrainedAs } from '../lib/tracker'
+import { startOrder } from '../lib/upNext'
 
 // The kinds that need one more choice here before their form opens
 const DETAIL_KINDS = ['gym', 'bouldering', 'run', 'hike'] as const
 
-// The start page, for a link or a bookmark to /dashboard/log (the Log tab opens the same choices in
-// a sheet). A session that's still in progress comes first, to continue or discard; otherwise, what
-// you can start, now or done earlier.
+// A day you marked as trained, and what you said you did when that needs one more choice here: which
+// workout, which place, or a file or by hand. A sport's form opens without coming here.
+type DetailsFor = { day: string; kind: (typeof DETAIL_KINDS)[number] | null }
+
+// ?day=2026-12-22&kind=gym: Add details on a day you marked as trained, and what you said you did
+function detailsIn(params: URLSearchParams): DetailsFor | null {
+  const day = params.get('day') ?? ''
+  if (!/^20[2-9]\d-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day)) || day > localDay(new Date())) return null
+  return { day, kind: DETAIL_KINDS.find((kind) => kind === params.get('kind')) ?? null }
+}
+
+// "What are we logging?", the Log tab (Part 177): pick one of ten things and the board shows what you can start with it,
+// now or done earlier. Computers have a plaza, with the things on stones around a bowl; phones and tablets have Pip's kit
+// room, where they hang from a shelf. "I trained today" takes the board over, and so does a session still in progress.
 export default function LogStart() {
   const { t } = useTranslation()
   usePageMeta({ title: t('tracker.logSession') })
-  const pending = usePendingSession()
-  const [confirmDiscard, setConfirmDiscard] = useState(false)
-  // ?day=2026-12-22&kind=gym: Add details on a day you marked as trained, and what you said you did
   const [searchParams] = useSearchParams()
-  const day = searchParams.get('day') ?? ''
-  const detailsFor = /^20[2-9]\d-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day)) && day <= localDay(new Date()) ? { day, kind: DETAIL_KINDS.find((kind) => kind === searchParams.get('kind')) ?? null } : undefined
+  const pending = usePendingSession()
+  const desk = useScreen() === 'desk'
+  const board = useRef<HTMLElement>(null)
+  const [details, setDetails] = useState(() => detailsIn(searchParams))
+  const [when, setWhen] = useState<'now' | 'earlier'>(details ? 'earlier' : 'now')
+  const [thing, setThing] = useState<LogThing>(details?.kind ?? 'gym')
+  const [trained, setTrained] = useState(false)
+  const [choosing, setChoosing] = useState<'workout' | 'place' | null>(null)
+  const lists = useStartLists()
+  const session = useStartSession(details?.day)
+  const mode = when === 'now' ? 'live' : 'past'
+  const shown = pending ? thingOf(pending) : thing
+  const problem = session.error ?? lists.error
 
-  // clearPending tells usePendingSession, so the page moves on to the choices by itself
-  function discard() {
-    clearPending()
-    setConfirmDiscard(false)
+  // On phones the sign for it is under the board, so the board may have gone off the top of the screen
+  function openTrained(open: boolean) {
+    setTrained(open)
+    if (!desk) board.current?.scrollIntoView({ block: 'start' })
   }
 
-  function pendingStatus() {
-    if (!pending) return ''
-    if (pending.reviewing) return t('tracker.log.readyToSave')
-    if (pending.mode === 'live' && pending.startedAt) return t('tracker.log.startedAt', { time: formatTime(pending.startedAt) })
-    return t('tracker.log.beingAdded')
+  function pickThing(one: LogThing) {
+    setThing(one)
+    setTrained(false)
+  }
+
+  function pickWhen(option: 'now' | 'earlier') {
+    setWhen(option)
+    setDetails(null)
+  }
+
+  // A sport's form opens straight away. The gym, bouldering, a run and a hike need one more choice
+  // (which workout, which place, a file or by hand), so those are picked on the board.
+  function addDetails(day: string, as: TrainedAs) {
+    setTrained(false)
+    if (as?.type === 'activity') {
+      void session.startActivity(as.sport ?? 'other', as.ownActivity, day)
+      return
+    }
+    const kind = DETAIL_KINDS.find((one) => one === as?.type) ?? null
+    setWhen('earlier')
+    setDetails({ day, kind })
+    if (kind) setThing(kind)
+  }
+
+  function detailsTitle({ day, kind }: DetailsFor) {
+    if (kind) return t('tracker.start.trained.detailsKind', { what: kindName({ type: kind }), day: dayLabel(day) })
+    if (day === localDay(new Date())) return t('tracker.start.trained.detailsToday')
+    if (day === daysAgo(1)) return t('tracker.start.trained.detailsYesterday')
+    return t('tracker.start.trained.detailsDay', { day: formatDate(day) })
+  }
+
+  function content() {
+    // key: Now and Done earlier each start afresh
+    if (trained) return <TrainedChoice key={when} board when={when} disabled={false} onAddDetails={addDetails} />
+    if (pending) return <PendingBoard session={pending} />
+    return (
+      <ThingBoard
+        key={thing}
+        thing={thing}
+        when={when}
+        lists={lists}
+        session={session}
+        onMore={setChoosing}
+        note={
+          details && (
+            <div role="status" className="kit-slip">
+              <b>{detailsTitle(details)}</b>
+              <p>{details.kind ? t(`tracker.start.trained.next.${details.kind === 'hike' ? 'run' : details.kind}`) : t('tracker.start.trained.detailsText')}</p>
+            </div>
+          )
+        }
+      />
+    )
   }
 
   return (
-    <div className="relative space-y-8 max-sm:space-y-6">
-      <meta name="robots" content="noindex" />
-      {/* Phones (Part 105): the gym scene peeks in behind the heading, day or night with the theme */}
-      <div aria-hidden="true" className="start-hero hidden" />
-      {/* ...so on phones the heading wraps beside it */}
-      <div className="start-head relative">
-      <PageHeader
-        eyebrow={
-          <p className="relative font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase max-sm:text-sm max-sm:text-accent-700 dark:text-slate-400 max-sm:dark:text-accent-400">
-            {t('tracker.log.newSession')}
-          </p>
-        }
-        title={t('tracker.log.startTitle')}
-        intro={t('tracker.log.startIntro')}
-      />
-      </div>
-
-      {pending ? (
-        <section aria-labelledby="pending-title" className={`${tile} max-w-2xl p-6`}>
-          <SectionHeading>{t('tracker.log.inProgress')}</SectionHeading>
-          <p id="pending-title" className="mt-3 font-display text-xl font-semibold text-slate-900 dark:text-white">
-            {pendingTitle(pending)}
-          </p>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{pendingStatus()}</p>
-          <p className="mt-3 text-sm">{t('tracker.log.keptOnDevice')}</p>
-          {confirmDiscard ? (
-            <div className="mt-5">
-              <p className="text-sm text-slate-900 dark:text-white">{t('tracker.log.discardConfirm')}</p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                <button type="button" onClick={discard} className={secondaryButton}>
-                  {t('tracker.log.discardYes')}
-                </button>
-                <button type="button" autoFocus onClick={() => setConfirmDiscard(false)} className={accentButton}>
-                  {t('tracker.log.discardNo')}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link to={resumePath(pending)} className={accentButton}>
-                {t('tracker.log.continue')}
-              </Link>
-              <button type="button" onClick={() => setConfirmDiscard(true)} className={secondaryButton}>
-                {t('tracker.log.discard')}
+    <>
+      <Scene look="kit" title={t('tracker.log.startTitle')} back={{ to: '/dashboard', label: t('tracker.tabs.home') }}>
+        {(!pending || trained) && (
+          <div role="group" aria-label={t('tracker.start.when')} className="kit-when">
+            {(['now', 'earlier'] as const).map((option) => (
+              <button key={option} type="button" aria-pressed={when === option} onClick={() => pickWhen(option)}>
+                {option === 'now' ? t('tracker.start.now') : t('tracker.start.earlier')}
               </button>
+            ))}
+          </div>
+        )}
+        <LogThings picked={trained ? null : shown} only={pending ? shown : (details?.kind ?? null)} onPick={pickThing} />
+        <section ref={board} aria-labelledby="kit-title" className="cream kit-board">
+          {problem && (
+            <p role="alert" className="kit-slip scene-problem">
+              {problem}
+            </p>
+          )}
+          {/* The free server sleeps when nobody's around; the first load wakes it up */}
+          {lists.waking && !pending && (
+            <div role="status" className="kit-slip">
+              <b>{t('tracker.log.wakingTitle')}</b>
+              <p>{t('tracker.log.wakingText')}</p>
             </div>
           )}
+          {content()}
         </section>
-      ) : (
-        <div className="desk-slab desk-choices max-w-xl rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:dark:bg-transparent">
-          <StartChoices headingLevel={2} detailsFor={detailsFor} />
-        </div>
+        <button type="button" aria-pressed={trained} onClick={() => openTrained(!trained)} className="kit-sign kit-trained">
+          <span>{when === 'now' ? t('tracker.start.trained.today') : t('tracker.start.trained.earlier')}</span>
+        </button>
+        <Link to="/dashboard/weight" className="kit-sign kit-weight">
+          <span>{t('tracker.start.logWeight')}</span>
+        </Link>
+        <ScenePip key={desk ? 'curl' : 'shoes'} move={desk ? 'curl' : 'shoes'} className="kit-pip" />
+      </Scene>
+      {choosing === 'workout' && lists.workouts && (
+        <WorkoutChooser
+          mode={mode}
+          workouts={startOrder(lists.workouts)}
+          startingId={session.startingId}
+          error={session.error}
+          onPick={(workout) => void session.start(mode, workout)}
+          onClose={() => setChoosing(null)}
+        />
       )}
-    </div>
+      {choosing === 'place' && lists.places && (
+        <PlaceChooser
+          title={mode === 'live' ? t('tracker.bouldering.chooseLive') : t('tracker.bouldering.choosePast')}
+          initialPlaces={lists.places}
+          startingPlaceId={session.startingPlaceId}
+          error={session.error}
+          onPick={(place) => void session.startBouldering(mode, place)}
+          onClose={() => setChoosing(null)}
+        />
+      )}
+    </>
   )
 }

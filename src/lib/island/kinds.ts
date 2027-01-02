@@ -5,7 +5,10 @@ import type { IslandPlace, SessionType } from '../tracker'
 // API decides that; this is for the place's card and its start sheet). Pip's Home counts every session.
 export type PlaceKind = { type: SessionType; sport?: Sport }
 
-export const KINDS_AT: Record<Exclude<IslandPlace, 'home'>, PlaceKind[]> = {
+// The places with a start sheet of their own
+export type LogPlace = Exclude<IslandPlace, 'home'>
+
+export const KINDS_AT: Record<LogPlace, PlaceKind[]> = {
   peaks: [{ type: 'bouldering' }, { type: 'hike' }],
   gym: [{ type: 'gym' }, { type: 'activity', sport: 'muayThai' }],
   bay: [{ type: 'activity', sport: 'swimming' }],

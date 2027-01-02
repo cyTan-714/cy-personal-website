@@ -87,7 +87,16 @@ float map(vec3 p){
     vec3 w=vec3(abs(gT)-.004,abs(length(c*vec3(.75,1.32,.98))-.35)*.85-.006,abs(p.x)-.58);
     gP=min(d*1.1,(length(max(w,0.))-.041)*.8);
   }
-  if(uProp>10.5){ // a boxing glove on each flipper
+  if(uProp>12.5){ // a dumbbell in each flipper
+    vec3 a=p-(p.x>0.?uHl:uHr)-vec3(0.,.1,.02); a.xz=rot(a.xz,p.x>0.?.25:-.25);
+    a.x=abs(a.x); vec2 w=vec2(length(a.yz)-.15,abs(a.x-.24)-.055);
+    gG=min(max(length(a.yz)-.05,a.x-.4),length(max(w,0.))+min(max(w.x,w.y),0.)-.06)*.9;
+  }else if(uProp>11.5){ // a shoe on the left foot, with two laces across it
+    vec3 a=gFp-uFl.xyz;a.xz=rot(a.xz,.3);a.yz=rot(a.yz,uFl.w);
+    float d=smin(ell(a-vec3(0.,.02,.01),vec3(.235,.155,.33)),ell(a-vec3(0.,.1,-.13),vec3(.17,.15,.16)),.08);
+    gW=max(d,-(a.y+.095))*.85; float l=min(abs(a.z-.03),abs(a.z-.13))-.022;
+    gO=max(max(d-.02,l),-(a.y-.06))*.8; gG=max(max(d-.016,-(a.y+.095)),a.y+.05)*.85;
+  }else if(uProp>10.5){ // a boxing glove on each flipper
     gO=min(glove(p,uEl,uHl,1.),glove(p,uEr,uHr,-1.));
   }else if(uProp>8.5&&uProp<9.5){ // a racket in the right flipper, and the shuttlecock above it
     vec3 d=normalize(uHr-uEr+vec3(-.12,.1,.05)), n=vec3(0.,.66,.75); n=normalize(n-d*dot(n,d)); vec3 s=cross(d,n), q=p-uHr;
@@ -151,6 +160,7 @@ vec3 paint(){
   if(m==gO)return uProp>5.5&&uProp<8.5&&fract(gWp.y*11.)>.5?cPaper:cOrange;
   if(m==gG){
     if(uProp<3.5)return cGrey;
+    if(uProp>12.5)return cRubber*.55;
     if(uProp>8.5)return cInk*1.6;
     if(uProp>7.5)return cSky;
     if(uProp>4.5)return cInk*1.5;

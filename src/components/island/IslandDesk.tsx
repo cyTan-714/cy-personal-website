@@ -44,8 +44,8 @@ export default function IslandDesk({ dashboard, weight, name, pending, upNext, b
           <HelloSign name={name} />
           {!barHasRoom && <span className="flex shrink-0 gap-2">{buttons}</span>}
         </div>
-        <NextSign pending={pending} upNext={upNext} onLog={() => openStart()} />
-        <RecentSign sessions={dashboard.recentSessions} onLog={() => openStart()} />
+        <NextSign pending={pending} upNext={upNext} />
+        <RecentSign sessions={dashboard.recentSessions} />
       </div>
       <div className="island-side island-side-signs" inert={!map}>
         <WeekSign dashboard={dashboard} />

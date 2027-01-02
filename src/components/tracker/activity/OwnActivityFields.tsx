@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ACTIVITY_ICONS, MAX_ACTIVITY_NAME, type ActivityIcon } from '../../../lib/activities'
-import { OWN_ICONS } from '../../../lib/sportIcons'
+import { OWN_ICONS, ownPicture } from '../../../lib/sportIcons'
 import { choiceChosen, choiceIdle } from '../../buttonStyles'
 import LineIcon from '../LineIcon'
 import { smallField, smallLabel } from '../UnitField'
@@ -9,11 +9,12 @@ import { smallField, smallLabel } from '../UnitField'
 type Props = {
   name: string
   icon: ActivityIcon
+  clay?: boolean // the icons as clay tiles, on the board beside Pip's chest
   onChange: (next: { name: string; icon: ActivityIcon }) => void
 }
 
 // The name and icon of an activity of your own: on the form for a new one, and when you change one
-export default function OwnActivityFields({ name, icon, onChange }: Props) {
+export default function OwnActivityFields({ name, icon, clay = false, onChange }: Props) {
   const { t } = useTranslation()
   const id = useId()
   return (
@@ -37,7 +38,7 @@ export default function OwnActivityFields({ name, icon, onChange }: Props) {
         <p id={`${id}-icon`} className={smallLabel}>
           {t('tracker.activity.icon')}
         </p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <div className={clay ? 'chest-icons' : 'mt-1.5 flex flex-wrap gap-1.5'}>
           {ACTIVITY_ICONS.map((option) => (
             <button
               key={option}
@@ -45,9 +46,9 @@ export default function OwnActivityFields({ name, icon, onChange }: Props) {
               aria-label={t(`tracker.activity.icons.${option}`)}
               aria-pressed={icon === option}
               onClick={() => onChange({ name, icon: option })}
-              className={`inline-flex size-11 items-center justify-center rounded-xl border transition ${icon === option ? choiceChosen : choiceIdle}`}
+              className={clay ? undefined : `inline-flex size-11 items-center justify-center rounded-xl border transition ${icon === option ? choiceChosen : choiceIdle}`}
             >
-              <LineIcon path={OWN_ICONS[option]} size={22} />
+              {clay ? <img src={ownPicture(option)} alt="" draggable={false} /> : <LineIcon path={OWN_ICONS[option]} size={22} />}
             </button>
           ))}
         </div>

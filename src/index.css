@@ -76,18 +76,6 @@
   animation: appear-late 0s 400ms both;
 }
 
-/* A row that was just added glows with an accent ring that fades out, so pressing "Add a set"
-   visibly does something. No movement, so it suits visitors who ask for less motion too. */
-@keyframes just-added {
-  from {
-    box-shadow: 0 0 0 2px var(--color-accent-500);
-  }
-}
-
-@utility just-added {
-  animation: just-added 1.2s ease-out;
-}
-
 /* A dialog that rises into place as it opens (the first-time tour), and a tour card sliding in from
    the right as you move on. Both only with motion-safe:, so visitors who asked for less motion see
    them appear in place. */
@@ -372,9 +360,6 @@
   --night-well: #17132a;
   --night-key: #40375c;
   --night-tabs: linear-gradient(150deg, rgb(58 49 86 / 0.96), rgb(36 30 57 / 0.96));
-}
-:root:not(.dark, [data-accent]) {
-  --day-bar: #ffe6d1;
 }
 :root.dark:not([data-accent]) .phone-page {
   --color-slate-950: #16142e;
@@ -789,45 +774,13 @@
     max-width: none !important;
     padding-left: 7.25rem !important;
     padding-right: 1.25rem !important;
+    /* the yard, the boulder, the trail map, the park and the glowing stone have no menu beside them, so they stand in the middle (Parts 178 to 183) */
+    &:is(:has(.yard), :has(.boulder), :has(.trailmap), :has(.park), :has(.glowstone)) {
+      padding-inline: 1.25rem !important;
+    }
   }
 }
 
-/* The Log page's choices on their clay tile (Part 121): Now | Done earlier is pressed in, with the
-   chosen side raised. The Log sheet shows the same choices on white, so it keeps its own switch. */
-@utility desk-choices {
-  @media (width >= 40rem) {
-    :root:not(.dark) & .start-seg {
-      background: #e8d9c4;
-      box-shadow:
-        inset 3px 4px 8px rgb(120 86 50 / 0.22),
-        inset -3px -3px 7px rgb(255 250 240 / 0.85);
-      & > [aria-pressed='true'] {
-        background: #fbf3e8;
-        box-shadow: 0 2px 6px rgb(120 86 50 / 0.25);
-      }
-    }
-    /* "Log today's weight instead" in the clay's warm tone, not the slate one */
-    :root:not(.dark) & .start-weight {
-      background: rgb(120 86 50 / 0.1);
-      &:hover {
-        background: rgb(120 86 50 / 0.17);
-      }
-    }
-    :root.dark & .start-weight {
-      background: rgb(255 255 255 / 0.07);
-      &:hover {
-        background: rgb(255 255 255 / 0.12);
-      }
-    }
-    :root.dark & .start-seg {
-      background: var(--night-well, #0e1015);
-      box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65);
-      & > [aria-pressed='true'] {
-        background: var(--night-key, #232833);
-      }
-    }
-  }
-}
 
 /* The tabs (TabRow): a clay pill from 640px, and from 1024px a rail fixed down the left side, each tab
    a round raised button with its label under it, the current one pressed in, and Log a round accent
@@ -1016,55 +969,6 @@
   }
 }
 
-/* The logging screens' top and bottom bars on phones (Part 103): solid, in the page's own colour, so
-   nothing shows through them while the page scrolls underneath */
-@utility phone-bar {
-  @media (width < 40rem) {
-    :root:not(.dark) & {
-      border-color: rgb(110 90 70 / 0.12) !important;
-      background: var(--day-bar, #f2eee8) !important;
-    }
-    &:where(.dark, .dark *) {
-      border-color: rgb(255 255 255 / 0.06) !important;
-      background: var(--night-page, #0b0d12) !important;
-    }
-  }
-}
-
-/* The done-earlier log's set rows (Part 103): set number, kg, ×, reps, and on phones a tick */
-@utility log-cols {
-  display: grid;
-  align-items: center;
-  gap: 0.375rem;
-  grid-template-columns: 1.75rem minmax(0, 1fr) 1rem minmax(0, 1fr) 1.5rem;
-  @media (width >= 40rem) {
-    grid-template-columns: 1.75rem minmax(0, 1fr) 1rem minmax(0, 1fr);
-  }
-}
-
-/* The live log's up-next set on phones (Part 104): a clay tile like the done-earlier log, edged and
-   lit in the accent, instead of a green box */
-@utility phone-current {
-  @media (width < 40rem) {
-    :root:not(.dark) & {
-      border-width: 1px !important;
-      border-color: color-mix(in srgb, var(--color-accent-500) 40%, transparent) !important;
-      background: linear-gradient(150deg, #fdfcfa, #f2eee8) !important;
-      box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.9),
-        0 10px 22px -12px color-mix(in srgb, var(--color-accent-600) 45%, transparent) !important;
-    }
-    &:where(.dark, .dark *) {
-      border-width: 1px !important;
-      border-color: color-mix(in srgb, var(--color-accent-400) 40%, transparent) !important;
-      background: linear-gradient(150deg, var(--night-hi, #1c1f27), var(--night-lo, #131620)) !important;
-      box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.05),
-        0 0 18px -6px color-mix(in srgb, var(--color-accent-400) 45%, transparent) !important;
-    }
-  }
-}
-
 /* "What are we logging?" and the Start a session sheet on phones (Part 105) */
 @utility start-seg {
   @media (width < 40rem) {
@@ -1164,39 +1068,6 @@
     min-height: 4rem;
     padding: 0.55rem 0.6rem 0.55rem 0.95rem;
     border-radius: 1.125rem;
-  }
-}
-/* on the start page, only the title makes room for the gym beside it */
-@utility start-head {
-  @media (width < 40rem) {
-    & h1 {
-      padding-right: 7.5rem;
-    }
-    /* the phone page look tints every header for the app's top bar; this one is the page title */
-    & header {
-      background: transparent !important;
-      backdrop-filter: none !important;
-      box-shadow: none !important;
-      border: 0 !important;
-    }
-  }
-}
-/* the gym scene behind the start page's heading */
-@utility start-hero {
-  @media (width < 40rem) {
-    display: block !important;
-    position: absolute;
-    top: 2rem;
-    right: -0.75rem;
-    width: 7.75rem;
-    aspect-ratio: 1201 / 1110;
-    margin: 0 !important;
-    pointer-events: none;
-    background: url('/images/home/gym-diorama.webp') center / contain no-repeat;
-    z-index: 1;
-    &:where(.dark, .dark *) {
-      background-image: url('/images/home/gym-diorama-night.webp');
-    }
   }
 }
 
@@ -8405,6 +8276,8 @@
   --color-slate-800: #4c2810;
   --color-slate-900: #43210c;
   color: #43210c;
+  /* the browser's own little clock and calendar stay dark on the cream at night */
+  color-scheme: light;
 }
 /* Pip on the workshop floor, with a list of jobs */
 @utility workshop-pip {
@@ -8661,6 +8534,547 @@ p.zones-zone {
   padding: 0.5rem 0.35rem 0.35rem 0;
   font: 500 0.8125rem / 1.4 var(--font-sans);
 }
+
+/* "What are we logging?" (Part 177): phones and tablets have Pip's kit room, computers a training plaza */
+@utility kit {
+  --picture: url('/images/island/v1/day/log-phone.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 1762;
+  --middle: 470.5;
+  /* only the board's plain middle, which gets longer with what's on it */
+  --cut: 950;
+  --rest: 1200;
+  --sign: 468;
+  --sign-y: 130;
+  --sign-wide: 650;
+  --sign-high: 108;
+  --sign-size: 60;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/log-phone.webp');
+  }
+  /* tablets: the room goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/log-wide.webp');
+    --fit: 1540;
+    --wide: 3705;
+    --high: 1092;
+    --middle: 1855;
+    /* plain sky: this picture never stretches */
+    --cut: 20;
+    --rest: 30;
+    --sign: 1598;
+    --sign-y: 153;
+    --sign-wide: 560;
+    --sign-high: 107;
+    --sign-size: 51;
+    --lift: 80;
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/log-wide.webp');
+    }
+    /* one screen, as on the other painted pages, but never too small for the words */
+    & > * {
+      --p: max(100vw / 3705, 100cqw / 1540, min((100svh - 5.25rem) / 1012, 1180px / 1540, (100vw - 17rem) / 1540));
+    }
+  }
+}
+.kit > .scene-back {
+  /* narrow tablets: the words would touch the sign's */
+  @media (40rem <= width < 48rem) {
+    padding-inline: 0.75rem;
+    & span {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    right: calc(50% + var(--p) * 588);
+    left: auto;
+  }
+}
+/* Now or Done earlier */
+@utility kit-when {
+  position: absolute;
+  top: calc(var(--p) * 322);
+  left: calc(50% + var(--p) * 34);
+  display: flex;
+  height: 2.75rem;
+  padding: 0.1875rem;
+  border-radius: 99px;
+  translate: -50% -50%;
+  background: linear-gradient(#fff8ea, #fdeacb);
+  box-shadow: 0 0 0 0.125rem #d08a3a, 0 3px 7px rgb(60 30 0 / 0.35);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  & button {
+    min-width: 5.25rem;
+    padding-inline: 0.875rem;
+    border-radius: 99px;
+    transition: background 0.15s;
+    &[aria-pressed='true'] {
+      @apply clay-orange;
+    }
+    @media (hover: hover) {
+      &:hover:not([aria-pressed='true']) {
+        background: rgb(230 150 60 / 0.18);
+      }
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    height: 3.25rem;
+    font-size: 1rem;
+    & button {
+      min-width: 6.5rem;
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (328 - var(--lift)));
+    left: calc(50% - var(--p) * 257);
+    font-size: 1rem;
+    & button {
+      min-width: 6.5rem;
+    }
+  }
+}
+/* The ten things. On phones and tablets they hang under the shelf, which slides sideways; on computers each has its
+   own stone, at --x and --y in the picture. */
+@utility kit-things {
+  & button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+  }
+  & img {
+    min-height: 0;
+    flex: 1;
+    object-fit: contain;
+    transform-origin: 50% 0;
+    transition: rotate 0.25s, scale 0.2s;
+  }
+  & button:active:not(:disabled) img {
+    scale: 0.93;
+  }
+  & span {
+    border-radius: 99px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  & [aria-pressed='true'] span {
+    @apply clay-orange;
+  }
+  @media (hover: hover) {
+    & button:hover:not(:disabled) img {
+      rotate: -5deg;
+      scale: 1.06;
+    }
+  }
+  @media (width < 64rem) {
+    position: absolute;
+    top: calc(var(--p) * 476);
+    inset-inline: 0;
+    display: flex;
+    gap: 0.25rem;
+    height: calc(var(--p) * 282);
+    padding-inline: 0.625rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    & li {
+      position: relative;
+      flex: 0 0 calc((100cqw - 2.5rem) / 4.25);
+      padding-top: calc(var(--p) * 34);
+      /* its cord */
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 0.1875rem;
+        height: calc(var(--p) * 42);
+        border-radius: 0 0 2px 2px;
+        translate: -50%;
+        background: linear-gradient(90deg, #f3dcb4, #b98a52);
+        box-shadow: 1px 1px 2px rgb(40 15 0 / 0.35);
+      }
+    }
+    & img {
+      max-width: 90%;
+      object-position: 50% 0;
+    }
+    & span {
+      width: 100%;
+      padding: 0.25rem 0;
+      background: linear-gradient(#fff6e3, #fde6c2);
+      box-shadow: 0 2px 4px rgb(60 30 0 / 0.35);
+      font-size: 0.8125rem;
+      line-height: 1.3;
+      text-align: center;
+    }
+  }
+  @media (width < 23rem) {
+    & span {
+      font-size: 0.75rem;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    & li {
+      flex-basis: calc((100cqw - 2.5rem) / 5.5);
+    }
+    & span {
+      font-size: 1rem;
+      padding: 0.45rem 0;
+    }
+  }
+  @media (width >= 64rem) {
+    height: calc(var(--p) * (var(--high) - var(--lift)));
+    & li {
+      position: absolute;
+      top: calc(var(--p) * (var(--y) - var(--lift)));
+      left: calc(50% + var(--p) * var(--x));
+      width: calc(var(--p) * 168);
+      height: calc(var(--p) * 130);
+      translate: -50% -50%;
+    }
+    & button {
+      gap: calc(var(--p) * 2);
+      padding-bottom: calc(var(--p) * 3);
+    }
+    & img {
+      max-width: 78%;
+    }
+    & span {
+      padding: calc(var(--p) * 3) calc(var(--p) * 11);
+      font-size: max(0.75rem, var(--p) * 22);
+      line-height: 1.15;
+    }
+  }
+}
+/* The one you picked, in the bowl in the middle of the plaza */
+@utility kit-bowl {
+  display: none;
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (640 - var(--lift)));
+    left: calc(50% - var(--p) * 314);
+    display: block;
+    width: calc(var(--p) * 165);
+    height: calc(var(--p) * 135);
+    object-fit: contain;
+    translate: -50% -50%;
+    pointer-events: none;
+    animation: kit-drop 0.35s cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes kit-drop {
+  from {
+    opacity: 0;
+    translate: -50% -85%;
+  }
+}
+/* What you can do with it, on the board: it gets longer on phones, and slides on computers */
+@utility kit-board {
+  margin: calc(var(--p) * 832) calc(var(--p) * 62) calc(var(--p) * 470);
+  min-height: calc(var(--p) * 460);
+  padding-top: calc(var(--p) * 26);
+  scroll-margin-top: 5rem;
+  font-family: var(--font-sans);
+  color: #43210c;
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (308 - var(--lift)));
+    left: calc(50% + var(--p) * 208);
+    width: calc(var(--p) * 490);
+    height: calc(var(--p) * 508);
+    min-height: 0;
+    margin: 0;
+    padding: calc(var(--p) * 4) calc(var(--p) * 10);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d9a866 transparent;
+  }
+}
+@utility kit-title {
+  font-family: var(--font-world);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+  @media (width >= 64rem) {
+    padding-inline: 0.25rem;
+    font-size: max(1.375rem, var(--p) * 36);
+    text-align: left;
+  }
+}
+@utility kit-hint {
+  margin-top: 0.15rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #6f4420;
+  text-align: center;
+  text-wrap: pretty;
+  @media (width >= 64rem) {
+    padding-inline: 0.25rem;
+    text-align: left;
+  }
+}
+@utility kit-quiet {
+  padding: 1rem 0.25rem;
+  font-size: 0.875rem;
+  color: #6f4420;
+}
+@utility kit-slip {
+  margin-block: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 1rem;
+  background: #fff9ec;
+  box-shadow: 0 1px 4px rgb(140 80 20 / 0.28);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  & b {
+    font-size: 1rem;
+  }
+}
+@utility kit-rows {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  @media (40rem <= width < 64rem) {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+}
+@utility kit-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.6rem 0.4rem 0.75rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(#fffdf7, #fff3de);
+  box-shadow: 0 2px 3px rgb(140 80 20 / 0.28), 0 4px 9px rgb(140 80 20 / 0.14), inset 0 1px 0 #fff;
+  text-align: left;
+  transition: translate 0.12s, filter 0.15s;
+  &:active {
+    translate: 0 2px;
+  }
+  &:disabled {
+    cursor: wait;
+  }
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.03) saturate(1.1);
+    }
+  }
+  & > svg {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.5rem;
+    border-radius: 99px;
+    background: #fde0b8;
+    color: #9a3d07;
+  }
+  &[data-main] {
+    min-height: 4rem;
+    box-shadow: 0 0 0 2px #e8702a, 0 4px 9px rgb(140 80 20 / 0.25), inset 0 1px 0 #fff;
+    & > svg {
+      @apply clay-orange;
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+  /* a way to more of them, not one of them */
+  &[data-more] {
+    min-height: 2.75rem;
+    background: none;
+    box-shadow: inset 0 0 0 1.5px #e3b985;
+    & > svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      padding: 0.15rem;
+      background: none;
+    }
+  }
+}
+@utility kit-words {
+  flex: 1;
+  min-width: 0;
+  & b {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    & > span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
+    }
+  }
+  & i {
+    flex: none;
+    padding: 0.1rem 0.45rem;
+    border-radius: 99px;
+    background: #fde0b8;
+    font-size: 0.6875rem;
+    font-style: normal;
+    color: #8a3506;
+  }
+  & small {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: #6f4420;
+    text-wrap: pretty;
+  }
+}
+@utility kit-cover {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8rem;
+}
+@utility kit-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+}
+/* a sport has one way in, so there's room for a good look at it */
+@utility kit-picture {
+  width: 11rem;
+  height: 9rem;
+  margin: 1.25rem auto 0;
+  object-fit: contain;
+  @media (width >= 64rem) {
+    height: calc(var(--p) * 225);
+    width: 60%;
+  }
+}
+@utility kit-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #9a3d07;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@utility kit-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+  & > * {
+    flex: 1;
+    min-height: 3rem;
+  }
+}
+/* "I trained today" and "Log weight": on the two little signs of the kit room, and as buttons on the plaza's rocks */
+@utility kit-sign {
+  position: absolute;
+  bottom: calc(var(--p) * 310);
+  display: grid;
+  place-items: center;
+  height: calc(var(--p) * 165);
+  translate: -50% 50%;
+  font-size: max(0.8125rem, var(--p) * 34);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  transition: scale 0.15s, filter 0.15s;
+  &:active {
+    scale: 0.96;
+  }
+  @media (width < 64rem) {
+    &[aria-pressed='true'] {
+      color: #b8430a;
+    }
+  }
+  @media (width >= 64rem) {
+    bottom: auto;
+    height: max(2.75rem, var(--p) * 82);
+    border-radius: 1.1rem;
+    translate: -50% -50%;
+    font-size: max(0.9375rem, var(--p) * 27);
+    white-space: nowrap;
+    @media (hover: hover) {
+      &:hover {
+        filter: brightness(1.05);
+      }
+    }
+  }
+}
+@utility kit-trained {
+  left: calc(50% + var(--p) * 15);
+  width: calc(var(--p) * 190);
+  @media (width >= 64rem) {
+    @apply clay-orange;
+    top: calc(var(--p) * (966 - var(--lift)));
+    left: calc(50% + var(--p) * 370);
+    width: calc(var(--p) * 330);
+    &[aria-pressed='true'] {
+      box-shadow: 0 0 0 3px #fff3df, 0 0 0 5px #c24a0c;
+    }
+  }
+}
+@utility kit-weight {
+  left: calc(50% + var(--p) * 304);
+  width: calc(var(--p) * 132);
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (978 - var(--lift)));
+    left: calc(50% + var(--p) * 672);
+    width: max(6.75rem, var(--p) * 200);
+    background: linear-gradient(#fffaf0, #fde7c6);
+    box-shadow: 0 2px 3px rgb(90 50 10 / 0.45), 0 4px 8px rgb(90 50 10 / 0.25), inset 0 1px 0 #fff;
+  }
+}
+@utility kit-pip {
+  position: absolute;
+  bottom: calc(var(--p) * 205);
+  left: calc(50% - var(--p) * 450);
+  width: calc(var(--p) * 300);
+  height: calc(var(--p) * 300);
+  cursor: pointer;
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (782 - var(--lift)));
+    bottom: auto;
+    left: calc(50% - var(--p) * 105);
+    width: calc(var(--p) * 250);
+    height: calc(var(--p) * 250);
+  }
+}
+/* end of the kit room */
 
 /* Workouts: a kettlebell for each workout on the rack in Pip's gym */
 @utility gym {
@@ -10964,6 +11378,4683 @@ p.zones-zone {
   }
 }
 
+/* The pop-ups on the painted pages (Part 179): a wooden board with lists of clay tiles (kit-row) or a form on it. The
+   dialog has the class cream, so forms made for the plain pages get a board's ink and wood. */
+@utility board-hint {
+  margin-top: -0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: #6f4420;
+}
+@utility board-note {
+  margin-top: 0.9rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #6f4420;
+}
+@utility board-rows {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  & > li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  & .kit-row {
+    flex: 1;
+    min-width: 0;
+  }
+  & small[data-extra] {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.75rem;
+    color: #7b5330;
+  }
+  /* a button beside a tile, like Rate; on phones the tile needs its icon's room for words */
+  & .clay-button {
+    width: 5rem;
+    white-space: normal;
+  }
+  @media (width < 40rem) {
+    & > li:has(> .clay-button) > .kit-row > svg {
+      display: none;
+    }
+  }
+}
+/* The search box, which stays in sight while the list scrolls under it */
+@utility board-search {
+  position: sticky;
+  top: -1rem;
+  z-index: 1;
+  display: grid;
+  gap: 0.6rem;
+  margin: -1rem -1.25rem 0;
+  padding: 0.25rem 1.25rem 0.6rem;
+  background: var(--sign-board);
+  /* 16px, or iPhones zoom in on it */
+  & input {
+    width: 100%;
+    height: 3rem;
+    padding-inline: 1rem;
+    border-radius: 1rem;
+    background: #fffaf0;
+    box-shadow: inset 0 1px 3px rgb(100 55 20 / 0.3), inset 0 0 0 1.5px #dfb57a;
+    font-size: 1rem;
+    &::placeholder {
+      color: #96683d;
+    }
+  }
+}
+@utility board-filters {
+  display: flex;
+  gap: 0.4rem;
+  margin-inline: -1.25rem;
+  padding: 0.1rem 1.25rem 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  @media (width >= 40rem) {
+    flex-wrap: wrap;
+  }
+  & button {
+    flex: none;
+    min-height: 2.75rem;
+    padding-inline: 0.95rem;
+    border-radius: 99px;
+    background: linear-gradient(#fffaf0, #fde7c6);
+    box-shadow: 0 1px 3px rgb(140 80 20 / 0.35), inset 0 1px 0 #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    &[aria-pressed='true'] {
+      @apply clay-orange;
+    }
+  }
+}
+/* An exercise you can tick: an empty ring until you do */
+@utility board-pick {
+  &[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px #e8702a, 0 4px 9px rgb(140 80 20 / 0.25), inset 0 1px 0 #fff;
+  }
+  &[aria-pressed='false'] .yard-tick {
+    background: #fffaf0;
+    box-shadow: inset 0 0 0 2px #d8a869;
+    color: transparent;
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+    box-shadow: inset 0 0 0 1.5px #e3b985;
+  }
+}
+@utility board-go {
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: 1.0625rem;
+  &:disabled {
+    cursor: default;
+    filter: saturate(0.5);
+  }
+}
+/* Pip's training yard, where you log a gym session (Part 178). Phones and tablets have a tall picture: only the board's
+   plain middle gets longer, and the path under it is drawn by the board itself, so they always fit together. Computers have
+   a wide picture that never stretches, with the board, the rock and the plank for the tags at fixed places on it. */
+@utility yard {
+  --picture: url('/images/island/v1/day/yard-phone.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 2012;
+  --middle: 470.5;
+  --cut: 620;
+  --rest: 1130;
+  --sign: 337;
+  --sign-y: 53;
+  --sign-wide: 316;
+  --sign-high: 100;
+  --sign-size: 44;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/yard-phone.webp');
+  }
+  /* the quiet ground under the buttons ends where the page does, with the bushes in the corners */
+  @media (width < 64rem) {
+    min-height: 100svh;
+    padding-bottom: 1.25rem;
+    & .scene-art i:nth-child(2) {
+      display: none;
+    }
+    & .scene-art i:nth-child(3) {
+      height: calc(var(--p) * 240);
+      mask-image: linear-gradient(transparent, #000 calc(var(--p) * 60) calc(100% - 1.5rem), transparent);
+    }
+  }
+  /* tablets: the yard goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/yard-wide.webp');
+    --fit: 1540;
+    --wide: 3706;
+    --high: 1212;
+    --middle: 1853;
+    --cut: 20;
+    --rest: 30;
+    --sign: 1393;
+    --sign-y: 254;
+    --sign-wide: 306;
+    --sign-high: 92;
+    --sign-size: 44;
+    --lift: 110;
+    height: calc(var(--yard) * 1102);
+    --yard: max(100vw / 3706, 61rem / 1540, min((100svh - 5.25rem) / 1102, 1280px / 1540, (100vw - 3rem) / 1540));
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/yard-wide.webp');
+    }
+    & > * {
+      --p: var(--yard);
+    }
+  }
+}
+.yard > .scene-title {
+  @media (width < 64rem) {
+    padding-inline: calc(var(--p) * 18);
+    border-radius: calc(var(--p) * 40);
+    background: linear-gradient(#fff6e6, #fde9cb);
+    box-shadow: 0 2px 4px rgb(80 35 0 / 0.4), inset 0 1px 0 #fff;
+  }
+  &[data-fit='longest'] {
+    font-size: max(0.75rem, var(--p) * 30);
+  }
+}
+.yard > .scene-back {
+  @media (width < 64rem) {
+    left: calc(var(--p) * 106);
+    translate: -50% -50%;
+    box-shadow: 0 2px 4px rgb(80 35 0 / 0.4), inset 0 1px 0 #fff;
+  }
+  @media (40rem <= width < 64rem) {
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+    & svg {
+      width: 1.75rem;
+    }
+  }
+  @media (width >= 40rem) {
+    & span {
+      display: none;
+    }
+  }
+  /* on computers it's the painted round sign */
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (299 - var(--lift)));
+    left: calc(50% - var(--p) * 702);
+    width: calc(var(--p) * 92);
+    height: calc(var(--p) * 92);
+    padding: 0;
+    translate: -50% -50%;
+    background: none;
+    box-shadow: none;
+    & svg {
+      width: calc(var(--p) * 48);
+    }
+  }
+}
+/* How long you've been training, beside the title */
+@utility yard-clock {
+  position: absolute;
+  top: calc(var(--p) * 53);
+  left: calc(50% + var(--p) * 140);
+  display: grid;
+  place-items: center;
+  width: calc(var(--p) * 172);
+  height: calc(var(--p) * 100);
+  padding-inline: calc(var(--p) * 8);
+  border-radius: calc(var(--p) * 40);
+  translate: -50%;
+  background: linear-gradient(#fff6e6, #fde9cb);
+  box-shadow: 0 2px 4px rgb(80 35 0 / 0.4), inset 0 1px 0 #fff;
+  font-size: calc(var(--p) * 40);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  text-align: center;
+  .earlier > & {
+    font-size: max(0.6875rem, var(--p) * 30);
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (254 - var(--lift)));
+    left: calc(50% - var(--p) * 222);
+    width: calc(var(--p) * 156);
+    height: calc(var(--p) * 92);
+    border-radius: 0;
+    background: none;
+    box-shadow: inset 2px 0 0 #ecca97;
+  }
+}
+@utility yard-finish {
+  @apply clay-orange;
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--p) * 53);
+  left: calc(50% + var(--p) * 335);
+  width: calc(var(--p) * 184);
+  height: calc(var(--p) * 100);
+  border-radius: calc(var(--p) * 38);
+  translate: -50%;
+  font-size: max(0.875rem, var(--p) * 36);
+  font-weight: 700;
+  transition: filter 0.15s, scale 0.12s;
+  &:active {
+    scale: 0.96;
+  }
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (231 - var(--lift)));
+    left: calc(50% + var(--p) * 668);
+    width: calc(var(--p) * 158);
+    height: calc(var(--p) * 84);
+    border-radius: calc(var(--p) * 30);
+    font-size: max(0.9375rem, var(--p) * 32);
+  }
+}
+/* Pip on the stage. --b is how wide the bench is, and everything goes by it. */
+@utility yard-stage {
+  --b: calc(var(--p) * 300);
+  position: absolute;
+  top: calc(var(--p) * 262 - var(--b) * 0.02);
+  left: calc(50% - var(--p) * 168);
+  width: var(--b);
+  aspect-ratio: 474 / 336;
+  & > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    filter: drop-shadow(0 calc(var(--p) * 8) calc(var(--p) * 7) rgb(70 30 0 / 0.35));
+  }
+  @media (width >= 64rem) {
+    --b: calc(var(--p) * 395);
+    top: calc(var(--p) * (670 - var(--lift)) - var(--b) * 0.709 + var(--p) * 150);
+    left: calc(50% - var(--p) * 628);
+  }
+}
+@utility yard-pip {
+  position: absolute;
+  /* standing on the ground, in front of the hut */
+  right: 2%;
+  bottom: -9%;
+  width: 104%;
+  aspect-ratio: 1;
+  cursor: pointer;
+  [data-bench] > & {
+    top: -38.1%;
+    top: calc(var(--b) * -0.381);
+    right: auto;
+    bottom: auto;
+    left: 3.1%;
+    width: 93.75%;
+  }
+}
+/* A light for every set, set into the tall stone */
+@utility yard-stone {
+  position: absolute;
+  top: calc(var(--p) * 204);
+  left: calc(50% + var(--p) * 291.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--p) * 11);
+  translate: -50%;
+  & b {
+    font-size: calc(var(--p) * 32);
+    font-weight: 800;
+    line-height: calc(var(--p) * 32);
+    color: #fff3da;
+    text-shadow: 0 1px 2px rgb(40 20 20 / 0.8);
+  }
+  & i {
+    width: calc(var(--p) * 96);
+    height: calc(var(--p) * 36);
+    border: calc(var(--p) * 5) solid #6e5f5b;
+    border-radius: 99px;
+    background: linear-gradient(#57494a, #7c6e6a);
+    box-shadow: inset 0 2px 3px rgb(20 10 10 / 0.5), 0 1px 0 rgb(255 255 255 / 0.35);
+    transition: background 0.3s, border-color 0.3s;
+    &[data-lit] {
+      border-color: #f08a1c;
+      background: linear-gradient(#fff3a3, #ffcf3a 60%, #ffb41f);
+      box-shadow: 0 0 calc(var(--p) * 22) rgb(255 180 40 / 0.85), inset 0 1px 1px #fff;
+      animation: yard-light 0.6s ease-out;
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (474 - var(--lift)));
+    left: calc(50% - var(--p) * 141);
+    gap: calc(var(--p) * 15);
+    & b {
+      font-size: calc(var(--p) * 38);
+      line-height: calc(var(--p) * 38);
+    }
+    & i {
+      width: calc(var(--p) * 102);
+      height: calc(var(--p) * 40);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & i[data-lit] {
+      animation: none;
+    }
+  }
+}
+@keyframes yard-light {
+  30% {
+    scale: 1.25;
+    box-shadow: 0 0 calc(var(--p) * 60) rgb(255 200 70 / 1);
+  }
+}
+/* The big cream board: the exercise you're on */
+@utility yard-board {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(var(--p) * 420);
+  margin-top: calc(var(--p) * 486);
+  padding: 0 calc(var(--p) * 36) calc(var(--p) * 16);
+  font-family: var(--font-sans);
+  @media (width < 64rem) {
+    /* the board's plain middle, as long as what's on it */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: calc(var(--p) * 134 - 1px) 0 calc(var(--p) * 62 - 1px);
+      background: var(--picture) 0 calc(100% * 620 / (2012 - 510)) / 100% calc(100% * 2012 / 510) no-repeat;
+    }
+    /* and its lower edge, the grass and the path */
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: calc(100% - var(--p) * 62);
+      inset-inline: 0;
+      height: calc(var(--p) * 690);
+      background: var(--picture) 0 calc(var(--p) * -1130) / 100% auto no-repeat;
+      mask-image: linear-gradient(#000 70%, transparent);
+      pointer-events: none;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    padding-inline: calc(var(--p) * 60);
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (239 - var(--lift)));
+    left: calc(50% - var(--p) * 9);
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--p) * 738);
+    height: calc(var(--p) * 708);
+    min-height: 0;
+    margin: 0;
+    padding: calc(var(--p) * 16) calc(var(--p) * 24) calc(var(--p) * 12);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d9a866 transparent;
+    /* the numbers make room for an open note, so everything still fits on the board */
+    &:has(.yard-note) {
+      & .yard-number {
+        padding-block: 0.2rem 0.4rem;
+      }
+      & .yard-number > input {
+        height: max(2.25rem, var(--p) * 62);
+        font-size: max(2rem, var(--p) * 62);
+      }
+      & .yard-done {
+        min-height: max(3rem, var(--p) * 80);
+      }
+    }
+  }
+}
+@utility yard-name {
+  min-height: calc(var(--p) * 118);
+  /* the top of the board is narrower on phones */
+  padding-inline: calc(var(--p) * 56);
+  text-align: center;
+  & h2 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-family: var(--font-world);
+    font-size: 1.3125rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    scroll-margin-top: 1rem;
+    outline: none;
+  }
+  @media (40rem <= width < 64rem) {
+    & h2 {
+      font-size: 1.875rem;
+    }
+    & .yard-pill {
+      font-size: 1rem;
+    }
+    & .yard-detail {
+      font-size: 0.9375rem;
+    }
+  }
+  @media (width >= 64rem) {
+    padding-inline: calc(var(--p) * 90);
+    /* clear of the Finish button in the corner */
+    & h2 {
+      padding-inline: calc(var(--p) * 32);
+      font-size: max(1.3125rem, var(--p) * 41);
+    }
+  }
+}
+@utility yard-pill {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.25rem auto 0;
+  padding: 0.1rem 0.7rem;
+  border-radius: 99px;
+  background: #f5dcb4;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #6b3f1e;
+  text-wrap: balance;
+}
+@utility yard-detail {
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #6b3f1e;
+  text-wrap: balance;
+}
+@utility yard-gold {
+  padding: 0.08rem 0.55rem;
+  border-radius: 99px;
+  background: #ffcf4d;
+  color: #5b2e00;
+}
+@utility yard-tick {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 99px;
+  background: linear-gradient(#ee6a22, #cb4f0e);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.4);
+  color: #fff;
+  & svg {
+    width: 62%;
+  }
+}
+/* A tile for every set. The row slides sideways when there are more than fit. */
+@utility yard-sets {
+  position: relative;
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.45rem calc(var(--p) * -36) 0;
+  padding: 0.2rem calc(var(--p) * 36) 0.35rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  & li {
+    flex: 1 0 auto;
+    display: grid;
+    min-width: 4.5rem;
+    min-height: 2.75rem;
+    border-radius: 0.9rem;
+    background: #fff3de;
+    box-shadow: inset 0 0 0 1.5px #ecca97;
+    text-align: center;
+  }
+  & li > span,
+  & button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.4rem;
+    border-radius: inherit;
+  }
+  & .yard-tick {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  & li > span[aria-hidden] {
+    flex-direction: column;
+    gap: 0;
+  }
+  & button {
+    cursor: pointer;
+    background: linear-gradient(#fffaf0, #ffeed2);
+    box-shadow: 0 2px 3px rgb(140 80 20 / 0.28), inset 0 0 0 1.5px #ecca97;
+    &[aria-pressed='true'] {
+      box-shadow: 0 2px 3px rgb(140 80 20 / 0.28), inset 0 0 0 2.5px #43210c;
+    }
+  }
+  & b {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  & small {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #7b4a22;
+    white-space: nowrap;
+    &[data-gold] {
+      width: fit-content;
+      margin: 0.05rem auto 0;
+      padding-inline: 0.35rem;
+      border-radius: 99px;
+      background: #ffcf4d;
+      color: #5b2e00;
+    }
+  }
+  & [data-next] {
+    background: #fffdf8;
+    box-shadow: inset 0 0 0 2.5px #e2661d, 0 2px 5px rgb(200 90 20 / 0.25);
+  }
+  & [data-later] {
+    color: #7b5330;
+  }
+  @media (width >= 40rem) {
+    & b {
+      font-size: 1rem;
+    }
+    & small {
+      font-size: 0.75rem;
+    }
+  }
+  @media (width >= 64rem) {
+    flex: none;
+    margin-inline: calc(var(--p) * -24);
+    padding-inline: calc(var(--p) * 24);
+  }
+}
+@utility yard-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+  @media (width >= 64rem) {
+    flex: 1 0 auto;
+  }
+}
+/* One big number, with − and + under it */
+@utility yard-number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.4rem 0.6rem 0.6rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(#fffdf8, #fff3de);
+  box-shadow: 0 2px 4px rgb(140 80 20 / 0.3), 0 5px 12px rgb(140 80 20 / 0.12), inset 0 1px 0 #fff;
+  & > p {
+    font: 700 0.9375rem / 1.1 var(--font-world);
+  }
+  & > input {
+    width: 100%;
+    min-width: 0;
+    height: 2.875rem;
+    border-radius: 0.75rem;
+    background: none;
+    font: 800 2.75rem / 1 var(--font-world);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    color: inherit;
+    text-align: center;
+    &::placeholder {
+      color: #b78f65;
+    }
+    &[data-long] {
+      font-size: 2rem;
+    }
+    &[aria-invalid='true'] {
+      box-shadow: inset 0 0 0 2.5px #c11212;
+    }
+    /* not wrong, only still empty */
+    &[aria-invalid='true']:placeholder-shown {
+      box-shadow: inset 0 0 0 2px #e2661d;
+    }
+  }
+  & > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 14rem;
+    margin-top: 0.3rem;
+  }
+  & button {
+    display: grid;
+    place-items: center;
+    height: 2.875rem;
+    border-radius: 1rem;
+    background: linear-gradient(#f6d8a8, #e6bd83);
+    box-shadow: 0 2px 3px rgb(140 80 20 / 0.4), inset 0 1.5px 1px rgb(255 255 255 / 0.6);
+    cursor: pointer;
+    transition: translate 0.1s, filter 0.15s;
+    &:last-child {
+      @apply clay-orange;
+    }
+    &:active {
+      translate: 0 2px;
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        filter: brightness(1.06);
+      }
+    }
+  }
+  & svg {
+    width: 1.5rem;
+  }
+  @media (40rem <= width < 64rem) {
+    padding-block: 0.9rem 1rem;
+    & > p {
+      font-size: 1.25rem;
+    }
+    & > input {
+      height: 4.25rem;
+      font-size: 4rem;
+      &[data-long] {
+        font-size: 3rem;
+      }
+    }
+    & button {
+      height: 3.5rem;
+    }
+  }
+  @media (width >= 64rem) {
+    & > p {
+      font-size: max(1rem, var(--p) * 32);
+    }
+    & > input {
+      height: max(3rem, var(--p) * 92);
+      font-size: max(2.75rem, var(--p) * 92);
+      &[data-long] {
+        font-size: max(2rem, var(--p) * 64);
+      }
+    }
+    & button {
+      height: max(2.75rem, var(--p) * 72);
+    }
+  }
+}
+/* The one button you tap after every set */
+@utility yard-done {
+  @apply clay-orange;
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: 0.55rem;
+  padding: 0.4rem 1rem;
+  border-radius: 1.35rem;
+  font: 800 1.875rem / 1.1 var(--font-world);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  text-shadow: 0 2px 2px rgb(100 30 0 / 0.35);
+  transition: translate 0.1s, filter 0.15s;
+  &:active {
+    translate: 0 2px;
+  }
+  &:disabled {
+    cursor: default;
+    filter: saturate(0.5);
+    opacity: 0.6;
+  }
+  /* words that can be long: the next exercise's name */
+  &[data-words] {
+    font-size: 1.25rem;
+    & span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
+    }
+  }
+  &[data-dark] {
+    background: linear-gradient(#6d3c18, #4c2810);
+    font-size: 1.375rem;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+  }
+  @media (width >= 40rem) {
+    min-height: 4.25rem;
+    font-size: 2.25rem;
+  }
+  @media (width >= 64rem) {
+    flex: none;
+    min-height: max(3.25rem, var(--p) * 104);
+    margin-top: calc(var(--p) * 14);
+    font-size: max(1.75rem, var(--p) * 60);
+  }
+}
+@utility yard-changing {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  & > .yard-done {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+  }
+}
+@utility yard-alldone {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  min-height: 11.5rem;
+  & > p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font: 800 1.25rem / 1.2 var(--font-world);
+  }
+  & .yard-tick {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  @media (width >= 64rem) {
+    flex: 1 0 auto;
+  }
+}
+@utility yard-empty {
+  padding: 2.5rem 1rem 1.25rem;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+@utility yard-hint {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #6b3f1e;
+  text-align: center;
+  text-wrap: balance;
+}
+/* What the small buttons open, at the end of the board */
+@utility yard-slip {
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 1rem;
+  background: #ffe7c4;
+  box-shadow: inset 0 0 0 1.5px #e3b985;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  & > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+}
+@utility yard-note {
+  margin-top: 0.6rem;
+  & label {
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  & input {
+    width: 100%;
+    height: 2.75rem;
+    margin-top: 0.2rem;
+    padding-inline: 0.8rem;
+    border-radius: 0.9rem;
+    background: #fffaf0;
+    box-shadow: inset 0 0 0 1.5px #dfb57a;
+    font-size: 1rem;
+    color: inherit;
+    &::placeholder {
+      color: #96683d;
+    }
+  }
+  @media (width >= 64rem) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: calc(var(--p) * 12);
+    & input {
+      margin: 0;
+    }
+  }
+}
+@utility yard-tools {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0.5rem;
+  margin: 0.6rem calc(var(--p) * 36) 0;
+  font-family: var(--font-sans);
+  & button {
+    min-width: 0;
+  }
+  @media (40rem <= width < 64rem) {
+    margin-inline: calc(var(--p) * 90);
+    & button {
+      min-height: 3.25rem;
+      font-size: 1rem;
+    }
+  }
+  @media (width >= 64rem) {
+    margin: auto 0 0;
+    padding-top: calc(var(--p) * 14);
+  }
+}
+/* Sets as fields, for a session done earlier */
+@utility yard-row {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) 0.9rem minmax(0, 1fr) 1.5rem;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0.4rem auto 0;
+  text-align: center;
+  & > b {
+    font-size: 0.9375rem;
+  }
+  & > input {
+    width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(#fffdf8, #fff3de);
+    box-shadow: 0 1px 3px rgb(140 80 20 / 0.35), inset 0 0 0 1px #f0d5ab;
+    font: 700 1.25rem / 1 var(--font-world);
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    text-align: center;
+    &::placeholder {
+      color: #b78f65;
+    }
+    &[aria-invalid='true'] {
+      box-shadow: inset 0 0 0 2.5px #c11212;
+    }
+  }
+}
+@utility yard-heads {
+  margin-top: 0.5rem;
+  font: 700 0.875rem / 1.1 var(--font-world);
+}
+@utility yard-untick {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid #d9a866;
+  border-radius: 99px;
+}
+/* The form for when it was, without a card of its own: the board is one already */
+@utility yard-when {
+  & form span {
+    white-space: nowrap;
+  }
+  & .phone-slab.phone-slab.phone-slab.phone-slab,
+  & form {
+    margin-top: 0;
+    padding: 0.25rem 0 0;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  & form h2 {
+    font: 800 1.3125rem / 1.15 var(--font-world);
+    letter-spacing: -0.01em;
+    text-align: center;
+    text-transform: none;
+    color: inherit;
+  }
+  @media (width >= 64rem) {
+    justify-content: center;
+    & form h2 {
+      margin-bottom: 1rem;
+      font-size: max(1.5rem, var(--p) * 44);
+    }
+  }
+}
+/* On computers the plank is there before its tags are */
+@utility yard-plank {
+  display: none;
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (1016 - var(--lift)));
+    left: 50%;
+    display: grid;
+    place-items: center;
+    height: calc(var(--p) * 124);
+    white-space: nowrap;
+    translate: -50%;
+    font-size: max(1rem, var(--p) * 30);
+    font-weight: 700;
+    color: #fff0d8;
+    text-shadow: 0 1px 2px rgb(70 30 0 / 0.7);
+  }
+}
+/* The wide rock: the rest countdown, or how far you are */
+@utility yard-rock {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 4.75rem;
+  margin: calc(var(--p) * 22) calc(var(--p) * 20) 0;
+  padding: 0.25rem 1.1rem 0;
+  font-family: var(--font-sans);
+  & > img:first-child {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 4px 5px rgb(70 30 0 / 0.35));
+  }
+  & .clay-button {
+    min-width: 2.875rem;
+    padding-inline: 0.55rem;
+  }
+  @media (40rem <= width < 64rem) {
+    height: 7rem;
+    margin-inline: calc(var(--p) * 90);
+    padding-inline: 2.25rem;
+    gap: 0.75rem;
+    & .clay-button {
+      min-width: 4.5rem;
+      min-height: 3.25rem;
+      font-size: 1.0625rem;
+    }
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (822 - var(--lift)));
+    left: calc(50% - var(--p) * 768);
+    gap: calc(var(--p) * 12);
+    width: calc(var(--p) * 692);
+    height: calc(var(--p) * 166);
+    margin: 0;
+    padding: calc(var(--p) * 14) calc(var(--p) * 40) 0 calc(var(--p) * 48);
+    & .clay-button {
+      min-width: max(2.875rem, var(--p) * 92);
+      min-height: max(2.75rem, var(--p) * 72);
+    }
+  }
+}
+@utility yard-glass {
+  flex: none;
+  @media (width < 22rem) {
+    display: none;
+  }
+  height: 4.5rem;
+  margin: -0.6rem 0 0 -0.35rem;
+  animation: yard-sand 3s ease-in-out infinite;
+  @media (40rem <= width < 64rem) {
+    height: 7rem;
+  }
+  @media (width >= 64rem) {
+    height: calc(var(--p) * 172);
+    margin: calc(var(--p) * -34) calc(var(--p) * 4) 0 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes yard-sand {
+  0%,
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+  86% {
+    rotate: -5deg;
+  }
+  94% {
+    rotate: 4deg;
+  }
+}
+@utility yard-time {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-content: center;
+  min-width: 0;
+  min-height: 3.125rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(#fffaf0, #fde9cb);
+  box-shadow: 0 2px 4px rgb(60 25 0 / 0.4), inset 0 1px 0 #fff;
+  color: #43210c;
+  text-align: center;
+  & b {
+    font: 800 2rem / 1 var(--font-world);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  &[data-over] b {
+    font-size: 1.1875rem;
+  }
+  & small {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  /* what's left of the rest */
+  & i {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 0.25rem;
+    left: 0.9rem;
+    height: 0.1875rem;
+    border-radius: 99px;
+    background: #e2661d;
+    transform-origin: 0 50%;
+    transition: scale 1s linear;
+  }
+  @media (40rem <= width < 64rem) {
+    min-height: 4.5rem;
+    & b {
+      font-size: 3rem;
+    }
+    &[data-over] b {
+      font-size: 1.75rem;
+    }
+    & small {
+      font-size: 1rem;
+    }
+  }
+  @media (width >= 64rem) {
+    min-height: calc(var(--p) * 112);
+    & b {
+      font-size: max(1.875rem, var(--p) * 66);
+    }
+    &[data-over] b {
+      font-size: max(1.125rem, var(--p) * 38);
+    }
+    & small {
+      font-size: max(0.75rem, var(--p) * 20);
+    }
+  }
+}
+/* Between rests: how far you are */
+@utility yard-progress {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.75rem 0;
+  color: #fff6e6;
+  text-shadow: 0 1px 2px rgb(50 30 25 / 0.75);
+  & b {
+    display: block;
+    overflow: hidden;
+    font: 800 1.125rem / 1.2 var(--font-world);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & small {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  & > i {
+    display: block;
+    overflow: hidden;
+    height: 0.4rem;
+    margin-top: 0.3rem;
+    border-radius: 99px;
+    background: rgb(50 30 25 / 0.5);
+    & i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #ffd75a, #ffb41f);
+      transform-origin: 0 50%;
+      transition: scale 0.4s;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    & b {
+      font-size: 1.625rem;
+    }
+    & small {
+      font-size: 1.125rem;
+    }
+    & > i {
+      height: 0.6rem;
+    }
+  }
+  @media (width >= 64rem) {
+    & b {
+      font-size: max(1.125rem, var(--p) * 38);
+    }
+    & small {
+      font-size: max(0.8125rem, var(--p) * 25);
+    }
+    & > i {
+      height: max(0.4rem, var(--p) * 14);
+      margin-top: calc(var(--p) * 8);
+    }
+  }
+}
+/* The session's exercises, in a row that slides sideways */
+@utility yard-tags {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem;
+  font-family: var(--font-sans);
+  & ul {
+    position: relative;
+    flex: 1;
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.3rem calc(var(--p) * 30);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  & li {
+    flex: none;
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (1016 - var(--lift)));
+    left: calc(50% - var(--p) * 768);
+    width: calc(var(--p) * 1528);
+    height: calc(var(--p) * 124);
+    margin: 0;
+    & ul {
+      gap: calc(var(--p) * 14);
+      align-items: center;
+      padding: calc(var(--p) * 10) calc(var(--p) * 30);
+    }
+    &[data-before] ul {
+      padding-left: 0.25rem;
+    }
+    &[data-after] ul {
+      padding-right: 0.25rem;
+    }
+  }
+}
+@utility yard-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: 11.5rem;
+  min-width: 7.5rem;
+  min-height: 3.25rem;
+  height: 100%;
+  padding: 0.35rem 0.8rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(#fffaf0, #ffecd0);
+  box-shadow: 0 2px 4px rgb(90 45 5 / 0.35), inset 0 1px 0 #fff;
+  color: #43210c;
+  text-align: center;
+  cursor: pointer;
+  transition: translate 0.12s, filter 0.15s;
+  &:active {
+    translate: 0 2px;
+  }
+  &[aria-current] {
+    box-shadow: 0 0 0 3px #e2661d, 0 3px 6px rgb(90 45 5 / 0.35);
+  }
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.03);
+    }
+  }
+  & b {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  & small {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #7b4a22;
+    white-space: nowrap;
+  }
+  & em {
+    margin-left: 0.3rem;
+    padding-inline: 0.35rem;
+    border-radius: 99px;
+    background: #ffcf4d;
+    font-style: normal;
+    color: #5b2e00;
+  }
+  & svg {
+    flex: none;
+    width: 1.1rem;
+  }
+  &[data-add] {
+    background: rgb(255 246 230 / 0.88);
+    box-shadow: inset 0 0 0 2px #cf8a45;
+  }
+  @media (width >= 40rem) {
+    min-width: 10rem;
+    max-width: 15rem;
+    min-height: 3.75rem;
+    & b {
+      font-size: 1.0625rem;
+    }
+  }
+  @media (width >= 64rem) {
+    min-width: calc(var(--p) * 250);
+    max-width: calc(var(--p) * 350);
+    min-height: calc(var(--p) * 92);
+    padding-block: 0.2rem;
+    & b {
+      font-size: max(0.9375rem, var(--p) * 27);
+    }
+  }
+}
+@utility yard-arrow {
+  display: none;
+  @media (width >= 64rem) {
+    /* only where there are more tags on that side */
+    &:not(:disabled) {
+      display: grid;
+    }
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: calc(var(--p) * 88);
+    min-height: 2.75rem;
+    margin-inline: calc(var(--p) * 12);
+    border-radius: 0.9rem;
+    background: linear-gradient(#fffaf0, #ffecd0);
+    box-shadow: 0 2px 4px rgb(90 45 5 / 0.35), inset 0 1px 0 #fff;
+    color: #43210c;
+    cursor: pointer;
+    & svg {
+      width: 1.1rem;
+    }
+  }
+}
+@utility yard-problem {
+  position: relative;
+  margin-top: 0.6rem;
+  @media (width < 64rem) {
+    max-width: min(34rem, calc(100% - 1.5rem));
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    bottom: calc(var(--p) * 210);
+    left: 50%;
+    z-index: 3;
+    translate: -50%;
+  }
+}
+/* The session is kept on this device, and a way to throw it away */
+@utility yard-end {
+  position: relative;
+  margin: 0.75rem auto 0;
+  padding-inline: 3.5rem;
+  font: 500 0.75rem / 1.4 var(--font-sans);
+  text-align: center;
+  color: #5b3413;
+  & p {
+    text-wrap: balance;
+  }
+  & :is(a, button) {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  &:where(.dark, .dark *) {
+    color: #fff0e2;
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    bottom: calc(var(--p) * 6);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: max-content;
+    min-height: 2.25rem;
+    margin: 0;
+    padding-inline: 1rem 0.5rem;
+    border-radius: 99px;
+    translate: -50%;
+    background: rgb(255 244 224 / 0.92);
+    color: #5b3413;
+    &:where(.dark, .dark *) {
+      color: #5b3413;
+    }
+    & :is(a, button) {
+      min-height: 2.25rem;
+      font-size: 0.8125rem;
+    }
+  }
+}
+
+/* Pip's boulder by the sea, where you log a bouldering session (Part 180). Built like the yard: phones and tablets have a
+   tall picture with a board that gets longer with what's on it, computers a wide one that never stretches. */
+@utility boulder {
+  --picture: url('/images/island/v1/day/boulder-phone.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 2012;
+  --middle: 470.5;
+  --cut: 1000;
+  --rest: 1400;
+  --sign: 356;
+  --sign-y: 29;
+  --sign-wide: 310;
+  --sign-high: 94;
+  --sign-size: 47;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/boulder-phone.webp');
+  }
+  /* the quiet sand under the buttons ends where the page does */
+  @media (width < 64rem) {
+    min-height: 100svh;
+    padding-bottom: 1.25rem;
+    & .scene-art i:nth-child(2) {
+      display: none;
+    }
+    & .scene-art i:nth-child(3) {
+      height: calc(var(--p) * 200);
+      mask-image: linear-gradient(transparent, #000 calc(var(--p) * 60) calc(100% - 1.5rem), transparent);
+    }
+  }
+  /* tablets: the beach goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/boulder-wide.webp');
+    --fit: 1540;
+    --wide: 3706;
+    --high: 1212;
+    --middle: 1853;
+    --cut: 20;
+    --rest: 30;
+    --sign: 1330;
+    --sign-y: 191;
+    --sign-wide: 270;
+    --sign-high: 77;
+    --sign-size: 45;
+    --lift: 110;
+    height: calc(var(--beach) * 1102);
+    --beach: max(100vw / 3706, 61rem / 1540, min((100svh - 5.25rem) / 1102, 1280px / 1540, (100vw - 3rem) / 1540));
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/boulder-wide.webp');
+    }
+    & > * {
+      --p: var(--beach);
+    }
+  }
+}
+.boulder > :is(.scene-title, .boulder-clock):where(.dark, .dark *) {
+  color: #2b1205;
+}
+.boulder > .scene-back {
+  @media (40rem <= width < 64rem) {
+    left: calc(var(--p) * 75);
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: -50% -50%;
+    & svg {
+      width: 1.75rem;
+    }
+  }
+  @media (width >= 40rem) {
+    padding: 0;
+    & span {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    left: calc(50% - var(--p) * 727);
+    width: max(2.75rem, var(--p) * 80);
+    height: max(2.75rem, var(--p) * 80);
+    translate: -50% -50%;
+    & svg {
+      width: 50%;
+    }
+  }
+}
+/* How long you've been climbing, on the sign beside the title */
+@utility boulder-clock {
+  position: absolute;
+  top: calc(var(--p) * 48);
+  left: calc(50% + var(--p) * 127);
+  display: grid;
+  place-items: center;
+  width: calc(var(--p) * 176);
+  height: calc(var(--p) * 56);
+  translate: -50%;
+  box-shadow: inset calc(var(--p) * 4) 0 0 -1px rgb(110 60 20 / 0.45);
+  font-size: calc(var(--p) * 39);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+  &[data-words] {
+    font-size: max(0.6875rem, var(--p) * 28);
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (202 - var(--lift)));
+    left: calc(50% - var(--p) * 304);
+    width: calc(var(--p) * 166);
+    height: calc(var(--p) * 54);
+    font-size: calc(var(--p) * 38);
+    &[data-words] {
+      font-size: calc(var(--p) * 26);
+    }
+  }
+}
+@utility boulder-finish {
+  @apply clay-orange;
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--p) * 24);
+  left: calc(50% + var(--p) * 352);
+  width: calc(var(--p) * 200);
+  height: calc(var(--p) * 106);
+  border-radius: calc(var(--p) * 40);
+  translate: -50%;
+  font-size: max(0.875rem, var(--p) * 42);
+  font-weight: 700;
+  transition: filter 0.15s, scale 0.12s;
+  &:active {
+    scale: 0.96;
+  }
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (190 - var(--lift)));
+    left: calc(50% + var(--p) * 672);
+    width: calc(var(--p) * 190);
+    height: max(2.75rem, var(--p) * 82);
+    border-radius: calc(var(--p) * 32);
+    font-size: max(0.9375rem, var(--p) * 36);
+  }
+}
+/* The five places for a hold, from the bottom up, and the mat. --x and --y are in the picture. */
+@utility boulder-stage {
+  position: absolute;
+  top: calc(var(--p) * var(--lift) * -1);
+  left: calc(50% - var(--p) * var(--middle));
+  font-family: var(--font-sans);
+  & [data-spot] {
+    position: absolute;
+    top: calc(var(--p) * var(--y));
+    left: calc(var(--p) * var(--x));
+    transition: top 0.6s ease-in-out, left 0.6s ease-in-out;
+  }
+  & [data-spot='0'] {
+    --x: 265;
+    --y: 486;
+  }
+  & [data-spot='1'] {
+    --x: 322;
+    --y: 412;
+  }
+  & [data-spot='2'] {
+    --x: 372;
+    --y: 340;
+  }
+  & [data-spot='3'] {
+    --x: 440;
+    --y: 274;
+  }
+  & [data-spot='4'] {
+    --x: 480;
+    --y: 214;
+  }
+  & [data-spot='mat'] {
+    --x: 440;
+    --y: 482;
+  }
+  & li {
+    width: calc(var(--p) * var(--hold-wide));
+    translate: -50% -50%;
+    filter: drop-shadow(0 calc(var(--p) * 6) calc(var(--p) * 4) rgb(50 30 20 / 0.45));
+    animation: boulder-hold 0.55s ease-out;
+    &[data-flash] {
+      filter: drop-shadow(0 0 calc(var(--p) * 9) #ffd23e) drop-shadow(0 0 calc(var(--p) * 3) #ffe98a);
+    }
+    &:where(.dark, .dark *) i {
+      filter: brightness(0.86);
+    }
+  }
+  & li i {
+    display: block;
+    aspect-ratio: 202 / 156;
+    /* the colour is poured over the painted hold, in its own shape */
+    background: var(--hold) 50% / contain no-repeat, var(--paint);
+    background-blend-mode: multiply;
+    mask: var(--hold) 50% / contain no-repeat;
+  }
+  --hold-wide: 84;
+  @media (width >= 64rem) {
+    --hold-wide: 102;
+    & [data-spot='0'] {
+      --x: 1266;
+      --y: 728;
+    }
+    & [data-spot='1'] {
+      --x: 1332;
+      --y: 636;
+    }
+    & [data-spot='2'] {
+      --x: 1384;
+      --y: 546;
+    }
+    & [data-spot='3'] {
+      --x: 1456;
+      --y: 468;
+    }
+    & [data-spot='4'] {
+      --x: 1504;
+      --y: 390;
+    }
+    & [data-spot='mat'] {
+      --x: 1466;
+      --y: 732;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & [data-spot] {
+      transition: none;
+    }
+    & li {
+      animation: none;
+    }
+  }
+}
+@keyframes boulder-hold {
+  0% {
+    scale: 0;
+  }
+  60% {
+    scale: 1.35;
+  }
+}
+/* Pip beside the newest hold, or on the mat */
+@utility boulder-pip {
+  position: absolute;
+  top: calc(var(--p) * -62);
+  left: calc(var(--p) * -14);
+  width: calc(var(--p) * 210);
+  aspect-ratio: 1;
+  cursor: pointer;
+  [data-spot='mat'] > & {
+    top: calc(var(--p) * -128);
+    left: calc(var(--p) * -100);
+    width: calc(var(--p) * 210);
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * -78);
+    left: calc(var(--p) * -14);
+    width: calc(var(--p) * 262);
+    [data-spot='mat'] > & {
+      top: calc(var(--p) * -140);
+      left: calc(var(--p) * -130);
+      width: calc(var(--p) * 262);
+    }
+  }
+}
+/* Sends, hardest and flashes, on the three painted signs */
+@utility boulder-totals {
+  position: absolute;
+  top: calc(var(--p) * 606);
+  left: 50%;
+  & > div {
+    position: absolute;
+    left: calc(var(--p) * var(--x));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--p) * 206);
+    height: calc(var(--p) * 120);
+    translate: -50%;
+    line-height: 1;
+    --x: -269;
+  }
+  & > div:nth-child(2) {
+    --x: -2;
+  }
+  & > div:nth-child(3) {
+    --x: 267;
+  }
+  & dt {
+    font-size: max(0.6875rem, var(--p) * 31);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  & dd {
+    margin-top: calc(var(--p) * 5);
+    font-size: calc(var(--p) * 58);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    /* "12 dots" */
+    &[data-long] {
+      margin-top: calc(var(--p) * 12);
+      font-size: calc(var(--p) * 42);
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (853 - var(--lift)));
+    & > div {
+      --x: -616;
+      width: calc(var(--p) * 170);
+      height: calc(var(--p) * 97);
+    }
+    & > div:nth-child(2) {
+      --x: -395;
+    }
+    & > div:nth-child(3) {
+      --x: -173;
+    }
+    & dt {
+      font-size: max(0.6875rem, var(--p) * 25);
+    }
+    & dd {
+      margin-top: calc(var(--p) * 3);
+      font-size: calc(var(--p) * 48);
+      &[data-long] {
+        margin-top: calc(var(--p) * 8);
+        font-size: calc(var(--p) * 33);
+      }
+    }
+  }
+}
+/* The big cream board: the problem you've just tried */
+@utility boulder-board {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(var(--p) * 806);
+  margin-top: calc(var(--p) * 745);
+  padding: calc(var(--p) * 74) calc(var(--p) * 62) calc(var(--p) * 70);
+  font-family: var(--font-sans);
+  & > header {
+    text-align: center;
+    & h2 {
+      font: 800 1.625rem / 1.1 var(--font-world);
+      letter-spacing: -0.02em;
+      color: inherit;
+    }
+    & p {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      width: fit-content;
+      margin: 0.15rem auto 0;
+      padding: 0.05rem 0.5rem;
+      border-radius: 99px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #6b3f1e;
+      text-wrap: balance;
+      &[data-logged] {
+        background: #ffcf4d;
+        color: #5b2e00;
+      }
+    }
+  }
+  @media (width < 64rem) {
+    /* the board's plain middle, as long as what's on it */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: calc(var(--p) * 255 - 1px) 0 calc(var(--p) * 151 - 1px);
+      background: var(--picture) 0 calc(100% * 1000 / (2012 - 400)) / 100% calc(100% * 2012 / 400) no-repeat;
+    }
+    /* and its lower edge, the bushes and the sand */
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: calc(100% - var(--p) * 151);
+      inset-inline: 0;
+      height: calc(var(--p) * 612);
+      background: var(--picture) 0 calc(var(--p) * -1400) / 100% auto no-repeat;
+      mask-image: linear-gradient(#000 70%, transparent);
+      pointer-events: none;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    padding-inline: calc(var(--p) * 90);
+    & > header h2 {
+      font-size: 2.5rem;
+    }
+    & > header p {
+      font-size: 1.125rem;
+    }
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (242 - var(--lift)));
+    left: calc(50% - var(--p) * 13);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: calc(var(--p) * 740);
+    height: calc(var(--p) * 692);
+    min-height: 0;
+    margin: 0;
+    padding: calc(var(--p) * 12) calc(var(--p) * 30) calc(var(--p) * 14);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d9a866 transparent;
+    & > * {
+      flex: none;
+    }
+    & > header h2 {
+      font-size: max(1.625rem, var(--p) * 62);
+    }
+    & > header p {
+      font-size: max(0.8125rem, var(--p) * 25);
+    }
+  }
+}
+/* The grades: a row that slides sideways on phones, rows of six that slide up and down on computers */
+@utility boulder-grades {
+  position: relative;
+  display: flex;
+  gap: 0.375rem;
+  margin: 0.4rem calc(var(--p) * -18) 0;
+  padding: 0.25rem calc(var(--p) * 18) 0.45rem;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-bottom: 1.5px solid #e6c9a2;
+  & button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 3.25rem;
+    height: 3.25rem;
+    padding-inline: 0.45rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(#fffaf0, #ffecd0);
+    box-shadow: 0 2px 4px rgb(140 80 20 / 0.32), inset 0 1px 0 #fff;
+    font: 800 1.1875rem / 1 var(--font-world);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: translate 0.1s, filter 0.15s;
+    &:active {
+      translate: 0 2px;
+    }
+    &[aria-pressed='true'] {
+      background: linear-gradient(#6d3c18, #4c2810);
+      box-shadow: 0 0 0 3px #f5b02a, 0 3px 6px rgb(140 80 20 / 0.35);
+      color: #fff6e6;
+    }
+    @media (hover: hover) {
+      &:hover {
+        filter: brightness(1.05);
+      }
+    }
+  }
+  /* in the pop-up there's room for all of them */
+  &[data-all] {
+    flex-wrap: wrap;
+    margin: 0.4rem 0 0;
+    padding: 0.2rem 0;
+    overflow: visible;
+    border: 0;
+    & button {
+      min-width: 2.9rem;
+      height: 2.75rem;
+      font-size: 1.0625rem;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    &:not([data-all]) button {
+      min-width: 4.75rem;
+      height: 4.5rem;
+      font-size: 1.625rem;
+    }
+  }
+  @media (width >= 64rem) {
+    &:not([data-all]) {
+      --tile: max(2.75rem, var(--p) * 84);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: calc(var(--p) * 12);
+      /* two rows, and the top of a third one when there are more */
+      max-height: calc(var(--tile) * 2.3 + var(--p) * 24 + 0.5rem);
+      margin: 0 calc(var(--p) * -8);
+      padding: 0.3rem calc(var(--p) * 8);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #d9a866 transparent;
+      & button {
+        min-width: 0;
+        height: var(--tile);
+        font-size: max(1.125rem, var(--p) * 36);
+      }
+    }
+    [data-extras] > &:not([data-all]) {
+      max-height: calc(var(--tile) * 1.3 + var(--p) * 12 + 0.3rem);
+    }
+  }
+}
+@utility boulder-attempts {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+  & > span {
+    flex: 1;
+    min-width: 0;
+    font: 800 1.25rem / 1.1 var(--font-world);
+  }
+  & > b {
+    min-width: 4rem;
+    font: 800 2.5rem / 1 var(--font-world);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  & > button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 99px;
+    background: linear-gradient(#fffaf0, #fde3bd);
+    box-shadow: 0 2px 4px rgb(140 80 20 / 0.4), inset 0 1px 0 #fff;
+    color: #6d3c18;
+    cursor: pointer;
+    transition: translate 0.1s, filter 0.15s;
+    &:active {
+      translate: 0 2px;
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        filter: brightness(1.05);
+      }
+    }
+    & svg {
+      width: 50%;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    .boulder-board & {
+      & > span {
+        font-size: 2rem;
+      }
+      & > b {
+        min-width: 6rem;
+        font-size: 4rem;
+      }
+      & > button {
+        width: 4.25rem;
+        height: 4.25rem;
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    .boulder-board & {
+      margin-top: 0;
+      & > span {
+        font-size: max(1.25rem, var(--p) * 40);
+      }
+      & > b {
+        min-width: calc(var(--p) * 150);
+        font-size: max(2.5rem, var(--p) * 84);
+      }
+      & > button {
+        width: max(2.75rem, var(--p) * 84);
+        height: max(2.75rem, var(--p) * 84);
+      }
+    }
+  }
+}
+/* The two buttons you tap after every problem */
+@utility boulder-log {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  & button {
+    min-width: 0;
+    min-height: 4rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 1.25rem;
+    background: linear-gradient(#fffdf8, #ffefd6);
+    box-shadow: 0 3px 6px rgb(140 80 20 / 0.35), inset 0 1.5px 0 #fff;
+    font: 800 1.25rem / 1.1 var(--font-world);
+    letter-spacing: -0.01em;
+    color: inherit;
+    cursor: pointer;
+    text-wrap: balance;
+    transition: translate 0.1s, filter 0.15s;
+    &:last-child {
+      @apply clay-orange;
+      font-size: 1.5rem;
+    }
+    &[data-flash] {
+      background: linear-gradient(#ffd24a, #f9b517);
+      box-shadow: 0 3px 6px rgb(160 100 10 / 0.45), inset 0 1.5px 1px #ffe89c;
+      color: #43210c;
+    }
+    &:active {
+      translate: 0 2px;
+    }
+    &:disabled {
+      cursor: default;
+      filter: saturate(0.5);
+      opacity: 0.6;
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        filter: brightness(1.05);
+      }
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    & button {
+      min-height: 6rem;
+      font-size: 2rem;
+      &:last-child {
+        font-size: 2.5rem;
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    margin: 0 calc(var(--p) * -14);
+    & button {
+      min-height: max(3.25rem, var(--p) * 122);
+      font-size: max(1.125rem, var(--p) * 40);
+      &:last-child {
+        font-size: max(1.5rem, var(--p) * 52);
+      }
+    }
+    [data-extras] > & button {
+      min-height: max(3rem, var(--p) * 92);
+    }
+  }
+}
+@utility boulder-more {
+  &.clay-button {
+    display: flex;
+    width: fit-content;
+    margin: 0.65rem auto 0;
+    padding-inline: 1.25rem;
+    gap: 0.5rem;
+    @media (40rem <= width < 64rem) {
+      min-height: 3.5rem;
+      font-size: 1.25rem;
+    }
+    @media (width >= 64rem) {
+      margin-top: 0;
+      font-size: max(0.875rem, var(--p) * 25);
+    }
+  }
+  & > span {
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 99px;
+  }
+  & svg {
+    width: 1rem;
+    transition: rotate 0.2s;
+  }
+  &[aria-expanded='true'] svg {
+    rotate: 180deg;
+  }
+}
+@utility boulder-extras {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  & input {
+    width: 100%;
+    height: 2.75rem;
+    padding-inline: 0.9rem;
+    border-radius: 0.9rem;
+    background: #fffaf0;
+    box-shadow: inset 0 0 0 1.5px #dfb57a;
+    font-size: 1rem;
+    color: inherit;
+    &::placeholder {
+      color: #96683d;
+    }
+  }
+  @media (width >= 64rem) {
+    margin-top: 0;
+  }
+}
+@utility boulder-colours {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  & button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 99px;
+    cursor: pointer;
+    &[aria-pressed='true'] {
+      box-shadow: inset 0 0 0 3px #43210c;
+    }
+  }
+  & span {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 99px;
+    box-shadow: inset 0 -3px 4px rgb(0 0 0 / 0.16), inset 0 2px 3px rgb(255 255 255 / 0.45), 0 2px 3px rgb(90 45 5 / 0.35);
+  }
+}
+/* Every problem as a wooden tag, in a row that slides sideways */
+@utility boulder-tags {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 0.4rem;
+  font-family: var(--font-sans);
+  & ul {
+    position: relative;
+    flex: 1;
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.35rem calc(var(--p) * 30);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  & li {
+    flex: none;
+  }
+  & > p {
+    margin: 0.35rem auto;
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (989 - var(--lift)));
+    left: calc(50% - var(--p) * 742);
+    width: calc(var(--p) * 1490);
+    height: calc(var(--p) * 142);
+    margin: 0;
+    & ul {
+      gap: calc(var(--p) * 14);
+      align-items: center;
+      padding: 0 calc(var(--p) * 12);
+    }
+  }
+}
+@utility boulder-tag {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 9rem;
+  max-width: 14rem;
+  min-height: 4.25rem;
+  height: 100%;
+  padding: 0.85rem 1.1rem;
+  color: #43210c;
+  text-align: left;
+  transition: translate 0.12s, filter 0.15s;
+  /* the painted tag: its corners keep their shape, the rest goes along with the words */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1.25rem solid transparent;
+    border-image: url('/images/island/v1/day/boulder-tag.webp') 66 fill;
+    filter: drop-shadow(0 2px 3px rgb(90 45 5 / 0.4));
+  }
+  &:where(.dark, .dark *)::before {
+    border-image-source: url('/images/island/v1/night/boulder-tag.webp');
+  }
+  button& {
+    cursor: pointer;
+  }
+  p& {
+    max-width: 20rem;
+    min-width: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+  }
+  &:active {
+    translate: 0 2px;
+  }
+  @media (hover: hover) {
+    button&:hover {
+      filter: brightness(1.04);
+    }
+  }
+  /* the hold's colour; an empty ring when you didn't pick one */
+  & > i {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 99px;
+    box-shadow: inset 0 -3px 4px rgb(0 0 0 / 0.18), inset 0 2px 3px rgb(255 255 255 / 0.5), 0 1px 3px rgb(90 45 5 / 0.45);
+    &:not([class]) {
+      border: 2px dashed #b98a58;
+      box-shadow: none;
+    }
+  }
+  & > span {
+    flex: 1;
+    min-width: 0;
+  }
+  & b {
+    font: 800 1.125rem / 1.1 var(--font-world);
+  }
+  & time {
+    float: right;
+    margin-left: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: #7b4a22;
+  }
+  & small {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  & em {
+    display: block;
+    overflow: hidden;
+    font-size: 0.6875rem;
+    font-style: normal;
+    line-height: 1.2;
+    color: #7b4a22;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (width >= 40rem) {
+    min-width: 11rem;
+    & b {
+      font-size: 1.375rem;
+    }
+    & small {
+      font-size: 0.875rem;
+    }
+  }
+  @media (width >= 64rem) {
+    min-width: calc(var(--p) * 284);
+    max-width: calc(var(--p) * 380);
+    min-height: max(4.25rem, var(--p) * 128);
+    padding: 0.5rem max(1.1rem, var(--p) * 42);
+    p& {
+      max-width: none;
+      margin-inline: auto;
+      font-size: max(0.875rem, var(--p) * 26);
+    }
+    & > i {
+      width: max(1.5rem, var(--p) * 46);
+      height: max(1.5rem, var(--p) * 46);
+    }
+    & b {
+      font-size: max(1.125rem, var(--p) * 36);
+    }
+    & small {
+      font-size: max(0.75rem, var(--p) * 23);
+    }
+  }
+}
+@utility boulder-arrow {
+  display: none;
+  @media (width >= 64rem) {
+    /* only where there are more tags on that side */
+    &:not(:disabled) {
+      display: grid;
+    }
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: calc(var(--p) * 92);
+    min-height: 2.75rem;
+    margin-inline: calc(var(--p) * 10);
+    border-radius: 0.9rem;
+    background: linear-gradient(#e7a04f, #c97f2c);
+    box-shadow: 0 2px 4px rgb(90 45 5 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.5);
+    color: #43210c;
+    cursor: pointer;
+    & svg {
+      width: 1.35rem;
+    }
+  }
+}
+/* Sent or Not yet, in the pop-up */
+@utility boulder-result {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  & button {
+    min-height: 2.75rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(#fffaf0, #fde7c6);
+    box-shadow: 0 2px 3px rgb(140 80 20 / 0.35), inset 0 1px 0 #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    &[aria-pressed='true'] {
+      @apply clay-orange;
+    }
+  }
+}
+
+/* Pip's trail map in the forest, where you add a run or hike (Part 181). Built like the yard and the boulder: phones and
+   tablets have a tall picture with a board that gets longer with what's on it, computers a wide one that never stretches. */
+@utility trailmap {
+  --picture: url('/images/island/v1/day/map-phone.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 2272;
+  --middle: 470.5;
+  --cut: 1180;
+  --rest: 1760;
+  --sign: 469;
+  --sign-y: 46;
+  --sign-wide: 390;
+  --sign-high: 106;
+  --sign-size: 58;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/map-phone.webp');
+  }
+  @media (width < 64rem) {
+    min-height: 100svh;
+    padding-bottom: 1.25rem;
+    & .scene-art i:nth-child(2) {
+      display: none;
+    }
+    & .scene-art i:nth-child(3) {
+      height: calc(var(--p) * 200);
+      mask-image: linear-gradient(transparent, #000 calc(var(--p) * 60) calc(100% - 1.5rem), transparent);
+    }
+  }
+  /* tablets: the forest goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/map-wide.webp');
+    --fit: 1540;
+    --wide: 3706;
+    --high: 1212;
+    --middle: 1867;
+    --cut: 20;
+    --rest: 30;
+    --sign: 1425;
+    --sign-y: 190;
+    --sign-wide: 350;
+    --sign-high: 80;
+    --sign-size: 52;
+    --lift: 110;
+    height: calc(var(--forest) * 1102);
+    --forest: max(100vw / 3706, 61rem / 1540, min((100svh - 5.25rem) / 1102, 1280px / 1540, (100vw - 3rem) / 1540));
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/map-wide.webp');
+    }
+    & > * {
+      --p: var(--forest);
+    }
+  }
+}
+.trailmap > .scene-title:where(.dark, .dark *) {
+  color: #43210c;
+}
+.trailmap > .scene-back {
+  @media (40rem <= width < 64rem) {
+    left: calc(var(--p) * 87);
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: -50% -50%;
+    & svg {
+      width: 1.75rem;
+    }
+  }
+  @media (width >= 40rem) {
+    padding: 0;
+    & span {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    left: calc(50% - var(--p) * 731);
+    width: max(2.75rem, var(--p) * 86);
+    height: max(2.75rem, var(--p) * 86);
+    translate: -50% -50%;
+    & svg {
+      width: 50%;
+    }
+  }
+}
+/* From a file or By hand: two painted tabs, the chosen one in its orange frame */
+@utility foot-tabs {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--p) * 176);
+  left: calc(50% - var(--p) * 326);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: calc(var(--p) * 652);
+  height: calc(var(--p) * 116);
+  font-size: max(0.875rem, var(--p) * 38);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  & button {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    color: #5b2e0e;
+    cursor: pointer;
+    transition: filter 0.15s;
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 9% 0 9% -8%;
+      background: url('/images/island/v1/day/map-tab-off.webp') 50% / 100% 100% no-repeat;
+    }
+    &:first-child::before {
+      inset-inline: 0 -8%;
+    }
+    &[aria-pressed='true'] {
+      z-index: 1;
+      color: #43210c;
+      &::before {
+        inset: 0 -3%;
+        background-image: url('/images/island/v1/day/map-tab-on.webp');
+        filter: drop-shadow(0 calc(var(--p) * 5) calc(var(--p) * 5) rgb(70 35 0 / 0.4));
+      }
+    }
+    &:where(.dark, .dark *) {
+      color: #fff0dd;
+      &::before {
+        background-image: url('/images/island/v1/night/map-tab-off.webp');
+      }
+      &[aria-pressed='true'] {
+        color: #43210c;
+        &::before {
+          background-image: url('/images/island/v1/night/map-tab-on.webp');
+        }
+      }
+    }
+    @media (hover: hover) {
+      &:hover {
+        filter: brightness(1.05);
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (364 - var(--lift)));
+    left: calc(50% + var(--p) * 155);
+    width: calc(var(--p) * 546);
+    height: max(2.9rem, var(--p) * 92);
+    font-size: max(0.9375rem, var(--p) * 31);
+  }
+}
+/* The paper map: your route, how far you went, or the button that picks the file */
+@utility foot-map {
+  position: absolute;
+  top: calc(var(--p) * 272);
+  left: calc(50% - var(--p) * 390);
+  width: calc(var(--p) * 768);
+  height: calc(var(--p) * 420);
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (388 - var(--lift)));
+    left: calc(50% - var(--p) * 692);
+    width: calc(var(--p) * 702);
+    height: calc(var(--p) * 408);
+  }
+}
+@utility foot-route {
+  position: absolute;
+  top: 10%;
+  left: 15%;
+  width: 79%;
+  height: 86%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 2px rgb(120 60 0 / 0.28));
+  & path {
+    fill: none;
+    stroke: #d9530a;
+    stroke-width: 15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    animation: foot-draw 1.6s ease-in-out;
+  }
+  & path + path {
+    stroke: #fb7a17;
+    stroke-width: 10;
+  }
+  & circle {
+    fill: #fff3dd;
+    stroke: #f26a10;
+    stroke-width: 10;
+  }
+  @media (width >= 64rem) {
+    left: 14%;
+    top: 6%;
+    height: 88%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & path {
+      animation: none;
+    }
+  }
+}
+@keyframes foot-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@utility foot-pick {
+  position: absolute;
+  inset: 12% 8% 8% 12%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--p) * 24);
+  text-align: center;
+  & h2 {
+    font: 800 max(1.0625rem, var(--p) * 42) / 1.15 var(--font-world);
+    letter-spacing: -0.015em;
+    color: inherit;
+    text-wrap: balance;
+  }
+  & > div {
+    width: max-content;
+    max-width: 100%;
+  }
+  & .yard-done {
+    min-height: max(3.25rem, var(--p) * 110);
+    margin: 0;
+    padding-inline: 1.5rem;
+    font-size: max(1.0625rem, var(--p) * 42);
+  }
+}
+@utility foot-far {
+  position: absolute;
+  inset: 12% 12% 12% 20%;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  & p {
+    font-size: max(2.5rem, var(--p) * 130);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: #d9530a;
+    & small {
+      font-size: 0.5em;
+    }
+  }
+  & p + p {
+    margin-top: 0.5rem;
+    font: 600 max(0.8125rem, var(--p) * 28) / 1.3 var(--font-sans);
+    letter-spacing: 0;
+    color: #6b3f1e;
+    text-wrap: balance;
+  }
+}
+/* Pip in front of the map's corner, on the path */
+@utility foot-pip {
+  position: absolute;
+  top: calc(var(--p) * 292);
+  left: calc(var(--p) * -106);
+  width: calc(var(--p) * 300);
+  aspect-ratio: 1;
+  cursor: pointer;
+  @media (width >= 64rem) {
+    top: calc(var(--p) * 250);
+    left: calc(var(--p) * -106);
+    width: calc(var(--p) * 300);
+  }
+}
+/* Distance, time, climb and pace on the four painted signs */
+@utility foot-totals {
+  position: absolute;
+  top: calc(var(--p) * 856);
+  left: 50%;
+  & > div {
+    position: absolute;
+    left: calc(var(--p) * var(--x));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--p) * 10);
+    width: calc(var(--p) * 190);
+    height: calc(var(--p) * 124);
+    translate: -50%;
+    line-height: 1;
+    white-space: nowrap;
+    --x: -330;
+  }
+  & > div:nth-child(2) {
+    --x: -103;
+  }
+  & > div:nth-child(3) {
+    --x: 115;
+  }
+  & > div:nth-child(4) {
+    --x: 339;
+  }
+  & dt {
+    font-size: max(0.6875rem, var(--p) * 28);
+    font-weight: 700;
+  }
+  & dd {
+    font-size: calc(var(--p) * 40);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    & small {
+      font-size: 0.68em;
+      font-weight: 700;
+    }
+    & span + span {
+      margin-left: 0.15em;
+    }
+    /* "128.44 km", "23 h 59 min" */
+    &[data-long] {
+      font-size: calc(var(--p) * 33);
+      letter-spacing: -0.035em;
+    }
+  }
+  /* "2 小时 5 分钟": its units are wider */
+  &:lang(zh) dd:has(span + span) {
+    font-size: calc(var(--p) * 31);
+    letter-spacing: -0.04em;
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (940 - var(--lift)));
+    & > div {
+      --x: -641;
+      width: calc(var(--p) * 180);
+      height: calc(var(--p) * 114);
+    }
+    & > div:nth-child(2) {
+      --x: -423;
+    }
+    & > div:nth-child(3) {
+      --x: -221;
+    }
+    & > div:nth-child(4) {
+      --x: -22;
+    }
+  }
+}
+/* The big cream board: what it was, and everything you can type */
+@utility foot-board {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(var(--p) * 610);
+  margin-top: calc(var(--p) * 1030);
+  padding: calc(var(--p) * 92) calc(var(--p) * 74) calc(var(--p) * 62);
+  font-family: var(--font-sans);
+  @media (width < 64rem) {
+    /* the board's plain middle, as long as what's on it */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: calc(var(--p) * 150 - 1px) 0 calc(var(--p) * 140 - 1px);
+      background: var(--picture) 0 calc(100% * 1180 / (2272 - 580)) / 100% calc(100% * 2272 / 580) no-repeat;
+    }
+    /* and its lower edge, the bushes and the path */
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: calc(100% - var(--p) * 140);
+      inset-inline: 0;
+      height: calc(var(--p) * 512);
+      background: var(--picture) 0 calc(var(--p) * -1760) / 100% auto no-repeat;
+      mask-image: linear-gradient(#000 70%, transparent);
+      pointer-events: none;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    padding-inline: calc(var(--p) * 110);
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (468 - var(--lift)));
+    left: calc(50% + var(--p) * 124);
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--p) * 608);
+    height: calc(var(--p) * 578);
+    min-height: 0;
+    margin: 0;
+    padding: 0 calc(var(--p) * 26) calc(var(--p) * 10);
+  }
+}
+/* On computers only this part of the board slides, if it ever must: Review stays in sight */
+@utility foot-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  @media (40rem <= width < 64rem) {
+    gap: 1rem;
+  }
+  @media (width >= 64rem) {
+    flex: 1;
+    gap: calc(var(--p) * 13);
+    min-height: 0;
+    margin-inline: -0.3rem;
+    padding: 0.2rem 0.3rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d9a866 transparent;
+    & > * {
+      flex: none;
+    }
+    &:has(.foot-how) {
+      justify-content: center;
+    }
+  }
+}
+@utility foot-type {
+  & h2 {
+    font: 800 1.5rem / 1.1 var(--font-world);
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: inherit;
+  }
+  & > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+  }
+  & button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3.5rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 1.1rem;
+    background: linear-gradient(#fffaf0, #ffecd0);
+    box-shadow: 0 2px 4px rgb(140 80 20 / 0.32), inset 0 1px 0 #fff;
+    font: 800 1.375rem / 1 var(--font-world);
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: translate 0.1s, filter 0.15s;
+    & img {
+      width: auto;
+      height: 2.4rem;
+      filter: drop-shadow(0 2px 2px rgb(70 30 0 / 0.3));
+    }
+    &:active {
+      translate: 0 2px;
+    }
+    &[aria-pressed='true'] {
+      background: linear-gradient(#ea6a14, #c94c08);
+      box-shadow: 0 3px 6px rgb(140 60 0 / 0.4), inset 0 1px 0 rgb(255 210 160 / 0.7);
+      color: #fffaf0;
+      text-shadow: 0 1px 2px rgb(100 30 0 / 0.5);
+    }
+    @media (hover: hover) {
+      &:hover {
+        filter: brightness(1.04);
+      }
+    }
+  }
+  & > p {
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    color: #6b3f1e;
+  }
+  @media (40rem <= width < 64rem) {
+    & h2 {
+      font-size: 2.25rem;
+    }
+    & button {
+      min-height: 5.5rem;
+      font-size: 2rem;
+      & img {
+        height: 4rem;
+      }
+    }
+    & > p {
+      font-size: 1rem;
+    }
+  }
+  @media (width >= 64rem) {
+    & h2 {
+      font-size: max(1.25rem, var(--p) * 42);
+      line-height: 1;
+    }
+    & > div {
+      margin-top: calc(var(--p) * 10);
+    }
+    & button {
+      min-height: max(2.75rem, var(--p) * 88);
+      font-size: max(1.1875rem, var(--p) * 38);
+      & img {
+        height: max(2rem, var(--p) * 62);
+      }
+    }
+    & > p {
+      margin-top: calc(var(--p) * 8);
+      line-height: 1.25;
+    }
+    /* typed in by hand needs the room, and the two buttons say it already */
+    .foot-sheet:has(.foot-fields) & {
+      & h2,
+      & > p {
+        @apply sr-only;
+      }
+      & > div {
+        margin: 0;
+      }
+    }
+  }
+}
+/* The day, the time, the distance and the climb, typed in. The pills of the days slide to the board's edges. */
+@utility foot-fields {
+  & > p {
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: #6b3f1e;
+  }
+  & h2 {
+    display: none;
+  }
+  @media (width >= 64rem) {
+    & fieldset > div {
+      margin-top: calc(var(--p) * 9);
+    }
+    /* the pace and "no route" are on the sign and the map already */
+    & fieldset > p {
+      @apply sr-only;
+    }
+  }
+}
+@utility foot-title {
+  & label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  & input {
+    width: 100%;
+    height: 2.875rem;
+    margin-top: 0.2rem;
+    padding-inline: 0.9rem;
+    border: 1.5px solid #d3a468;
+    border-radius: 0.9rem;
+    background: #fffaf0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: inherit;
+  }
+  @media (width >= 64rem) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    & input {
+      flex: 1;
+      min-width: 0;
+      height: max(2.5rem, var(--p) * 60);
+      margin: 0;
+    }
+  }
+}
+@utility foot-day {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+/* The file you brought in, and a way to bring in another */
+@utility foot-file {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.45rem 0.4rem 0.8rem;
+  border: 1.5px dashed #d3a468;
+  border-radius: 0.9rem;
+  & p {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: #6b3f1e;
+  }
+  & b {
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #43210c;
+  }
+}
+@utility foot-how {
+  & h2 {
+    font: 800 1.375rem / 1.15 var(--font-world);
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: inherit;
+  }
+  & > p {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+    color: #6b3f1e;
+  }
+  & ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+  }
+  & li {
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(#fffaf0, #fff0d8);
+    box-shadow: 0 1px 3px rgb(140 80 20 / 0.3);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  @media (40rem <= width < 64rem) {
+    & h2 {
+      font-size: 2rem;
+    }
+    & > p,
+    & li {
+      font-size: 1.0625rem;
+    }
+  }
+  @media (width >= 64rem) {
+    & h2 {
+      font-size: max(1.375rem, var(--p) * 44);
+    }
+  }
+}
+@utility foot-note {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.9rem;
+  background: #ffe3a1;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #5b2e00;
+  &[data-tone='bad'] {
+    background: #ffd9c9;
+    color: #8a1c05;
+  }
+  & a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  & ul {
+    margin-top: 0.15rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+  :is(.foot-sheet, .park-sheet) + & {
+    flex: none;
+    margin-top: 0.6rem;
+  }
+  /* what's missing, in a line or two, so the fields above it stay in sight */
+  @media (width >= 64rem) {
+    :is(.foot-sheet, .park-sheet) + & {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8125rem;
+      text-align: center;
+      & b {
+        @apply sr-only;
+      }
+      & ul {
+        margin: 0;
+        padding: 0;
+      }
+      & li {
+        display: inline;
+      }
+      & li + li {
+        margin-left: 0.3em;
+      }
+    }
+  }
+}
+@utility foot-small {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: #6b3f1e;
+  .foot-review + & {
+    flex: none;
+    margin-top: 0.4rem;
+  }
+  @media (width >= 64rem) {
+    .foot-sheet:has(.foot-fields) ~ & {
+      @apply sr-only;
+    }
+  }
+}
+@utility foot-review {
+  display: block;
+  width: 100%;
+  min-height: 3.75rem;
+  margin-top: 0.75rem;
+  border-radius: 1.35rem;
+  background: linear-gradient(#ffd23f, #fdb515);
+  box-shadow: 0 3px 6px rgb(160 90 0 / 0.4), inset 0 2px 0 rgb(255 245 200 / 0.8);
+  font: 800 1.625rem / 1 var(--font-world);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: translate 0.1s, filter 0.15s;
+  &:active {
+    translate: 0 2px;
+  }
+  &:disabled {
+    opacity: 0.6;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    min-height: 5rem;
+    font-size: 2.25rem;
+  }
+  @media (width >= 64rem) {
+    flex: none;
+    min-height: max(3rem, var(--p) * 88);
+    margin-top: calc(var(--p) * 10);
+    font-size: max(1.375rem, var(--p) * 44);
+  }
+}
+.yard-end:has(.foot-zones) {
+  @media (width < 64rem) {
+    padding-inline: 1.25rem;
+  }
+}
+/* Privacy zones: a wooden tag under the board on phones, a quiet link at the bottom on computers */
+@utility foot-zones {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  & svg {
+    flex: none;
+    width: 1.05rem;
+  }
+  & small {
+    display: none;
+  }
+  @media (width < 64rem) {
+    &.foot-zones {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      gap: 0.75rem;
+      text-decoration: none;
+      width: 100%;
+      max-width: 24rem;
+      min-height: 4.25rem;
+      margin: 0.6rem auto 0;
+      padding: 0.85rem 1.25rem;
+      font-size: 1rem;
+      line-height: 1.25;
+      text-align: left;
+      color: #43210c;
+      &::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border: 1.25rem solid transparent;
+        border-image: url('/images/island/v1/day/boulder-tag.webp') 66 fill;
+        filter: drop-shadow(0 2px 3px rgb(90 45 5 / 0.4));
+      }
+      &:where(.dark, .dark *)::before {
+        border-image-source: url('/images/island/v1/night/boulder-tag.webp');
+      }
+      & svg {
+        width: 1.5rem;
+        color: #c94c08;
+      }
+      & small {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: #6b3f1e;
+      }
+    }
+  }
+}
+/* Pip's park, where you add a session of another sport (Part 182). The scoreboard is part of the picture. On phones and
+   tablets the form is cream cards on the grass, which goes on as long as they do; computers have a wide picture that never
+   stretches, with the form on its big wooden board. --mid and --up turn a place in the picture into one on the page. */
+@utility park {
+  --picture: url('/images/island/v1/day/park-phone.webp');
+  --grass: url('/images/island/v1/day/park-phone-grass.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 1672;
+  --middle: 470.5;
+  --cut: 900;
+  --rest: 1300;
+  --sign: 470;
+  --sign-y: 48;
+  --sign-wide: 380;
+  --sign-high: 92;
+  --sign-size: 62;
+  --mid: 470.5;
+  --up: 0;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/park-phone.webp');
+    --grass: url('/images/island/v1/night/park-phone-grass.webp');
+  }
+  @media (width < 64rem) {
+    min-height: 100svh;
+    padding-bottom: 1.5rem;
+    /* the grass repeats, and goes over softly into the picture's last piece */
+    & .scene-art i:nth-child(2) {
+      bottom: calc(var(--p) * 290);
+      background: var(--grass) 0 0 / 100% auto repeat-y;
+    }
+    & .scene-art i:nth-child(3) {
+      mask-image: linear-gradient(transparent, #000 calc(var(--p) * 70) calc(100% - 1.5rem), transparent);
+    }
+  }
+  /* tablets: the park goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/park-wide.webp');
+    --fit: 1540;
+    --wide: 3706;
+    --high: 1212;
+    --middle: 1867;
+    --cut: 20;
+    --rest: 30;
+    --sign: 1499;
+    --sign-y: 220;
+    --sign-wide: 440;
+    --sign-high: 84;
+    --sign-size: 60;
+    --mid: 807;
+    --up: 40;
+    --lift: 110;
+    height: calc(var(--park) * 1102);
+    --park: max(100vw / 3706, 61rem / 1540, min((100svh - 5.25rem) / 1102, 1280px / 1540, (100vw - 3rem) / 1540));
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/park-wide.webp');
+    }
+    & > * {
+      --p: var(--park);
+    }
+  }
+}
+.park > .scene-title:where(.dark, .dark *) {
+  color: #43210c;
+}
+.park > .scene-back {
+  @media (40rem <= width < 64rem) {
+    left: calc(var(--p) * 87);
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: -50% -50%;
+    & svg {
+      width: 1.75rem;
+    }
+  }
+  @media (width >= 40rem) {
+    padding: 0;
+    & span {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    left: calc(50% - var(--p) * 707);
+    width: max(2.75rem, var(--p) * 86);
+    height: max(2.75rem, var(--p) * 86);
+    translate: -50% -50%;
+    & svg {
+      width: 50%;
+    }
+  }
+}
+/* The sport's things and Pip, each at its foot: --x and --y in the picture */
+@utility park-stage {
+  & > * {
+    position: absolute;
+    left: calc(50% + var(--p) * (var(--x) - var(--mid)));
+    top: calc(var(--p) * (var(--y) + var(--up)));
+    translate: -50% -100%;
+  }
+  & > img {
+    max-width: calc(var(--p) * var(--w));
+    max-height: calc(var(--p) * var(--h));
+    pointer-events: none;
+    filter: drop-shadow(0 calc(var(--p) * 5) calc(var(--p) * 4) rgb(40 50 0 / 0.3));
+  }
+  @media (width >= 64rem) {
+    --p: var(--park);
+  }
+}
+@utility park-big {
+  --x: 748;
+  --y: 430;
+  --w: 290;
+  --h: 232;
+  @media (width >= 64rem) {
+    --x: 668;
+    --y: 506;
+    --w: 212;
+    --h: 212;
+  }
+  [data-sport='cycling'] > & {
+    --x: 482;
+    --y: 449;
+    --w: 290;
+    @media (width >= 64rem) {
+      --x: 418;
+      --y: 535;
+      --w: 330;
+      --h: 260;
+    }
+  }
+}
+@utility park-small {
+  --x: 690;
+  --y: 478;
+  --w: 100;
+  --h: 96;
+  @media (width >= 64rem) {
+    --x: 634;
+    --y: 566;
+    --w: 104;
+    --h: 104;
+  }
+}
+/* Pip's feet are a little above the picture's lower edge */
+@utility park-pip {
+  --x: 470;
+  --y: 512;
+  width: calc(var(--p) * 400);
+  aspect-ratio: 1;
+  cursor: pointer;
+  @media (width >= 64rem) {
+    --x: 405;
+    --y: 608;
+    width: calc(var(--p) * 470);
+  }
+  [data-sport='cycling'] > & {
+    --x: 512;
+    --y: 463;
+    width: calc(var(--p) * 305);
+    @media (width >= 64rem) {
+      --x: 452;
+      --y: 551;
+      width: calc(var(--p) * 347);
+    }
+  }
+}
+/* What's written on the scoreboard, between its two branches */
+@utility park-score {
+  position: absolute;
+  top: calc(var(--p) * 480);
+  left: calc(50% - var(--p) * 205);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--p) * 14);
+  width: calc(var(--p) * 410);
+  height: calc(var(--p) * 240);
+  text-align: center;
+  pointer-events: none;
+  & > p:first-child {
+    font: 800 calc(var(--p) * min(168, 620 / var(--n))) / 0.95 var(--font-world);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  & small {
+    font-size: 0.5em;
+    letter-spacing: -0.01em;
+  }
+  & > p + p {
+    font-size: max(0.875rem, var(--p) * 42);
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+    &[data-hint] {
+      font: 500 max(0.75rem, var(--p) * 32) / 1.25 var(--font-sans);
+      color: #6b3f1e;
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * 608);
+    left: calc(50% - var(--p) * 605);
+    width: calc(var(--p) * 410);
+    height: calc(var(--p) * 300);
+    gap: calc(var(--p) * 18);
+    & > p:first-child {
+      font-size: calc(var(--p) * min(190, 640 / var(--n)));
+    }
+    & > p + p {
+      font-size: max(0.9375rem, var(--p) * 46);
+    }
+  }
+}
+/* Around the form: only its place on phones, the big wooden board on computers */
+@utility park-board {
+  position: relative;
+  margin-top: calc(var(--p) * 795);
+  padding-inline: 0.75rem;
+  font-family: var(--font-sans);
+  & > .foot-note {
+    margin-top: 0.75rem;
+  }
+  /* on phones Review stands between the bushes and the rocks at the end of the park */
+  & > .foot-review {
+    @media (width < 40rem) {
+      width: calc(100% - 3rem);
+      margin: 1rem auto 0;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * 156);
+    left: calc(50% + var(--p) * 22);
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--p) * 692);
+    height: calc(var(--p) * 774);
+    margin: 0;
+    padding: 0 calc(var(--p) * 26) calc(var(--p) * 22);
+  }
+}
+@utility park-sheet {
+  & legend + section > div:first-child {
+    @apply sr-only;
+  }
+  & fieldset,
+  & > * + * {
+    margin-top: 0.75rem;
+  }
+  & fieldset:first-child {
+    margin-top: 0;
+  }
+  /* every choice is a raised cream button, the chosen one orange */
+  & button[aria-pressed] {
+    border-color: transparent;
+    background: linear-gradient(#fffaf0, #ffecd0);
+    box-shadow: 0 2px 4px rgb(140 80 20 / 0.32), inset 0 1px 0 #fff;
+    font-weight: 700;
+    color: #43210c;
+    &[aria-pressed='true'] {
+      background: linear-gradient(#ea6a14, #c94c08);
+      box-shadow: 0 2px 5px rgb(140 60 0 / 0.4), inset 0 1px 0 rgb(255 210 160 / 0.7);
+      color: #fffaf0;
+    }
+  }
+  /* two or three side by side */
+  & [role='group']:has(> button) {
+    gap: 0.5rem;
+    padding: 0;
+    background: none;
+    & > button {
+      min-height: 3rem;
+      border-radius: 1rem;
+      font: 800 1.0625rem / 1.05 var(--font-world);
+      letter-spacing: -0.01em;
+    }
+  }
+  & h2 {
+    font-family: var(--font-world);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    text-align: center;
+    color: #43210c;
+  }
+  & input {
+    border-color: #d3a468;
+    font-weight: 600;
+  }
+  /* a game: its two scores and who won, on a slip of its own */
+  & li {
+    padding: 0.35rem 0.5rem 0.35rem 0.8rem;
+    border-radius: 1rem;
+    background: linear-gradient(#fffaf0, #fff0d8);
+    box-shadow: 0 1px 3px rgb(140 80 20 / 0.3);
+    & > span:first-child {
+      font-weight: 700;
+      color: #43210c;
+    }
+    & input {
+      border-color: transparent;
+      background: #f8dfb4;
+      box-shadow: inset 0 1px 3px rgb(140 80 20 / 0.3);
+      font-family: var(--font-world);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    & > :last-child:not(input) {
+      min-width: 4.25rem;
+      padding-block: 0.4rem;
+      background: #e0cdb4;
+      font: 800 0.9375rem / 1 var(--font-world);
+      text-align: center;
+      color: #5f3617;
+      &[data-won] {
+        background: linear-gradient(#ffd23f, #fdb515);
+        color: #43210c;
+      }
+    }
+  }
+  /* "You" and "Them" stand over the scores, which the slip moved in */
+  & [aria-hidden]:has(+ ul) {
+    padding-left: 0.8rem;
+  }
+  & :is(.phone-slab.phone-slab.phone-slab.phone-slab, .park-effort, .park-title) {
+    border: 0;
+    border-radius: 1.5rem !important;
+    background: linear-gradient(#fff4e1, #fde8c8) !important;
+    box-shadow: 0 3px 8px rgb(70 70 0 / 0.35), inset 0 2px 0 #fffaf0 !important;
+    padding: 0.9rem;
+  }
+  & .park-title {
+    & label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    & input {
+      width: 100%;
+      height: 2.875rem;
+      margin-top: 0.2rem;
+      padding-inline: 0.9rem;
+      border: 1.5px solid #d3a468;
+      border-radius: 0.9rem;
+      background: #fffaf0;
+      font-size: 1.0625rem;
+    }
+  }
+  @media (width >= 64rem) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: safe center;
+    min-height: 0;
+    margin-inline: -0.35rem;
+    padding: 0.2rem 0.35rem 0.6rem;
+    overflow-y: auto;
+    /* what goes on below Review's edge fades out */
+    mask-image: linear-gradient(#000 calc(100% - 0.75rem), transparent);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d9a866 transparent;
+    & fieldset > * + *,
+    & > * + * {
+      margin-top: calc(var(--p) * 18);
+    }
+    /* the board is cream already */
+    & :is(.phone-slab.phone-slab.phone-slab.phone-slab, .park-effort, .park-title) {
+      padding: 0;
+      border-radius: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+    }
+    /* all six days beside each other */
+    & fieldset fieldset button {
+      padding-inline: 0.55rem;
+      font-size: 0.8125rem;
+      @media (height < 52rem) {
+        padding-inline: 0.4rem;
+        font-size: 0.75rem;
+      }
+    }
+    /* the days say what it is */
+    & section > h2 {
+      @apply sr-only;
+    }
+    & .space-y-4 > * {
+      margin-block: 0 0.6rem;
+    }
+    & .space-y-4 > :last-child {
+      margin-bottom: 0;
+    }
+    /* how hard it was and the title: their names beside them, to save a line */
+    & :is(.park-effort, .park-title) {
+      display: grid;
+      grid-template-columns: 7.25rem minmax(0, 1fr);
+      align-items: center;
+      gap: 0.75rem;
+    }
+    & .park-effort h2 {
+      margin: 0;
+      font: 600 0.8125rem / 1.3 var(--font-sans);
+      letter-spacing: 0;
+      text-align: left;
+    }
+    & .park-title input {
+      height: 2.75rem;
+      margin: 0;
+    }
+  }
+}
+/* A stop of a guide, on a small cream board with a wooden frame: it points at what it's about with a corner of wood */
+@utility coach-board {
+  @apply cream sign-wood sign-frame;
+  position: fixed;
+  padding: 0.35rem 1rem 0.9rem;
+  border-width: 9px;
+  border-radius: 1.6rem;
+  font-family: var(--font-sans);
+  text-align: left;
+  color: #43210c;
+  & > i {
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 3px;
+    rotate: 45deg;
+    background: #cb8540;
+    &:where(.dark, .dark *) {
+      background: #7d5038;
+    }
+  }
+  & h2 {
+    font: 800 1.25rem / 1.2 var(--font-world);
+    letter-spacing: -0.015em;
+    color: inherit;
+  }
+  & > p {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  & > small {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #6b3f1e;
+  }
+}
+@utility coach-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  & p {
+    color: #b23e04;
+  }
+  & button {
+    min-height: 2.75rem;
+    padding-inline: 0.6rem;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+}
+@utility coach-go {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+  & > span {
+    display: flex;
+    flex: 1;
+    gap: 0.35rem;
+  }
+  & i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 99px;
+    background: #dcb583;
+    &[data-on] {
+      width: 1.25rem;
+      background: #e0600e;
+    }
+  }
+}
+/* The save screen: a glowing stone in an arch in the forest (Part 183). Built like the yard, the boulder and the trail map:
+   phones and tablets have a tall picture whose board gets longer with what's on it, computers a wide one that never stretches.
+   Once the session is saved, phones get a second picture with a big sign for your new record. */
+@utility glowstone {
+  --picture: url('/images/island/v1/day/stone-phone.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 1671;
+  --middle: 470.5;
+  --cut: 660;
+  --rest: 1460;
+  --sign: 469;
+  --sign-y: 52;
+  --sign-wide: 372;
+  --sign-high: 104;
+  --sign-size: 66;
+  --board: 568;
+  /* where the stone is: its middle, and Pip beside it */
+  --stone-x: 84;
+  --stone-y: 385;
+  --pip-x: -290;
+  --pip-y: 268;
+  --pip-wide: 330;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/stone-phone.webp');
+  }
+  @media (width < 64rem) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    &.saved {
+      --picture: url('/images/island/v1/day/stone-saved.webp');
+      --cut: 860;
+      --rest: 1480;
+      --board: 770;
+      --sign-y: 44;
+      --stone-y: 600;
+      --pip-x: -315;
+      --pip-y: 352;
+      --pip-wide: 350;
+      &:where(.dark, .dark *) {
+        --picture: url('/images/island/v1/night/stone-saved.webp');
+      }
+      & > .scene-title {
+        @apply sr-only;
+      }
+    }
+  }
+  /* tablets: the forest goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/stone-wide.webp');
+    --fit: 1560;
+    --wide: 3706;
+    --high: 1212;
+    --middle: 1858;
+    --cut: 20;
+    --rest: 30;
+    --sign: 1425;
+    --sign-y: 197;
+    --sign-wide: 290;
+    --sign-high: 84;
+    --sign-size: 56;
+    --lift: 110;
+    --stone-x: -255;
+    --stone-y: 550;
+    --pip-x: -570;
+    --pip-y: 410;
+    --pip-wide: 360;
+    height: calc(var(--forest) * 1102);
+    --forest: max(100vw / 3706, 61rem / 1560, min((100svh - 5.25rem) / 1102, 1280px / 1560, (100vw - 3rem) / 1560));
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/stone-wide.webp');
+    }
+    & > * {
+      --p: var(--forest);
+    }
+  }
+}
+.glowstone > .scene-title:where(.dark, .dark *) {
+  color: #43210c;
+}
+.glowstone > .scene-back {
+  @media (40rem <= width < 64rem) {
+    left: calc(var(--p) * 87);
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: -50% -50%;
+    & svg {
+      width: 1.75rem;
+    }
+  }
+  @media (width >= 40rem) {
+    padding: 0;
+    & span {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    left: calc(50% - var(--p) * 721);
+    width: max(2.75rem, var(--p) * 90);
+    height: max(2.75rem, var(--p) * 90);
+    translate: -50% -50%;
+    & svg {
+      width: 50%;
+    }
+  }
+}
+/* The stone's light, three short rays above it, and Pip */
+@utility glowstone-light {
+  & > i,
+  & > svg {
+    position: absolute;
+    left: calc(50% + var(--p) * var(--stone-x));
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+  & > i {
+    top: calc(var(--p) * (var(--stone-y) - var(--lift)));
+    width: calc(var(--p) * 900);
+    height: calc(var(--p) * 760);
+    background: radial-gradient(closest-side, rgb(255 226 120 / 0.95), rgb(255 200 70 / 0.62) 34%, rgb(255 180 40 / 0.2) 66%, transparent);
+    mix-blend-mode: soft-light;
+    opacity: 0.35;
+    animation: stone-breathe 4s ease-in-out infinite alternate;
+  }
+  & > svg {
+    top: calc(var(--p) * (var(--stone-y) - 148 - var(--lift)));
+    width: calc(var(--p) * 120);
+    color: #ffe781;
+    filter: drop-shadow(0 0 calc(var(--p) * 8) #ffb92e);
+    overflow: visible;
+  }
+  /* the session is on its way: it pulses */
+  &[data-mood='waiting'] {
+    & > i,
+    & > svg {
+      animation: stone-pulse 0.9s ease-in-out infinite alternate;
+    }
+    & > i {
+      mix-blend-mode: hard-light;
+    }
+  }
+  /* saved: it shines */
+  &[data-mood='saved'] {
+    & > i {
+      mix-blend-mode: soft-light;
+      opacity: 1;
+      animation: stone-shine 1.1s ease-out;
+    }
+    & > svg {
+      animation: stone-rays 1.4s ease-in-out infinite alternate;
+    }
+    /* computers have one picture for both pages, so here the light does all the work */
+    @media (width >= 64rem) {
+      & > i {
+        mix-blend-mode: hard-light;
+        opacity: 0.72;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & > i,
+    & > svg,
+    &[data-mood] > i,
+    &[data-mood] > svg {
+      animation: none;
+    }
+    &[data-mood='waiting'] > i {
+      opacity: 0.6;
+    }
+  }
+}
+@keyframes stone-breathe {
+  to {
+    opacity: 0.75;
+  }
+}
+@keyframes stone-pulse {
+  from {
+    opacity: 0.08;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+@keyframes stone-shine {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+  45% {
+    opacity: 1;
+    scale: 1.25;
+  }
+}
+@keyframes stone-rays {
+  to {
+    opacity: 0.8;
+    scale: 1.14;
+  }
+}
+@utility glowstone-pip {
+  position: absolute;
+  top: calc(var(--p) * (var(--pip-y) - var(--lift)));
+  left: calc(50% + var(--p) * var(--pip-x));
+  width: calc(var(--p) * var(--pip-wide));
+  aspect-ratio: 1;
+  translate: -50%;
+  cursor: pointer;
+}
+/* What's on the wood: cream panels on phones and tablets, and two boards on computers */
+@utility glowstone-board {
+  font-family: var(--font-sans);
+  @media (width < 64rem) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: calc(var(--p) * (var(--board) + 22));
+    padding: 0 calc(var(--p) * 36) calc(var(--p) * 146);
+  }
+  @media (40rem <= width < 64rem) {
+    gap: 1rem;
+    padding-inline: calc(var(--p) * 60);
+    padding-top: 0.75rem;
+  }
+}
+@utility glowstone-panel {
+  border-radius: 1.35rem;
+  background: linear-gradient(#fff3e0, #fdebd2);
+  box-shadow: 0 2px 5px rgb(90 45 5 / 0.35), inset 0 1.5px 0 #fffaf0;
+  color: #43210c;
+  @media (40rem <= width < 64rem) {
+    border-radius: 1.75rem;
+  }
+}
+/* The session and its totals, or your new record once it's saved */
+@utility glowstone-sign {
+  text-align: center;
+  & h2 {
+    font: 800 1.75rem / 1.1 var(--font-world);
+    letter-spacing: -0.025em;
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    &[data-long] {
+      font-size: 1.25rem;
+      line-height: 1.15;
+    }
+  }
+  & p {
+    margin-top: 0.2rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #6b3f1e;
+    text-wrap: balance;
+  }
+  & dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+    margin-top: 0.6rem;
+    & > div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 4rem;
+      padding: 0.35rem 0.2rem;
+      border-radius: 1rem;
+      background: linear-gradient(#fffaf0, #ffeed6);
+      box-shadow: 0 2px 4px rgb(140 80 20 / 0.28), inset 0 1px 0 #fff;
+      &[data-gold] {
+        background: linear-gradient(#ffd84f, #fdbd22);
+      }
+    }
+  }
+  & dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  & dd {
+    font: 800 1.625rem / 1.15 var(--font-world);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    &[data-long] {
+      font-size: 1.25rem;
+    }
+  }
+  @media (width < 64rem) {
+    .glowstone:not(.saved) & {
+      @apply glowstone-panel;
+      padding: 0.7rem 0.75rem 0.75rem;
+    }
+    /* the big sign that hangs over the stone */
+    .saved & {
+      position: absolute;
+      top: calc(var(--p) * 84);
+      left: calc(var(--p) * 246);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--p) * 9);
+      width: calc(var(--p) * 530);
+      height: calc(var(--p) * 296);
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    & h2 {
+      font-size: 2.75rem;
+      &[data-long] {
+        font-size: 2rem;
+      }
+    }
+    & p {
+      font-size: 1.25rem;
+    }
+    & dl {
+      gap: 0.9rem;
+      margin-top: 1rem;
+      & > div {
+        min-height: 6rem;
+      }
+    }
+    & dt {
+      font-size: 1.125rem;
+    }
+    & dd {
+      font-size: 2.5rem;
+      &[data-long] {
+        font-size: 2rem;
+      }
+    }
+    .glowstone:not(.saved) & {
+      padding: 1.25rem;
+    }
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (770 - var(--lift)));
+    left: calc(50% - var(--p) * 722);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: calc(var(--p) * 693);
+    height: calc(var(--p) * 308);
+    & h2 {
+      font-size: calc(var(--p) * 66);
+      line-height: 1.05;
+      &[data-long] {
+        font-size: calc(var(--p) * 42);
+      }
+    }
+    & p {
+      margin-top: calc(var(--p) * 5);
+      font-size: max(0.8125rem, var(--p) * 27);
+      line-height: 1.25;
+    }
+    & dl {
+      gap: calc(var(--p) * 14);
+      margin-top: calc(var(--p) * 14);
+      & > div {
+        min-height: calc(var(--p) * 118);
+        padding-block: 0;
+      }
+    }
+    & dt {
+      font-size: max(0.75rem, var(--p) * 25);
+    }
+    & dd {
+      font-size: calc(var(--p) * 54);
+      line-height: 1.1;
+      &[data-long] {
+        font-size: calc(var(--p) * 42);
+      }
+    }
+    & dl + p {
+      margin-top: calc(var(--p) * 9);
+    }
+    /* a long name at a place with a long name */
+    &[data-full] {
+      & h2 {
+        font-size: calc(var(--p) * 34);
+      }
+      & p {
+        font-size: max(0.75rem, var(--p) * 22);
+        line-height: 1.2;
+      }
+      & dl {
+        margin-top: calc(var(--p) * 9);
+        & > div {
+          min-height: calc(var(--p) * 92);
+        }
+      }
+      & dt {
+        font-size: max(0.6875rem, var(--p) * 22);
+      }
+      & dd {
+        font-size: calc(var(--p) * 44);
+      }
+    }
+  }
+}
+.saved .glowstone-sign {
+  & p {
+    margin: 0;
+    font: 700 max(0.75rem, var(--p) * 38) / 1.1 var(--font-world);
+    letter-spacing: -0.01em;
+    color: #c94c08;
+  }
+  & h2 {
+    font-size: calc(var(--p) * 56);
+    line-height: 1.02;
+    &[data-long] {
+      font-size: calc(var(--p) * 38);
+    }
+    &[data-alone] {
+      font-size: calc(var(--p) * 74);
+      &[data-long] {
+        font-size: calc(var(--p) * 48);
+      }
+    }
+  }
+  & strong {
+    font: 800 calc(var(--p) * 94) / 1 var(--font-world);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    &[data-long] {
+      font-size: calc(var(--p) * 74);
+    }
+  }
+  @media (width >= 64rem) {
+    align-items: center;
+    gap: calc(var(--p) * 10);
+    & strong {
+      font-size: calc(var(--p) * 108);
+      &[data-long] {
+        font-size: calc(var(--p) * 88);
+      }
+    }
+    & h2[data-alone] {
+      font-size: calc(var(--p) * 84);
+      &[data-long] {
+        font-size: calc(var(--p) * 54);
+      }
+    }
+  }
+}
+@utility glowstone-body {
+  @media (width < 64rem) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (292 - var(--lift)));
+    left: calc(50% + var(--p) * 76);
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--p) * 648);
+    height: calc(var(--p) * 770);
+  }
+}
+/* On computers only this part of the board slides, if it ever must: Save session and Done stay in sight */
+@utility glowstone-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  @media (40rem <= width < 64rem) {
+    gap: 1rem;
+  }
+  @media (width >= 64rem) {
+    flex: 1;
+    gap: calc(var(--p) * 18);
+    min-height: 0;
+    margin-inline: -0.4rem;
+    padding: 0.25rem 0.4rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d9a866 transparent;
+    & > * {
+      flex: none;
+    }
+    .saved & {
+      justify-content: safe center;
+    }
+  }
+}
+@utility glowstone-who {
+  min-width: 0;
+  padding: 0.7rem 0.75rem;
+  & legend {
+    float: left;
+    width: 100%;
+    font: 800 1.1875rem / 1.2 var(--font-world);
+    letter-spacing: -0.015em;
+  }
+  & > div {
+    clear: both;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding-top: 0.45rem;
+  }
+  & label {
+    position: relative;
+    cursor: pointer;
+  }
+  & input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  & label > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.2rem 0.4rem;
+    border-radius: 1rem;
+    background: linear-gradient(#fffaf0, #ffeed6);
+    box-shadow: 0 2px 4px rgb(140 80 20 / 0.32), inset 0 1px 0 #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    transition: translate 0.1s, filter 0.15s;
+    & small {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: #8a4a17;
+    }
+  }
+  & label:active > span {
+    translate: 0 2px;
+  }
+  & input:checked + span {
+    background: linear-gradient(#ea6a14, #c94c08);
+    box-shadow: 0 3px 6px rgb(140 60 0 / 0.4), inset 0 1px 0 rgb(255 210 160 / 0.7);
+    color: #fffaf0;
+    & small {
+      color: #ffe9d0;
+    }
+  }
+  & input:focus-visible + span {
+    outline: 3px solid #43210c;
+    outline-offset: 2px;
+  }
+  &:disabled :is(input, label) {
+    cursor: default;
+  }
+  &:disabled input:not(:checked) + span {
+    opacity: 0.55;
+  }
+  /* room for two lines, so nothing jumps when you choose another one */
+  & > p {
+    display: grid;
+    place-items: center;
+    min-height: 2.7em;
+    margin-top: 0.45rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    color: #6b3f1e;
+  }
+  @media (hover: hover) {
+    & label:hover > span {
+      filter: brightness(1.03);
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    padding: 1.25rem;
+    & legend {
+      font-size: 1.75rem;
+    }
+    & > div {
+      gap: 0.9rem;
+      padding-top: 0.75rem;
+    }
+    & label > span {
+      min-height: 4.5rem;
+      font-size: 1.375rem;
+      & small {
+        font-size: 0.9375rem;
+      }
+    }
+    & > p {
+      font-size: 1.125rem;
+    }
+  }
+  @media (width >= 64rem) {
+    & legend {
+      font-size: max(1.1875rem, var(--p) * 40);
+    }
+    & > div {
+      gap: max(0.5rem, var(--p) * 14);
+      padding-top: calc(var(--p) * 12);
+    }
+    & label > span {
+      min-height: max(2.875rem, var(--p) * 84);
+      font-size: max(1rem, var(--p) * 29);
+    }
+    & > p {
+      margin-top: calc(var(--p) * 10);
+      font-size: max(0.8125rem, var(--p) * 23);
+    }
+  }
+}
+@utility glowstone-note {
+  padding: 0.7rem 0.75rem 0.75rem;
+  & label {
+    display: block;
+    font: 800 1.1875rem / 1.2 var(--font-world);
+    letter-spacing: -0.015em;
+    & small {
+      font: 500 0.8125rem / 1 var(--font-sans);
+      letter-spacing: 0;
+      color: #6b3f1e;
+    }
+  }
+  & textarea {
+    display: block;
+    width: 100%;
+    min-height: 3.75rem;
+    margin-top: 0.4rem;
+    padding: 0.55rem 0.8rem;
+    border: 1.5px solid #d3a468;
+    border-radius: 1rem;
+    background: #fffaf0;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: inherit;
+    resize: none;
+    field-sizing: content;
+    &::placeholder {
+      color: #96683d;
+    }
+    &:focus-visible {
+      outline: 3px solid #e0600e;
+      outline-offset: 1px;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    padding: 1.25rem;
+    & label {
+      font-size: 1.75rem;
+      & small {
+        font-size: 1.125rem;
+      }
+    }
+    & textarea {
+      min-height: 5.5rem;
+      margin-top: 0.75rem;
+      font-size: 1.25rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .glowstone-sheet > & {
+      display: flex;
+      flex: 1 0 auto;
+      flex-direction: column;
+      max-height: calc(var(--p) * 260);
+    }
+    & label {
+      font-size: max(1.1875rem, var(--p) * 40);
+    }
+    & textarea {
+      flex: 1;
+      min-height: max(3.75rem, var(--p) * 104);
+      margin-top: calc(var(--p) * 12);
+    }
+  }
+}
+/* on computers the board is cream already, so what you fill in needs no panels of its own */
+:is(.glowstone-who, .glowstone-note, .glowstone-wait) {
+  @media (width >= 64rem) {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+/* Save session stays in sight on phones while you look through the page */
+@utility glowstone-save {
+  @media (width < 64rem) {
+    position: sticky;
+    z-index: 1;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+}
+@utility glowstone-small {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: #43210c;
+  @media (width < 64rem) {
+    &:where(.dark, .dark *) {
+      color: #ffeedb;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    font-size: 1.0625rem;
+  }
+  @media (width >= 64rem) {
+    flex: none;
+    margin-top: calc(var(--p) * 9);
+    font-size: 0.75rem;
+    color: #6b3f1e;
+  }
+}
+/* The free server is waking up, or won't */
+@utility glowstone-wait {
+  padding: 1.1rem 1rem;
+  text-align: center;
+  & h2 {
+    font: 800 1.5rem / 1.15 var(--font-world);
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+  & p {
+    margin-top: 0.6rem;
+    font-size: 1rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  & .glowstone-try {
+    font-size: 0.875rem;
+    color: #6b3f1e;
+  }
+  @media (40rem <= width < 64rem) {
+    padding: 2rem;
+    & h2 {
+      font-size: 2.25rem;
+    }
+    & p {
+      font-size: 1.375rem;
+    }
+    & .glowstone-try {
+      font-size: 1.125rem;
+    }
+  }
+  @media (width >= 64rem) {
+    margin-block: auto;
+    & h2 {
+      font-size: max(1.5rem, var(--p) * 50);
+    }
+    & p {
+      margin-top: calc(var(--p) * 22);
+      font-size: max(1rem, var(--p) * 27);
+    }
+  }
+}
+/* The buttons at the end of the board */
+@utility glowstone-end {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+  @media (width < 64rem) {
+    margin-top: auto;
+  }
+  & .foot-review {
+    display: grid;
+    place-items: center;
+    margin: 0;
+  }
+  @media (width >= 64rem) {
+    flex: none;
+    gap: calc(var(--p) * 14);
+    padding-top: calc(var(--p) * 14);
+  }
+}
+@utility glowstone-other {
+  @apply glowstone-panel;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding-inline: 1rem;
+  font: 800 1.25rem / 1.1 var(--font-world);
+  letter-spacing: -0.015em;
+  transition: translate 0.1s, filter 0.15s;
+  &:active {
+    translate: 0 2px;
+  }
+  & svg {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.03);
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    min-height: 4.5rem;
+    font-size: 1.75rem;
+  }
+  @media (width >= 64rem) {
+    min-height: max(2.75rem, var(--p) * 74);
+    font-size: max(1.125rem, var(--p) * 34);
+  }
+}
+/* A row that opens something: the session, or your island */
+@utility glowstone-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.5rem;
+  padding: 0.65rem 0.85rem;
+  transition: translate 0.1s, filter 0.15s;
+  &:active {
+    translate: 0 2px;
+  }
+  & > i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 99px;
+    background: linear-gradient(#ee7420, #cf520c);
+    box-shadow: 0 2px 4px rgb(140 60 0 / 0.4), inset 0 1px 0 rgb(255 210 160 / 0.7);
+    color: #fffaf0;
+    & svg {
+      width: 1.6rem;
+    }
+  }
+  & > img {
+    flex: none;
+    width: 4rem;
+    height: auto;
+    margin: -0.25rem 0 -0.25rem -0.35rem;
+  }
+  & > span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 0.1rem;
+  }
+  & b {
+    font: 800 1.1875rem / 1.15 var(--font-world);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  & small {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    text-wrap: pretty;
+    /* Chinese may break between any two characters, and here only after a dot */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    color: #6b3f1e;
+    &[data-new] {
+      font-weight: 700;
+      color: #b23e04;
+    }
+  }
+  & > svg {
+    flex: none;
+    width: 1.35rem;
+  }
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.03);
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    gap: 1.25rem;
+    min-height: 7rem;
+    padding: 1rem 1.5rem;
+    & > i {
+      width: 4rem;
+      height: 4rem;
+      & svg {
+        width: 2.3rem;
+      }
+    }
+    & > img {
+      width: 6.5rem;
+    }
+    & b {
+      font-size: 1.75rem;
+    }
+    & small {
+      font-size: 1.125rem;
+    }
+    & > svg {
+      width: 2rem;
+    }
+  }
+  @media (width >= 64rem) {
+    min-height: 0;
+    padding-block: max(0.5rem, var(--p) * 18);
+    & b {
+      font-size: max(1.1875rem, var(--p) * 35);
+    }
+    & small {
+      font-size: max(0.8125rem, var(--p) * 22);
+    }
+    & > img {
+      width: max(4rem, var(--p) * 108);
+    }
+  }
+}
+/* More new records, when the sign has shown the first */
+@utility glowstone-more {
+  display: grid;
+  gap: 0.4rem;
+  & li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 1rem;
+    background: linear-gradient(#ffdf6b, #fdc638);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  & span {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  & b {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  & small {
+    grid-column: 1 / -1;
+    font-size: 0.8125rem;
+    color: #5b2e0e;
+  }
+  @media (40rem <= width < 64rem) {
+    & li {
+      padding: 0.85rem 1.5rem;
+      font-size: 1.25rem;
+    }
+    & small {
+      font-size: 1.0625rem;
+    }
+  }
+}
+/* "That's 3 sessions this week, so your streak is now 7 weeks." It's written on the wood itself on phones. */
+@utility glowstone-week {
+  padding: 0.15rem 0.5rem;
+  font: 700 1.0625rem / 1.3 var(--font-world);
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-wrap: balance;
+  color: #43210c;
+  @media (width < 64rem) {
+    &:where(.dark, .dark *) {
+      color: #ffeedb;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    font-size: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    font-size: max(1.0625rem, var(--p) * 31);
+  }
+}
+@utility glowstone-rate {
+  padding: 0.65rem 0.75rem;
+  text-align: center;
+  & p {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  & > div {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.1rem;
+  }
+  & button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 2.75rem;
+    color: #e2c193;
+    cursor: pointer;
+    & svg {
+      width: 2rem;
+      filter: drop-shadow(0 1px 1px rgb(120 70 10 / 0.5));
+    }
+  }
+  @media (hover: hover) {
+    & > div:hover button {
+      color: #fdb515;
+    }
+    & > div button:hover ~ button {
+      color: #e2c193;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    padding: 1rem;
+    & p {
+      font-size: 1.25rem;
+    }
+    & button {
+      width: 4.5rem;
+      height: 4rem;
+      & svg {
+        width: 3rem;
+      }
+    }
+  }
+}
 /* The page around each picture goes on in its own colours */
 :root .phone-page.phone-page:has(.scene) {
   --top: #67befd;
@@ -11023,9 +16114,83 @@ p.zones-zone {
       --bar: 208 173 208;
     }
   }
+  &:has(.kit) {
+    --top: #c57a3c;
+    --ground: #e6a671;
+    --bar: 226 156 92;
+    @media (width >= 64rem) {
+      --top: #f9d5c1;
+      --ground: #a5d02c;
+      --bar: 249 213 193;
+    }
+  }
+  &:has(.yard) {
+    --top: #7fb1f7;
+    --ground: #fdd09b;
+    --bar: 160 193 250;
+    @media (width >= 64rem) {
+      --top: #a0c1fa;
+    }
+  }
+  &:has(.boulder) {
+    --top: #96cbfd;
+    --ground: #fcce97;
+    --bar: 150 203 253;
+    @media (width >= 64rem) {
+      --top: #80bcfb;
+      --ground: #fbd0a7;
+      --bar: 128 188 251;
+    }
+  }
+  &:has(.trailmap) {
+    --top: #9ecdf6;
+    --ground: #f5bb7b;
+    --bar: 158 205 246;
+    @media (width >= 64rem) {
+      --top: #75bcfa;
+      --ground: #b7bc13;
+      --bar: 117 188 250;
+    }
+  }
+  &:has(.park) {
+    --top: #8ecbf6;
+    --ground: #b0c33d;
+    --bar: 142 203 246;
+    @media (width >= 64rem) {
+      --top: #84c5f6;
+      --ground: #bbd732;
+      --bar: 132 197 246;
+    }
+  }
+  &:has(.glowstone) {
+    /* phones: the grass goes on to the end of the page */
+    @media (width < 40rem) {
+      & main {
+        padding-bottom: 0;
+      }
+    }
+    --top: #6fb4ef;
+    --ground: #b3cf1f;
+    --bar: 111 180 239;
+    @media (width >= 64rem) {
+      --top: #6fc0fb;
+      --ground: #b5cc14;
+      --bar: 111 192 251;
+    }
+  }
+  &:has(.chest) {
+    --top: #c7d0e3;
+    --ground: #c1d030;
+    --bar: 199 208 227;
+    @media (width >= 64rem) {
+      --top: #9dccfc;
+      --ground: #c9d83a;
+      --bar: 157 204 252;
+    }
+  }
   /* the sky fades into the bar, so it doesn't cut the clouds */
   @media (width >= 64rem) {
-    &:is(:has(.climb), :has(.sea)) > header {
+    &:is(:has(.climb), :has(.sea), :has(.kit), :has(.yard), :has(.boulder), :has(.trailmap), :has(.park), :has(.glowstone), :has(.chest)) > header {
       background: linear-gradient(rgb(var(--bar)) 60%, rgb(var(--bar) / 0));
       backdrop-filter: none;
     }
@@ -11066,8 +16231,376 @@ p.zones-zone {
       --bar: 1 19 65;
     }
   }
+  &:has(.kit) {
+    --top: #43292d;
+    --ground: #764d54;
+    --bar: 58 32 40;
+    @media (width >= 64rem) {
+      --top: #14165c;
+      --ground: #1e433d;
+      --bar: 20 22 92;
+    }
+  }
+  &:has(.yard) {
+    --top: #14104f;
+    --ground: #9d7871;
+    --bar: 16 14 74;
+  }
+  &:has(.boulder) {
+    --top: #11174a;
+    --ground: #a77e75;
+    --bar: 17 23 74;
+    @media (width >= 64rem) {
+      --top: #13134a;
+      --ground: #87666a;
+      --bar: 19 19 74;
+    }
+  }
+  &:has(.trailmap) {
+    --top: #160e6f;
+    --ground: #6b545d;
+    --bar: 22 14 111;
+    @media (width >= 64rem) {
+      --top: #050b3b;
+      --ground: #1c463e;
+      --bar: 5 11 59;
+    }
+  }
+  &:has(.park) {
+    --top: #04072f;
+    --ground: #14423b;
+    --bar: 4 7 47;
+    @media (width >= 64rem) {
+      --top: #070a45;
+      --ground: #24574d;
+      --bar: 7 10 69;
+    }
+  }
+  &:has(.glowstone) {
+    --top: #140f4c;
+    --ground: #0f4745;
+    --bar: 20 15 76;
+    @media (width >= 64rem) {
+      --top: #0c0438;
+      --ground: #1b4c50;
+      --bar: 12 4 56;
+    }
+  }
+  &:has(.chest) {
+    --top: #171648;
+    --ground: #194140;
+    --bar: 23 22 72;
+    @media (width >= 64rem) {
+      --top: #14154b;
+      --ground: #184948;
+      --bar: 20 21 75;
+    }
+  }
   & .world-footer {
     color: #e6efe9;
+  }
+}
+
+/* Pip's chest, where your own activities are (Part 184): a tile for each one, and the list on a wooden board. On phones and
+   tablets the board gets longer with the list; computers have a wide picture that never stretches, and the list slides. */
+@utility chest {
+  --picture: url('/images/island/v1/day/chest-phone.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 1672;
+  --middle: 470.5;
+  --cut: 720;
+  --rest: 1380;
+  --sign: 517;
+  --sign-y: 62;
+  --sign-wide: 660;
+  --sign-high: 122;
+  --sign-size: 66;
+  --mid: 470.5;
+  --up: 0;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/chest-phone.webp');
+  }
+  /* tablets: the meadow goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/chest-wide.webp');
+    --fit: 1540;
+    --wide: 3706;
+    --high: 1212;
+    --middle: 1858;
+    --cut: 20;
+    --rest: 30;
+    --sign: 1500;
+    --sign-y: 316;
+    --sign-wide: 540;
+    --sign-high: 104;
+    --sign-size: 54;
+    --mid: 798;
+    --up: 40;
+    --lift: 110;
+    height: calc(var(--meadow) * 1102);
+    --meadow: max(100vw / 3706, min(61rem, 100vw - 9rem) / 1540, min((100svh - 5.25rem) / 1102, 1180px / 1540, (100vw - 17rem) / 1540));
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/chest-wide.webp');
+    }
+    & > * {
+      --p: var(--meadow);
+    }
+  }
+}
+.chest > .scene-title:where(.dark, .dark *) {
+  color: #43210c;
+}
+.chest > .scene-back {
+  @media (40rem <= width < 64rem) {
+    left: calc(var(--p) * 84);
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: -50% -50%;
+    & svg {
+      width: 1.75rem;
+    }
+  }
+  @media (width >= 40rem) {
+    padding: 0;
+    & span {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    left: calc(50% - var(--p) * 714);
+    width: max(2.75rem, var(--p) * 86);
+    height: max(2.75rem, var(--p) * 86);
+    translate: -50% -50%;
+    & svg {
+      width: 50%;
+    }
+  }
+}
+/* Pip beside the chest, and the tile Pip holds: --x and --y are its foot in the picture */
+@utility chest-pip {
+  --x: 250;
+  --y: 592;
+  --w: 462;
+  position: absolute;
+  left: calc(50% + var(--p) * (var(--x) - var(--mid)));
+  top: calc(var(--p) * (var(--y) + var(--up)));
+  width: calc(var(--p) * var(--w));
+  aspect-ratio: 1;
+  translate: -50% -100%;
+  pointer-events: none;
+  @media (width >= 64rem) {
+    --x: 206;
+    --y: 826;
+    --w: 570;
+  }
+}
+@utility chest-pip-body {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  /* only Pip, not the corners around: the way back is close by */
+  clip-path: ellipse(36% 44% at 50% 56%);
+  pointer-events: auto;
+}
+@utility chest-tile {
+  position: absolute;
+  top: 50%;
+  left: 52%;
+  display: grid;
+  place-items: center;
+  width: 27%;
+  aspect-ratio: 1;
+  rotate: -8deg;
+  border-radius: 22%;
+  background: linear-gradient(150deg, #fffaf0, #f6e3c6);
+  box-shadow: 0 calc(var(--p) * 5) 0 #e2c8a2, 0 calc(var(--p) * 11) calc(var(--p) * 12) rgb(60 30 0 / 0.35), inset 0 2px 1px #fff;
+  &:where(.dark, .dark *) {
+    filter: brightness(0.86);
+  }
+  & img {
+    width: 72%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: chest-tile 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+}
+@keyframes chest-tile {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+/* What's on the board */
+@utility chest-board {
+  position: relative;
+  /* the board's plain part in the picture is as long as this, and the page at least as long as the picture */
+  min-height: calc(var(--p) * 800);
+  margin: calc(var(--p) * 676) calc(var(--p) * 64) calc(var(--p) * 236);
+  font-family: var(--font-sans);
+  & > ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+  @media (40rem <= width < 64rem) {
+    min-height: calc(var(--p) * 560);
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (153 + var(--up)));
+    left: calc(50% - var(--p) * 18);
+    width: calc(var(--p) * 747);
+    height: calc(var(--p) * 742);
+    min-height: 0;
+    margin: 0;
+    padding: calc(var(--p) * 30) calc(var(--p) * 20) calc(var(--p) * 26);
+    border-radius: calc(var(--p) * 44);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c98d4c transparent;
+  }
+}
+@utility chest-intro {
+  padding: 0 0.5rem 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: #5f3617;
+  &:where(.dark, .dark *) {
+    color: #ffe9cf;
+  }
+}
+@utility chest-row {
+  padding: 0.4375rem 0.5rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(#fffaf0, #fff0d9);
+  box-shadow: 0 2px 3px rgb(140 80 20 / 0.3), 0 4px 9px rgb(140 80 20 / 0.16), inset 0 1px 0 #fff;
+  &:where(.dark, .dark *) {
+    box-shadow: 0 2px 4px rgb(20 6 0 / 0.5), inset 0 1px 0 #fff;
+  }
+  & > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+  }
+  & img {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    padding: 0.4375rem;
+    border-radius: 0.875rem;
+    background: #fffdf8;
+    box-shadow: 0 1px 3px rgb(140 80 20 / 0.35), inset 0 -2px 0 #f3e2c8;
+  }
+  & b {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-world);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: break-word;
+  }
+}
+@utility chest-edit {
+  @apply clay-orange;
+  flex: none;
+  min-width: 3.625rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.875rem;
+  font-family: var(--font-world);
+  font-weight: 800;
+}
+@utility chest-bin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 99px;
+  background: #fffdf8;
+  box-shadow: 0 1px 3px rgb(140 80 20 / 0.4), inset 0 -2px 0 #f3e2c8;
+  color: #5a2c10;
+  transition: color 0.15s;
+  @media (hover: hover) {
+    &:hover {
+      color: #b42318;
+    }
+  }
+  & svg {
+    width: 1.375rem;
+  }
+}
+/* Remove asks first, in the same row */
+@utility chest-ask {
+  margin-top: 0.4375rem;
+  padding: 0.625rem 0.75rem 0.75rem;
+  border-radius: 0.875rem;
+  background: #f9dfb6;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  & > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  & button {
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: 0.875rem;
+    background: #fffdf8;
+    box-shadow: 0 1px 3px rgb(140 80 20 / 0.4), inset 0 -2px 0 #f3e2c8;
+    font-weight: 700;
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+  & .chest-remove {
+    background: linear-gradient(#cf3326, #ad1f14);
+    box-shadow: 0 2px 4px rgb(90 10 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.3);
+    color: #fff;
+  }
+  & > [role='alert'] {
+    margin-top: 0.5rem;
+    font-weight: 600;
+    color: #a11212;
+  }
+}
+/* The six clay icons to choose from, in the pop-up */
+@utility chest-icons {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 24rem;
+  margin-top: 0.5rem;
+  @media (width < 24.5rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  & button {
+    display: grid;
+    place-items: center;
+    min-height: 3rem;
+    padding: 0.375rem;
+    border-radius: 0.875rem;
+    background: #fffdf8;
+    box-shadow: 0 1px 3px rgb(140 80 20 / 0.4), inset 0 -2px 0 #f3e2c8;
+    &[aria-pressed='true'] {
+      background: #ffe3bd;
+      box-shadow: 0 0 0 0.1875rem #d2560f, 0 3px 7px rgb(140 80 20 / 0.35);
+    }
+  }
+  & img {
+    width: 2.25rem;
+    height: 2.25rem;
   }
 }
 

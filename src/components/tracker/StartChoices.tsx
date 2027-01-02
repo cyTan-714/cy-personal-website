@@ -1,10 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useStartLists } from '../../hooks/useStartLists'
 import { useStartSession } from '../../hooks/useStartSession'
-import { KINDS_AT } from '../../lib/island/kinds'
-import { daysAgo } from '../../lib/pendingSession'
-import { dayLabel, formatDate, getPlaces, getWorkouts, kindName, localDay, placeName, type IslandPlace, type PlaceListItem, type TrainedAs, type WorkoutListItem } from '../../lib/tracker'
+import { KINDS_AT, type LogPlace } from '../../lib/island/kinds'
+import { dayLabel, kindName, placeName, type TrainedAs } from '../../lib/tracker'
 import { placeLine, recentPlaces, startOrder, workoutLine } from '../../lib/upNext'
 import { formError } from '../formStyles'
 import CoverArt from './CoverArt'
@@ -14,19 +14,11 @@ import TrainedChoice from './TrainedChoice'
 import WorkoutChooser from './WorkoutChooser'
 
 type Props = {
-  headingLevel: 2 | 3 // h3 in the start sheet (its title is the h2), h2 on the start page
-  detailsFor?: DetailsFor // opens on adding details to a day you marked as trained
-  place?: IslandPlace // only what you do at this place of the island (Part 135)
+  place: LogPlace // only what you do at this place of the island (Part 135)
 }
 
 type When = 'now' | 'earlier'
 
-// A day you marked as trained, and what you said you did when that needs one more choice here: which
-// workout, which place, or a file or by hand. A sport's form opens without coming here.
-export type DetailsFor = { day: string; kind: 'gym' | 'bouldering' | 'run' | 'hike' | null }
-
-// After this long without an answer, the server is probably asleep, so it says so
-const SLOW_MS = 2500
 // How many workouts and places are listed; the rest are a tap away in the choosers
 const WORKOUTS_SHOWN = 4
 const PLACES_SHOWN = 2
@@ -116,55 +108,25 @@ function FootAction({ how }: { how: 'file' | 'hand' }) {
   )
 }
 
-// What you can start: "I trained today" with nothing to fill in, a gym workout or a bouldering place, now or done earlier, a run or hike (always
-// added afterwards), another sport (always afterwards too), plus a way to log your weight instead. The start sheet (the Log tab) and the start
-// page (/dashboard/log) share it.
-export default function StartChoices({ headingLevel, detailsFor, place }: Props) {
+// What you can start at a place of the island: "I trained today" with nothing to fill in, a gym workout or a bouldering
+// place, now or done earlier, a run, a hike or another sport (always added afterwards). The Log tab's page has
+// everything (LogStart).
+export default function StartChoices({ place }: Props) {
   const { t } = useTranslation()
-  const [when, setWhen] = useState<When>(detailsFor ? 'earlier' : 'now')
+  const [when, setWhen] = useState<When>('now')
   // The day you marked as trained and now say more about: what you pick below starts on that day
-  const [details, setDetails] = useState<DetailsFor | null>(detailsFor ?? null)
+  const [details, setDetails] = useState<{ day: string; kind: 'gym' | 'bouldering' | 'run' | 'hike' } | null>(null)
   const only = details?.kind ?? null // the one part to show, or null for all of them
-  const [workouts, setWorkouts] = useState<WorkoutListItem[] | null>(null)
-  const [places, setPlaces] = useState<PlaceListItem[] | null>(null)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [slow, setSlow] = useState(false)
+  const { workouts, places, error: loadError, waking } = useStartLists()
   const [choosingWorkout, setChoosingWorkout] = useState(false)
   const [choosingPlace, setChoosingPlace] = useState(false)
   const { start, startBouldering, startFoot, startActivity, startingId, startingPlaceId, startingFoot, startingActivity, error: startError } =
     useStartSession(details?.day)
   const mode = when === 'now' ? 'live' : 'past'
-  // Everything counts at Pip's Home, so that's the whole list
-  const kindsHere = place && place !== 'home' ? KINDS_AT[place] : null
-  const shows = (kind: 'gym' | 'bouldering' | 'run' | 'hike') => (only ? only === kind : !kindsHere || kindsHere.some((one) => one.type === kind))
+  const kindsHere = KINDS_AT[place]
+  const shows = (kind: 'gym' | 'bouldering' | 'run' | 'hike') => (only ? only === kind : kindsHere.some((one) => one.type === kind))
   const footType = shows('run') ? 'run' : 'hike'
-  const sportsHere = kindsHere?.flatMap((one) => one.sport ?? [])
-  const Heading = headingLevel === 2 ? 'h2' : 'h3'
-
-  useEffect(() => {
-    let cancelled = false
-    const timer = setTimeout(() => setSlow(true), SLOW_MS)
-    getWorkouts()
-      .then((list) => {
-        if (!cancelled) setWorkouts(list)
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : String(err))
-      })
-      .finally(() => clearTimeout(timer))
-    // The places come separately, so the gym can start even if they're slow
-    getPlaces()
-      .then((list) => {
-        if (!cancelled) setPlaces(list)
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : String(err))
-      })
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [])
+  const sportsHere = kindsHere.flatMap((one) => one.sport ?? [])
 
   const ordered = workouts ? startOrder(workouts) : []
   const shownWorkouts = ordered.slice(0, WORKOUTS_SHOWN)
@@ -186,14 +148,7 @@ export default function StartChoices({ headingLevel, detailsFor, place }: Props)
       return
     }
     setWhen('earlier')
-    setDetails({ day, kind: as?.type ?? null })
-  }
-
-  function detailsTitle({ day, kind }: DetailsFor) {
-    if (kind) return t('tracker.start.trained.detailsKind', { what: kindName({ type: kind }), day: dayLabel(day) })
-    if (day === localDay(new Date())) return t('tracker.start.trained.detailsToday')
-    if (day === daysAgo(1)) return t('tracker.start.trained.detailsYesterday')
-    return t('tracker.start.trained.detailsDay', { day: formatDate(day) })
+    if (as) setDetails({ day, kind: as.type })
   }
 
   function item(key: string | number, children: ReactNode) {
@@ -242,7 +197,7 @@ export default function StartChoices({ headingLevel, detailsFor, place }: Props)
       )}
 
       {/* The free server sleeps when nobody's around; the first load wakes it up */}
-      {!workouts && !loadError && slow && (
+      {waking && (
         <div role="status" className="mt-3 rounded-2xl bg-amber-50 p-4 text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">
           <p className="font-semibold">{t('tracker.log.wakingTitle')}</p>
           <p className="mt-1 text-sm leading-relaxed">{t('tracker.log.wakingText')}</p>
@@ -251,8 +206,8 @@ export default function StartChoices({ headingLevel, detailsFor, place }: Props)
 
       {details ? (
         <div role="status" className="mt-4 rounded-2xl bg-accent-50 p-3.5 text-accent-900 dark:bg-accent-400/10 dark:text-accent-200">
-          <p className="font-semibold">{detailsTitle(details)}</p>
-          <p className="mt-0.5 text-sm leading-snug">{only ? t(`tracker.start.trained.next.${only === 'hike' ? 'run' : only}`) : t('tracker.start.trained.detailsText')}</p>
+          <p className="font-semibold">{t('tracker.start.trained.detailsKind', { what: kindName({ type: details.kind }), day: dayLabel(details.day) })}</p>
+          <p className="mt-0.5 text-sm leading-snug">{t(`tracker.start.trained.next.${details.kind === 'hike' ? 'run' : details.kind}`)}</p>
         </div>
       ) : (
         // key: Now and Done earlier each start afresh
@@ -261,12 +216,12 @@ export default function StartChoices({ headingLevel, detailsFor, place }: Props)
 
       {shows('gym') && (
         <>
-          <Heading className={groupHeading}>
+          <h3 className={groupHeading}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" />
             </svg>
             {t('tracker.log.gym')}
-          </Heading>
+          </h3>
           {!workouts ? (
             !loadError && <p className="py-3 text-sm text-slate-500 dark:text-slate-400">{t('tracker.log.loadingWorkouts')}</p>
           ) : workouts.length === 0 ? (
@@ -324,12 +279,12 @@ export default function StartChoices({ headingLevel, detailsFor, place }: Props)
 
       {shows('bouldering') && (
         <>
-          <Heading className={groupHeading}>
+          <h3 className={groupHeading}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
             </svg>
             {t('tracker.log.bouldering')}
-          </Heading>
+          </h3>
           {!places ? (
             !loadError && <p className="py-3 text-sm text-slate-500 dark:text-slate-400">{t('tracker.places.loading')}</p>
           ) : (
@@ -377,14 +332,14 @@ export default function StartChoices({ headingLevel, detailsFor, place }: Props)
             </svg>
           </RowIcon>
           <div className="min-w-0">
-            <Heading className={`${groupHeading} max-sm:mt-0 max-sm:mb-0.5 max-sm:text-[15px] max-sm:tracking-normal max-sm:text-slate-900 max-sm:normal-case max-sm:dark:text-white`}>
+            <h3 className={`${groupHeading} max-sm:mt-0 max-sm:mb-0.5 max-sm:text-[15px] max-sm:tracking-normal max-sm:text-slate-900 max-sm:normal-case max-sm:dark:text-white`}>
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-sky-700 max-sm:hidden dark:text-sky-400">
                 <circle cx="6" cy="19" r="3" />
                 <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
                 <circle cx="18" cy="5" r="3" />
               </svg>
               {t('tracker.foot.startHeading')}
-            </Heading>
+            </h3>
             <p className="mb-1 text-[13px] leading-snug text-slate-600 max-sm:mb-0 dark:text-slate-400">
               {when === 'now' ? t('tracker.foot.startHintNow') : t('tracker.foot.startHintEarlier')}
             </p>
@@ -425,32 +380,19 @@ export default function StartChoices({ headingLevel, detailsFor, place }: Props)
       )}
 
       {/* Another sport's form opens without coming here, so details for one kind never need these */}
-      {!only && sportsHere?.length !== 0 && (
+      {!only && sportsHere.length > 0 && (
         <>
-          <Heading className={groupHeading}>
+          <h3 className={groupHeading}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="9" />
               <path d="M5.7 5.6c3.7 3.2 3.7 9.6 0 12.8M18.3 5.6c-3.7 3.2-3.7 9.6 0 12.8" />
             </svg>
             {t('tracker.activity.startHeading')}
-          </Heading>
+          </h3>
           {/* Like a run, another sport is added afterwards, so Now needs a word about it */}
           {when === 'now' && <p className="text-[13px] leading-snug text-slate-600 dark:text-slate-400">{t('tracker.activity.startHint')}</p>}
-          <OtherActivities only={sportsHere} disabled={busy} starting={startingActivity} onStart={startActivity} />
+          <OtherActivities sports={sportsHere} disabled={busy} starting={startingActivity} onStart={startActivity} />
         </>
-      )}
-
-      {!only && !kindsHere && (
-        <Link
-          to="/dashboard/weight"
-          className="start-weight phone-slab mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-slate-100 max-sm:mt-5 max-sm:border text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-        >
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="5" r="3" />
-            <path d="M6.5 8a2 2 0 0 0-1.9 1.5L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.9-2.5L19.4 9.5A2 2 0 0 0 17.5 8Z" />
-          </svg>
-          {t('tracker.start.logWeight')}
-        </Link>
       )}
 
       {choosingWorkout && (

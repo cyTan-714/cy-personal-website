@@ -1,4 +1,5 @@
 import type { ActivityIcon, Sport } from './activities'
+import { pictureUrl } from './island/map'
 
 // The pictures of the other sports, as SVG paths on a 24 x 24 grid like the site's other line icons.
 // They're plain text rather than components, so the share card (drawn on a canvas) can use the same ones.
@@ -32,6 +33,9 @@ export const OWN_ICONS: Record<ActivityIcon, string> = {
   timer: 'M4 14a8 8 0 1 0 16 0a8 8 0 1 0-16 0ZM12 14l3-3M10 2h4',
   star: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z',
 }
+
+// The same six in clay, for the chest your own activities are kept in
+export const ownPicture = (icon: ActivityIcon) => pictureUrl(`own-${icon}`, false)
 
 // "I trained today", with no details: a tick in a circle
 export const TRAINED_ICON = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0ZM8.3 12.3l2.6 2.6 4.9-5.2'

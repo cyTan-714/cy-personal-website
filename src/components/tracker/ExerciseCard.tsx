@@ -46,7 +46,7 @@ const repsColumn = 'w-14 shrink-0 sm:w-auto sm:flex-1'
 
 // One exercise in a session added afterwards, or in a saved one you're changing. Open, it shows its
 // sets to fill in; closed, a one-line summary. (A live session logs one set at a time instead: see
-// LiveExercise.)
+// components/yard.)
 export default function ExerciseCard({ exercise, number, total, mode, open, onOpen, onChange, onRemove, onNext }: Props) {
   const { t } = useTranslation()
   const headingId = useId()

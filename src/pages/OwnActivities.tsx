@@ -1,26 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import BackLink from '../components/BackLink'
-import PageHeader from '../components/PageHeader'
-import { formError } from '../components/formStyles'
-import { plainTile } from '../components/layoutStyles'
-import LineIcon from '../components/tracker/LineIcon'
+import ChestPip from '../components/chest/ChestPip'
+import ChestRow from '../components/chest/ChestRow'
+import Scene from '../components/scene/Scene'
 import OwnActivityDialog from '../components/tracker/activity/OwnActivityDialog'
-import { SPORT_COLOURS } from '../components/tracker/sportColours'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { getOwnActivities, removeOwnActivity, type OwnActivity } from '../lib/activities'
 import { ApiError } from '../lib/api'
-import { OWN_ICONS } from '../lib/sportIcons'
-
-const rowButton =
-  'min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 const byName = (a: OwnActivity, b: OwnActivity) => a.name.localeCompare(b.name)
 
 // The activities you added yourself, to rename or take off your list. Adding one happens on the form,
-// when you log it (Other on the start sheet).
+// when you log it (Other on the Log page). The page is Pip's chest (Part 184): a tile for each activity, and the list on a
+// wooden board, which gets longer with it on phones and slides on computers.
 export default function OwnActivities() {
   const { t } = useTranslation()
   usePageMeta({ title: t('tracker.activity.manage.title') })
@@ -68,88 +62,52 @@ export default function OwnActivities() {
     setEditing(null)
   }
 
+  // Pip holds the tile of the one you're busy with, or else of the first on the list
+  const busy = editing ?? activities?.find((activity) => activity.id === confirming) ?? activities?.[0]
+
   return (
-    <div className="space-y-6">
-      <meta name="robots" content="noindex" />
-      <BackLink to="/dashboard/log">{t('tracker.logSession')}</BackLink>
-      <PageHeader title={t('tracker.activity.manage.title')} intro={t('tracker.activity.manage.intro')} />
+    <>
+      <Scene look="chest" title={t('tracker.activity.manage.title')} back={{ to: '/dashboard/log', label: t('tracker.logSession'), long: t('tracker.logSession') }}>
+        <ChestPip icon={busy?.icon ?? 'star'} />
 
-      {loadError && (
-        <p role="alert" className={formError}>
-          {loadError}
-        </p>
-      )}
-      {!activities && !loadError && (
-        <div aria-live="polite" className="text-slate-500 dark:text-slate-400">
-          <p>{t('tracker.activity.manage.loading')}</p>
-          <p className="mt-2 text-sm">{t('auth.wakeNote')}</p>
+        <div className="cream chest-board">
+          <p className="chest-intro">{t('tracker.activity.manage.intro')}</p>
+          {loadError && (
+            <p role="alert" className="scene-note scene-problem">
+              {loadError}
+            </p>
+          )}
+          {!activities && !loadError && (
+            <div aria-live="polite" className="scene-note">
+              <p>{t('tracker.activity.manage.loading')}</p>
+              <p>{t('auth.wakeNote')}</p>
+            </div>
+          )}
+          {activities?.length === 0 && <p className="scene-note">{t('tracker.activity.manage.none')}</p>}
+          {activities && activities.length > 0 && (
+            <ul>
+              {activities.map((activity) => (
+                <ChestRow
+                  key={activity.id}
+                  activity={activity}
+                  asking={confirming === activity.id}
+                  removing={removing}
+                  error={removeError}
+                  onEdit={() => setEditing(activity)}
+                  onAsk={() => {
+                    setConfirming(activity.id)
+                    setRemoveError(null)
+                  }}
+                  onRemove={() => remove(activity)}
+                  onKeep={() => setConfirming(null)}
+                />
+              ))}
+            </ul>
+          )}
         </div>
-      )}
-
-      {activities?.length === 0 && <p className="max-w-2xl">{t('tracker.activity.manage.none')}</p>}
-
-      {activities && activities.length > 0 && (
-        <ul className={`${plainTile} max-w-2xl divide-y divide-slate-100 px-4 dark:divide-slate-800`}>
-          {activities.map((activity) => (
-            <li key={activity.id} className="py-2">
-              <div className="flex min-h-12 items-center gap-3">
-                <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${SPORT_COLOURS.other}`}>
-                  <LineIcon path={OWN_ICONS[activity.icon]} size={22} />
-                </span>
-                <span className="min-w-0 flex-1 leading-snug font-medium break-words text-slate-900 dark:text-white">{activity.name}</span>
-                {confirming !== activity.id && (
-                  <span className="-mr-2 flex shrink-0">
-                    <button type="button" aria-label={t('tracker.activity.manage.editLabel', { name: activity.name })} onClick={() => setEditing(activity)} className={rowButton}>
-                      {t('tracker.activity.manage.edit')}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={t('tracker.activity.manage.removeLabel', { name: activity.name })}
-                      onClick={() => {
-                        setConfirming(activity.id)
-                        setRemoveError(null)
-                      }}
-                      className={rowButton}
-                    >
-                      {t('tracker.activity.manage.remove')}
-                    </button>
-                  </span>
-                )}
-              </div>
-              {confirming === activity.id && (
-                <div role="group" aria-label={t('tracker.activity.manage.removeLabel', { name: activity.name })} className="my-1 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
-                  <p className="text-sm text-slate-700 dark:text-slate-300">{t('tracker.activity.manage.confirm')}</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={removing}
-                      onClick={() => remove(activity)}
-                      className="inline-flex min-h-11 items-center rounded-xl bg-red-700 px-4 text-sm font-semibold text-white transition hover:bg-red-800 disabled:opacity-50 dark:bg-red-500 dark:text-slate-950 dark:hover:bg-red-400"
-                    >
-                      {removing ? t('tracker.activity.manage.removing') : t('tracker.activity.manage.remove')}
-                    </button>
-                    <button
-                      type="button"
-                      autoFocus
-                      onClick={() => setConfirming(null)}
-                      className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
-                    >
-                      {t('tracker.activity.manage.keep')}
-                    </button>
-                  </div>
-                  {removeError && (
-                    <p role="alert" className={`${formError} mt-2`}>
-                      {removeError}
-                    </p>
-                  )}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      </Scene>
 
       {editing && <OwnActivityDialog activity={editing} onSaved={saved} onClose={() => setEditing(null)} />}
-    </div>
+    </>
   )
 }

@@ -106,7 +106,7 @@ function BoulderPicture() {
   )
 }
 
-// The start sheet's two ways in: Now (live) and Done earlier
+// The Log page's two ways in: Now (live) and Done earlier
 function WhenPicture() {
   const { t } = useTranslation()
   return (

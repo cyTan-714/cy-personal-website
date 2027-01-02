@@ -22,8 +22,16 @@ const words = (sign: boolean) => ({
   id: sign ? 'sign-next' : undefined, // names the sign for a screen reader
 })
 
-export function LogButton({ sign = false, onLog }: { sign?: boolean; onLog: () => void }) {
+// Opens the page where you pick what to log, or with onLog the start sheet of a place
+export function LogButton({ sign = false, onLog }: { sign?: boolean; onLog?: () => void }) {
   const { t } = useTranslation()
+  if (!onLog) {
+    return (
+      <Link to="/dashboard/log" className={words(sign).button}>
+        {t('tracker.island.log')}
+      </Link>
+    )
+  }
   return (
     <button type="button" onClick={onLog} aria-haspopup="dialog" className={words(sign).button}>
       {t('tracker.island.log')}
@@ -32,7 +40,7 @@ export function LogButton({ sign = false, onLog }: { sign?: boolean; onLog: () =
 }
 
 // The workout you did longest ago, or a way to log anything when you have no workouts
-export function UpNext({ sign = false, workout, onLog }: { sign?: boolean; workout: WorkoutListItem | null; onLog: () => void }) {
+export function UpNext({ sign = false, workout }: { sign?: boolean; workout: WorkoutListItem | null }) {
   const { t } = useTranslation()
   const { start, startingId, error } = useStartSession()
   const starting = startingId !== null
@@ -53,7 +61,7 @@ export function UpNext({ sign = false, workout, onLog }: { sign?: boolean; worko
             {t('tracker.island.orMake')}
           </Link>
         </div>
-        <LogButton sign={sign} onLog={onLog} />
+        <LogButton sign={sign} />
       </>
     )
   }

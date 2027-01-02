@@ -17,7 +17,7 @@ export function upNextWorkout(workouts: WorkoutListItem[]): WorkoutListItem | nu
   return pick
 }
 
-// The workouts as the start sheet lists them: up next first, then the rest in your order
+// The workouts as the Log page lists them: up next first, then the rest in your order
 export function startOrder(workouts: WorkoutListItem[]) {
   const next = upNextWorkout(workouts)
   return next ? [next, ...workouts.filter((workout) => workout.id !== next.id)] : []

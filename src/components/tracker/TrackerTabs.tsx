@@ -7,12 +7,11 @@ import TypeGlyph from './TypeGlyph'
 type Props = {
   active: TrackerTab | null // the tab the current page belongs to
   pending: PendingSession | null // a session in progress on this device
-  onStart: () => void // opens the start sheet
 }
 
 // The tracker's five tabs, drawn two ways: a bar fixed to the bottom of a phone's screen (TabBar),
-// and a row at the top of the page from 640px wide (TabRow). Log is a button that opens the start
-// sheet over the page you're on. While a session is in progress, it becomes Live (or Resume) and
+// and a row at the top of the page from 640px wide (TabRow). Log opens the
+// page where you pick what to log. While a session is in progress, it becomes Live (or Resume) and
 // opens that session instead.
 
 function HomeIcon({ size }: { size: number }) {
@@ -80,13 +79,12 @@ function TabIcon({ tab, size, pending }: { tab: TrackerTab; size: number; pendin
   }
 }
 
-// Where a tab goes (null for Log without a session: it opens the start sheet), and what it's called.
+// Where a tab goes, and what it's called.
 // "Live" while a session is running, "Resume" while one added afterwards (or one that's finished but
 // not saved) waits on this device.
 function useTab(pending: PendingSession | null) {
   const { t } = useTranslation()
-  return (tab: TrackerTab): { to: string | null; label: string } => {
-    if (tab === 'log' && !pending) return { to: null, label: t('tracker.tabs.log') }
+  return (tab: TrackerTab): { to: string; label: string } => {
     if (tab !== 'log' || !pending) return { to: TAB_PATHS[tab], label: t(`tracker.tabs.${tab}`) }
     const live = pending.mode === 'live' && !pending.reviewing
     return { to: resumePath(pending), label: live ? t('tracker.tabs.live') : t('tracker.tabs.resume') }
@@ -98,7 +96,7 @@ function useTab(pending: PendingSession | null) {
 // safe-area inset keeps the labels clear of the iPhone's home bar (index.html's viewport-fit=cover makes
 // that value work). The comment doesn't spell the class out: Tailwind reads comments too, and a class
 // written with "..." in it becomes a CSS rule the build warns about.
-export function TabBar({ active, pending, onStart }: Props) {
+export function TabBar({ active, pending }: Props) {
   const { t } = useTranslation()
   const tabOf = useTab(pending)
   return (
@@ -127,22 +125,16 @@ export function TabBar({ active, pending, onStart }: Props) {
             )
             return (
               <li key={tab}>
-                {to ? (
-                  <Link to={to} aria-current={current ? 'page' : undefined} className={logClass}>
-                    {content}
-                  </Link>
-                ) : (
-                  <button type="button" onClick={onStart} aria-haspopup="dialog" className={logClass}>
-                    {content}
-                  </button>
-                )}
+                <Link to={to} aria-current={current ? 'page' : undefined} className={logClass}>
+                  {content}
+                </Link>
               </li>
             )
           }
           return (
             <li key={tab}>
               <Link
-                to={to ?? TAB_PATHS[tab]}
+                to={to}
                 aria-current={current ? 'page' : undefined}
                 className={`flex min-h-13 flex-col items-center justify-center gap-0.5 text-[11px] ${
                   current ? 'phone-tab-on font-semibold text-accent-700 dark:text-accent-400' : 'font-medium text-slate-500 dark:text-slate-400'
@@ -162,7 +154,7 @@ export function TabBar({ active, pending, onStart }: Props) {
 // From 640px wide: a row of tabs at the top of each tracker page, under the site's menu. From 1024px
 // it's a rail down the left side of the screen instead, with Log as a round accent button (desk-rail and
 // desk-rail-log in index.css, Part 96).
-export function TabRow({ active, pending, onStart }: Props) {
+export function TabRow({ active, pending }: Props) {
   const { t } = useTranslation()
   const tabOf = useTab(pending)
   return (
@@ -191,15 +183,9 @@ export function TabRow({ active, pending, onStart }: Props) {
           )
           return (
             <li key={tab}>
-              {to ? (
-                <Link to={to} aria-current={current ? 'page' : undefined} className={tabClass}>
-                  {content}
-                </Link>
-              ) : (
-                <button type="button" onClick={onStart} aria-haspopup="dialog" className={tabClass}>
-                  {content}
-                </button>
-              )}
+              <Link to={to} aria-current={current ? 'page' : undefined} className={tabClass}>
+                {content}
+              </Link>
             </li>
           )
         })}

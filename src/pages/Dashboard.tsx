@@ -115,7 +115,7 @@ export default function Dashboard() {
         if (!cancelled) setWorkouts(list)
       })
       .catch(() => {
-        // Without them Home just has no Up next; the start sheet says what went wrong
+        // Without them Home just has no Up next; the Log page says what went wrong
       })
       .finally(() => {
         if (!cancelled) setWorkoutsDone(true)

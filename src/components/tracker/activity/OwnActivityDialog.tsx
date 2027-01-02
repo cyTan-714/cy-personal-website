@@ -13,7 +13,7 @@ type Props = {
 }
 
 // Renames an activity of your own, or changes its icon. A name another one has is refused by the API,
-// whose message shows here.
+// whose message shows here. It's a wooden board, like the other pop-ups on the painted pages.
 export default function OwnActivityDialog({ activity, onSaved, onClose }: Props) {
   const { t } = useTranslation()
   const formId = useId()
@@ -37,6 +37,7 @@ export default function OwnActivityDialog({ activity, onSaved, onClose }: Props)
 
   return (
     <Dialog
+      board
       sheet
       title={t('tracker.activity.manage.editTitle')}
       onClose={onClose}
@@ -56,6 +57,7 @@ export default function OwnActivityDialog({ activity, onSaved, onClose }: Props)
         <OwnActivityFields
           name={name}
           icon={icon}
+          clay
           onChange={(next) => {
             setName(next.name)
             setIcon(next.icon)
