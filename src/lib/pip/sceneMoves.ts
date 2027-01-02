@@ -7,8 +7,8 @@ import { squatMove } from './squat'
 // and so do the two places where you choose what to log (Part 177): curling a dumbbell, and putting a shoe on.
 // In the training yard (Part 178) Pip presses two dumbbells on the bench. On the park's scoreboard (Part 182) Pip rides
 // a bike, warms up for a swim, or hops about for an activity of your own. On the save screen (Part 183) Pip shows you the
-// stone, and jumps for joy once the session is saved.
-export type SceneMove = 'climb' | 'list' | 'lift' | 'swim' | 'run' | 'play' | 'map' | 'balance' | 'box' | 'curl' | 'shoes' | 'press' | 'ride' | 'stroke' | 'hop' | 'show' | 'jump'
+// stone, and jumps for joy once the session is saved. Beside the chest of your own activities (Part 184) Pip carries a tile.
+export type SceneMove = 'climb' | 'list' | 'lift' | 'swim' | 'run' | 'play' | 'map' | 'balance' | 'box' | 'curl' | 'shoes' | 'press' | 'ride' | 'stroke' | 'hop' | 'show' | 'jump' | 'carry'
 
 const HELLO = 2.4 // seconds a tap's hello takes
 
@@ -408,6 +408,25 @@ function jump(clock: number, since: number): Pip3dPose {
   }
 }
 
+// Holding up a tile from the chest, which is a picture of its own in front of Pip (ChestPip). The flippers stay where the
+// tile is, so only the rest of Pip moves.
+function carry(clock: number, since: number): Pip3dPose {
+  const hi = hello(since)
+  return {
+    heading: 0.42,
+    view: 1.45,
+    happy: true,
+    squash: 1 - 0.012 * (1 + Math.sin(clock * 2)),
+    roll: 0.018 * Math.sin(clock * 1.3),
+    tilt: 0.05 * Math.sin(clock * 1.3 + 0.6) + 0.1 * Math.sin(since * 7) * hi,
+    turn: mix(0.1 * Math.sin(clock * 0.8), -0.4, hi),
+    nod: mix(0.06, -0.06, hi),
+    leftHand: [0.5, 0.94, 0.78],
+    // a tap: this flipper lets go and waves
+    rightHand: [mix(-0.4, -1.02 - 0.16 * Math.sin(since * 11), hi), mix(0.9, 1.95, hi), mix(0.8, 0.1, hi)],
+  }
+}
+
 export const sceneMoves: Record<SceneMove, { still: string; pose: (clock: number, since: number) => Pip3dPose }> = {
   climb: { still: '/images/pip/climb.webp', pose: climb },
   list: { still: '/images/pip/list.webp', pose: list },
@@ -426,4 +445,5 @@ export const sceneMoves: Record<SceneMove, { still: string; pose: (clock: number
   hop: { still: '/images/pip/hop.webp', pose: hop },
   show: { still: '/images/pip/show.webp', pose: show },
   jump: { still: '/images/pip/jump.webp', pose: jump },
+  carry: { still: '/images/pip/carry.webp', pose: carry },
 }
