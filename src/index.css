@@ -874,7 +874,9 @@
     transform: translateY(-50%);
     /* on Home it moves out on wide screens, to make room for the island's signs (Part 138) */
     :has(> .desk-home > .island-stage) > & {
-      left: max(1.25rem, calc(50% - 51.25rem));
+      /* with the signs, but never so far in that it covers Pip at the garden stall below (42.25rem). 50vw counts the
+         scrollbar too, 50% doesn't. */
+      left: max(1.25rem, calc(min(var(--home-edge), 50vw - 42.25rem) + 50% - 50vw));
     }
     & > ul {
       flex-direction: column;
@@ -4062,19 +4064,33 @@
 }
 
 /* ----- The island on computers (Part 138) -----
-   The first screen: the island in the middle, the signs on both sides of it. The numbers here say how much
+   The tabs, the signs and the island are one group in the middle of the window. --home-edge is the room on both
+   sides of it: when the island is as tall as fits, a wider window only gives more of that. They're on the page
+   itself because the tabs (desk-rail) stand by them too.
+   1290 x 1041 is the island (WHOLE in lib/island/camera.ts), 6rem is island-view's padding above and below it,
+   6.75rem is for the tabs, and 1.56 is what the signs take of --u on both sides (--left and --right below). */
+:root {
+  --home-tall: max(42rem, calc(100svh - 5.25rem)); /* the menu bar is 5.25rem */
+  --home-u: min(clamp(14rem, 20vw, 21.5rem), calc((var(--home-tall) - 6rem) / 2.42));
+  --home-edge: max(1.25rem, calc(50vw - 51.25rem), calc((100vw - 6.75rem - var(--home-u) * 1.56 - (var(--home-tall) - 6rem) * 1290 / 1041) / 2));
+  @media (width < 80rem) {
+    --home-edge: 1.25rem;
+  }
+}
+
+/* The first screen: the island in the middle, the signs on both sides of it. The numbers here say how much
    of it they take, and the island fills what's left:
    --rail: where the signs may start, right of the tabs. --u: the common size of the signs, so three of them
    fit above each other. --left and --right: the room beside the island (padding of island-view). The island is
    round, so the signs may stand a little over the corners of its square. */
 @utility island-stage {
-  --edge: max(1.25rem, calc(50vw - 51.25rem));
+  --edge: var(--home-edge);
   --rail: calc(var(--edge) + 6.75rem);
-  --tall: max(42rem, calc(100svh - 5.25rem)); /* the menu bar is 5.25rem */
-  --u: min(clamp(14rem, 20vw, 21.5rem), calc((var(--tall) - 6rem) / 2.42));
+  --tall: var(--home-tall);
+  --u: var(--home-u);
   --low: calc(var(--tall) - (100svh - 5.25rem)); /* how much of it a short window can't show at once */
   --panel: clamp(20rem, 26vw, 25rem);
-  --left: calc(var(--rail) + var(--u) * 0.96);
+  --left: calc(var(--rail) + var(--u) * 0.84); /* the middle sign on each side stands a little over the island */
   --right: calc(var(--edge) + var(--u) * 0.72);
   position: relative;
   height: var(--tall);
