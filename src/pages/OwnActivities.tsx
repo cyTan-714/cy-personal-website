@@ -20,7 +20,7 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 const byName = (a: OwnActivity, b: OwnActivity) => a.name.localeCompare(b.name)
 
 // The activities you added yourself, to rename or take off your list. Adding one happens on the form,
-// when you log it (Other on the start sheet).
+// when you log it (Other on the Log page).
 export default function OwnActivities() {
   const { t } = useTranslation()
   usePageMeta({ title: t('tracker.activity.manage.title') })

@@ -792,42 +792,6 @@
   }
 }
 
-/* The Log page's choices on their clay tile (Part 121): Now | Done earlier is pressed in, with the
-   chosen side raised. The Log sheet shows the same choices on white, so it keeps its own switch. */
-@utility desk-choices {
-  @media (width >= 40rem) {
-    :root:not(.dark) & .start-seg {
-      background: #e8d9c4;
-      box-shadow:
-        inset 3px 4px 8px rgb(120 86 50 / 0.22),
-        inset -3px -3px 7px rgb(255 250 240 / 0.85);
-      & > [aria-pressed='true'] {
-        background: #fbf3e8;
-        box-shadow: 0 2px 6px rgb(120 86 50 / 0.25);
-      }
-    }
-    /* "Log today's weight instead" in the clay's warm tone, not the slate one */
-    :root:not(.dark) & .start-weight {
-      background: rgb(120 86 50 / 0.1);
-      &:hover {
-        background: rgb(120 86 50 / 0.17);
-      }
-    }
-    :root.dark & .start-weight {
-      background: rgb(255 255 255 / 0.07);
-      &:hover {
-        background: rgb(255 255 255 / 0.12);
-      }
-    }
-    :root.dark & .start-seg {
-      background: var(--night-well, #0e1015);
-      box-shadow: inset 3px 4px 9px rgb(0 0 0 / 0.65);
-      & > [aria-pressed='true'] {
-        background: var(--night-key, #232833);
-      }
-    }
-  }
-}
 
 /* The tabs (TabRow): a clay pill from 640px, and from 1024px a rail fixed down the left side, each tab
    a round raised button with its label under it, the current one pressed in, and Log a round accent
@@ -1164,39 +1128,6 @@
     min-height: 4rem;
     padding: 0.55rem 0.6rem 0.55rem 0.95rem;
     border-radius: 1.125rem;
-  }
-}
-/* on the start page, only the title makes room for the gym beside it */
-@utility start-head {
-  @media (width < 40rem) {
-    & h1 {
-      padding-right: 7.5rem;
-    }
-    /* the phone page look tints every header for the app's top bar; this one is the page title */
-    & header {
-      background: transparent !important;
-      backdrop-filter: none !important;
-      box-shadow: none !important;
-      border: 0 !important;
-    }
-  }
-}
-/* the gym scene behind the start page's heading */
-@utility start-hero {
-  @media (width < 40rem) {
-    display: block !important;
-    position: absolute;
-    top: 2rem;
-    right: -0.75rem;
-    width: 7.75rem;
-    aspect-ratio: 1201 / 1110;
-    margin: 0 !important;
-    pointer-events: none;
-    background: url('/images/home/gym-diorama.webp') center / contain no-repeat;
-    z-index: 1;
-    &:where(.dark, .dark *) {
-      background-image: url('/images/home/gym-diorama-night.webp');
-    }
   }
 }
 
@@ -8662,6 +8593,547 @@ p.zones-zone {
   font: 500 0.8125rem / 1.4 var(--font-sans);
 }
 
+/* "What are we logging?" (Part 177): phones and tablets have Pip's kit room, computers a training plaza */
+@utility kit {
+  --picture: url('/images/island/v1/day/log-phone.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 1762;
+  --middle: 470.5;
+  /* only the board's plain middle, which gets longer with what's on it */
+  --cut: 950;
+  --rest: 1200;
+  --sign: 468;
+  --sign-y: 130;
+  --sign-wide: 650;
+  --sign-high: 108;
+  --sign-size: 60;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/log-phone.webp');
+  }
+  /* tablets: the room goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/log-wide.webp');
+    --fit: 1540;
+    --wide: 3705;
+    --high: 1092;
+    --middle: 1855;
+    /* plain sky: this picture never stretches */
+    --cut: 20;
+    --rest: 30;
+    --sign: 1598;
+    --sign-y: 153;
+    --sign-wide: 560;
+    --sign-high: 107;
+    --sign-size: 51;
+    --lift: 80;
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/log-wide.webp');
+    }
+    /* one screen, as on the other painted pages, but never too small for the words */
+    & > * {
+      --p: max(100vw / 3705, 100cqw / 1540, min((100svh - 5.25rem) / 1012, 1180px / 1540, (100vw - 17rem) / 1540));
+    }
+  }
+}
+.kit > .scene-back {
+  /* narrow tablets: the words would touch the sign's */
+  @media (40rem <= width < 48rem) {
+    padding-inline: 0.75rem;
+    & span {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    right: calc(50% + var(--p) * 588);
+    left: auto;
+  }
+}
+/* Now or Done earlier */
+@utility kit-when {
+  position: absolute;
+  top: calc(var(--p) * 322);
+  left: calc(50% + var(--p) * 34);
+  display: flex;
+  height: 2.75rem;
+  padding: 0.1875rem;
+  border-radius: 99px;
+  translate: -50% -50%;
+  background: linear-gradient(#fff8ea, #fdeacb);
+  box-shadow: 0 0 0 0.125rem #d08a3a, 0 3px 7px rgb(60 30 0 / 0.35);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  & button {
+    min-width: 5.25rem;
+    padding-inline: 0.875rem;
+    border-radius: 99px;
+    transition: background 0.15s;
+    &[aria-pressed='true'] {
+      @apply clay-orange;
+    }
+    @media (hover: hover) {
+      &:hover:not([aria-pressed='true']) {
+        background: rgb(230 150 60 / 0.18);
+      }
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    height: 3.25rem;
+    font-size: 1rem;
+    & button {
+      min-width: 6.5rem;
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (328 - var(--lift)));
+    left: calc(50% - var(--p) * 257);
+    font-size: 1rem;
+    & button {
+      min-width: 6.5rem;
+    }
+  }
+}
+/* The ten things. On phones and tablets they hang under the shelf, which slides sideways; on computers each has its
+   own stone, at --x and --y in the picture. */
+@utility kit-things {
+  & button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+  }
+  & img {
+    min-height: 0;
+    flex: 1;
+    object-fit: contain;
+    transform-origin: 50% 0;
+    transition: rotate 0.25s, scale 0.2s;
+  }
+  & button:active:not(:disabled) img {
+    scale: 0.93;
+  }
+  & span {
+    border-radius: 99px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  & [aria-pressed='true'] span {
+    @apply clay-orange;
+  }
+  @media (hover: hover) {
+    & button:hover:not(:disabled) img {
+      rotate: -5deg;
+      scale: 1.06;
+    }
+  }
+  @media (width < 64rem) {
+    position: absolute;
+    top: calc(var(--p) * 476);
+    inset-inline: 0;
+    display: flex;
+    gap: 0.25rem;
+    height: calc(var(--p) * 282);
+    padding-inline: 0.625rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    & li {
+      position: relative;
+      flex: 0 0 calc((100cqw - 2.5rem) / 4.25);
+      padding-top: calc(var(--p) * 34);
+      /* its cord */
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 0.1875rem;
+        height: calc(var(--p) * 42);
+        border-radius: 0 0 2px 2px;
+        translate: -50%;
+        background: linear-gradient(90deg, #f3dcb4, #b98a52);
+        box-shadow: 1px 1px 2px rgb(40 15 0 / 0.35);
+      }
+    }
+    & img {
+      max-width: 90%;
+      object-position: 50% 0;
+    }
+    & span {
+      width: 100%;
+      padding: 0.25rem 0;
+      background: linear-gradient(#fff6e3, #fde6c2);
+      box-shadow: 0 2px 4px rgb(60 30 0 / 0.35);
+      font-size: 0.8125rem;
+      line-height: 1.3;
+      text-align: center;
+    }
+  }
+  @media (width < 23rem) {
+    & span {
+      font-size: 0.75rem;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    & li {
+      flex-basis: calc((100cqw - 2.5rem) / 5.5);
+    }
+    & span {
+      font-size: 1rem;
+      padding: 0.45rem 0;
+    }
+  }
+  @media (width >= 64rem) {
+    height: calc(var(--p) * (var(--high) - var(--lift)));
+    & li {
+      position: absolute;
+      top: calc(var(--p) * (var(--y) - var(--lift)));
+      left: calc(50% + var(--p) * var(--x));
+      width: calc(var(--p) * 168);
+      height: calc(var(--p) * 130);
+      translate: -50% -50%;
+    }
+    & button {
+      gap: calc(var(--p) * 2);
+      padding-bottom: calc(var(--p) * 3);
+    }
+    & img {
+      max-width: 78%;
+    }
+    & span {
+      padding: calc(var(--p) * 3) calc(var(--p) * 11);
+      font-size: max(0.75rem, var(--p) * 22);
+      line-height: 1.15;
+    }
+  }
+}
+/* The one you picked, in the bowl in the middle of the plaza */
+@utility kit-bowl {
+  display: none;
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (640 - var(--lift)));
+    left: calc(50% - var(--p) * 314);
+    display: block;
+    width: calc(var(--p) * 165);
+    height: calc(var(--p) * 135);
+    object-fit: contain;
+    translate: -50% -50%;
+    pointer-events: none;
+    animation: kit-drop 0.35s cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes kit-drop {
+  from {
+    opacity: 0;
+    translate: -50% -85%;
+  }
+}
+/* What you can do with it, on the board: it gets longer on phones, and slides on computers */
+@utility kit-board {
+  margin: calc(var(--p) * 832) calc(var(--p) * 62) calc(var(--p) * 470);
+  min-height: calc(var(--p) * 460);
+  padding-top: calc(var(--p) * 26);
+  scroll-margin-top: 5rem;
+  font-family: var(--font-sans);
+  color: #43210c;
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (308 - var(--lift)));
+    left: calc(50% + var(--p) * 208);
+    width: calc(var(--p) * 490);
+    height: calc(var(--p) * 508);
+    min-height: 0;
+    margin: 0;
+    padding: calc(var(--p) * 4) calc(var(--p) * 10);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d9a866 transparent;
+  }
+}
+@utility kit-title {
+  font-family: var(--font-world);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+  @media (width >= 64rem) {
+    padding-inline: 0.25rem;
+    font-size: max(1.375rem, var(--p) * 36);
+    text-align: left;
+  }
+}
+@utility kit-hint {
+  margin-top: 0.15rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #6f4420;
+  text-align: center;
+  text-wrap: pretty;
+  @media (width >= 64rem) {
+    padding-inline: 0.25rem;
+    text-align: left;
+  }
+}
+@utility kit-quiet {
+  padding: 1rem 0.25rem;
+  font-size: 0.875rem;
+  color: #6f4420;
+}
+@utility kit-slip {
+  margin-block: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 1rem;
+  background: #fff9ec;
+  box-shadow: 0 1px 4px rgb(140 80 20 / 0.28);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  & b {
+    font-size: 1rem;
+  }
+}
+@utility kit-rows {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  @media (40rem <= width < 64rem) {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+}
+@utility kit-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.6rem 0.4rem 0.75rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(#fffdf7, #fff3de);
+  box-shadow: 0 2px 3px rgb(140 80 20 / 0.28), 0 4px 9px rgb(140 80 20 / 0.14), inset 0 1px 0 #fff;
+  text-align: left;
+  transition: translate 0.12s, filter 0.15s;
+  &:active {
+    translate: 0 2px;
+  }
+  &:disabled {
+    cursor: wait;
+  }
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.03) saturate(1.1);
+    }
+  }
+  & > svg {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.5rem;
+    border-radius: 99px;
+    background: #fde0b8;
+    color: #9a3d07;
+  }
+  &[data-main] {
+    min-height: 4rem;
+    box-shadow: 0 0 0 2px #e8702a, 0 4px 9px rgb(140 80 20 / 0.25), inset 0 1px 0 #fff;
+    & > svg {
+      @apply clay-orange;
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+  /* a way to more of them, not one of them */
+  &[data-more] {
+    min-height: 2.75rem;
+    background: none;
+    box-shadow: inset 0 0 0 1.5px #e3b985;
+    & > svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      padding: 0.15rem;
+      background: none;
+    }
+  }
+}
+@utility kit-words {
+  flex: 1;
+  min-width: 0;
+  & b {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    & > span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
+    }
+  }
+  & i {
+    flex: none;
+    padding: 0.1rem 0.45rem;
+    border-radius: 99px;
+    background: #fde0b8;
+    font-size: 0.6875rem;
+    font-style: normal;
+    color: #8a3506;
+  }
+  & small {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: #6f4420;
+    text-wrap: pretty;
+  }
+}
+@utility kit-cover {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8rem;
+}
+@utility kit-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+}
+/* a sport has one way in, so there's room for a good look at it */
+@utility kit-picture {
+  width: 11rem;
+  height: 9rem;
+  margin: 1.25rem auto 0;
+  object-fit: contain;
+  @media (width >= 64rem) {
+    height: calc(var(--p) * 225);
+    width: 60%;
+  }
+}
+@utility kit-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #9a3d07;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@utility kit-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+  & > * {
+    flex: 1;
+    min-height: 3rem;
+  }
+}
+/* "I trained today" and "Log weight": on the two little signs of the kit room, and as buttons on the plaza's rocks */
+@utility kit-sign {
+  position: absolute;
+  bottom: calc(var(--p) * 310);
+  display: grid;
+  place-items: center;
+  height: calc(var(--p) * 165);
+  translate: -50% 50%;
+  font-size: max(0.8125rem, var(--p) * 34);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  transition: scale 0.15s, filter 0.15s;
+  &:active {
+    scale: 0.96;
+  }
+  @media (width < 64rem) {
+    &[aria-pressed='true'] {
+      color: #b8430a;
+    }
+  }
+  @media (width >= 64rem) {
+    bottom: auto;
+    height: max(2.75rem, var(--p) * 82);
+    border-radius: 1.1rem;
+    translate: -50% -50%;
+    font-size: max(0.9375rem, var(--p) * 27);
+    white-space: nowrap;
+    @media (hover: hover) {
+      &:hover {
+        filter: brightness(1.05);
+      }
+    }
+  }
+}
+@utility kit-trained {
+  left: calc(50% + var(--p) * 15);
+  width: calc(var(--p) * 190);
+  @media (width >= 64rem) {
+    @apply clay-orange;
+    top: calc(var(--p) * (966 - var(--lift)));
+    left: calc(50% + var(--p) * 370);
+    width: calc(var(--p) * 330);
+    &[aria-pressed='true'] {
+      box-shadow: 0 0 0 3px #fff3df, 0 0 0 5px #c24a0c;
+    }
+  }
+}
+@utility kit-weight {
+  left: calc(50% + var(--p) * 304);
+  width: calc(var(--p) * 132);
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (978 - var(--lift)));
+    left: calc(50% + var(--p) * 672);
+    width: max(6.75rem, var(--p) * 200);
+    background: linear-gradient(#fffaf0, #fde7c6);
+    box-shadow: 0 2px 3px rgb(90 50 10 / 0.45), 0 4px 8px rgb(90 50 10 / 0.25), inset 0 1px 0 #fff;
+  }
+}
+@utility kit-pip {
+  position: absolute;
+  bottom: calc(var(--p) * 205);
+  left: calc(50% - var(--p) * 450);
+  width: calc(var(--p) * 300);
+  height: calc(var(--p) * 300);
+  cursor: pointer;
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (782 - var(--lift)));
+    bottom: auto;
+    left: calc(50% - var(--p) * 105);
+    width: calc(var(--p) * 250);
+    height: calc(var(--p) * 250);
+  }
+}
+/* end of the kit room */
+
 /* Workouts: a kettlebell for each workout on the rack in Pip's gym */
 @utility gym {
   --picture: url('/images/island/v1/day/workouts-phone.webp');
@@ -11023,9 +11495,19 @@ p.zones-zone {
       --bar: 208 173 208;
     }
   }
+  &:has(.kit) {
+    --top: #c57a3c;
+    --ground: #e6a671;
+    --bar: 226 156 92;
+    @media (width >= 64rem) {
+      --top: #f9d5c1;
+      --ground: #a5d02c;
+      --bar: 249 213 193;
+    }
+  }
   /* the sky fades into the bar, so it doesn't cut the clouds */
   @media (width >= 64rem) {
-    &:is(:has(.climb), :has(.sea)) > header {
+    &:is(:has(.climb), :has(.sea), :has(.kit)) > header {
       background: linear-gradient(rgb(var(--bar)) 60%, rgb(var(--bar) / 0));
       backdrop-filter: none;
     }
@@ -11064,6 +11546,16 @@ p.zones-zone {
       --top: #011341;
       --ground: #00285a;
       --bar: 1 19 65;
+    }
+  }
+  &:has(.kit) {
+    --top: #43292d;
+    --ground: #764d54;
+    --bar: 58 32 40;
+    @media (width >= 64rem) {
+      --top: #14165c;
+      --ground: #1e433d;
+      --bar: 20 22 92;
     }
   }
   & .world-footer {

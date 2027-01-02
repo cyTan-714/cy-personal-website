@@ -34,7 +34,7 @@ export default function LogLive() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   usePageMeta({ title: t('tracker.log.liveTitle') })
-  // The session comes from this device's storage, where the start sheet put it
+  // The session comes from this device's storage, where the Log page put it
   const [session, setSession] = useState(() => loadPending())
   const [now, setNow] = useState(() => Date.now())
   const [exercises, setExercises] = useState<Exercise[] | null>(null) // for the picker, loaded when it opens

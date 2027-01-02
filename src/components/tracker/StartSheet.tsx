@@ -1,20 +1,21 @@
 import { useTranslation } from 'react-i18next'
-import type { IslandPlace } from '../../lib/tracker'
+import type { LogPlace } from '../../lib/island/kinds'
 import Dialog from '../Dialog'
 import StartChoices from './StartChoices'
 
 type Props = {
-  place?: IslandPlace // opened from a place on the island: only what you do there
+  place: LogPlace
   onClose: () => void
 }
 
-// The Log tab's sheet: it slides up over the page you're on (a pop-up on wider screens), so starting
-// a session doesn't take you anywhere first. Starting one opens its logging screen, which closes this.
+// Log at a place on Home's island: what you do there, in a sheet that slides up over the island (a pop-up on
+// wider screens). Starting a session opens its logging screen, which closes this. The Log tab has a page of its own,
+// with everything (LogStart).
 export default function StartSheet({ place, onClose }: Props) {
   const { t } = useTranslation()
   return (
-    <Dialog sheet title={place ? t(`tracker.island.names.${place}`) : t('tracker.start.title')} onClose={onClose}>
-      <StartChoices headingLevel={3} place={place} />
+    <Dialog sheet title={t(`tracker.island.names.${place}`)} onClose={onClose}>
+      <StartChoices place={place} />
     </Dialog>
   )
 }

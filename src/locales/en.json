@@ -891,7 +891,6 @@
       "site": "The website"
     },
     "start": {
-      "title": "Start a session",
       "when": "When",
       "now": "Now",
       "earlier": "Done earlier",
@@ -909,7 +908,18 @@
       "yourWorkouts": "Your workouts",
       "anotherPlace": "Another place",
       "choosePlace": "Choose a place",
-      "logWeight": "Log today's weight instead",
+      "logWeight": "Log weight",
+      "board": {
+        "gymNow": "Tap a workout to start the clock.",
+        "gymEarlier": "Tap the one you did. Day and time come next.",
+        "placeNow": "Tap a place to start the clock.",
+        "placeEarlier": "Tap where you climbed. Day and time come next.",
+        "placeLine": "The gym or rock you climb at",
+        "sportEarlier": "You'll pick the day and time next.",
+        "newWorkout": "Create a workout",
+        "newOwn": "Add your own",
+        "newOwnLine": "Any sport that isn't here yet"
+      },
       "trained": {
         "today": "I trained today",
         "todayLine": "Just say what you did. Details are optional.",
@@ -935,7 +945,7 @@
         "detailsToday": "What did you do today?",
         "detailsYesterday": "What did you do yesterday?",
         "detailsDay": "What did you do on {{day}}?",
-        "detailsText": "Pick it below. Once you save it, it replaces “Trained”, so the day still counts once.",
+        "detailsText": "Pick it and add the details. Once you save it, it replaces “Trained”, so the day still counts once.",
         "takenKind": "Already logged: {{what}} · {{day}}. It's counted.",
         "detailsKind": "{{what}} · {{day}}",
         "next": {
@@ -1457,9 +1467,7 @@
       "moreSessions": "One session more"
     },
     "log": {
-      "newSession": "New session",
       "startTitle": "What are we logging?",
-      "startIntro": "Start now and log as you go, or add a session you've already done.",
       "inProgress": "Session in progress",
       "startedAt": "Started {{time}}",
       "beingAdded": "Adding a past session",

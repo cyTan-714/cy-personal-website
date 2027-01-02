@@ -909,7 +909,6 @@
       "site": "网站"
     },
     "start": {
-      "title": "开始训练",
       "when": "时间",
       "now": "现在",
       "earlier": "之前做的",
@@ -926,7 +925,18 @@
       "yourWorkouts": "你的训练计划",
       "anotherPlace": "其他场馆",
       "choosePlace": "选择场馆",
-      "logWeight": "改为记录今天的体重",
+      "logWeight": "记录体重",
+      "board": {
+        "gymNow": "点一个训练计划，马上开始计时。",
+        "gymEarlier": "点你做过的那个，下一步选日期和时间。",
+        "placeNow": "点一个场馆，马上开始计时。",
+        "placeEarlier": "点你去过的场馆，下一步选日期和时间。",
+        "placeLine": "你常去的岩馆或岩场",
+        "sportEarlier": "下一步选择日期和时间。",
+        "newWorkout": "新建训练计划",
+        "newOwn": "添加你自己的",
+        "newOwnLine": "这里还没有的任何运动"
+      },
       "trained": {
         "today": "我今天练过了",
         "todayLine": "选一下做了什么就好，详情可以不填。",
@@ -952,7 +962,7 @@
         "detailsToday": "你今天做了什么？",
         "detailsYesterday": "你昨天做了什么？",
         "detailsDay": "你{{day}}做了什么？",
-        "detailsText": "在下面选择。保存后会取代“练过了”，那天仍然只算一次。",
+        "detailsText": "选好后添加详情。保存后会取代“练过了”，那天仍然只算一次。",
         "takenKind": "已经记录过：{{what}} · {{day}}，已经算进去了。",
         "detailsKind": "{{what}} · {{day}}",
         "next": {
@@ -1459,9 +1469,7 @@
       "moreSessions": "多一次"
     },
     "log": {
-      "newSession": "新的训练",
       "startTitle": "要记录什么？",
-      "startIntro": "现在开始边练边记，或者补记一次已经做完的训练。",
       "inProgress": "训练进行中",
       "startedAt": "{{time}} 开始",
       "beingAdded": "正在补记一次训练",

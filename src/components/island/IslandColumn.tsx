@@ -55,7 +55,7 @@ export default function IslandColumn({ tablet, dashboard, weight, name, pending,
         onLog={openStart}
       />
       {welcome && <div className="mb-4">{welcome}</div>}
-      <IslandSigns dashboard={dashboard} weight={weight} onLog={() => openStart()} />
+      <IslandSigns dashboard={dashboard} weight={weight} />
       <div className="mt-4 flex items-start justify-between gap-4 px-1">
         <WeekLine dashboard={dashboard} />
         {!tablet && <span className="flex shrink-0 gap-2">{buttons}</span>}

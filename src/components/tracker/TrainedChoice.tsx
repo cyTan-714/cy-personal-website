@@ -18,7 +18,8 @@ import { accentLink, quietLink } from './trackerStyles'
 
 type Props = {
   when: 'now' | 'earlier' // now: tapping what you did saves today. earlier: you pick the day too, then save.
-  only?: PlaceKind[] | null // just these, for one place of the island
+  only?: PlaceKind[] // just these, for one place of the island
+  board?: boolean // on the board of "What are we logging?", with nothing to open first
   disabled: boolean // something else is being started
   onAddDetails: (day: string, as: TrainedAs) => void // you want to fill in the rest after all
 }
@@ -46,13 +47,13 @@ const OWN_SHOWN = 4
 const keyOf = (as: TrainedAs) => (as ? `${as.type}-${as.sport}-${as.ownActivity?.id}` : 'else')
 
 // "I trained today", at the top of the start choices: say what you did and that's all it needs, so your
-// weekly target and streak stay right. Tapping it opens the activities; today, tapping one saves it. Once
+// weekly target and streak stay right. Tapping it opens the activities (on the board they're there already); today, tapping one saves it. Once
 // it's saved, the same spot offers Undo and Add details. Something the day already has isn't
 // saved twice: the API refuses, and this says so.
-export default function TrainedChoice({ when, only, disabled, onAddDetails }: Props) {
+export default function TrainedChoice({ when, only, board = false, disabled, onAddDetails }: Props) {
   const { t } = useTranslation()
   const id = useId()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(board)
   const [own, setOwn] = useState<OwnActivity[]>([])
   const [allOwn, setAllOwn] = useState(false)
   const [day, setDay] = useState(() => daysAgo(1)) // earlier only: most often it's yesterday you forgot
@@ -137,6 +138,8 @@ export default function TrainedChoice({ when, only, disabled, onAddDetails }: Pr
     return t('tracker.start.trained.takenDay', { day: formatDate(of) })
   }
 
+  const title = when === 'now' ? t('tracker.start.trained.today') : t('tracker.start.trained.earlier')
+  const subtitle = when === 'now' ? t('tracker.start.trained.todayLine') : t('tracker.start.trained.earlierLine')
   const problem = error && (
     <p role="alert" className={`mt-3 ${formError}`}>
       {error}
@@ -151,9 +154,15 @@ export default function TrainedChoice({ when, only, disabled, onAddDetails }: Pr
     </p>
   )
 
+  const heading = board && (
+    <h2 id="kit-title" className="kit-title">
+      {title}
+    </h2>
+  )
+
   if (saved) {
-    return (
-      <div ref={savedCard} tabIndex={-1} role="status" className={`mt-4 p-3.5 outline-none ${card}`}>
+    const words = (
+      <div ref={savedCard} tabIndex={-1} role="status" className={`outline-none ${board ? 'kit-slip' : `mt-4 p-3.5 ${card}`}`}>
         <div className="flex items-center gap-3">
           {saved.as ? <SessionTypeIcon type={saved.as.type} sport={saved.as.sport} ownActivity={saved.as.ownActivity} /> : <Icon />}
           <div className="min-w-0 flex-1">
@@ -177,6 +186,12 @@ export default function TrainedChoice({ when, only, disabled, onAddDetails }: Pr
         {problem}
       </div>
     )
+    return (
+      <>
+        {heading}
+        {words}
+      </>
+    )
   }
 
   const now = when === 'now'
@@ -185,6 +200,87 @@ export default function TrainedChoice({ when, only, disabled, onAddDetails }: Pr
     ? KINDS.filter((kind) => only.some((one) => one.type === kind.type && (one.sport ?? null) === kind.sport))
     : [...KINDS, ...ownShown.map((activity) => ({ type: 'activity' as const, sport: 'other' as const, ownActivity: activity })), null]
 
+  const choices = (
+    <div id={`${id}-what`} className={board ? 'mt-3' : 'px-3.5 pb-3.5'}>
+      {!now && (
+        <div className="mb-3.5">
+          <PastDayPicker
+            look="pills"
+            value={day}
+            onChange={(date) => {
+              setDay(date)
+              setTaken(null)
+              setError(null)
+            }}
+          />
+        </div>
+      )}
+      <p id={`${id}-ask`} className="text-[13px] font-medium text-slate-900 dark:text-white">
+        {now ? t('tracker.start.trained.askToday') : t('tracker.start.trained.askDay')}
+      </p>
+      <div role="group" aria-labelledby={`${id}-ask`} className="mt-2 flex flex-wrap gap-2">
+        {kinds.map((as) => {
+          const chosen = picked !== undefined && keyOf(picked) === keyOf(as)
+          return (
+            <button
+              key={keyOf(as)}
+              type="button"
+              disabled={disabled || busy}
+              aria-pressed={now ? undefined : chosen}
+              onClick={() => {
+                if (now) void save(as)
+                else {
+                  setPicked(as)
+                  setTaken(null)
+                }
+              }}
+              className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border py-1 pr-3.5 pl-1.5 text-left text-sm font-medium transition disabled:cursor-wait ${chosen ? choiceChosen : choiceIdle}`}
+            >
+              {as ? (
+                <SessionTypeIcon type={as.type} sport={as.sport} ownActivity={as.ownActivity} className="size-8 rounded-full" />
+              ) : (
+                <SessionTypeIcon type="trained" sport={null} ownActivity={null} className="size-8 rounded-full" />
+              )}
+              <span className="min-w-0 truncate">{now && chosen && busy ? t('tracker.start.trained.saving') : nameOf(as)}</span>
+            </button>
+          )
+        })}
+      </div>
+      {!only && ownShown.length < own.length && (
+        <button type="button" onClick={() => setAllOwn(true)} className={accentLink}>
+          {t('tracker.activity.showAll', { count: own.length - ownShown.length })}
+        </button>
+      )}
+      {!now && (
+        <button
+          type="button"
+          disabled={disabled || busy || day === '' || picked === undefined}
+          onClick={() => picked !== undefined && save(picked)}
+          className={`mt-3.5 w-full ${accentButton}`}
+        >
+          {busy
+            ? t('tracker.start.trained.saving')
+            : day === ''
+              ? t('tracker.start.trained.pickDay')
+              : picked === undefined
+                ? t('tracker.start.trained.pickWhat')
+                : t('tracker.start.trained.save', { what: nameOf(picked), day: dayLabel(day) })}
+        </button>
+      )}
+      {alreadyThere}
+      {problem}
+    </div>
+  )
+
+  if (board) {
+    return (
+      <>
+        {heading}
+        <p className="kit-hint">{subtitle}</p>
+        {choices}
+      </>
+    )
+  }
   return (
     <div className={`mt-4 ${card}`}>
       <button
@@ -197,85 +293,14 @@ export default function TrainedChoice({ when, only, disabled, onAddDetails }: Pr
       >
         <Icon />
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold text-slate-900 dark:text-white">{now ? t('tracker.start.trained.today') : t('tracker.start.trained.earlier')}</span>
-          <span className={line}>{now ? t('tracker.start.trained.todayLine') : t('tracker.start.trained.earlierLine')}</span>
+          <span className="block font-semibold text-slate-900 dark:text-white">{title}</span>
+          <span className={line}>{subtitle}</span>
         </span>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`mr-1 shrink-0 text-slate-400 transition dark:text-slate-500 ${open ? 'rotate-180' : ''}`}>
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
-
-      {open && (
-        <div id={`${id}-what`} className="px-3.5 pb-3.5">
-          {!now && (
-            <div className="mb-3.5">
-              <PastDayPicker
-                look="pills"
-                value={day}
-                onChange={(date) => {
-                  setDay(date)
-                  setTaken(null)
-                  setError(null)
-                }}
-              />
-            </div>
-          )}
-          <p id={`${id}-ask`} className="text-[13px] font-medium text-slate-900 dark:text-white">
-            {now ? t('tracker.start.trained.askToday') : t('tracker.start.trained.askDay')}
-          </p>
-          <div role="group" aria-labelledby={`${id}-ask`} className="mt-2 flex flex-wrap gap-2">
-            {kinds.map((as) => {
-              const chosen = picked !== undefined && keyOf(picked) === keyOf(as)
-              return (
-                <button
-                  key={keyOf(as)}
-                  type="button"
-                  disabled={disabled || busy}
-                  aria-pressed={now ? undefined : chosen}
-                  onClick={() => {
-                    if (now) void save(as)
-                    else {
-                      setPicked(as)
-                      setTaken(null)
-                    }
-                  }}
-                  className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border py-1 pr-3.5 pl-1.5 text-left text-sm font-medium transition disabled:cursor-wait ${chosen ? choiceChosen : choiceIdle}`}
-                >
-                  {as ? (
-                    <SessionTypeIcon type={as.type} sport={as.sport} ownActivity={as.ownActivity} className="size-8 rounded-full" />
-                  ) : (
-                    <SessionTypeIcon type="trained" sport={null} ownActivity={null} className="size-8 rounded-full" />
-                  )}
-                  <span className="min-w-0 truncate">{now && chosen && busy ? t('tracker.start.trained.saving') : nameOf(as)}</span>
-                </button>
-              )
-            })}
-          </div>
-          {!only && ownShown.length < own.length && (
-            <button type="button" onClick={() => setAllOwn(true)} className={accentLink}>
-              {t('tracker.activity.showAll', { count: own.length - ownShown.length })}
-            </button>
-          )}
-          {!now && (
-            <button
-              type="button"
-              disabled={disabled || busy || day === '' || picked === undefined}
-              onClick={() => picked !== undefined && save(picked)}
-              className={`mt-3.5 w-full ${accentButton}`}
-            >
-              {busy
-                ? t('tracker.start.trained.saving')
-                : day === ''
-                  ? t('tracker.start.trained.pickDay')
-                  : picked === undefined
-                    ? t('tracker.start.trained.pickWhat')
-                    : t('tracker.start.trained.save', { what: nameOf(picked), day: dayLabel(day) })}
-            </button>
-          )}
-          {alreadyThere}
-          {problem}
-        </div>
-      )}
+      {open && choices}
     </div>
   )
 }

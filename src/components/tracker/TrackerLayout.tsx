@@ -1,8 +1,8 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { usePendingSession } from '../../hooks/usePendingSession'
+import type { LogPlace } from '../../lib/island/kinds'
 import { syncPush } from '../../lib/push'
-import type { IslandPlace } from '../../lib/tracker'
 import { isFocusPath, tabFor, type TrackerOutlet } from '../../lib/trackerRoutes'
 import PageLoading from '../PageLoading'
 import ResumeBar from './ResumeBar'
@@ -11,7 +11,7 @@ import { TabBar, TabRow } from './TrackerTabs'
 
 // The frame around every private tracker page (App.tsx wraps the /dashboard routes in it, a bit like
 // a Blade layout shared by a group of routes): the tabs, and the resume bar while a session is in
-// progress on this device, and the start sheet the Log tab opens. The screens you log a session on
+// progress on this device, and the start sheet of a place on Home's island. The screens you log a session on
 // get no frame, so nothing gets in the way mid-set (focus mode; the navbar also hides itself there on
 // phones).
 export default function TrackerLayout() {
@@ -21,10 +21,8 @@ export default function TrackerLayout() {
   const active = tabFor(pathname)
   // The sheet belongs to the page it was opened on (each visit to a page has its own key), so it's
   // gone once you go anywhere, like starting a session, without an effect to close it
-  const [sheet, setSheet] = useState<{ page: string; place?: IslandPlace } | null>(null)
+  const [sheet, setSheet] = useState<{ page: string; place: LogPlace } | null>(null)
   const sheetOpen = sheet !== null && sheet.page === location.key
-  const openSheet = () => setSheet({ page: location.key })
-  // Home's island opens it for one of its places
   const outlet: TrackerOutlet = { openStart: (place) => setSheet({ page: location.key, place }) }
   // Once per open of the app: tells the API about this phone's notifications again (lib/push.ts)
   useEffect(() => {
@@ -49,10 +47,10 @@ export default function TrackerLayout() {
   // index.css: a little more in dark mode, where the tab bar floats)
   return (
     <div className={showResume ? 'phone-pad-resume' : 'phone-pad'}>
-      <TabRow active={active} pending={pending} onStart={openSheet} />
+      <TabRow active={active} pending={pending} />
       {showResume && <ResumeBar session={pending} />}
       {page}
-      <TabBar active={active} pending={pending} onStart={openSheet} />
+      <TabBar active={active} pending={pending} />
       {sheetOpen && <StartSheet place={sheet.place} onClose={() => setSheet(null)} />}
     </div>
   )

@@ -29,7 +29,6 @@ import { Continue, UpNext } from './StartActions'
 type Props = {
   dashboard: Dashboard
   weight: WeightOverview
-  onLog: () => void // opens the start sheet
 }
 
 const STREAK_WEEKS = 7 // the stone has room for this many
@@ -40,13 +39,13 @@ const PLANKS = 3 // the signpost has three arrows
 // greeting and what's up next (Part 139). Each sign is a painted picture with an empty board, and the words are
 // ordinary text laid over the board, sized to the sign (sign-* in index.css), so they work in both languages and for
 // a screen reader.
-export default function IslandSigns({ dashboard, weight, onLog }: Props) {
+export default function IslandSigns({ dashboard, weight }: Props) {
   return (
     <div className="signs">
       <WeekSign dashboard={dashboard} />
       <StreakSign dashboard={dashboard} />
       <WeightSign weight={weight} />
-      <RecentSign sessions={dashboard.recentSessions} onLog={onLog} />
+      <RecentSign sessions={dashboard.recentSessions} />
     </div>
   )
 }
@@ -72,10 +71,10 @@ export function HelloSign({ name }: { name: string }) {
   )
 }
 
-export function NextSign({ pending, upNext, onLog }: { pending: PendingSession | null; upNext: WorkoutListItem | null; onLog: () => void }) {
+export function NextSign({ pending, upNext }: { pending: PendingSession | null; upNext: WorkoutListItem | null }) {
   return (
     <Sign name="next" width={862} height={918}>
-      <div className="sign-face">{pending ? <Continue sign session={pending} /> : <UpNext sign workout={upNext} onLog={onLog} />}</div>
+      <div className="sign-face">{pending ? <Continue sign session={pending} /> : <UpNext sign workout={upNext} />}</div>
     </Sign>
   )
 }
@@ -205,7 +204,7 @@ export function WeightSign({ weight }: { weight: WeightOverview }) {
 }
 
 // The signpost: your three latest sessions, each an arrow to its page. Its title opens History.
-export function RecentSign({ sessions, onLog }: { sessions: SessionListItem[]; onLog: () => void }) {
+export function RecentSign({ sessions }: { sessions: SessionListItem[] }) {
   const { t } = useTranslation()
   return (
     <Sign name="recent" width={866} height={720}>
@@ -234,13 +233,13 @@ export function RecentSign({ sessions, onLog }: { sessions: SessionListItem[]; o
         {sessions.length === 0 && (
           <>
             <li>
-              <button type="button" onClick={onLog} aria-haspopup="dialog">
+              <Link to="/dashboard/log">
                 <Badge type="gym" />
                 <span>
                   <b>{t('tracker.island.signs.nothingYet')}</b>
                   <small>{t('tracker.island.signs.logFirst')}</small>
                 </span>
-              </button>
+              </Link>
             </li>
             <li>
               <Link to="/tracker">

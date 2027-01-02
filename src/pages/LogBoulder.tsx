@@ -33,7 +33,7 @@ const MAX_LENGTH_MS = 12 * 60 * 60 * 1000
 export default function LogBoulder() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  // The session comes from this device's storage, where the start sheet put it
+  // The session comes from this device's storage, where the Log page put it
   const [session, setSession] = useState(() => loadPending())
   usePageMeta({ title: session?.mode === 'past' ? t('tracker.bouldering.pastTitle') : t('tracker.bouldering.liveTitle') })
   const [now, setNow] = useState(() => Date.now())

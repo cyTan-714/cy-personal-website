@@ -9,7 +9,7 @@ const AWAY_MS = 60_000
 // so without this Home could show yesterday's numbers. Like a Laravel page that reloads its data when
 // you return, but only the data: what's on screen stays until the new answer arrives. It also calls it
 // when the device is back online, so a page that couldn't load offline loads by itself, and when a session
-// was saved over the page ("I trained today" in the start sheet), so the week's count is right at once.
+// was saved over the page ("I trained today" in a place's start sheet), so the week's count is right at once.
 export function useRefreshOnReturn(refresh: () => void) {
   // useEffectEvent: always the latest refresh, without starting the listener again on every render
   const onReturn = useEffectEvent(refresh)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { KINDS_AT } from '../../lib/island/kinds'
+import { KINDS_AT, type LogPlace } from '../../lib/island/kinds'
 import { sizeOf } from '../../lib/island/map'
 import { placeWeek } from '../../lib/island/placeWeek'
 import type { PendingSession } from '../../lib/pendingSession'
@@ -18,7 +18,7 @@ type Props = {
   week: WeekSummary
   pending: PendingSession | null // a session in progress on this device: the card offers that instead
   upNext: WorkoutListItem | null // null when you have no workouts, or they didn't load
-  onLog: (place?: IslandPlace) => void // opens the start sheet, with only what you do at that place
+  onLog: (place: LogPlace) => void // opens the start sheet, with only what you do at that place
 }
 
 const titleWrapped = title.replace('truncate', 'text-balance')
@@ -48,10 +48,10 @@ export default function PlaceCard({ look, island, place: chosen, week, pending, 
               </p>
               <p className={line}>{t('tracker.island.tapPlace')}</p>
             </div>
-            <LogButton onLog={() => onLog()} />
+            <LogButton />
           </>
         ) : place === 'home' ? (
-          <UpNext workout={upNext} onLog={() => onLog()} />
+          <UpNext workout={upNext} />
         ) : (
           <>
             <div className="min-w-0 flex-1">
