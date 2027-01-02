@@ -1677,6 +1677,8 @@
       "chooseLive": "你在哪里攀爬？",
       "choosePast": "你在哪里攀爬的？",
       "changePlace": "更换场馆",
+      "changeTime": "更改时间",
+      "whenFirst": "选好时间后，你的线路会出现在这里",
       "noPlace": "选择场馆",
       "tapToChange": "点击更换",
       "sends": "完攀",

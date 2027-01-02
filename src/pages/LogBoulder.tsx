@@ -1,35 +1,38 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
-import { accentButton } from '../components/buttonStyles'
-import LogFooter from '../components/tracker/LogFooter'
-import LogHeader from '../components/tracker/LogHeader'
+import BoulderLogger from '../components/boulder/BoulderLogger'
+import BoulderStage from '../components/boulder/BoulderStage'
+import BoulderTags from '../components/boulder/BoulderTags'
+import Scene from '../components/scene/Scene'
 import PlaceChooser from '../components/tracker/PlaceChooser'
 import ProblemDialog from '../components/tracker/ProblemDialog'
-import ProblemList from '../components/tracker/ProblemList'
-import ProblemLogger from '../components/tracker/ProblemLogger'
-import SessionEnd from '../components/tracker/SessionEnd'
 import WhenCard from '../components/tracker/WhenCard'
-import { bigAccentButton, quietLink, statLabel, statTile, statValue } from '../components/tracker/trackerStyles'
+import YardEnd from '../components/yard/YardEnd'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { signFit } from '../lib/community'
 import {
   boulderTotals,
   clearPending,
   gradesOf,
   loadPending,
+  readPastTimes,
   savePending,
   toPendingPlace,
   withPastTimes,
   type PendingClimb,
   type PendingSession,
 } from '../lib/pendingSession'
-import { formatClock, gradeLabel, placeName, type PlaceListItem } from '../lib/tracker'
+import { dayLabel, formatClock, formatTime, gradeLabel, placeName, type PlaceListItem } from '../lib/tracker'
 
 // Longer than this, the timer was left running: the session is saved without a length
 const MAX_LENGTH_MS = 12 * 60 * 60 * 1000
+// How long Pip is happy about a problem you sent
+const CHEER_MS = 2500
 
-// A bouldering session, logged live (a clock runs) or added afterwards (it asks when it was first).
-// Each problem goes in with the logger right on the page; tapping one in the list changes it.
+// A bouldering session, logged live (a clock runs) or added afterwards (it asks when it was first), at Pip's boulder by
+// the sea (Part 180). Each problem goes in on the big board and becomes a hold on the rock and a tag in the row under it;
+// tapping a tag changes it.
 export default function LogBoulder() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -39,6 +42,9 @@ export default function LogBoulder() {
   const [now, setNow] = useState(() => Date.now())
   const [changing, setChanging] = useState<string | null>(null) // the problem you tapped to change
   const [changingPlace, setChangingPlace] = useState(false)
+  const [changingWhen, setChangingWhen] = useState(false) // the day and time are open again, for a session done earlier
+  const [whenReady, setWhenReady] = useState(true) // and can be closed: the time in them is a real one
+  const [cheerAt, setCheerAt] = useState<number | null>(null) // when you last logged a send
 
   // The clock moves on once a second
   useEffect(() => {
@@ -58,6 +64,7 @@ export default function LogBoulder() {
   const lastGrade = session.climbs.at(-1)?.grade ?? grades[0]?.grade ?? ''
   // A session added afterwards shows its problems once you've said when it was
   const timed = live || session.startedAt !== null
+  const hardest = totals.hardest ? gradeLabel(t, system, totals.hardest) : '–'
   const place = session.place ? placeName(session.place) : null
 
   // Every change goes to the screen and to this device's storage at once. Changing anything means
@@ -69,6 +76,7 @@ export default function LogBoulder() {
   }
 
   function logClimb(current: PendingSession, climb: PendingClimb) {
+    if (climb.sent) setCheerAt(Date.now())
     update({ ...current, climbs: [...current.climbs, climb] })
   }
 
@@ -109,106 +117,98 @@ export default function LogBoulder() {
   }
 
   const elapsed = live && session.startedAt ? Math.max(0, Math.floor((now - Date.parse(session.startedAt)) / 1000)) : 0
-  const newestFirst = [...session.climbs].reverse()
   const editing = changing === null ? undefined : session.climbs.find((climb) => climb.id === changing)
+  const asking = !timed || changingWhen
+  const ends = (
+    <>
+      {timed && (
+        <button type="button" onClick={() => setChangingPlace(true)}>
+          {t('tracker.bouldering.changePlace')}
+        </button>
+      )}
+      {!live && timed && !changingWhen && (
+        <button type="button" onClick={() => setChangingWhen(true)}>
+          {t('tracker.bouldering.changeTime')}
+        </button>
+      )}
+    </>
+  )
 
-  // Added afterwards, the bottom padding keeps the end of the page clear of Review on phones
   return (
-    <div className={!live && timed ? 'max-sm:pb-28' : undefined}>
-      <meta name="robots" content="noindex" />
-      <LogHeader
-        backTo="/dashboard"
-        backLabel={live ? t('tracker.log.backHome') : t('tracker.log.backHomeKept')}
+    <>
+      <Scene
+        look="boulder"
         title={session.title}
-        subtitle={
-          live ? (
-            <>
-              <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-accent-500 align-[1px]" />
-              {/* The clock changes every second, so it isn't announced */}
-              {place ? `${formatClock(elapsed)} · ${place}` : formatClock(elapsed)}
-            </>
-          ) : place ? (
-            `${t('tracker.log.doneEarlier')} · ${place}`
-          ) : (
-            t('tracker.log.doneEarlier')
-          )
-        }
-        action={
-          live ? (
-            <button type="button" onClick={() => finish(session)} className={`${accentButton} shrink-0`}>
-              {t('tracker.log.finish')}
-            </button>
-          ) : undefined
-        }
-      />
-
-      <div className="max-w-2xl">
-        {!live && (
-          <WhenCard
-            past={session.past}
-            set={session.startedAt !== null}
-            busyText=""
-            onFirstSet={(times, startedAt, endedAt) => update({ ...session, past: times, startedAt, endedAt })}
-            onChange={(times) => update(withPastTimes(session, times, Date.now()))}
+        fit={signFit(session.title)}
+        back={{ to: '/dashboard', label: t('tracker.tabs.home'), long: live ? t('tracker.log.backHome') : t('tracker.log.backHomeKept') }}
+      >
+        {/* The clock changes every second, so it isn't announced */}
+        <p className="boulder-clock" data-words={!live || undefined}>
+          {live ? formatClock(elapsed) : t('tracker.log.doneEarlier')}
+        </p>
+        {timed && (
+          <button type="button" onClick={() => finish(session)} className="boulder-finish">
+            {live ? t('tracker.log.finish') : t('tracker.log.review')}
+          </button>
+        )}
+        <BoulderStage climbs={session.climbs} cheer={cheerAt !== null && now - cheerAt < CHEER_MS} />
+        <dl className="boulder-totals">
+          <div>
+            <dt>{t('tracker.bouldering.sends')}</dt>
+            <dd>{totals.sends}</dd>
+          </div>
+          <div>
+            <dt>{t('tracker.bouldering.hardest')}</dt>
+            <dd data-long={hardest.length > 4 || undefined}>{hardest}</dd>
+          </div>
+          <div>
+            <dt>{t('tracker.bouldering.flashes')}</dt>
+            <dd>{totals.flashes}</dd>
+          </div>
+        </dl>
+        {asking ? (
+          <section className="cream boulder-board yard-when">
+            <WhenCard
+              past={session.past}
+              set={timed}
+              busyText=""
+              onFirstSet={(times, startedAt, endedAt) => update({ ...session, past: times, startedAt, endedAt })}
+              onChange={(times) => {
+                setWhenReady(readPastTimes(times, Date.now()).ok)
+                update(withPastTimes(session, times, Date.now()))
+              }}
+            />
+            {timed && (
+              <button type="button" disabled={!whenReady} onClick={() => setChangingWhen(false)} className="yard-done" data-words>
+                <span>{t('tracker.log.done')}</span>
+              </button>
+            )}
+          </section>
+        ) : (
+          // A new grade system (another place, before the first problem) starts the logger afresh
+          <BoulderLogger
+            key={system}
+            system={system}
+            grades={grades}
+            defaultGrade={lastGrade}
+            place={place}
+            live={live}
+            onLog={(climb) => logClimb(session, climb)}
           />
         )}
-
-        {timed && (
-          <>
-            <dl className={`grid grid-cols-3 gap-2 ${live ? 'mt-3 sm:mt-6' : 'mt-3'}`}>
-              <div className={statTile}>
-                <dt className={statLabel}>{t('tracker.bouldering.sends')}</dt>
-                <dd className={statValue}>{totals.sends}</dd>
-              </div>
-              <div className={statTile}>
-                <dt className={statLabel}>{t('tracker.bouldering.hardest')}</dt>
-                <dd className={statValue}>{totals.hardest ? gradeLabel(t, system, totals.hardest) : '–'}</dd>
-              </div>
-              <div className={statTile}>
-                <dt className={statLabel}>{t('tracker.bouldering.flashes')}</dt>
-                <dd className="font-display text-[22px] leading-tight font-semibold text-amber-700 tabular-nums dark:text-amber-300">
-                  {totals.flashes}
-                </dd>
-              </div>
-            </dl>
-
-            {/* A new grade system (another place, before the first problem) starts the logger afresh */}
-            <ProblemLogger
-              key={system}
-              system={system}
-              grades={grades}
-              defaultGrade={lastGrade}
-              live={live}
-              onLog={(climb) => logClimb(session, climb)}
-            />
-
-            <section aria-labelledby="problems-title" className="mt-4">
-              <h2 id="problems-title" className="font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">
-                {t('tracker.bouldering.problemsNewestFirst', { count: totals.problems })}
-              </h2>
-              {newestFirst.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('tracker.bouldering.noProblems')}</p>
-              ) : (
-                <ProblemList climbs={newestFirst} system={system} onOpen={setChanging} />
-              )}
-            </section>
-
-            <SessionEnd onDiscard={discard}>
-              <button type="button" onClick={() => setChangingPlace(true)} className={quietLink}>
-                {t('tracker.bouldering.changePlace')}
-              </button>
-            </SessionEnd>
-          </>
-        )}
-      </div>
-
-      {!live && timed && (
-        <LogFooter>
-          <button type="button" onClick={() => finish(session)} className={bigAccentButton}>
-            {t('tracker.log.reviewProblems', { count: totals.problems })}
-          </button>
-        </LogFooter>
-      )}
+        <BoulderTags
+          climbs={session.climbs}
+          system={system}
+          empty={t(timed ? 'tracker.bouldering.noProblems' : 'tracker.bouldering.whenFirst')}
+          onOpen={setChanging}
+        />
+        <YardEnd
+          started={live || !session.startedAt ? undefined : `${dayLabel(session.startedAt)} · ${formatTime(session.startedAt)}`}
+          onDiscard={discard}
+        >
+          {ends}
+        </YardEnd>
+      </Scene>
 
       {editing && (
         <ProblemDialog
@@ -229,6 +229,6 @@ export default function LogBoulder() {
           onClose={() => setChangingPlace(false)}
         />
       )}
-    </div>
+    </>
   )
 }

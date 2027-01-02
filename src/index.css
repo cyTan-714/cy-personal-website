@@ -777,8 +777,8 @@
     max-width: none !important;
     padding-left: 7.25rem !important;
     padding-right: 1.25rem !important;
-    /* the yard has no menu beside it, so it stands in the middle (Part 178) */
-    &:has(.yard) {
+    /* the yard and the boulder have no menu beside them, so they stand in the middle (Parts 178 and 180) */
+    &:is(:has(.yard), :has(.boulder)) {
       padding-inline: 1.25rem !important;
     }
   }
@@ -12801,6 +12801,937 @@ p.zones-zone {
   }
 }
 
+/* Pip's boulder by the sea, where you log a bouldering session (Part 180). Built like the yard: phones and tablets have a
+   tall picture with a board that gets longer with what's on it, computers a wide one that never stretches. */
+@utility boulder {
+  --picture: url('/images/island/v1/day/boulder-phone.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 2012;
+  --middle: 470.5;
+  --cut: 1000;
+  --rest: 1400;
+  --sign: 356;
+  --sign-y: 29;
+  --sign-wide: 310;
+  --sign-high: 94;
+  --sign-size: 47;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/boulder-phone.webp');
+  }
+  /* the quiet sand under the buttons ends where the page does */
+  @media (width < 64rem) {
+    min-height: 100svh;
+    padding-bottom: 1.25rem;
+    & .scene-art i:nth-child(2) {
+      display: none;
+    }
+    & .scene-art i:nth-child(3) {
+      height: calc(var(--p) * 200);
+      mask-image: linear-gradient(transparent, #000 calc(var(--p) * 60) calc(100% - 1.5rem), transparent);
+    }
+  }
+  /* tablets: the beach goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/boulder-wide.webp');
+    --fit: 1540;
+    --wide: 3706;
+    --high: 1212;
+    --middle: 1853;
+    --cut: 20;
+    --rest: 30;
+    --sign: 1330;
+    --sign-y: 191;
+    --sign-wide: 270;
+    --sign-high: 77;
+    --sign-size: 45;
+    --lift: 110;
+    height: calc(var(--beach) * 1102);
+    --beach: max(100vw / 3706, 61rem / 1540, min((100svh - 5.25rem) / 1102, 1280px / 1540, (100vw - 3rem) / 1540));
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/boulder-wide.webp');
+    }
+    & > * {
+      --p: var(--beach);
+    }
+  }
+}
+.boulder > :is(.scene-title, .boulder-clock):where(.dark, .dark *) {
+  color: #2b1205;
+}
+.boulder > .scene-back {
+  @media (40rem <= width < 64rem) {
+    left: calc(var(--p) * 75);
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: -50% -50%;
+    & svg {
+      width: 1.75rem;
+    }
+  }
+  @media (width >= 40rem) {
+    padding: 0;
+    & span {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    left: calc(50% - var(--p) * 727);
+    width: max(2.75rem, var(--p) * 80);
+    height: max(2.75rem, var(--p) * 80);
+    translate: -50% -50%;
+    & svg {
+      width: 50%;
+    }
+  }
+}
+/* How long you've been climbing, on the sign beside the title */
+@utility boulder-clock {
+  position: absolute;
+  top: calc(var(--p) * 48);
+  left: calc(50% + var(--p) * 127);
+  display: grid;
+  place-items: center;
+  width: calc(var(--p) * 176);
+  height: calc(var(--p) * 56);
+  translate: -50%;
+  box-shadow: inset calc(var(--p) * 4) 0 0 -1px rgb(110 60 20 / 0.45);
+  font-size: calc(var(--p) * 39);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+  &[data-words] {
+    font-size: max(0.6875rem, var(--p) * 28);
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (202 - var(--lift)));
+    left: calc(50% - var(--p) * 304);
+    width: calc(var(--p) * 166);
+    height: calc(var(--p) * 54);
+    font-size: calc(var(--p) * 38);
+    &[data-words] {
+      font-size: calc(var(--p) * 26);
+    }
+  }
+}
+@utility boulder-finish {
+  @apply clay-orange;
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--p) * 24);
+  left: calc(50% + var(--p) * 352);
+  width: calc(var(--p) * 200);
+  height: calc(var(--p) * 106);
+  border-radius: calc(var(--p) * 40);
+  translate: -50%;
+  font-size: max(0.875rem, var(--p) * 42);
+  font-weight: 700;
+  transition: filter 0.15s, scale 0.12s;
+  &:active {
+    scale: 0.96;
+  }
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (190 - var(--lift)));
+    left: calc(50% + var(--p) * 672);
+    width: calc(var(--p) * 190);
+    height: max(2.75rem, var(--p) * 82);
+    border-radius: calc(var(--p) * 32);
+    font-size: max(0.9375rem, var(--p) * 36);
+  }
+}
+/* The five places for a hold, from the bottom up, and the mat. --x and --y are in the picture. */
+@utility boulder-stage {
+  position: absolute;
+  top: calc(var(--p) * var(--lift) * -1);
+  left: calc(50% - var(--p) * var(--middle));
+  font-family: var(--font-sans);
+  & [data-spot] {
+    position: absolute;
+    top: calc(var(--p) * var(--y));
+    left: calc(var(--p) * var(--x));
+    transition: top 0.6s ease-in-out, left 0.6s ease-in-out;
+  }
+  & [data-spot='0'] {
+    --x: 265;
+    --y: 486;
+  }
+  & [data-spot='1'] {
+    --x: 322;
+    --y: 412;
+  }
+  & [data-spot='2'] {
+    --x: 372;
+    --y: 340;
+  }
+  & [data-spot='3'] {
+    --x: 440;
+    --y: 274;
+  }
+  & [data-spot='4'] {
+    --x: 480;
+    --y: 214;
+  }
+  & [data-spot='mat'] {
+    --x: 440;
+    --y: 482;
+  }
+  & li {
+    width: calc(var(--p) * var(--hold-wide));
+    translate: -50% -50%;
+    filter: drop-shadow(0 calc(var(--p) * 6) calc(var(--p) * 4) rgb(50 30 20 / 0.45));
+    animation: boulder-hold 0.55s ease-out;
+    &[data-flash] {
+      filter: drop-shadow(0 0 calc(var(--p) * 9) #ffd23e) drop-shadow(0 0 calc(var(--p) * 3) #ffe98a);
+    }
+    &:where(.dark, .dark *) i {
+      filter: brightness(0.86);
+    }
+  }
+  & li i {
+    display: block;
+    aspect-ratio: 202 / 156;
+    /* the colour is poured over the painted hold, in its own shape */
+    background: var(--hold) 50% / contain no-repeat, var(--paint);
+    background-blend-mode: multiply;
+    mask: var(--hold) 50% / contain no-repeat;
+  }
+  --hold-wide: 84;
+  @media (width >= 64rem) {
+    --hold-wide: 102;
+    & [data-spot='0'] {
+      --x: 1266;
+      --y: 728;
+    }
+    & [data-spot='1'] {
+      --x: 1332;
+      --y: 636;
+    }
+    & [data-spot='2'] {
+      --x: 1384;
+      --y: 546;
+    }
+    & [data-spot='3'] {
+      --x: 1456;
+      --y: 468;
+    }
+    & [data-spot='4'] {
+      --x: 1504;
+      --y: 390;
+    }
+    & [data-spot='mat'] {
+      --x: 1466;
+      --y: 732;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & [data-spot] {
+      transition: none;
+    }
+    & li {
+      animation: none;
+    }
+  }
+}
+@keyframes boulder-hold {
+  0% {
+    scale: 0;
+  }
+  60% {
+    scale: 1.35;
+  }
+}
+/* Pip beside the newest hold, or on the mat */
+@utility boulder-pip {
+  position: absolute;
+  top: calc(var(--p) * -62);
+  left: calc(var(--p) * -14);
+  width: calc(var(--p) * 210);
+  aspect-ratio: 1;
+  cursor: pointer;
+  [data-spot='mat'] > & {
+    top: calc(var(--p) * -128);
+    left: calc(var(--p) * -100);
+    width: calc(var(--p) * 210);
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * -78);
+    left: calc(var(--p) * -14);
+    width: calc(var(--p) * 262);
+    [data-spot='mat'] > & {
+      top: calc(var(--p) * -140);
+      left: calc(var(--p) * -130);
+      width: calc(var(--p) * 262);
+    }
+  }
+}
+/* Sends, hardest and flashes, on the three painted signs */
+@utility boulder-totals {
+  position: absolute;
+  top: calc(var(--p) * 606);
+  left: 50%;
+  & > div {
+    position: absolute;
+    left: calc(var(--p) * var(--x));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--p) * 206);
+    height: calc(var(--p) * 120);
+    translate: -50%;
+    line-height: 1;
+    --x: -269;
+  }
+  & > div:nth-child(2) {
+    --x: -2;
+  }
+  & > div:nth-child(3) {
+    --x: 267;
+  }
+  & dt {
+    font-size: max(0.6875rem, var(--p) * 31);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  & dd {
+    margin-top: calc(var(--p) * 5);
+    font-size: calc(var(--p) * 58);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    /* "12 dots" */
+    &[data-long] {
+      margin-top: calc(var(--p) * 12);
+      font-size: calc(var(--p) * 42);
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * (853 - var(--lift)));
+    & > div {
+      --x: -616;
+      width: calc(var(--p) * 170);
+      height: calc(var(--p) * 97);
+    }
+    & > div:nth-child(2) {
+      --x: -395;
+    }
+    & > div:nth-child(3) {
+      --x: -173;
+    }
+    & dt {
+      font-size: max(0.6875rem, var(--p) * 25);
+    }
+    & dd {
+      margin-top: calc(var(--p) * 3);
+      font-size: calc(var(--p) * 48);
+      &[data-long] {
+        margin-top: calc(var(--p) * 8);
+        font-size: calc(var(--p) * 33);
+      }
+    }
+  }
+}
+/* The big cream board: the problem you've just tried */
+@utility boulder-board {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(var(--p) * 806);
+  margin-top: calc(var(--p) * 745);
+  padding: calc(var(--p) * 74) calc(var(--p) * 62) calc(var(--p) * 70);
+  font-family: var(--font-sans);
+  & > header {
+    text-align: center;
+    & h2 {
+      font: 800 1.625rem / 1.1 var(--font-world);
+      letter-spacing: -0.02em;
+      color: inherit;
+    }
+    & p {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      width: fit-content;
+      margin: 0.15rem auto 0;
+      padding: 0.05rem 0.5rem;
+      border-radius: 99px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #6b3f1e;
+      text-wrap: balance;
+      &[data-logged] {
+        background: #ffcf4d;
+        color: #5b2e00;
+      }
+    }
+  }
+  @media (width < 64rem) {
+    /* the board's plain middle, as long as what's on it */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: calc(var(--p) * 255 - 1px) 0 calc(var(--p) * 151 - 1px);
+      background: var(--picture) 0 calc(100% * 1000 / (2012 - 400)) / 100% calc(100% * 2012 / 400) no-repeat;
+    }
+    /* and its lower edge, the bushes and the sand */
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: calc(100% - var(--p) * 151);
+      inset-inline: 0;
+      height: calc(var(--p) * 612);
+      background: var(--picture) 0 calc(var(--p) * -1400) / 100% auto no-repeat;
+      mask-image: linear-gradient(#000 70%, transparent);
+      pointer-events: none;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    padding-inline: calc(var(--p) * 90);
+    & > header h2 {
+      font-size: 2.5rem;
+    }
+    & > header p {
+      font-size: 1.125rem;
+    }
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (242 - var(--lift)));
+    left: calc(50% - var(--p) * 13);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: calc(var(--p) * 740);
+    height: calc(var(--p) * 692);
+    min-height: 0;
+    margin: 0;
+    padding: calc(var(--p) * 12) calc(var(--p) * 30) calc(var(--p) * 14);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d9a866 transparent;
+    & > * {
+      flex: none;
+    }
+    & > header h2 {
+      font-size: max(1.625rem, var(--p) * 62);
+    }
+    & > header p {
+      font-size: max(0.8125rem, var(--p) * 25);
+    }
+  }
+}
+/* The grades: a row that slides sideways on phones, rows of six that slide up and down on computers */
+@utility boulder-grades {
+  position: relative;
+  display: flex;
+  gap: 0.375rem;
+  margin: 0.4rem calc(var(--p) * -18) 0;
+  padding: 0.25rem calc(var(--p) * 18) 0.45rem;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-bottom: 1.5px solid #e6c9a2;
+  & button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 3.25rem;
+    height: 3.25rem;
+    padding-inline: 0.45rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(#fffaf0, #ffecd0);
+    box-shadow: 0 2px 4px rgb(140 80 20 / 0.32), inset 0 1px 0 #fff;
+    font: 800 1.1875rem / 1 var(--font-world);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: translate 0.1s, filter 0.15s;
+    &:active {
+      translate: 0 2px;
+    }
+    &[aria-pressed='true'] {
+      background: linear-gradient(#6d3c18, #4c2810);
+      box-shadow: 0 0 0 3px #f5b02a, 0 3px 6px rgb(140 80 20 / 0.35);
+      color: #fff6e6;
+    }
+    @media (hover: hover) {
+      &:hover {
+        filter: brightness(1.05);
+      }
+    }
+  }
+  /* in the pop-up there's room for all of them */
+  &[data-all] {
+    flex-wrap: wrap;
+    margin: 0.4rem 0 0;
+    padding: 0.2rem 0;
+    overflow: visible;
+    border: 0;
+    & button {
+      min-width: 2.9rem;
+      height: 2.75rem;
+      font-size: 1.0625rem;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    &:not([data-all]) button {
+      min-width: 4.75rem;
+      height: 4.5rem;
+      font-size: 1.625rem;
+    }
+  }
+  @media (width >= 64rem) {
+    &:not([data-all]) {
+      --tile: max(2.75rem, var(--p) * 84);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: calc(var(--p) * 12);
+      /* two rows, and the top of a third one when there are more */
+      max-height: calc(var(--tile) * 2.3 + var(--p) * 24 + 0.5rem);
+      margin: 0 calc(var(--p) * -8);
+      padding: 0.3rem calc(var(--p) * 8);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #d9a866 transparent;
+      & button {
+        min-width: 0;
+        height: var(--tile);
+        font-size: max(1.125rem, var(--p) * 36);
+      }
+    }
+    [data-extras] > &:not([data-all]) {
+      max-height: calc(var(--tile) * 1.3 + var(--p) * 12 + 0.3rem);
+    }
+  }
+}
+@utility boulder-attempts {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+  & > span {
+    flex: 1;
+    min-width: 0;
+    font: 800 1.25rem / 1.1 var(--font-world);
+  }
+  & > b {
+    min-width: 4rem;
+    font: 800 2.5rem / 1 var(--font-world);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  & > button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 99px;
+    background: linear-gradient(#fffaf0, #fde3bd);
+    box-shadow: 0 2px 4px rgb(140 80 20 / 0.4), inset 0 1px 0 #fff;
+    color: #6d3c18;
+    cursor: pointer;
+    transition: translate 0.1s, filter 0.15s;
+    &:active {
+      translate: 0 2px;
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        filter: brightness(1.05);
+      }
+    }
+    & svg {
+      width: 50%;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    .boulder-board & {
+      & > span {
+        font-size: 2rem;
+      }
+      & > b {
+        min-width: 6rem;
+        font-size: 4rem;
+      }
+      & > button {
+        width: 4.25rem;
+        height: 4.25rem;
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    .boulder-board & {
+      margin-top: 0;
+      & > span {
+        font-size: max(1.25rem, var(--p) * 40);
+      }
+      & > b {
+        min-width: calc(var(--p) * 150);
+        font-size: max(2.5rem, var(--p) * 84);
+      }
+      & > button {
+        width: max(2.75rem, var(--p) * 84);
+        height: max(2.75rem, var(--p) * 84);
+      }
+    }
+  }
+}
+/* The two buttons you tap after every problem */
+@utility boulder-log {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  & button {
+    min-width: 0;
+    min-height: 4rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 1.25rem;
+    background: linear-gradient(#fffdf8, #ffefd6);
+    box-shadow: 0 3px 6px rgb(140 80 20 / 0.35), inset 0 1.5px 0 #fff;
+    font: 800 1.25rem / 1.1 var(--font-world);
+    letter-spacing: -0.01em;
+    color: inherit;
+    cursor: pointer;
+    text-wrap: balance;
+    transition: translate 0.1s, filter 0.15s;
+    &:last-child {
+      @apply clay-orange;
+      font-size: 1.5rem;
+    }
+    &[data-flash] {
+      background: linear-gradient(#ffd24a, #f9b517);
+      box-shadow: 0 3px 6px rgb(160 100 10 / 0.45), inset 0 1.5px 1px #ffe89c;
+      color: #43210c;
+    }
+    &:active {
+      translate: 0 2px;
+    }
+    &:disabled {
+      cursor: default;
+      filter: saturate(0.5);
+      opacity: 0.6;
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        filter: brightness(1.05);
+      }
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    & button {
+      min-height: 6rem;
+      font-size: 2rem;
+      &:last-child {
+        font-size: 2.5rem;
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    margin: 0 calc(var(--p) * -14);
+    & button {
+      min-height: max(3.25rem, var(--p) * 122);
+      font-size: max(1.125rem, var(--p) * 40);
+      &:last-child {
+        font-size: max(1.5rem, var(--p) * 52);
+      }
+    }
+    [data-extras] > & button {
+      min-height: max(3rem, var(--p) * 92);
+    }
+  }
+}
+@utility boulder-more {
+  &.clay-button {
+    display: flex;
+    width: fit-content;
+    margin: 0.65rem auto 0;
+    padding-inline: 1.25rem;
+    gap: 0.5rem;
+    @media (40rem <= width < 64rem) {
+      min-height: 3.5rem;
+      font-size: 1.25rem;
+    }
+    @media (width >= 64rem) {
+      margin-top: 0;
+      font-size: max(0.875rem, var(--p) * 25);
+    }
+  }
+  & > span {
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 99px;
+  }
+  & svg {
+    width: 1rem;
+    transition: rotate 0.2s;
+  }
+  &[aria-expanded='true'] svg {
+    rotate: 180deg;
+  }
+}
+@utility boulder-extras {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  & input {
+    width: 100%;
+    height: 2.75rem;
+    padding-inline: 0.9rem;
+    border-radius: 0.9rem;
+    background: #fffaf0;
+    box-shadow: inset 0 0 0 1.5px #dfb57a;
+    font-size: 1rem;
+    color: inherit;
+    &::placeholder {
+      color: #96683d;
+    }
+  }
+  @media (width >= 64rem) {
+    margin-top: 0;
+  }
+}
+@utility boulder-colours {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  & button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 99px;
+    cursor: pointer;
+    &[aria-pressed='true'] {
+      box-shadow: inset 0 0 0 3px #43210c;
+    }
+  }
+  & span {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 99px;
+    box-shadow: inset 0 -3px 4px rgb(0 0 0 / 0.16), inset 0 2px 3px rgb(255 255 255 / 0.45), 0 2px 3px rgb(90 45 5 / 0.35);
+  }
+}
+/* Every problem as a wooden tag, in a row that slides sideways */
+@utility boulder-tags {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 0.4rem;
+  font-family: var(--font-sans);
+  & ul {
+    position: relative;
+    flex: 1;
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.35rem calc(var(--p) * 30);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  & li {
+    flex: none;
+  }
+  & > p {
+    margin: 0.35rem auto;
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * (989 - var(--lift)));
+    left: calc(50% - var(--p) * 742);
+    width: calc(var(--p) * 1490);
+    height: calc(var(--p) * 142);
+    margin: 0;
+    & ul {
+      gap: calc(var(--p) * 14);
+      align-items: center;
+      padding: 0 calc(var(--p) * 12);
+    }
+  }
+}
+@utility boulder-tag {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 9rem;
+  max-width: 14rem;
+  min-height: 4.25rem;
+  height: 100%;
+  padding: 0.85rem 1.1rem;
+  color: #43210c;
+  text-align: left;
+  transition: translate 0.12s, filter 0.15s;
+  /* the painted tag: its corners keep their shape, the rest goes along with the words */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1.25rem solid transparent;
+    border-image: url('/images/island/v1/day/boulder-tag.webp') 66 fill;
+    filter: drop-shadow(0 2px 3px rgb(90 45 5 / 0.4));
+  }
+  &:where(.dark, .dark *)::before {
+    border-image-source: url('/images/island/v1/night/boulder-tag.webp');
+  }
+  button& {
+    cursor: pointer;
+  }
+  p& {
+    max-width: 20rem;
+    min-width: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+  }
+  &:active {
+    translate: 0 2px;
+  }
+  @media (hover: hover) {
+    button&:hover {
+      filter: brightness(1.04);
+    }
+  }
+  /* the hold's colour; an empty ring when you didn't pick one */
+  & > i {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 99px;
+    box-shadow: inset 0 -3px 4px rgb(0 0 0 / 0.18), inset 0 2px 3px rgb(255 255 255 / 0.5), 0 1px 3px rgb(90 45 5 / 0.45);
+    &:not([class]) {
+      border: 2px dashed #b98a58;
+      box-shadow: none;
+    }
+  }
+  & > span {
+    flex: 1;
+    min-width: 0;
+  }
+  & b {
+    font: 800 1.125rem / 1.1 var(--font-world);
+  }
+  & time {
+    float: right;
+    margin-left: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: #7b4a22;
+  }
+  & small {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  & em {
+    display: block;
+    overflow: hidden;
+    font-size: 0.6875rem;
+    font-style: normal;
+    line-height: 1.2;
+    color: #7b4a22;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (width >= 40rem) {
+    min-width: 11rem;
+    & b {
+      font-size: 1.375rem;
+    }
+    & small {
+      font-size: 0.875rem;
+    }
+  }
+  @media (width >= 64rem) {
+    min-width: calc(var(--p) * 284);
+    max-width: calc(var(--p) * 380);
+    min-height: max(4.25rem, var(--p) * 128);
+    padding: 0.5rem max(1.1rem, var(--p) * 42);
+    p& {
+      max-width: none;
+      margin-inline: auto;
+      font-size: max(0.875rem, var(--p) * 26);
+    }
+    & > i {
+      width: max(1.5rem, var(--p) * 46);
+      height: max(1.5rem, var(--p) * 46);
+    }
+    & b {
+      font-size: max(1.125rem, var(--p) * 36);
+    }
+    & small {
+      font-size: max(0.75rem, var(--p) * 23);
+    }
+  }
+}
+@utility boulder-arrow {
+  display: none;
+  @media (width >= 64rem) {
+    /* only where there are more tags on that side */
+    &:not(:disabled) {
+      display: grid;
+    }
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: calc(var(--p) * 92);
+    min-height: 2.75rem;
+    margin-inline: calc(var(--p) * 10);
+    border-radius: 0.9rem;
+    background: linear-gradient(#e7a04f, #c97f2c);
+    box-shadow: 0 2px 4px rgb(90 45 5 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.5);
+    color: #43210c;
+    cursor: pointer;
+    & svg {
+      width: 1.35rem;
+    }
+  }
+}
+/* Sent or Not yet, in the pop-up */
+@utility boulder-result {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  & button {
+    min-height: 2.75rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(#fffaf0, #fde7c6);
+    box-shadow: 0 2px 3px rgb(140 80 20 / 0.35), inset 0 1px 0 #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    &[aria-pressed='true'] {
+      @apply clay-orange;
+    }
+  }
+}
+
 /* The page around each picture goes on in its own colours */
 :root .phone-page.phone-page:has(.scene) {
   --top: #67befd;
@@ -12878,9 +13809,19 @@ p.zones-zone {
       --top: #a0c1fa;
     }
   }
+  &:has(.boulder) {
+    --top: #96cbfd;
+    --ground: #fcce97;
+    --bar: 150 203 253;
+    @media (width >= 64rem) {
+      --top: #80bcfb;
+      --ground: #fbd0a7;
+      --bar: 128 188 251;
+    }
+  }
   /* the sky fades into the bar, so it doesn't cut the clouds */
   @media (width >= 64rem) {
-    &:is(:has(.climb), :has(.sea), :has(.kit), :has(.yard)) > header {
+    &:is(:has(.climb), :has(.sea), :has(.kit), :has(.yard), :has(.boulder)) > header {
       background: linear-gradient(rgb(var(--bar)) 60%, rgb(var(--bar) / 0));
       backdrop-filter: none;
     }
@@ -12935,6 +13876,16 @@ p.zones-zone {
     --top: #14104f;
     --ground: #9d7871;
     --bar: 16 14 74;
+  }
+  &:has(.boulder) {
+    --top: #11174a;
+    --ground: #a77e75;
+    --bar: 17 23 74;
+    @media (width >= 64rem) {
+      --top: #13134a;
+      --ground: #87666a;
+      --bar: 19 19 74;
+    }
   }
   & .world-footer {
     color: #e6efe9;

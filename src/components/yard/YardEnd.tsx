@@ -1,8 +1,14 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// The quiet end of the yard: the session is kept on this device, and Discard session, which asks first
-export default function YardEnd({ started, onDiscard }: { started?: string; onDiscard: () => void }) {
+type Props = {
+  started?: string
+  onDiscard: () => void
+  children?: ReactNode // more quiet buttons, before Discard session
+}
+
+// The quiet end of the yard and the boulder: the session is kept on this device, and Discard session, which asks first
+export default function YardEnd({ started, onDiscard, children }: Props) {
   const { t } = useTranslation()
   const [sure, setSure] = useState(false)
   return (
@@ -18,9 +24,12 @@ export default function YardEnd({ started, onDiscard }: { started?: string; onDi
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => setSure(true)}>
-          {t('tracker.log.discard')}
-        </button>
+        <div>
+          {children}
+          <button type="button" onClick={() => setSure(true)}>
+            {t('tracker.log.discard')}
+          </button>
+        </div>
       )}
     </div>
   )

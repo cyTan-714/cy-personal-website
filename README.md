@@ -316,6 +316,7 @@ Version numbers are names, not the order we build in.
 - Part 177, site, done: "What are we logging?" is a painted page too: Pip's kit room on phones and tablets, a training plaza on computers, by day and by night. The Log tab opens it instead of a pop-up.
 - Part 178, site, done: logging a gym session happens in Pip's training yard, live and done earlier. A stone lights up for every set, an hourglass counts the rest, and Pip does a move for the muscle you're training.
 - Part 179, site, done: choosing a workout, a place or an exercise to add happens on a wooden board, in step with the pages around it. Workouts show their cover and what's in them, so two with the same name are easy to tell apart.
+- Part 180, site, done: logging a bouldering session happens on Pip's boulder by the sea, live and done earlier. Every problem puts a hold in its colour on the rock, a flash glows, and Pip climbs up to the newest.
 
 **After that:** a round of small polish across the public pages. Nothing else is planned yet.
 

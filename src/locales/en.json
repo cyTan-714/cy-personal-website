@@ -1685,6 +1685,8 @@
       "chooseLive": "Where are you climbing?",
       "choosePast": "Where did you climb?",
       "changePlace": "Change the place",
+      "changeTime": "Change the time",
+      "whenFirst": "Your problems come here once you've picked the time",
       "noPlace": "Choose a place",
       "tapToChange": "tap to change",
       "sends": "Sends",
