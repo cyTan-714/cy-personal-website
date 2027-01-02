@@ -61,9 +61,14 @@ export function allSetsDone(exercise: PendingExercise) {
   return exercise.sets.length > 0 && nextSetIndex(exercise) === -1
 }
 
-// How far through its sets an exercise is, from 0 to 1, for the progress bar at the top
-export function setProgress(exercise: PendingExercise) {
-  return exercise.sets.length === 0 ? 0 : doneCount(exercise) / exercise.sets.length
+// One more set, the same as the last one. When every set was done, it's the next one to do.
+export function withSetAdded(exercise: PendingExercise): PendingExercise {
+  const last = exercise.sets.at(-1)
+  return { ...exercise, sets: [...exercise.sets, { weight: last?.weight ?? '', reps: last?.reps ?? '', done: false }] }
+}
+
+export function withoutSet(exercise: PendingExercise, index: number): PendingExercise {
+  return { ...exercise, sets: exercise.sets.filter((_, position) => position !== index) }
 }
 
 // Where to go once an exercise is done: the next one in the session that still has a set to do,
@@ -82,7 +87,7 @@ export function setText(t: TFunction, set: PendingSet) {
   return t('tracker.log.setText', { weight: formatKg(toNumber(set.weight) || 0), reps: set.reps.trim() })
 }
 
-// A set still to do, as its row shows it: "0 kg × " would look broken while its reps are still blank
+// A set still to do, for screen readers: "0 kg × " would sound broken while its reps are still blank
 export function laterSetText(t: TFunction, set: PendingSet) {
   return set.reps.trim() === '' ? t('tracker.log.setNotChosen') : setText(t, set)
 }

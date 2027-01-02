@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 type Props = {
-  look: 'climb' | 'workshop' | 'gym' | 'kit' | 'sea' | 'sea visit' | 'sea visit inside' | 'sea visit build' // the page's utility in index.css: its pictures and where things are on them
+  look: 'climb' | 'workshop' | 'gym' | 'kit' | 'yard' | 'yard earlier' | 'sea' | 'sea visit' | 'sea visit inside' | 'sea visit build' // the page's utility in index.css: its pictures and where things are on them
   title: string // on the painted sign
   fit?: 'long' | 'longest' // for a name on the sign: smaller words, or two lines
-  back?: { to: string; label: string; onClick?: (event: MouseEvent) => void } // the way back, when it isn't More
+  back?: { to: string; label: string; long?: string; onClick?: (event: MouseEvent) => void } // the way back, when it isn't More; long is read out instead
   children: ReactNode
 }
 
@@ -25,7 +25,7 @@ export default function Scene({ look, title, fit, back, children }: Props) {
       <h1 className="scene-title" data-fit={fit}>
         {fit ? <span>{title}</span> : title}
       </h1>
-      <Link to={back?.to ?? '/dashboard/more'} onClick={back?.onClick} className="scene-back">
+      <Link to={back?.to ?? '/dashboard/more'} onClick={back?.onClick} aria-label={back?.long} className="scene-back">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
           <path d="M19 12H5M12 19l-7-7 7-7" />
         </svg>
