@@ -5,8 +5,9 @@ import { squatMove } from './squat'
 // Settings, and squatting a barbell beside the rack on Workouts. In the pool of an island (Part 173) Pip swims. since is
 // the seconds since you last tapped Pip. The track, the court and the camp have a move of their own too (Part 174),
 // and so do the two places where you choose what to log (Part 177): curling a dumbbell, and putting a shoe on.
-// In the training yard (Part 178) Pip presses two dumbbells on the bench.
-export type SceneMove = 'climb' | 'list' | 'lift' | 'swim' | 'run' | 'play' | 'map' | 'balance' | 'box' | 'curl' | 'shoes' | 'press'
+// In the training yard (Part 178) Pip presses two dumbbells on the bench. On the save screen (Part 183) Pip shows you the
+// stone, and jumps for joy once the session is saved.
+export type SceneMove = 'climb' | 'list' | 'lift' | 'swim' | 'run' | 'play' | 'map' | 'balance' | 'box' | 'curl' | 'shoes' | 'press' | 'show' | 'jump'
 
 const HELLO = 2.4 // seconds a tap's hello takes
 
@@ -290,6 +291,48 @@ function press(clock: number, since: number): Pip3dPose {
   }
 }
 
+// One flipper to the glowing stone beside Pip: look at that!
+function show(clock: number, since: number): Pip3dPose {
+  const hi = hello(since)
+  const sway = Math.sin(clock * 1.5)
+  return {
+    heading: 0.34,
+    view: 1.45,
+    happy: true,
+    closed: false,
+    bob: 0.03 * Math.abs(Math.sin(clock * 2.2)) + 0.16 * Math.abs(Math.sin(since * 7)) * hi,
+    roll: 0.03 * sway,
+    turn: mix(0.16 + 0.1 * Math.sin(clock * 0.8), -0.3, hi),
+    nod: -0.06,
+    leftHand: [1.02, 1.42 + 0.05 * sway, 0.34],
+    // a tap: the other flipper waves
+    rightHand: [mix(-0.56, -1.02 - 0.16 * Math.sin(since * 11), hi), mix(0.84, 1.95, hi), mix(0.5, 0.1, hi)],
+  }
+}
+
+// Up in the air with both flippers out, down with a little squash, and again. A tap makes Pip jump higher.
+function jump(clock: number, since: number): Pip3dPose {
+  const at = (clock / 1.15) % 1
+  const up = at < 0.72 ? 4 * (at / 0.72) * (1 - at / 0.72) : 0
+  const land = at < 0.72 ? 0 : Math.sin(((at - 0.72) / 0.28) * Math.PI)
+  const high = up * (0.42 + 0.14 * hello(since))
+  const out = mix(1.02, 1.12, up)
+  const flap = 0.07 * Math.sin(clock * 15) * up
+  return {
+    heading: 0.2,
+    view: 1.75,
+    happy: true,
+    bob: high,
+    squash: 1 - 0.07 * land,
+    roll: 0.07 * Math.sin(Math.floor(clock / 1.15) * 2.4) * up,
+    nod: -0.12 * up,
+    leftHand: [out, mix(1.5, 1.95, up) + flap, 0.12],
+    rightHand: [-out, mix(1.5, 1.95, up) + flap, 0.12],
+    leftFoot: [high + 0.05 * up, 0.16 * up, -0.35 * up],
+    rightFoot: [high, 0.1 * up, -0.2 * up],
+  }
+}
+
 export const sceneMoves: Record<SceneMove, { still: string; pose: (clock: number, since: number) => Pip3dPose }> = {
   climb: { still: '/images/pip/climb.webp', pose: climb },
   list: { still: '/images/pip/list.webp', pose: list },
@@ -303,4 +346,6 @@ export const sceneMoves: Record<SceneMove, { still: string; pose: (clock: number
   curl: { still: '/images/pip/curl.webp', pose: curl },
   shoes: { still: '/images/pip/shoes.webp', pose: shoes },
   press: { still: '/images/pip/press.webp', pose: press },
+  show: { still: '/images/pip/show.webp', pose: show },
+  jump: { still: '/images/pip/jump.webp', pose: jump },
 }
