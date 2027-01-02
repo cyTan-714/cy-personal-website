@@ -20,7 +20,8 @@ type Props = {
 const heading = 'mb-2 font-sans text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400'
 
 // Everything about a session of another sport but its title: the sport's own details, when it was and
-// for how long, and how hard it was. Adding one (LogActivity) and editing one (SessionEdit) share it.
+// for how long, and how hard it was. Adding one (LogActivity) and editing one (SessionEdit) share it;
+// the park's own look for it is in index.css (park-sheet).
 export default function ActivityForm({ activity, onChange, disabled = false }: Props) {
   const { t } = useTranslation()
   const id = useId()
@@ -94,7 +95,7 @@ export default function ActivityForm({ activity, onChange, disabled = false }: P
         </div>
       </section>
 
-      <div>
+      <div className="park-effort">
         <h2 className={heading}>
           {t('tracker.activity.effort')} <span className="font-normal tracking-normal normal-case">{t('tracker.foot.optionalShort')}</span>
         </h2>

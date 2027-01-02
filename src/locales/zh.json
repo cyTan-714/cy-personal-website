@@ -2397,6 +2397,9 @@
         "night_cycling": "夜骑",
         "night_yoga": "夜间的瑜伽"
       },
+      "boardLabel": "记分牌",
+      "boardHint": "你一边填，这里一边更新。",
+      "boardTime": "总时长",
       "effort": "有多累？",
       "efforts": {
         "easy": "轻松",

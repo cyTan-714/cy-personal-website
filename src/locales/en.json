@@ -2438,6 +2438,9 @@
         "night_cycling": "Night ride",
         "night_yoga": "Night yoga"
       },
+      "boardLabel": "Scoreboard",
+      "boardHint": "It fills in as you type.",
+      "boardTime": "in total",
       "effort": "How hard was it?",
       "efforts": {
         "easy": "Easy",

@@ -1,6 +1,7 @@
 import i18n from '../i18n'
 import {
   MAX_ACTIVITY_NAME,
+  gamesWon,
   poolLength,
   type ActivityDetails,
   type ActivityIcon,
@@ -191,4 +192,41 @@ export function readActivity(activity: PendingActivity, now: number): { ok: true
       details,
     },
   }
+}
+
+// What the park's scoreboard says while you type (Part 182): the result as numbers with their units, the line under it,
+// and whether there's anything to show yet. Nothing here is checked; that's readActivity's job.
+export type ScoreLine = { parts: { value: string; unit?: string }[]; line: string; known: boolean }
+
+export function scoreLine(activity: PendingActivity): ScoreLine {
+  const number = (value: number, digits = 0) => value.toLocaleString(i18n.language, { maximumFractionDigits: digits })
+  const typed = readWhole(activity.hours) || 0
+  const total = Math.min(typed * 60 + (readWhole(activity.minutes) || 0), 99 * 60)
+  const hours = Math.floor(total / 60)
+  const hourPart = { value: number(hours), unit: i18n.t('tracker.foot.hoursUnit') }
+  const minutePart = { value: number(total % 60), unit: i18n.t('tracker.log.min') }
+  const time = hours === 0 ? [minutePart] : total % 60 === 0 ? [hourPart] : [hourPart, minutePart]
+  const timeLine = total > 0 ? time.map((part) => `${part.value} ${part.unit}`).join(' ') : ''
+  const hint = i18n.t('tracker.activity.boardHint')
+  const result = (parts: ScoreLine['parts']) => ({ parts, line: timeLine, known: true })
+
+  if (activity.sport === 'badminton') {
+    const games = activity.games.filter((game) => game.you !== '' && game.them !== '').map((game) => ({ you: Number(game.you), them: Number(game.them) }))
+    const won = gamesWon(games)
+    const lost = games.filter((game) => game.them > game.you).length
+    if (games.length > 0) return result([{ value: `${won} : ${lost}` }])
+    return { parts: [{ value: '0 : 0' }], line: timeLine || hint, known: total > 0 }
+  }
+  if (activity.sport === 'muayThai') {
+    const rounds = readWhole(activity.rounds)
+    const each = readWhole(activity.roundMinutes)
+    if (rounds && each) return result([{ value: `${number(rounds)} × ${number(each)}`, unit: i18n.t('tracker.log.min') }])
+  }
+  const far = activityDistance(activity)
+  const inMetres = activity.sport === 'swimming'
+  if (far) return result([inMetres ? { value: number(far), unit: i18n.t('tracker.foot.metresUnit') } : { value: number(far / 1000, 2), unit: i18n.t('tracker.foot.kmUnit') }])
+  const style = activity.sport === 'yoga' && activity.style ? i18n.t(`tracker.activity.styles.${activity.style}`) : ''
+  // Only how long it was: yoga with its style under it, or a swim whose laps you didn't count
+  if (total > 0) return { parts: time, line: style || (activity.sport === 'yoga' ? '' : i18n.t('tracker.activity.boardTime')), known: true }
+  return { parts: time, line: style || hint, known: false }
 }

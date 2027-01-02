@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 type Props = {
-  look: 'climb' | 'workshop' | 'gym' | 'kit' | 'yard' | 'yard earlier' | 'boulder' | 'trailmap' | 'glowstone' | 'glowstone saved' | 'sea' | 'sea visit' | 'sea visit inside' | 'sea visit build' // the page's utility in index.css: its pictures and where things are on them
+  look: 'climb' | 'workshop' | 'gym' | 'kit' | 'yard' | 'yard earlier' | 'boulder' | 'trailmap' | 'park' | 'glowstone' | 'glowstone saved' | 'sea' | 'sea visit' | 'sea visit inside' | 'sea visit build' // the page's utility in index.css: its pictures and where things are on them
   title: string // on the painted sign
   fit?: 'long' | 'longest' // for a name on the sign: smaller words, or two lines
   back?: { to: string; label: string; long?: string; onClick?: (event: MouseEvent) => void; cross?: boolean } | null // the way back, when it isn't More, or null for none; long is read out instead, cross closes the page

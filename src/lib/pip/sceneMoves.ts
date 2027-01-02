@@ -5,9 +5,10 @@ import { squatMove } from './squat'
 // Settings, and squatting a barbell beside the rack on Workouts. In the pool of an island (Part 173) Pip swims. since is
 // the seconds since you last tapped Pip. The track, the court and the camp have a move of their own too (Part 174),
 // and so do the two places where you choose what to log (Part 177): curling a dumbbell, and putting a shoe on.
-// In the training yard (Part 178) Pip presses two dumbbells on the bench. On the save screen (Part 183) Pip shows you the
+// In the training yard (Part 178) Pip presses two dumbbells on the bench. On the park's scoreboard (Part 182) Pip rides
+// a bike, warms up for a swim, or hops about for an activity of your own. On the save screen (Part 183) Pip shows you the
 // stone, and jumps for joy once the session is saved.
-export type SceneMove = 'climb' | 'list' | 'lift' | 'swim' | 'run' | 'play' | 'map' | 'balance' | 'box' | 'curl' | 'shoes' | 'press' | 'show' | 'jump'
+export type SceneMove = 'climb' | 'list' | 'lift' | 'swim' | 'run' | 'play' | 'map' | 'balance' | 'box' | 'curl' | 'shoes' | 'press' | 'ride' | 'stroke' | 'hop' | 'show' | 'jump'
 
 const HELLO = 2.4 // seconds a tap's hello takes
 
@@ -291,6 +292,80 @@ function press(clock: number, since: number): Pip3dPose {
   }
 }
 
+// On the bike, which is a picture of its own behind Pip: both flippers hold the bars while the feet go round
+function ride(clock: number, since: number): Pip3dPose {
+  const beat = clock * 5.2
+  const hi = hello(since)
+  const foot = (turned: number): [number, number, number] => [
+    0.02 + 0.13 * Math.sin(beat + turned),
+    0.02 + 0.15 * Math.cos(beat + turned),
+    -0.18 * Math.sin(beat + turned),
+  ]
+  return {
+    heading: -1.12,
+    view: 1.6,
+    above: 0.06,
+    backpack: true,
+    floating: true,
+    happy: true,
+    lean: 0.12,
+    bob: 0.012 * Math.sin(beat * 2),
+    roll: 0.025 * Math.sin(beat),
+    turn: mix(0.35 + 0.1 * Math.sin(clock * 0.8), 0.75, hi),
+    leftHand: [0.44, 1.26, 0.8],
+    // a tap: this flipper lets go and waves
+    rightHand: [mix(-0.3, -1.02 - 0.16 * Math.sin(since * 11), hi), mix(1.22, 1.95, hi), mix(0.8, 0.1, hi)],
+    leftFoot: foot(0),
+    rightFoot: foot(Math.PI),
+  }
+}
+
+// Front crawl on dry land: one flipper after the other goes up, forwards and round again
+function stroke(clock: number, since: number): Pip3dPose {
+  const beat = clock * 2.7
+  const hi = hello(since)
+  const hand = (side: number, at: number): [number, number, number] => [
+    side * (0.72 + 0.14 * Math.sin(at)),
+    0.95 + 0.62 * Math.sin(at),
+    0.12 + 0.5 * Math.cos(at),
+  ]
+  const right = hand(-1, beat + Math.PI)
+  return {
+    heading: 0.3 * Math.sin(clock * 0.45),
+    view: 1.6,
+    happy: true,
+    lean: 0.08,
+    roll: 0.07 * Math.sin(beat),
+    turn: 0.22 * Math.sin(beat + 0.6) * (1 - hi),
+    nod: -0.04,
+    leftHand: hand(1, beat),
+    rightHand: [mix(right[0], -1.02 - 0.16 * Math.sin(since * 11), hi), mix(right[1], 1.95, hi), mix(right[2], 0.1, hi)],
+    leftFoot: [0.05 * Math.max(0, Math.sin(beat)), 0, 0],
+    rightFoot: [0.05 * Math.max(0, -Math.sin(beat)), 0, 0],
+  }
+}
+
+// From one foot to the other, flippers up: ready for anything
+function hop(clock: number, since: number): Pip3dPose {
+  const beat = clock * 4.4
+  const side = Math.sin(beat)
+  const up = Math.abs(side)
+  const hi = hello(since)
+  return {
+    heading: 0.1 * side,
+    view: 1.6,
+    happy: true,
+    bob: 0.09 * up + 0.08 * hi * Math.abs(Math.sin(since * 9)),
+    squash: 1 - 0.035 * (1 - up),
+    roll: 0.1 * side,
+    tilt: -0.06 * side,
+    leftHand: [0.94, 1.3 + 0.38 * Math.max(0, side) + 0.3 * hi, 0.2],
+    rightHand: [-0.94, 1.3 + 0.38 * Math.max(0, -side) + 0.3 * hi, 0.2],
+    leftFoot: [0.16 * Math.max(0, side), 0.06, -0.25 * Math.max(0, side)],
+    rightFoot: [0.16 * Math.max(0, -side), 0.06, -0.25 * Math.max(0, -side)],
+  }
+}
+
 // One flipper to the glowing stone beside Pip: look at that!
 function show(clock: number, since: number): Pip3dPose {
   const hi = hello(since)
@@ -346,6 +421,9 @@ export const sceneMoves: Record<SceneMove, { still: string; pose: (clock: number
   curl: { still: '/images/pip/curl.webp', pose: curl },
   shoes: { still: '/images/pip/shoes.webp', pose: shoes },
   press: { still: '/images/pip/press.webp', pose: press },
+  ride: { still: '/images/pip/ride.webp', pose: ride },
+  stroke: { still: '/images/pip/stroke.webp', pose: stroke },
+  hop: { still: '/images/pip/hop.webp', pose: hop },
   show: { still: '/images/pip/show.webp', pose: show },
   jump: { still: '/images/pip/jump.webp', pose: jump },
 }

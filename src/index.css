@@ -361,9 +361,6 @@
   --night-key: #40375c;
   --night-tabs: linear-gradient(150deg, rgb(58 49 86 / 0.96), rgb(36 30 57 / 0.96));
 }
-:root:not(.dark, [data-accent]) {
-  --day-bar: #ffe6d1;
-}
 :root.dark:not([data-accent]) .phone-page {
   --color-slate-950: #16142e;
   --color-slate-900: #241e39;
@@ -777,8 +774,8 @@
     max-width: none !important;
     padding-left: 7.25rem !important;
     padding-right: 1.25rem !important;
-    /* the yard, the boulder, the trail map and the glowing stone have no menu beside them, so they stand in the middle (Parts 178 to 183) */
-    &:is(:has(.yard), :has(.boulder), :has(.trailmap), :has(.glowstone)) {
+    /* the yard, the boulder, the trail map, the park and the glowing stone have no menu beside them, so they stand in the middle (Parts 178 to 183) */
+    &:is(:has(.yard), :has(.boulder), :has(.trailmap), :has(.park), :has(.glowstone)) {
       padding-inline: 1.25rem !important;
     }
   }
@@ -969,21 +966,6 @@
   &:where(.dark, .dark *) {
     background: #222733;
     box-shadow: inset 1px 1px 1px rgb(255 255 255 / 0.08), 0 2px 5px rgb(0 0 0 / 0.5);
-  }
-}
-
-/* The logging screens' top and bottom bars on phones (Part 103): solid, in the page's own colour, so
-   nothing shows through them while the page scrolls underneath */
-@utility phone-bar {
-  @media (width < 40rem) {
-    :root:not(.dark) & {
-      border-color: rgb(110 90 70 / 0.12) !important;
-      background: var(--day-bar, #f2eee8) !important;
-    }
-    &:where(.dark, .dark *) {
-      border-color: rgb(255 255 255 / 0.06) !important;
-      background: var(--night-page, #0b0d12) !important;
-    }
   }
 }
 
@@ -8294,6 +8276,8 @@
   --color-slate-800: #4c2810;
   --color-slate-900: #43210c;
   color: #43210c;
+  /* the browser's own little clock and calendar stay dark on the cream at night */
+  color-scheme: light;
 }
 /* Pip on the workshop floor, with a list of jobs */
 @utility workshop-pip {
@@ -14400,13 +14384,13 @@ p.zones-zone {
     padding-left: 1.1rem;
     list-style: disc;
   }
-  .foot-sheet + & {
+  :is(.foot-sheet, .park-sheet) + & {
     flex: none;
     margin-top: 0.6rem;
   }
   /* what's missing, in a line or two, so the fields above it stay in sight */
   @media (width >= 64rem) {
-    .foot-sheet + & {
+    :is(.foot-sheet, .park-sheet) + & {
       padding: 0.4rem 0.75rem;
       font-size: 0.8125rem;
       text-align: center;
@@ -14535,6 +14519,427 @@ p.zones-zone {
         font-weight: 500;
         color: #6b3f1e;
       }
+    }
+  }
+}
+/* Pip's park, where you add a session of another sport (Part 182). The scoreboard is part of the picture. On phones and
+   tablets the form is cream cards on the grass, which goes on as long as they do; computers have a wide picture that never
+   stretches, with the form on its big wooden board. --mid and --up turn a place in the picture into one on the page. */
+@utility park {
+  --picture: url('/images/island/v1/day/park-phone.webp');
+  --grass: url('/images/island/v1/day/park-phone-grass.webp');
+  --fit: 941;
+  --wide: 941;
+  --high: 1672;
+  --middle: 470.5;
+  --cut: 900;
+  --rest: 1300;
+  --sign: 470;
+  --sign-y: 48;
+  --sign-wide: 380;
+  --sign-high: 92;
+  --sign-size: 62;
+  --mid: 470.5;
+  --up: 0;
+  &:where(.dark, .dark *) {
+    --picture: url('/images/island/v1/night/park-phone.webp');
+    --grass: url('/images/island/v1/night/park-phone-grass.webp');
+  }
+  @media (width < 64rem) {
+    min-height: 100svh;
+    padding-bottom: 1.5rem;
+    /* the grass repeats, and goes over softly into the picture's last piece */
+    & .scene-art i:nth-child(2) {
+      bottom: calc(var(--p) * 290);
+      background: var(--grass) 0 0 / 100% auto repeat-y;
+    }
+    & .scene-art i:nth-child(3) {
+      mask-image: linear-gradient(transparent, #000 calc(var(--p) * 70) calc(100% - 1.5rem), transparent);
+    }
+  }
+  /* tablets: the park goes out to the edges of the screen */
+  @media (40rem <= width < 64rem) {
+    margin-inline: -1.5rem;
+  }
+  @media (width >= 64rem) {
+    --picture: url('/images/island/v1/day/park-wide.webp');
+    --fit: 1540;
+    --wide: 3706;
+    --high: 1212;
+    --middle: 1867;
+    --cut: 20;
+    --rest: 30;
+    --sign: 1499;
+    --sign-y: 220;
+    --sign-wide: 440;
+    --sign-high: 84;
+    --sign-size: 60;
+    --mid: 807;
+    --up: 40;
+    --lift: 110;
+    height: calc(var(--park) * 1102);
+    --park: max(100vw / 3706, 61rem / 1540, min((100svh - 5.25rem) / 1102, 1280px / 1540, (100vw - 3rem) / 1540));
+    &:where(.dark, .dark *) {
+      --picture: url('/images/island/v1/night/park-wide.webp');
+    }
+    & > * {
+      --p: var(--park);
+    }
+  }
+}
+.park > .scene-title:where(.dark, .dark *) {
+  color: #43210c;
+}
+.park > .scene-back {
+  @media (40rem <= width < 64rem) {
+    left: calc(var(--p) * 87);
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: -50% -50%;
+    & svg {
+      width: 1.75rem;
+    }
+  }
+  @media (width >= 40rem) {
+    padding: 0;
+    & span {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    left: calc(50% - var(--p) * 707);
+    width: max(2.75rem, var(--p) * 86);
+    height: max(2.75rem, var(--p) * 86);
+    translate: -50% -50%;
+    & svg {
+      width: 50%;
+    }
+  }
+}
+/* The sport's things and Pip, each at its foot: --x and --y in the picture */
+@utility park-stage {
+  & > * {
+    position: absolute;
+    left: calc(50% + var(--p) * (var(--x) - var(--mid)));
+    top: calc(var(--p) * (var(--y) + var(--up)));
+    translate: -50% -100%;
+  }
+  & > img {
+    max-width: calc(var(--p) * var(--w));
+    max-height: calc(var(--p) * var(--h));
+    pointer-events: none;
+    filter: drop-shadow(0 calc(var(--p) * 5) calc(var(--p) * 4) rgb(40 50 0 / 0.3));
+  }
+  @media (width >= 64rem) {
+    --p: var(--park);
+  }
+}
+@utility park-big {
+  --x: 748;
+  --y: 430;
+  --w: 290;
+  --h: 232;
+  @media (width >= 64rem) {
+    --x: 668;
+    --y: 506;
+    --w: 212;
+    --h: 212;
+  }
+  [data-sport='cycling'] > & {
+    --x: 482;
+    --y: 449;
+    --w: 290;
+    @media (width >= 64rem) {
+      --x: 418;
+      --y: 535;
+      --w: 330;
+      --h: 260;
+    }
+  }
+}
+@utility park-small {
+  --x: 690;
+  --y: 478;
+  --w: 100;
+  --h: 96;
+  @media (width >= 64rem) {
+    --x: 634;
+    --y: 566;
+    --w: 104;
+    --h: 104;
+  }
+}
+/* Pip's feet are a little above the picture's lower edge */
+@utility park-pip {
+  --x: 470;
+  --y: 512;
+  width: calc(var(--p) * 400);
+  aspect-ratio: 1;
+  cursor: pointer;
+  @media (width >= 64rem) {
+    --x: 405;
+    --y: 608;
+    width: calc(var(--p) * 470);
+  }
+  [data-sport='cycling'] > & {
+    --x: 512;
+    --y: 463;
+    width: calc(var(--p) * 305);
+    @media (width >= 64rem) {
+      --x: 452;
+      --y: 551;
+      width: calc(var(--p) * 347);
+    }
+  }
+}
+/* What's written on the scoreboard, between its two branches */
+@utility park-score {
+  position: absolute;
+  top: calc(var(--p) * 480);
+  left: calc(50% - var(--p) * 205);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--p) * 14);
+  width: calc(var(--p) * 410);
+  height: calc(var(--p) * 240);
+  text-align: center;
+  pointer-events: none;
+  & > p:first-child {
+    font: 800 calc(var(--p) * min(168, 620 / var(--n))) / 0.95 var(--font-world);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  & small {
+    font-size: 0.5em;
+    letter-spacing: -0.01em;
+  }
+  & > p + p {
+    font-size: max(0.875rem, var(--p) * 42);
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+    &[data-hint] {
+      font: 500 max(0.75rem, var(--p) * 32) / 1.25 var(--font-sans);
+      color: #6b3f1e;
+    }
+  }
+  @media (width >= 64rem) {
+    top: calc(var(--p) * 608);
+    left: calc(50% - var(--p) * 605);
+    width: calc(var(--p) * 410);
+    height: calc(var(--p) * 300);
+    gap: calc(var(--p) * 18);
+    & > p:first-child {
+      font-size: calc(var(--p) * min(190, 640 / var(--n)));
+    }
+    & > p + p {
+      font-size: max(0.9375rem, var(--p) * 46);
+    }
+  }
+}
+/* Around the form: only its place on phones, the big wooden board on computers */
+@utility park-board {
+  position: relative;
+  margin-top: calc(var(--p) * 795);
+  padding-inline: 0.75rem;
+  font-family: var(--font-sans);
+  & > .foot-note {
+    margin-top: 0.75rem;
+  }
+  /* on phones Review stands between the bushes and the rocks at the end of the park */
+  & > .foot-review {
+    @media (width < 40rem) {
+      width: calc(100% - 3rem);
+      margin: 1rem auto 0;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+  @media (width >= 64rem) {
+    position: absolute;
+    top: calc(var(--p) * 156);
+    left: calc(50% + var(--p) * 22);
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--p) * 692);
+    height: calc(var(--p) * 774);
+    margin: 0;
+    padding: 0 calc(var(--p) * 26) calc(var(--p) * 22);
+  }
+}
+@utility park-sheet {
+  & legend + section > div:first-child {
+    @apply sr-only;
+  }
+  & fieldset,
+  & > * + * {
+    margin-top: 0.75rem;
+  }
+  & fieldset:first-child {
+    margin-top: 0;
+  }
+  /* every choice is a raised cream button, the chosen one orange */
+  & button[aria-pressed] {
+    border-color: transparent;
+    background: linear-gradient(#fffaf0, #ffecd0);
+    box-shadow: 0 2px 4px rgb(140 80 20 / 0.32), inset 0 1px 0 #fff;
+    font-weight: 700;
+    color: #43210c;
+    &[aria-pressed='true'] {
+      background: linear-gradient(#ea6a14, #c94c08);
+      box-shadow: 0 2px 5px rgb(140 60 0 / 0.4), inset 0 1px 0 rgb(255 210 160 / 0.7);
+      color: #fffaf0;
+    }
+  }
+  /* two or three side by side */
+  & [role='group']:has(> button) {
+    gap: 0.5rem;
+    padding: 0;
+    background: none;
+    & > button {
+      min-height: 3rem;
+      border-radius: 1rem;
+      font: 800 1.0625rem / 1.05 var(--font-world);
+      letter-spacing: -0.01em;
+    }
+  }
+  & h2 {
+    font-family: var(--font-world);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    text-align: center;
+    color: #43210c;
+  }
+  & input {
+    border-color: #d3a468;
+    font-weight: 600;
+  }
+  /* a game: its two scores and who won, on a slip of its own */
+  & li {
+    padding: 0.35rem 0.5rem 0.35rem 0.8rem;
+    border-radius: 1rem;
+    background: linear-gradient(#fffaf0, #fff0d8);
+    box-shadow: 0 1px 3px rgb(140 80 20 / 0.3);
+    & > span:first-child {
+      font-weight: 700;
+      color: #43210c;
+    }
+    & input {
+      border-color: transparent;
+      background: #f8dfb4;
+      box-shadow: inset 0 1px 3px rgb(140 80 20 / 0.3);
+      font-family: var(--font-world);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    & > :last-child:not(input) {
+      min-width: 4.25rem;
+      padding-block: 0.4rem;
+      background: #e0cdb4;
+      font: 800 0.9375rem / 1 var(--font-world);
+      text-align: center;
+      color: #5f3617;
+      &[data-won] {
+        background: linear-gradient(#ffd23f, #fdb515);
+        color: #43210c;
+      }
+    }
+  }
+  /* "You" and "Them" stand over the scores, which the slip moved in */
+  & [aria-hidden]:has(+ ul) {
+    padding-left: 0.8rem;
+  }
+  & :is(.phone-slab.phone-slab.phone-slab.phone-slab, .park-effort, .park-title) {
+    border: 0;
+    border-radius: 1.5rem !important;
+    background: linear-gradient(#fff4e1, #fde8c8) !important;
+    box-shadow: 0 3px 8px rgb(70 70 0 / 0.35), inset 0 2px 0 #fffaf0 !important;
+    padding: 0.9rem;
+  }
+  & .park-title {
+    & label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    & input {
+      width: 100%;
+      height: 2.875rem;
+      margin-top: 0.2rem;
+      padding-inline: 0.9rem;
+      border: 1.5px solid #d3a468;
+      border-radius: 0.9rem;
+      background: #fffaf0;
+      font-size: 1.0625rem;
+    }
+  }
+  @media (width >= 64rem) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: safe center;
+    min-height: 0;
+    margin-inline: -0.35rem;
+    padding: 0.2rem 0.35rem 0.6rem;
+    overflow-y: auto;
+    /* what goes on below Review's edge fades out */
+    mask-image: linear-gradient(#000 calc(100% - 0.75rem), transparent);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d9a866 transparent;
+    & fieldset > * + *,
+    & > * + * {
+      margin-top: calc(var(--p) * 18);
+    }
+    /* the board is cream already */
+    & :is(.phone-slab.phone-slab.phone-slab.phone-slab, .park-effort, .park-title) {
+      padding: 0;
+      border-radius: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+    }
+    /* all six days beside each other */
+    & fieldset fieldset button {
+      min-width: 2.75rem;
+      padding-inline: 0.55rem;
+      font-size: 0.8125rem;
+      @media (height < 52rem) {
+        padding-inline: 0.4rem;
+        font-size: 0.75rem;
+      }
+    }
+    /* the days say what it is */
+    & section > h2 {
+      @apply sr-only;
+    }
+    & .space-y-4 > * {
+      margin-block: 0 0.6rem;
+    }
+    & .space-y-4 > :last-child {
+      margin-bottom: 0;
+    }
+    /* how hard it was and the title: their names beside them, to save a line */
+    & :is(.park-effort, .park-title) {
+      display: grid;
+      grid-template-columns: 7.25rem minmax(0, 1fr);
+      align-items: center;
+      gap: 0.75rem;
+    }
+    & .park-effort h2 {
+      margin: 0;
+      font: 600 0.8125rem / 1.3 var(--font-sans);
+      letter-spacing: 0;
+      text-align: left;
+    }
+    & .park-title input {
+      height: 2.75rem;
+      margin: 0;
     }
   }
 }
@@ -15748,6 +16153,16 @@ p.zones-zone {
       --bar: 117 188 250;
     }
   }
+  &:has(.park) {
+    --top: #8ecbf6;
+    --ground: #b0c33d;
+    --bar: 142 203 246;
+    @media (width >= 64rem) {
+      --top: #84c5f6;
+      --ground: #bbd732;
+      --bar: 132 197 246;
+    }
+  }
   &:has(.glowstone) {
     /* phones: the grass goes on to the end of the page */
     @media (width < 40rem) {
@@ -15766,7 +16181,7 @@ p.zones-zone {
   }
   /* the sky fades into the bar, so it doesn't cut the clouds */
   @media (width >= 64rem) {
-    &:is(:has(.climb), :has(.sea), :has(.kit), :has(.yard), :has(.boulder), :has(.trailmap), :has(.glowstone)) > header {
+    &:is(:has(.climb), :has(.sea), :has(.kit), :has(.yard), :has(.boulder), :has(.trailmap), :has(.park), :has(.glowstone)) > header {
       background: linear-gradient(rgb(var(--bar)) 60%, rgb(var(--bar) / 0));
       backdrop-filter: none;
     }
@@ -15840,6 +16255,16 @@ p.zones-zone {
       --top: #050b3b;
       --ground: #1c463e;
       --bar: 5 11 59;
+    }
+  }
+  &:has(.park) {
+    --top: #04072f;
+    --ground: #14423b;
+    --bar: 4 7 47;
+    @media (width >= 64rem) {
+      --top: #070a45;
+      --ground: #24574d;
+      --bar: 7 10 69;
     }
   }
   &:has(.glowstone) {

@@ -318,6 +318,7 @@ Version numbers are names, not the order we build in.
 - Part 179, site, done: choosing a workout, a place or an exercise to add happens on a wooden board, in step with the pages around it. Workouts show their cover and what's in them, so two with the same name are easy to tell apart.
 - Part 180, site, done: logging a bouldering session happens on Pip's boulder by the sea, live and done earlier. Every problem puts a hold in its colour on the rock, a flash glows, and Pip climbs up to the newest.
 - Part 181, site, done: adding a run or hike happens on Pip's trail map in the forest. Your route is drawn on a big paper map, the distance, time, climb and pace stand on four signs, and the guide's pop-ups are small wooden boards.
+- Part 182, site, done: adding badminton, a swim, Muay Thai, a ride, yoga or an activity of your own happens in Pip's park. A big scoreboard shows the result while you type, with your sport's things around it and Pip on top, busy with the same sport.
 - Part 183, site, done: saving a session happens at a glowing stone in the forest. It pulses while the free server wakes up, and once your session is saved it shines, Pip jumps for joy and your new record stands on a big sign.
 
 **After that:** a round of small polish across the public pages. Nothing else is planned yet.
